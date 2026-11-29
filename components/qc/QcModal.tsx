@@ -1,7 +1,9 @@
 /** Contenedor de modal del módulo QC: overlay bg-black/ (modalScrollLock), X y Escape. Hoja inferior en móvil. */
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useEscapeKey } from '../../lib/useEscapeKey';
+
+// Pila de QcModal abiertos: Escape cierra solo el de arriba (modales anidados).
+const stack: symbol[] = [];
 
 interface Props {
   title: React.ReactNode;
@@ -14,7 +16,15 @@ interface Props {
 
 export default function QcModal({ title, onClose, children, wide, z = 'z-[200]', testId }: Props) {
   const { t } = useTranslation();
-  useEscapeKey(onClose);
+  const close = useRef(onClose);
+  close.current = onClose;
+  useEffect(() => {
+    const me = Symbol('qc-modal');
+    stack.push(me);
+    const handler = (e: KeyboardEvent) => { if (e.key === 'Escape' && stack[stack.length - 1] === me) close.current(); };
+    document.addEventListener('keydown', handler);
+    return () => { document.removeEventListener('keydown', handler); stack.splice(stack.indexOf(me), 1); };
+  }, []);
   return (
     <div className={`fixed inset-0 ${z} flex items-end sm:items-center justify-center bg-black/50 backdrop-blur-sm sm:p-4`}
       onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>

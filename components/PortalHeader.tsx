@@ -55,7 +55,7 @@ export default function PortalHeader({ onLogout, subtitle, extra, onMenu }: Port
             data-testid="side-menu-btn"
             className="w-10 h-10 shrink-0 rounded-full bg-white border border-primary/10 text-primary flex items-center justify-center shadow-sm active:scale-95 transition"
           >
-            <span className="material-symbols-outlined text-[22px]">menu</span>
+            <span className="material-symbols-outlined text-[22px]">dashboard</span>
           </button>
         )}
         <Link to="/" className="flex flex-col shrink-0 leading-tight min-w-0">

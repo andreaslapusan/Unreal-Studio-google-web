@@ -8,7 +8,7 @@ import { baliToday } from '../../lib/timezone';
 import AsyncButton from '../AsyncButton';
 import QcModal, { qcBtn, qcBtnLight, qcField, qcLabel } from './QcModal';
 
-interface Props { projects: QcProject[]; onClose: () => void; onCreated: (id: string) => void }
+interface Props { projects: QcProject[]; onClose: () => void; onCreated: (id: string, planFailed?: boolean) => void }
 
 export default function QcInspectionForm({ projects, onClose, onCreated }: Props) {
   const { t } = useTranslation();
@@ -38,8 +38,11 @@ export default function QcInspectionForm({ projects, onClose, onCreated }: Props
         const path = await uploadQcImage(planFile, data.id, 'plan');
         const { error: e2 } = await supabase.from('qc_inspections').update({ floor_plan: path }).eq('id', data.id);
         if (e2) throw e2;
-      } catch {
-        // la inspección ya existe; el plano se puede subir luego desde la pestaña Plano
+      } catch (e) {
+        // la inspección ya existe; la pestaña Plano avisa y deja subirlo otra vez
+        console.warn('qc plan upload', (e as Error).message);
+        onCreated(data.id as string, true);
+        return;
       }
     }
     onCreated(data.id as string);

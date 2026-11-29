@@ -18,6 +18,7 @@ export default function QcPanel() {
   const [q, setQ] = useState('');
   const [openId, setOpenId] = useState<string | null>(null);
   const [err, setErr] = useState('');
+  const [loaded, setLoaded] = useState(false);
 
   const load = async () => {
     try {
@@ -35,6 +36,7 @@ export default function QcPanel() {
     } catch (e) {
       setErr(t('empleados.qc.err.load', { msg: (e as Error).message }));
     }
+    setLoaded(true);
   };
   useEffect(() => { void load(); }, []);
 
@@ -85,7 +87,8 @@ export default function QcPanel() {
                 </tr>
               );
             })}
-            {shown.length === 0 && <tr><td colSpan={6} className="px-4 py-10 text-center text-primary/40">{t('empleados.qc.empty')}</td></tr>}
+            {!loaded && <tr><td colSpan={6} className="px-4 py-10 text-center"><span className="material-symbols-outlined animate-spin text-primary/40">progress_activity</span></td></tr>}
+            {loaded && shown.length === 0 && <tr><td colSpan={6} className="px-4 py-10 text-center text-primary/40">{t('empleados.qc.empty')}</td></tr>}
           </tbody>
         </table>
       </div>

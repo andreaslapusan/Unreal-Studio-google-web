@@ -111,7 +111,7 @@ export default function EmpleadosQC() {
           })}
         </ul>
       </main>
-      {showNew && <QcInspectionForm projects={projects} onClose={() => setShowNew(false)} onCreated={(id) => navigate(`/empleados/qc/${id}?tab=plan`)} />}
+      {showNew && <QcInspectionForm projects={projects} onClose={() => setShowNew(false)} onCreated={(id, planFailed) => navigate(`/empleados/qc/${id}?tab=plan${planFailed ? '&planErr=1' : ''}`)} />}
     </div>
   );
 }

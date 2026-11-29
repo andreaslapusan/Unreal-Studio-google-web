@@ -26,19 +26,21 @@ interface Props {
 const NOTE_REQUIRED: QcStatus[] = ['reopened', 'disputed'];
 
 export default function QcDefectSheet({ defect: d, inspection, num, urls, isInspector, isStaff, onClose, onChanged, onEdit }: Props) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [err, setErr] = useState('');
   const [noteFor, setNoteFor] = useState<QcStatus | null>(null);
   const [note, setNote] = useState('');
   const [uploading, setUploading] = useState(false);
   const photos = d.qc_photos ?? [];
-  const hasAfter = photos.some((p) => p.kind === 'after');
+  // Igual que el trigger: tras reabrir hace falta una foto de después NUEVA.
+  const lastReopen = (d.qc_events ?? []).filter((e) => e.to_status === 'reopened').reduce((m, e) => (e.created_at > m ? e.created_at : m), '');
+  const hasAfter = photos.some((p) => p.kind === 'after' && new Date(p.created_at).getTime() > (lastReopen ? new Date(lastReopen).getTime() : -Infinity));
   const buttons = nextStatuses(d.status, { isInspector, isStaff });
 
   const move = async (to: QcStatus, n?: string) => {
     setErr('');
     const { error } = await supabase.from('qc_defects').update({ status: to, last_note: n?.trim() || null }).eq('id', d.id);
-    if (error) { setErr(t(`empleados.qc.err.${qcErrorKey(error.message)}`)); return; }
+    if (error) { setErr(t(`empleados.qc.err.${qcErrorKey(error.message)}`)); await onChanged(); return; }
     setNoteFor(null); setNote('');
     await onChanged();
   };
@@ -48,16 +50,18 @@ export default function QcDefectSheet({ defect: d, inspection, num, urls, isInsp
     if (!file) return;
     setErr(''); setUploading(true);
     try {
-      const path = await uploadQcImage(file, inspection.id, d.id);
-      const { error } = await supabase.from('qc_photos').insert({ defect_id: d.id, kind: 'after', path });
-      if (error) throw error;
-    } catch (e) {
-      setErr(t('empleados.qc.err.photo', { msg: (e as Error).message }));
+      try {
+        const path = await uploadQcImage(file, inspection.id, d.id);
+        const { error } = await supabase.from('qc_photos').insert({ defect_id: d.id, kind: 'after', path });
+        if (error) throw error;
+      } catch (e) {
+        setErr(t('empleados.qc.err.photo', { msg: (e as Error).message }));
+        return;
+      }
+      if (thenFixed) await move('fixed'); else await onChanged();
+    } finally {
       setUploading(false);
-      return;
     }
-    setUploading(false);
-    if (thenFixed) await move('fixed'); else await onChanged();
   };
 
   const statusBtn = (s: QcStatus) => {
@@ -118,7 +122,7 @@ export default function QcDefectSheet({ defect: d, inspection, num, urls, isInsp
         {uploading && <p className="text-xs text-primary/60 flex items-center gap-1"><span className="material-symbols-outlined text-sm animate-spin">progress_activity</span>{t('empleados.qc.uploading')}</p>}
         {err && <p className="text-red-600 text-sm" role="alert">{err}</p>}
 
-        {noteFor ? (
+        {uploading ? null : noteFor ? (
           <div className="space-y-2 bg-almond rounded-2xl p-3">
             <span className={qcLabel}>{t('empleados.qc.noteFor', { action: t(`empleados.qc.action.${noteFor}`) })}</span>
             <textarea className={qcField} rows={2} value={note} onChange={(e) => setNote(e.target.value)} data-testid="qc-note" />
@@ -143,7 +147,7 @@ export default function QcDefectSheet({ defect: d, inspection, num, urls, isInsp
             {(d.qc_events ?? []).map((ev) => (
               <li key={ev.id} className="border-l-2 border-primary/15 pl-2">
                 <b>{ev.type === 'created' ? t('empleados.qc.created') : `${t(`empleados.qc.status.${ev.from_status}`)} → ${t(`empleados.qc.status.${ev.to_status}`)}`}</b>
-                {' · '}{ev.actor} · {new Date(ev.created_at).toLocaleString()}
+                {' · '}{ev.actor} · {new Date(ev.created_at).toLocaleString(i18n.language)}
                 {ev.note && <div className="italic">“{ev.note}”</div>}
               </li>
             ))}

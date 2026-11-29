@@ -21,17 +21,18 @@ export default function QcRooms({ inspection, defects, onFail, onOpenDefect, onC
   const [newRoom, setNewRoom] = useState<{ name: string; type: QcRoomType }>({ name: '', type: 'all' });
   const byId = new Map(defects.map((d) => [d.id, d]));
 
-  // shortcut: el jsonb se sobrescribe entero (last-write-wins); si dos inspectores marcan a la vez, pasar a una tabla qc_checklist.
-  const save = async (patch: Partial<Pick<QcInspection, 'checklist' | 'rooms'>>) => {
+  const save = async (patch: Partial<Pick<QcInspection, 'rooms'>>) => {
     setErr('');
     const { error } = await supabase.from('qc_inspections').update(patch).eq('id', inspection.id);
     if (error) { setErr(t('empleados.qc.err.generic')); return; }
     await onChanged();
   };
-  const mark = (key: string, v: 'ok' | 'na') => {
-    const next = { ...inspection.checklist };
-    if (next[key] === v) delete next[key]; else next[key] = v;
-    return save({ checklist: next });
+  // Merge en servidor (qc_check_set): dos toques rápidos no se pisan.
+  const mark = async (key: string, v: 'ok' | 'na') => {
+    setErr('');
+    const { error } = await supabase.rpc('qc_check_set', { p_id: inspection.id, p_key: key, p_val: inspection.checklist[key] === v ? null : v });
+    if (error) { setErr(t('empleados.qc.err.generic')); return; }
+    await onChanged();
   };
   const addRoom = async () => {
     if (!newRoom.name.trim()) return;
@@ -62,7 +63,7 @@ export default function QcRooms({ inspection, defects, onFail, onOpenDefect, onC
                   const key = `${room.id}:${it.key}`;
                   const v = inspection.checklist[key];
                   const defect = v && v !== 'ok' && v !== 'na' ? byId.get(v) : undefined;
-                  const b = (on: boolean, color: string) => `w-10 h-9 rounded-lg text-xs font-black border transition ${on ? color : 'bg-white border-primary/15 text-primary/50'}`;
+                  const b = (on: boolean, color: string) => `min-w-[2.5rem] px-2 h-9 rounded-lg text-xs font-black border transition ${on ? color : 'bg-white border-primary/15 text-primary/50'}`;
                   return (
                     <li key={it.key} className="px-4 py-2.5 flex items-center gap-2" data-testid={`qc-check-${it.key}`}>
                       <span className="flex-1 text-sm text-primary/80 min-w-0">{t(`empleados.qc.check.${it.key}`)}

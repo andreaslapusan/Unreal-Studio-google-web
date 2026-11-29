@@ -28,12 +28,20 @@ export function useEmployeeGate(perm: string) {
     if (!user) { navigate('/empleados', { replace: true }); return; }
     let alive = true;
     void (async () => {
-      const { data } = await supabase
-        .from('employees')
-        .select('id, full_name, active, can_upload_reports, permissions, preferred_language')
-        .eq('email', realEmailOf(user))
-        .maybeSingle();
-      if (!alive) return;
+      // Error de red ≠ empleado inactivo: reintenta (spinner) en vez de cerrar la sesión en mitad de una inspección.
+      let data = null;
+      for (let tries = 0; ; tries++) {
+        const r = await supabase
+          .from('employees')
+          .select('id, full_name, active, can_upload_reports, permissions, preferred_language')
+          .eq('email', realEmailOf(user))
+          .maybeSingle();
+        if (!alive) return;
+        if (!r.error) { data = r.data; break; }
+        console.warn('employee gate', r.error.message);
+        await new Promise((ok) => setTimeout(ok, Math.min(2000 * (tries + 1), 10000)));
+        if (!alive) return;
+      }
       if (!isStaff && (!data || data.active === false)) {
         try { await signOut(); } catch { /* ignore */ }
         navigate('/empleados', { replace: true });

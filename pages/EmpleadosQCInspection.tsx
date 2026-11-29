@@ -34,6 +34,7 @@ export default function EmpleadosQCInspection() {
   const [sheetId, setSheetId] = useState<string | null>(null);
   const [signOpen, setSignOpen] = useState(false);
   const [err, setErr] = useState('');
+  const [planBusy, setPlanBusy] = useState(false);
 
   if (!gate.ready || loading) {
     return <div className="min-h-screen bg-almond flex items-center justify-center"><span className="material-symbols-outlined animate-spin text-3xl text-primary">refresh</span></div>;
@@ -61,7 +62,7 @@ export default function EmpleadosQCInspection() {
 
   const onDefectSaved = async (defectId: string) => {
     if (form?.checkKey) {
-      const { error: e } = await supabase.from('qc_inspections').update({ checklist: { ...insp.checklist, [form.checkKey]: defectId } }).eq('id', insp.id);
+      const { error: e } = await supabase.rpc('qc_check_set', { p_id: insp.id, p_key: form.checkKey, p_val: defectId });
       if (e) setErr(t('empleados.qc.err.generic'));
     }
     setForm(null);
@@ -69,14 +70,17 @@ export default function EmpleadosQCInspection() {
   };
   const uploadPlan = async (file: File | undefined) => {
     if (!file) return;
-    setErr('');
+    setErr(''); setPlanBusy(true);
     try {
       const path = await uploadQcImage(file, insp.id, 'plan');
       const { error: e } = await supabase.from('qc_inspections').update({ floor_plan: path }).eq('id', insp.id);
       if (e) throw e;
+      if (sp.get('planErr')) setSp({ tab: 'plan' }, { replace: true });
       await reload();
     } catch (e) {
       setErr(t('empleados.qc.err.photo', { msg: (e as Error).message }));
+    } finally {
+      setPlanBusy(false);
     }
   };
   const setInspStatus = async (status: 'in_progress' | 'completed') => {
@@ -120,6 +124,8 @@ export default function EmpleadosQCInspection() {
           ))}
         </div>
         {err && <p className="text-red-600 text-sm mb-3" role="alert">{err}</p>}
+        {error && <p className="text-red-600 text-sm mb-3" role="alert">{t('empleados.qc.err.load', { msg: error })}</p>}
+        {sp.get('planErr') && !planUrl && <p className="text-red-600 text-sm mb-3" role="alert">{t('empleados.qc.err.photo', { msg: t('empleados.qc.uploadPlan') })}</p>}
 
         {tab === 'plan' && (
           <div>
@@ -127,10 +133,11 @@ export default function EmpleadosQCInspection() {
               ? <QcPlan imageUrl={planUrl} defects={defects} num={num}
                   onPick={(x, y) => setForm({ preset: { pin_x: x, pin_y: y } })} onPinClick={(d) => setSheetId(d.id)} />
               : <p className="text-sm text-primary/50 mb-3">{t('empleados.qc.noPlanYet')}</p>}
-            <label htmlFor="qc-plan-upload" className={`${qcBtnLight} cursor-pointer inline-flex items-center gap-1 mt-3`}>
-              <span className="material-symbols-outlined text-base">upload</span>{planUrl ? t('empleados.qc.replacePlan') : t('empleados.qc.uploadPlan')}
+            <label htmlFor="qc-plan-upload" aria-busy={planBusy} className={`${qcBtnLight} cursor-pointer inline-flex items-center gap-1 mt-3 ${planBusy ? 'pointer-events-none opacity-50' : ''}`}>
+              <span className={`material-symbols-outlined text-base ${planBusy ? 'animate-spin' : ''}`}>{planBusy ? 'progress_activity' : 'upload'}</span>
+              {planBusy ? t('empleados.qc.uploading') : planUrl ? t('empleados.qc.replacePlan') : t('empleados.qc.uploadPlan')}
             </label>
-            <input id="qc-plan-upload" data-testid="qc-plan-upload" type="file" accept="image/*" className="hidden"
+            <input id="qc-plan-upload" data-testid="qc-plan-upload" type="file" accept="image/*" className="hidden" disabled={planBusy}
               onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; void uploadPlan(f); }} />
           </div>
         )}

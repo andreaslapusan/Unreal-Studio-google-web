@@ -78,8 +78,11 @@ export default function QcDefectForm({ inspection, defect, preset, onClose, onSa
     await onSaved(id);
   };
 
+  // Si el defecto ya se creó (falló una foto), cerrar = terminar el guardado: enlaza el checklist y recarga.
+  const close = () => (savedId ? void onSaved(savedId) : onClose());
+
   return (
-    <QcModal title={defect ? t('empleados.qc.editDefect') : t('empleados.qc.newDefect')} onClose={onClose} testId="qc-defect-form" z="z-[210]">
+    <QcModal title={defect ? t('empleados.qc.editDefect') : t('empleados.qc.newDefect')} onClose={close} testId="qc-defect-form" z="z-[210]">
       <div className="space-y-4">
         <div>
           <span className={qcLabel}>{t('empleados.qc.room')}</span>
@@ -152,7 +155,7 @@ export default function QcDefectForm({ inspection, defect, preset, onClose, onSa
         </div>
         {err && <p className="text-red-600 text-sm" role="alert">{err}</p>}
         <div className="flex gap-3 pt-1">
-          <button type="button" onClick={onClose} className={`flex-1 ${qcBtnLight}`}>{t('empleados.qc.cancel')}</button>
+          <button type="button" onClick={close} className={`flex-1 ${qcBtnLight}`}>{t('empleados.qc.cancel')}</button>
           <AsyncButton onClick={save} className={`flex-1 ${qcBtn}`} data-testid="qc-defect-save">{t('empleados.qc.save')}</AsyncButton>
         </div>
       </div>

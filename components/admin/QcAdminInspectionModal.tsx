@@ -51,6 +51,7 @@ export default function QcAdminInspectionModal({ id, projectName, onClose }: Pro
             </AsyncButton>
           </div>
           {err && <p className="text-red-600 text-sm" role="alert">{err}</p>}
+          {error && <p className="text-red-600 text-sm" role="alert">{t('empleados.qc.err.load', { msg: error })}</p>}
           {insp.floor_plan && urls[insp.floor_plan] && (
             <QcPlan readOnly imageUrl={urls[insp.floor_plan]} defects={bundle.defects} num={num} onPinClick={(d) => setSheetId(d.id)} />
           )}
