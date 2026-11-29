@@ -73,7 +73,7 @@ export default function QcDefectSheet({ defect: d, inspection, num, urls, isInsp
   };
 
   const statusBtn = (s: QcStatus, main: boolean) => {
-    const cls = `${main ? qcBtn : qcBtnLight} ${main ? 'w-full' : 'flex-1'}`;
+    const cls = `${main ? qcBtn : qcBtnLight} ${main ? 'w-full' : 'flex-1 basis-40 whitespace-nowrap'}`;
     if (s === 'fixed' && !hasAfter) {
       return (
         <label key={s} htmlFor="qc-after-fixed" className={`${cls} cursor-pointer`} data-testid="qc-status-fixed">

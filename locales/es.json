@@ -2533,7 +2533,7 @@
       "noChecklist": "No hay checklist para este tipo de estancia.",
       "defectN": "Defecto #{{n}}",
       "checked": "{{done}}/{{total}} revisados",
-      "allClear": "Todo verificado",
+      "allClear": "Sin defectos abiertos",
       "allShort": "Todos",
       "allStatuses": "Todos los estados",
       "filter": "Filtros",

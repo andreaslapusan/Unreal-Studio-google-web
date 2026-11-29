@@ -2533,7 +2533,7 @@
       "noChecklist": "No checklist for this room type.",
       "defectN": "Defect #{{n}}",
       "checked": "{{done}}/{{total}} checked",
-      "allClear": "All clear",
+      "allClear": "No open defects",
       "allShort": "All",
       "allStatuses": "All statuses",
       "filter": "Filter",

@@ -940,7 +940,7 @@
       "noChecklist": "Tidak ada checklist untuk jenis ruangan ini.",
       "defectN": "Temuan #{{n}}",
       "checked": "{{done}}/{{total}} dicek",
-      "allClear": "Semua beres",
+      "allClear": "Tidak ada temuan terbuka",
       "allShort": "Semua",
       "allStatuses": "Semua status",
       "filter": "Filter",

@@ -41,10 +41,10 @@ export default function QcAdminInspectionModal({ id, projectName, onClose }: Pro
             <span className="material-symbols-outlined text-lg">print</span>{t('admin.qc.print')}
           </AsyncButton>
           <span className="hidden sm:block flex-1" />
-          <AsyncButton className={`${qcBtnLight} flex-1 sm:flex-none`} onClick={() => pdf('contractor')} data-testid="qc-pdf-contractor">
+          <AsyncButton className={`${qcBtnLight} flex-1 basis-44 whitespace-nowrap sm:flex-none`} onClick={() => pdf('contractor')} data-testid="qc-pdf-contractor">
             <span className="material-symbols-outlined text-lg">engineering</span>{t('admin.qc.pdfContractor')}
           </AsyncButton>
-          <AsyncButton className={`${qcBtn} flex-1 sm:flex-none`} onClick={() => pdf('client')} data-testid="qc-pdf-client">
+          <AsyncButton className={`${qcBtn} flex-1 basis-44 whitespace-nowrap order-first sm:order-none sm:flex-none`} onClick={() => pdf('client')} data-testid="qc-pdf-client">
             <span className="material-symbols-outlined text-lg">picture_as_pdf</span>{t('admin.qc.pdfClient')}
           </AsyncButton>
         </div>

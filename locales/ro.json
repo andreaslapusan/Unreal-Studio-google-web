@@ -2541,7 +2541,7 @@
       "noChecklist": "Nu există checklist pentru acest tip de încăpere.",
       "defectN": "Defect #{{n}}",
       "checked": "{{done}}/{{total}} verificate",
-      "allClear": "Totul în regulă",
+      "allClear": "Niciun defect deschis",
       "allShort": "Toate",
       "allStatuses": "Toate stările",
       "filter": "Filtre",
