@@ -400,3 +400,8 @@ Todo con `timeout` y `nice -n 15`, un build cada vez y nunca `cd X && …`.
 - Componentes extra pequeños: `components/qc/QcModal.tsx` (modal con X/Escape/overlay) y `components/qc/useQcBundle.ts` (carga + firma de fotos, compartido empleado/admin).
 - Iconos del subset de Material Symbols ya cargado (`rule` en vez de `fact_check`) para no tocar `index.html`.
 - `supabase/checks/qc_rls.sql` crea sus propios empleados de prueba dentro de `begin…rollback`; no necesita las cuentas smoke.
+
+## 29-nov (2ª tanda): revisión + aplicación
+- Arreglados los hallazgos high/medium de las dos revisiones (commit 8277dc3): guardias de inspección/defecto en BD, `qc_check_set`, foto de después nueva tras reabrir, revokes explícitos (anon), rutas de foto verificadas, estados de carga/errores en el front, Escape solo cierra el modal de arriba.
+- Migración aplicada en producción 29-nov (Management API, dentro de begin/commit; antes, dry-run con begin…rollback). `supabase/checks/qc_rls.sql` → OK en vivo.
+- Smoke: `PORT=4193 bash ~/jobs/smoke/qc-module-check.sh` (dist ya construido; limpia SMOKE-QC-*). Sin cuentas nuevas: demo.equipo para el caso sin permiso, admin smoke (staff) para el flujo. Capturas en `~/jobs/smoke/qc-shots/`.

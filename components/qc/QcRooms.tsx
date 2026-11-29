@@ -89,7 +89,7 @@ export default function QcRooms({ inspection, defects, onFail, onOpenDefect, onC
       <div className="bg-white/60 rounded-2xl border border-dashed border-primary/20 p-3 flex flex-wrap gap-2">
         <input className={`${qcField} flex-1 min-w-[140px]`} placeholder={t('empleados.qc.roomName')} value={newRoom.name}
           onChange={(e) => setNewRoom((s) => ({ ...s, name: e.target.value }))} />
-        <select className={`${qcField} w-auto`} value={newRoom.type} onChange={(e) => setNewRoom((s) => ({ ...s, type: e.target.value as QcRoomType }))}>
+        <select className={`${qcField.replace('w-full ', '')} w-auto`} value={newRoom.type} onChange={(e) => setNewRoom((s) => ({ ...s, type: e.target.value as QcRoomType }))}>
           {QC_ROOM_TYPES.map((rt) => <option key={rt} value={rt}>{t(`empleados.qc.roomType.${rt}`)}</option>)}
         </select>
         <AsyncButton className={qcBtn} onClick={addRoom} disabled={!newRoom.name.trim()}>{t('empleados.qc.addRoom')}</AsyncButton>

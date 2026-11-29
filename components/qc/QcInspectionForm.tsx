@@ -85,7 +85,7 @@ export default function QcInspectionForm({ projects, onClose, onCreated }: Props
             {rooms.map((r, k) => (
               <li key={r.id} className="flex gap-2">
                 <input className={`${qcField} flex-1 min-w-0`} value={r.name} onChange={(e) => setRoom(k, { name: e.target.value })} />
-                <select className={`${qcField} w-32`} value={r.type} onChange={(e) => setRoom(k, { type: e.target.value as QcRoomType })}>
+                <select className={`${qcField.replace('w-full ', '')} w-32 shrink-0`} value={r.type} onChange={(e) => setRoom(k, { type: e.target.value as QcRoomType })}>
                   {QC_ROOM_TYPES.map((rt) => <option key={rt} value={rt}>{t(`empleados.qc.roomType.${rt}`)}</option>)}
                 </select>
                 <button type="button" aria-label={t('empleados.qc.removeRoom')} onClick={() => setRooms((rs) => rs.filter((_, j) => j !== k))}
