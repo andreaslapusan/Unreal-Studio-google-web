@@ -698,6 +698,12 @@
       "floorPlan": "Denah",
       "noPlan": "Tanpa denah proyek",
       "projectPlan": "Denah proyek {{n}}",
+      "unitType": "Tipe unit",
+      "planFloor": {
+        "gf": "Lantai dasar",
+        "ff": "Lantai 1",
+        "site": "Denah tapak"
+      },
       "uploadPlan": "Unggah denah",
       "replacePlan": "Ganti denah",
       "noPlanYet": "Inspeksi ini belum punya denah. Unggah denah untuk menaruh pin, atau tambah cacat dari tab Cacat.",

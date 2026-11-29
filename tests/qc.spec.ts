@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { QC_TRANSITIONS, nextStatuses, groupByRoom, groupByAssignee, progressOf, sortByPriority, checklistFor, qcErrorKey, type QcDefect, type QcInspection, type QcStatus } from '../lib/qc';
 import { buildQcReportHtml } from '../lib/qcReport';
+import { QC_PLAN_TEMPLATES, qcUnitTypes, isImageUrl } from '../lib/qcPlans';
 
 const d = (over: Partial<QcDefect>): QcDefect => ({
   id: Math.random().toString(36).slice(2), inspection_id: 'i1', room: null, pin_x: null, pin_y: null, category: 'other',
@@ -72,4 +73,14 @@ test('report escapes text and the client version has no contractor data', () => 
   const contractor = buildQcReportHtml({ inspection: insp, defects, projectName: 'P', urls: {}, mode: 'contractor', t });
   expect(contractor).toContain('Mandor Secreto · PT Contratista');
   expect(contractor).not.toContain('Otro'); // verificado → fuera de la lista pendiente
+});
+
+test('denah asli por proyecto: rutas qc/templates, tipos sin master plan, solo imágenes de projects', () => {
+  const all = Object.values(QC_PLAN_TEMPLATES).flat();
+  expect(all.every((p) => /^qc\/templates\/[a-z0-9-]+\.webp$/.test(p.path))).toBe(true); // la policy de lectura exige qc/%
+  expect(qcUnitTypes('9674fe2c-8497-4043-b0e4-9e7294a0f779')).toEqual(['Type A', 'Type B', 'Type C', 'Type D (unit 6 & 25)']);
+  expect(qcUnitTypes('nope')).toEqual([]);
+  expect(isImageUrl('https://drive.google.com/file/d/x/preview')).toBe(false);
+  expect(isImageUrl('https://x.supabase.co/a/plan.pdf')).toBe(false);
+  expect(isImageUrl('https://x.supabase.co/a/plan.webp?t=1')).toBe(true);
 });

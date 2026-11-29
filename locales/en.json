@@ -2289,6 +2289,12 @@
       "floorPlan": "Floor plan",
       "noPlan": "No project floor plan",
       "projectPlan": "Project floor plan {{n}}",
+      "unitType": "Unit type",
+      "planFloor": {
+        "gf": "Ground floor",
+        "ff": "First floor",
+        "site": "Site plan"
+      },
       "uploadPlan": "Upload floor plan",
       "replacePlan": "Replace floor plan",
       "noPlanYet": "This inspection has no floor plan. Upload one to drop pins, or add defects from the Defects tab.",

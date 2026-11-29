@@ -2289,6 +2289,12 @@
       "floorPlan": "Plano",
       "noPlan": "Sin plano del proyecto",
       "projectPlan": "Plano del proyecto {{n}}",
+      "unitType": "Tipo de unidad",
+      "planFloor": {
+        "gf": "Planta baja",
+        "ff": "Planta primera",
+        "site": "Plano de conjunto"
+      },
       "uploadPlan": "Subir plano",
       "replacePlan": "Cambiar plano",
       "noPlanYet": "Esta inspección no tiene plano. Súbelo para poner pins, o crea defectos desde la pestaña Defectos.",

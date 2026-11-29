@@ -2297,6 +2297,12 @@
       "floorPlan": "Plan",
       "noPlan": "Fără planul proiectului",
       "projectPlan": "Planul proiectului {{n}}",
+      "unitType": "Tip unitate",
+      "planFloor": {
+        "gf": "Parter",
+        "ff": "Etaj 1",
+        "site": "Plan de ansamblu"
+      },
       "uploadPlan": "Încarcă planul",
       "replacePlan": "Schimbă planul",
       "noPlanYet": "Inspecția nu are plan. Încarcă-l ca să pui pinuri sau adaugă defecte din fila Defecte.",
