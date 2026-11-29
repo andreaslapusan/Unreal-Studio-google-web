@@ -633,7 +633,8 @@
       "intakes": "Enlaces de listing",
       "gastos": "Gastos",
       "prensa": "Prensa y presencia",
-      "emails": "Emails (QuickMail propio)"
+      "emails": "Emails (QuickMail propio)",
+      "qc": "Control de calidad"
     },
     "clientLogin": {
       "title": "Portal Inversor",
@@ -1648,7 +1649,8 @@
       "upload_reports": "Subir reportes de obra",
       "request_vacation": "Solicitar vacaciones",
       "view_team_calendar": "Ver calendario del equipo",
-      "edit_properties": "Editar fichas de propiedades (avance de obra, datos, galería…)"
+      "edit_properties": "Editar fichas de propiedades (avance de obra, datos, galería…)",
+      "qc": "Control de calidad / reportes de obra"
     },
     "vac": {
       "confirmDelete": "¿Eliminar esta solicitud de vacaciones?",
@@ -2080,6 +2082,23 @@
       "reqsTitle": "Solicitudes de {{name}}",
       "projActive": "Activa",
       "projInactive": "Inactiva"
+    },
+    "qc": {
+      "title": "Control de calidad / reportes de obra",
+      "searchUnit": "Buscar unidad",
+      "defects": "Abiertos · arreglados · verificados",
+      "print": "Imprimir",
+      "pdfClient": "PDF cliente",
+      "pdfContractor": "PDF contratista",
+      "pdfError": "No se ha podido generar el PDF: {{msg}}",
+      "pdfClientTitle": "Informe de inspección de entrega",
+      "pdfContractorTitle": "Lista de defectos pendientes",
+      "unassigned": "Sin asignar",
+      "nothingPending": "No hay defectos pendientes.",
+      "file": {
+        "client": "cliente",
+        "contractor": "contratista"
+      }
     }
   },
   "footer": {
@@ -2253,6 +2272,203 @@
     "props": {
       "title": "Editar propiedades",
       "subtitle": "Actualiza fichas, fotos y datos de los proyectos."
+    },
+    "qc": {
+      "title": "Control de calidad",
+      "newInspection": "Nueva inspección",
+      "allProjects": "Todos los proyectos",
+      "empty": "Aún no hay inspecciones.",
+      "notFound": "Inspección no encontrada.",
+      "back": "Inspecciones",
+      "project": "Proyecto",
+      "unit": "Unidad",
+      "date": "Fecha",
+      "typeLabel": "Tipo",
+      "statusLabel": "Estado",
+      "all": "todos",
+      "floorPlan": "Plano",
+      "noPlan": "Sin plano del proyecto",
+      "projectPlan": "Plano del proyecto {{n}}",
+      "uploadPlan": "Subir plano",
+      "replacePlan": "Cambiar plano",
+      "noPlanYet": "Esta inspección no tiene plano. Súbelo para poner pins, o crea defectos desde la pestaña Defectos.",
+      "planHint": "Toca el plano donde está el defecto.",
+      "rooms": "Estancias",
+      "addRoom": "Añadir estancia",
+      "removeRoom": "Quitar estancia",
+      "roomName": "Nombre de la estancia",
+      "cancel": "Cancelar",
+      "save": "Guardar",
+      "create": "Crear",
+      "confirm": "Confirmar",
+      "edit": "Editar",
+      "clear": "Borrar",
+      "complete": "Completar inspección",
+      "reopenInspection": "Reabrir inspección",
+      "sign": "Firma del cliente",
+      "signed": "Firmado",
+      "signature": "Firma del cliente",
+      "clientName": "Nombre del cliente",
+      "newDefect": "Nuevo defecto",
+      "editDefect": "Editar defecto",
+      "room": "Estancia",
+      "noRoom": "Sin estancia",
+      "category": "Categoría",
+      "titleLabel": "Título",
+      "description": "Descripción",
+      "priorityLabel": "Prioridad",
+      "assignee": "Asignado (mandor)",
+      "company": "Empresa",
+      "due": "Fecha límite",
+      "addPhoto": "Foto",
+      "addAfterPhoto": "Foto después",
+      "uploading": "Subiendo foto…",
+      "history": "Historial",
+      "created": "Creado",
+      "noteFor": "Motivo para «{{action}}»",
+      "noDefects": "No hay defectos.",
+      "fail": "Falla: crear defecto",
+      "type": {
+        "pre_delivery": "Pre-entrega",
+        "handover": "Entrega",
+        "reinspection": "Re-inspección",
+        "warranty": "Fin de garantía"
+      },
+      "inspStatus": {
+        "in_progress": "En curso",
+        "completed": "Completada",
+        "archived": "Archivada"
+      },
+      "status": {
+        "open": "Abierto",
+        "in_progress": "En curso",
+        "fixed": "Arreglado",
+        "verified": "Verificado",
+        "closed": "Cerrado",
+        "reopened": "Reabierto",
+        "disputed": "Disputado"
+      },
+      "action": {
+        "open": "Volver a abrir",
+        "in_progress": "Empezar",
+        "fixed": "Arreglado + foto",
+        "verified": "Verificar",
+        "closed": "Cerrar",
+        "reopened": "Rechazar / reabrir",
+        "disputed": "Disputar"
+      },
+      "priority": {
+        "safety": "Seguridad",
+        "high": "Alta",
+        "normal": "Normal",
+        "cosmetic": "Estético"
+      },
+      "cat": {
+        "paint": "Pintura",
+        "crack": "Grieta",
+        "tile": "Baldosa",
+        "silicone": "Silicona",
+        "leak": "Fuga",
+        "damp": "Humedad / moho",
+        "doors_windows": "Puertas / ventanas",
+        "electrical": "Electricidad / luces",
+        "plumbing": "Fontanería",
+        "hot_water": "Agua caliente",
+        "noise": "Ruido",
+        "smell": "Olor",
+        "ac": "AC",
+        "pool": "Piscina",
+        "roof": "Tejado / drenaje",
+        "kitchen": "Cocina",
+        "cleaning": "Limpieza",
+        "safety": "Seguridad",
+        "other": "Otro"
+      },
+      "roomType": {
+        "all": "General",
+        "bathroom": "Baño",
+        "kitchen": "Cocina",
+        "mep": "Instalaciones (MEP)",
+        "pool": "Piscina",
+        "exterior": "Exterior y tejado"
+      },
+      "roomDefault": {
+        "living": "Salón",
+        "kitchen": "Cocina",
+        "bedroom": "Dormitorio 1",
+        "bathroom": "Baño 1",
+        "mep": "Instalaciones",
+        "pool": "Piscina",
+        "exterior": "Exterior y tejado"
+      },
+      "check": {
+        "walls": "Paredes y techo: grietas, manchas, humedad, moho",
+        "paint": "Pintura: zonas sin pintar, chorretones, retoques de otro tono, pintura en herrajes o cristal",
+        "floor": "Suelo: baldosa hueca (golpear), rota, desnivelada, juntas",
+        "doors_windows": "Puertas y ventanas: cierran bien, cerraduras y llaves, juntas, sellado exterior",
+        "sockets": "Enchufes e interruptores funcionan y están rectos",
+        "lights": "Lámparas firmes, rectas y centradas",
+        "ac": "AC: enfría, sin ruido, no gotea",
+        "silicone": "Silicona continua en ducha, lavabo y base del WC",
+        "slope": "Pendiente hacia el desagüe (echar agua, sin charco)",
+        "shower": "Mampara sin goteo; ducha 2-3 min con presión y temperatura estables",
+        "hot_water": "Agua caliente en todos los baños",
+        "wc": "WC: carga, no se queda corriendo, firme; sin fugas bajo el lavabo",
+        "fan_smell": "Extractor funciona; sin olor del sumidero",
+        "cabinets": "Muebles alineados, cierre suave, encimera sin golpes",
+        "counter_silicone": "Silicona entre encimera y pared",
+        "sink": "Fregadero: agua fría y caliente, desagüe rápido, sin fugas",
+        "appliances": "Electrodomésticos y campana funcionan",
+        "circuits": "Circuitos rotulados y el test del diferencial salta",
+        "pressure": "Presión en cada grifo",
+        "water_hammer": "Golpe de ariete o ruido de bomba (abrir y cerrar rápido cada grifo)",
+        "drain_smell": "Olores de desagües o fosa séptica",
+        "pump_filter": "La bomba ceba, filtro con presión correcta, sin fugas",
+        "pool_lights": "Luces de piscina con diferencial",
+        "pool_level": "Nivel estable 24-48 h; sin grietas ni baldosas huecas",
+        "roof": "Tejado e impermeabilización (re-inspeccionar en lluvias)",
+        "terraces": "Terrazas sin charcos; canalones y bajantes firmes",
+        "render": "Revoco sin grietas ni zonas huecas",
+        "railings": "Barandillas firmes"
+      },
+      "tpl": {
+        "silicone_missing": "Silicona de la ducha sin poner",
+        "lamp_crooked": "Lámpara torcida",
+        "repaint_wall": "Pared por repintar"
+      },
+      "err": {
+        "afterPhoto": "Falta la foto de después.",
+        "onlyInspector": "Solo el inspector puede verificar, cerrar o reabrir.",
+        "onlyAdmin": "Las disputas las resuelve la dirección.",
+        "transition": "Ese cambio de estado no está permitido.",
+        "generic": "No se ha podido guardar. Inténtalo otra vez.",
+        "title": "Escribe un título.",
+        "photo": "Error al subir la foto: {{msg}}",
+        "signature": "Escribe el nombre y firma en el recuadro.",
+        "required": "Elige proyecto y escribe la unidad.",
+        "load": "Error al cargar: {{msg}}"
+      },
+      "photo": {
+        "before": "Antes",
+        "after": "Después"
+      },
+      "tab": {
+        "plan": "Plano",
+        "rooms": "Estancias",
+        "defects": "Defectos"
+      },
+      "bar": {
+        "open": "Abiertos",
+        "fixed": "Arreglados",
+        "verified": "Verificados"
+      }
+    },
+    "menu": {
+      "open": "Abrir menú",
+      "title": "Menú",
+      "home": "Inicio",
+      "properties": "Propiedades",
+      "qc": "Control de calidad"
     }
   },
   "vacaciones": {

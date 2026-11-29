@@ -633,7 +633,8 @@
       "intakes": "Linkuri de listare",
       "gastos": "Cheltuieli",
       "prensa": "Presă și prezență",
-      "emails": "Emailuri (QuickMail propriu)"
+      "emails": "Emailuri (QuickMail propriu)",
+      "qc": "Control calitate"
     },
     "clientLogin": {
       "title": "Portal Investitor",
@@ -1656,7 +1657,8 @@
       "upload_reports": "Încarcă rapoarte de șantier",
       "request_vacation": "Solicită concediu",
       "view_team_calendar": "Vezi calendarul echipei",
-      "edit_properties": "Editează fișele proprietăților (progres șantier, date, galerie…)"
+      "edit_properties": "Editează fișele proprietăților (progres șantier, date, galerie…)",
+      "qc": "Control calitate / rapoarte de șantier"
     },
     "vac": {
       "confirmDelete": "Ștergeți această solicitare de vacanță?",
@@ -2088,6 +2090,23 @@
       "reqsTitle": "Solicitările {{name}}",
       "projActive": "Activ",
       "projInactive": "Inactiv"
+    },
+    "qc": {
+      "title": "Control calitate / rapoarte de șantier",
+      "searchUnit": "Caută unitatea",
+      "defects": "Deschise · reparate · verificate",
+      "print": "Tipărește",
+      "pdfClient": "PDF client",
+      "pdfContractor": "PDF constructor",
+      "pdfError": "PDF-ul nu a putut fi generat: {{msg}}",
+      "pdfClientTitle": "Raport de inspecție la predare",
+      "pdfContractorTitle": "Lista defectelor de remediat",
+      "unassigned": "Neatribuite",
+      "nothingPending": "Nu există defecte de remediat.",
+      "file": {
+        "client": "client",
+        "contractor": "constructor"
+      }
     }
   },
   "footer": {
@@ -2261,6 +2280,203 @@
     "props": {
       "title": "Editează proprietăți",
       "subtitle": "Actualizează detaliile, pozele și datele proiectelor."
+    },
+    "qc": {
+      "title": "Control calitate",
+      "newInspection": "Inspecție nouă",
+      "allProjects": "Toate proiectele",
+      "empty": "Încă nu există inspecții.",
+      "notFound": "Inspecția nu a fost găsită.",
+      "back": "Inspecții",
+      "project": "Proiect",
+      "unit": "Unitate",
+      "date": "Data",
+      "typeLabel": "Tip",
+      "statusLabel": "Stare",
+      "all": "toate",
+      "floorPlan": "Plan",
+      "noPlan": "Fără planul proiectului",
+      "projectPlan": "Planul proiectului {{n}}",
+      "uploadPlan": "Încarcă planul",
+      "replacePlan": "Schimbă planul",
+      "noPlanYet": "Inspecția nu are plan. Încarcă-l ca să pui pinuri sau adaugă defecte din fila Defecte.",
+      "planHint": "Atinge planul unde este defectul.",
+      "rooms": "Încăperi",
+      "addRoom": "Adaugă încăpere",
+      "removeRoom": "Elimină încăperea",
+      "roomName": "Numele încăperii",
+      "cancel": "Anulează",
+      "save": "Salvează",
+      "create": "Creează",
+      "confirm": "Confirmă",
+      "edit": "Editează",
+      "clear": "Șterge",
+      "complete": "Finalizează inspecția",
+      "reopenInspection": "Redeschide inspecția",
+      "sign": "Semnătura clientului",
+      "signed": "Semnat",
+      "signature": "Semnătura clientului",
+      "clientName": "Numele clientului",
+      "newDefect": "Defect nou",
+      "editDefect": "Editează defectul",
+      "room": "Încăpere",
+      "noRoom": "Fără încăpere",
+      "category": "Categorie",
+      "titleLabel": "Titlu",
+      "description": "Descriere",
+      "priorityLabel": "Prioritate",
+      "assignee": "Responsabil (mandor)",
+      "company": "Firmă",
+      "due": "Termen",
+      "addPhoto": "Foto",
+      "addAfterPhoto": "Foto după",
+      "uploading": "Se încarcă fotografia…",
+      "history": "Istoric",
+      "created": "Creat",
+      "noteFor": "Motiv pentru „{{action}}”",
+      "noDefects": "Nu există defecte.",
+      "fail": "Nu e ok: creează defect",
+      "type": {
+        "pre_delivery": "Pre-predare",
+        "handover": "Predare",
+        "reinspection": "Re-inspecție",
+        "warranty": "Sfârșit garanție"
+      },
+      "inspStatus": {
+        "in_progress": "În curs",
+        "completed": "Finalizată",
+        "archived": "Arhivată"
+      },
+      "status": {
+        "open": "Deschis",
+        "in_progress": "În lucru",
+        "fixed": "Reparat",
+        "verified": "Verificat",
+        "closed": "Închis",
+        "reopened": "Redeschis",
+        "disputed": "Contestat"
+      },
+      "action": {
+        "open": "Redeschide",
+        "in_progress": "Începe lucrul",
+        "fixed": "Reparat + foto",
+        "verified": "Verifică",
+        "closed": "Închide",
+        "reopened": "Respinge / redeschide",
+        "disputed": "Contestă"
+      },
+      "priority": {
+        "safety": "Siguranță",
+        "high": "Ridicată",
+        "normal": "Normală",
+        "cosmetic": "Estetic"
+      },
+      "cat": {
+        "paint": "Vopsea",
+        "crack": "Fisură",
+        "tile": "Gresie/faianță",
+        "silicone": "Silicon",
+        "leak": "Scurgere",
+        "damp": "Umezeală / mucegai",
+        "doors_windows": "Uși / ferestre",
+        "electrical": "Electric / lumini",
+        "plumbing": "Instalații sanitare",
+        "hot_water": "Apă caldă",
+        "noise": "Zgomot",
+        "smell": "Miros",
+        "ac": "AC",
+        "pool": "Piscină",
+        "roof": "Acoperiș / drenaj",
+        "kitchen": "Bucătărie",
+        "cleaning": "Curățenie",
+        "safety": "Siguranță",
+        "other": "Altele"
+      },
+      "roomType": {
+        "all": "General",
+        "bathroom": "Baie",
+        "kitchen": "Bucătărie",
+        "mep": "Instalații (MEP)",
+        "pool": "Piscină",
+        "exterior": "Exterior și acoperiș"
+      },
+      "roomDefault": {
+        "living": "Living",
+        "kitchen": "Bucătărie",
+        "bedroom": "Dormitor 1",
+        "bathroom": "Baie 1",
+        "mep": "Instalații",
+        "pool": "Piscină",
+        "exterior": "Exterior și acoperiș"
+      },
+      "check": {
+        "walls": "Pereți și tavan: fisuri, pete, umezeală, mucegai",
+        "paint": "Vopsea: zone nevopsite, scurgeri, retușuri în altă nuanță, vopsea pe feronerie sau sticlă",
+        "floor": "Pardoseală: plăci goale (ciocănește), sparte, denivelate, rosturi",
+        "doors_windows": "Uși și ferestre: se închid bine, încuietori și chei, garnituri, etanșare exterioară",
+        "sockets": "Prizele și întrerupătoarele funcționează și sunt drepte",
+        "lights": "Corpuri de iluminat fixe, drepte și centrate",
+        "ac": "AC: răcește, fără zgomot, nu picură",
+        "silicone": "Silicon continuu la duș, chiuvetă și baza WC",
+        "slope": "Pantă spre sifon (toarnă apă, fără baltă)",
+        "shower": "Paravanul nu picură; duș 2-3 min cu presiune și temperatură stabile",
+        "hot_water": "Apă caldă în toate băile",
+        "wc": "WC: se umple, nu curge continuu, fix; fără scurgeri sub chiuvetă",
+        "fan_smell": "Ventilatorul funcționează; fără miros de la sifon",
+        "cabinets": "Mobilier aliniat, închidere lină, blat fără lovituri",
+        "counter_silicone": "Silicon între blat și perete",
+        "sink": "Chiuvetă: apă rece și caldă, scurgere rapidă, fără scurgeri",
+        "appliances": "Electrocasnicele și hota funcționează",
+        "circuits": "Circuite etichetate și butonul de test al diferențialului declanșează",
+        "pressure": "Presiune la fiecare robinet",
+        "water_hammer": "Lovitură de berbec sau zgomot de pompă (deschide și închide rapid fiecare robinet)",
+        "drain_smell": "Mirosuri de la scurgeri sau fosa septică",
+        "pump_filter": "Pompa se amorsează, filtrul la presiune corectă, fără scurgeri",
+        "pool_lights": "Luminile piscinei pe diferențial",
+        "pool_level": "Nivel stabil 24-48 h; fără fisuri sau plăci goale",
+        "roof": "Acoperiș și hidroizolație (re-inspectează în sezonul ploios)",
+        "terraces": "Terase fără bălți; jgheaburi și burlane fixe",
+        "render": "Tencuială fără fisuri sau zone goale",
+        "railings": "Balustrade fixe"
+      },
+      "tpl": {
+        "silicone_missing": "Siliconul la duș nu este pus",
+        "lamp_crooked": "Lampă strâmbă",
+        "repaint_wall": "Perete de revopsit"
+      },
+      "err": {
+        "afterPhoto": "Lipsește fotografia de după.",
+        "onlyInspector": "Doar inspectorul poate verifica, închide sau redeschide.",
+        "onlyAdmin": "Disputele le rezolvă conducerea.",
+        "transition": "Această schimbare de stare nu este permisă.",
+        "generic": "Nu s-a putut salva. Încearcă din nou.",
+        "title": "Scrie un titlu.",
+        "photo": "Eroare la încărcarea fotografiei: {{msg}}",
+        "signature": "Scrie numele și semnează în chenar.",
+        "required": "Alege proiectul și scrie unitatea.",
+        "load": "Eroare la încărcare: {{msg}}"
+      },
+      "photo": {
+        "before": "Înainte",
+        "after": "După"
+      },
+      "tab": {
+        "plan": "Plan",
+        "rooms": "Încăperi",
+        "defects": "Defecte"
+      },
+      "bar": {
+        "open": "Deschise",
+        "fixed": "Reparate",
+        "verified": "Verificate"
+      }
+    },
+    "menu": {
+      "open": "Deschide meniul",
+      "title": "Meniu",
+      "home": "Acasă",
+      "properties": "Proprietăți",
+      "qc": "Control calitate"
     }
   },
   "vacaciones": {

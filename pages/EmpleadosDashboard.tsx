@@ -23,6 +23,7 @@ import VacationCalendar from '../components/VacationCalendar';
 import PortalHeader from '../components/PortalHeader';
 import { useLanguagePicked } from '../components/LanguageSwitcher';
 import ConstructionReportModal from '../components/ConstructionReportModal';
+import EmployeeSideMenu from '../components/empleados/EmployeeSideMenu';
 
 type FichajeType = 'check_in' | 'break_start' | 'break_end' | 'check_out';
 
@@ -95,7 +96,9 @@ function nextLocalSmileIdx(): number {
 const EmpleadosDashboard: React.FC = () => {
   const navigate = useNavigate();
   const { t, i18n } = useTranslation();
-  const { user, loading, signOut } = useAuth();
+  const { user, role, loading, signOut } = useAuth();
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [empPerms, setEmpPerms] = useState<{ permissions?: Record<string, boolean> | null; can_upload_reports?: boolean | null } | null>(null);
   const fichajeLabel = (type: FichajeType) => t(`empleados.fichaje.label.${type}`);
   const fichajeMsg = (type: FichajeType) => t(`empleados.fichaje.msg.${type}`);
 
@@ -163,6 +166,7 @@ const EmpleadosDashboard: React.FC = () => {
         navigate('/empleados', { replace: true });
         return;
       }
+      setEmpPerms(data);
       setCanUploadReports(hasPermission(data, 'upload_reports'));
       setCanEditProperties(hasPermission(data, 'edit_properties'));
       setCanViewCalendar(hasPermission(data, 'view_team_calendar'));
@@ -406,7 +410,9 @@ const EmpleadosDashboard: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-almond">
+      <EmployeeSideMenu open={menuOpen} onClose={() => setMenuOpen(false)} employee={empPerms} isStaff={role === 'admin' || role === 'team'} />
       <PortalHeader
+        onMenu={() => setMenuOpen(true)}
         subtitle={employee?.full_name || realEmailOf(user) || user.email || t('empleados.header.subtitleFallback')}
         onLogout={async () => { try { await signOut(); } catch { /* ignore */ } window.location.href = '/empleados'; }}
         extra={

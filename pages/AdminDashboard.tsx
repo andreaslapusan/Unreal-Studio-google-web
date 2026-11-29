@@ -37,6 +37,7 @@ import { FaqsTab, TimelinesTab } from './AdminPortalManager';
 import AgencyApplications from '../components/admin/AgencyApplications';
 import IntakeLinksPanel from '../components/admin/IntakeLinksPanel';
 import ServiceContactsPanel from '../components/admin/ServiceContactsPanel';
+import QcPanel from '../components/admin/QcPanel';
 import { FURNISHING_TYPES, DESEO_TEMPLATES, type DeseoTemplate, unitLabel, projectShortName, fillTemplate, subjectOf, fetchDeseoTemplate, furnishingPdfPath, furnishingPdfName } from '../lib/deseoTemplates';
 import SitePlanEditor from '../components/admin/SitePlanEditor';
 import DashboardOverview from '../components/admin/DashboardOverview';
@@ -50,8 +51,8 @@ void preloadAllLocales(); // getFixedT(idioma del cliente) necesita los 4 JSON
 import BrandLogo from '../components/BrandLogo';
 import { fuzzyIncludes } from '../lib/fold';
 
-type AdminView = 'dashboard' | 'projects' | 'intakes' | 'blogs' | 'config' | 'users' | 'clients' | 'contacts' | 'cobros' | 'gastos' | 'calendar' | 'agenda' | 'employees' | 'notifications' | 'faqs' | 'agencias' | 'arquitectura' | 'timelines' | 'pi' | 'prensa' | 'emails';
-const ADMIN_VIEWS: AdminView[] = ['dashboard', 'projects', 'intakes', 'blogs', 'config', 'users', 'clients', 'contacts', 'cobros', 'gastos', 'calendar', 'agenda', 'employees', 'notifications', 'faqs', 'agencias', 'arquitectura', 'pi', 'prensa', 'emails'];
+type AdminView = 'dashboard' | 'projects' | 'intakes' | 'blogs' | 'config' | 'users' | 'clients' | 'contacts' | 'cobros' | 'gastos' | 'calendar' | 'agenda' | 'employees' | 'notifications' | 'faqs' | 'agencias' | 'arquitectura' | 'timelines' | 'pi' | 'prensa' | 'emails' | 'qc';
+const ADMIN_VIEWS: AdminView[] = ['dashboard', 'projects', 'intakes', 'blogs', 'config', 'users', 'clients', 'contacts', 'cobros', 'gastos', 'calendar', 'agenda', 'employees', 'notifications', 'faqs', 'agencias', 'arquitectura', 'pi', 'prensa', 'emails', 'qc'];
 
 // Titulares que PARTICIPAN en una propiedad concreta (+ % opcional). Si la
 // propiedad no tiene participantes definidos (null/[]), participan TODOS los
@@ -424,6 +425,7 @@ const AMENITIES_LIST = [
     { key: 'clients', view: 'clients' },
     { key: 'contacts', view: 'contacts' },
     { key: 'arquitectura', view: 'arquitectura' },
+    { key: 'qc', view: 'qc' },
     { key: 'employees', view: 'employees' },
     { key: 'users', view: 'users' },
     { key: 'blogs', view: 'blogs' },
@@ -2212,6 +2214,7 @@ const openWhatsAppTemplate = (client: Client, message: string) => {
         {activeView === 'agencias' && <AgencyApplications />}
 
         {activeView === 'intakes' && <IntakeLinksPanel />}
+        {activeView === 'qc' && <QcPanel />}
         {activeView === 'contacts' && role === 'admin' && <ServiceContactsPanel />}
 
         {activeView === 'projects' && (

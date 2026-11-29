@@ -681,6 +681,203 @@
     "props": {
       "title": "Edit properti",
       "subtitle": "Perbarui detail, foto, dan data proyek."
+    },
+    "qc": {
+      "title": "Kontrol kualitas",
+      "newInspection": "Inspeksi baru",
+      "allProjects": "Semua proyek",
+      "empty": "Belum ada inspeksi.",
+      "notFound": "Inspeksi tidak ditemukan.",
+      "back": "Daftar inspeksi",
+      "project": "Proyek",
+      "unit": "Unit",
+      "date": "Tanggal",
+      "typeLabel": "Jenis",
+      "statusLabel": "Status",
+      "all": "semua",
+      "floorPlan": "Denah",
+      "noPlan": "Tanpa denah proyek",
+      "projectPlan": "Denah proyek {{n}}",
+      "uploadPlan": "Unggah denah",
+      "replacePlan": "Ganti denah",
+      "noPlanYet": "Inspeksi ini belum punya denah. Unggah denah untuk menaruh pin, atau tambah cacat dari tab Cacat.",
+      "planHint": "Ketuk denah di lokasi cacat.",
+      "rooms": "Ruangan",
+      "addRoom": "Tambah ruangan",
+      "removeRoom": "Hapus ruangan",
+      "roomName": "Nama ruangan",
+      "cancel": "Batal",
+      "save": "Simpan",
+      "create": "Buat",
+      "confirm": "Konfirmasi",
+      "edit": "Ubah",
+      "clear": "Hapus",
+      "complete": "Selesaikan inspeksi",
+      "reopenInspection": "Buka kembali inspeksi",
+      "sign": "Tanda tangan klien",
+      "signed": "Sudah ditandatangani",
+      "signature": "Tanda tangan klien",
+      "clientName": "Nama klien",
+      "newDefect": "Cacat baru",
+      "editDefect": "Ubah cacat",
+      "room": "Ruangan",
+      "noRoom": "Tanpa ruangan",
+      "category": "Kategori",
+      "titleLabel": "Judul",
+      "description": "Keterangan",
+      "priorityLabel": "Prioritas",
+      "assignee": "Penanggung jawab (mandor)",
+      "company": "Perusahaan",
+      "due": "Batas waktu",
+      "addPhoto": "Foto",
+      "addAfterPhoto": "Foto sesudah",
+      "uploading": "Mengunggah foto…",
+      "history": "Riwayat",
+      "created": "Dibuat",
+      "noteFor": "Alasan untuk \"{{action}}\"",
+      "noDefects": "Tidak ada cacat.",
+      "fail": "Gagal: buat cacat",
+      "type": {
+        "pre_delivery": "Pra-serah terima",
+        "handover": "Serah terima",
+        "reinspection": "Inspeksi ulang",
+        "warranty": "Akhir garansi"
+      },
+      "inspStatus": {
+        "in_progress": "Berjalan",
+        "completed": "Selesai",
+        "archived": "Diarsipkan"
+      },
+      "status": {
+        "open": "Terbuka",
+        "in_progress": "Dikerjakan",
+        "fixed": "Selesai diperbaiki",
+        "verified": "Terverifikasi",
+        "closed": "Ditutup",
+        "reopened": "Dibuka kembali",
+        "disputed": "Disanggah"
+      },
+      "action": {
+        "open": "Kembalikan ke terbuka",
+        "in_progress": "Mulai dikerjakan",
+        "fixed": "Selesai + foto",
+        "verified": "Verifikasi",
+        "closed": "Tutup",
+        "reopened": "Tolak / buka kembali",
+        "disputed": "Sanggah"
+      },
+      "priority": {
+        "safety": "Keselamatan",
+        "high": "Tinggi",
+        "normal": "Normal",
+        "cosmetic": "Kosmetik"
+      },
+      "cat": {
+        "paint": "Cat",
+        "crack": "Retak",
+        "tile": "Keramik",
+        "silicone": "Silikon",
+        "leak": "Bocor",
+        "damp": "Lembab / jamur",
+        "doors_windows": "Pintu / jendela",
+        "electrical": "Listrik / lampu",
+        "plumbing": "Pipa / air",
+        "hot_water": "Air panas",
+        "noise": "Bising",
+        "smell": "Bau",
+        "ac": "AC",
+        "pool": "Kolam",
+        "roof": "Atap / drainase",
+        "kitchen": "Kitchen set",
+        "cleaning": "Kebersihan",
+        "safety": "Keselamatan",
+        "other": "Lainnya"
+      },
+      "roomType": {
+        "all": "Umum",
+        "bathroom": "Kamar mandi",
+        "kitchen": "Dapur",
+        "mep": "Instalasi (MEP)",
+        "pool": "Kolam",
+        "exterior": "Luar & atap"
+      },
+      "roomDefault": {
+        "living": "Ruang tamu",
+        "kitchen": "Dapur",
+        "bedroom": "Kamar tidur 1",
+        "bathroom": "Kamar mandi 1",
+        "mep": "Instalasi",
+        "pool": "Kolam",
+        "exterior": "Luar & atap"
+      },
+      "check": {
+        "walls": "Dinding & plafon: retak, noda, lembab, jamur",
+        "paint": "Cat: area belum dicat, cat menetes, tambalan beda warna, cat di engsel atau kaca",
+        "floor": "Lantai: keramik kopong (ketuk), pecah, tidak rata, nat",
+        "doors_windows": "Pintu & jendela: menutup rapat, kunci & anak kunci, karet, sealant luar",
+        "sockets": "Stopkontak & saklar berfungsi dan lurus",
+        "lights": "Lampu kokoh, lurus dan di tengah",
+        "ac": "AC: dingin, tidak bising, tidak menetes",
+        "silicone": "Silikon rapi di shower, wastafel dan dasar kloset",
+        "slope": "Kemiringan ke saluran (siram air, tidak menggenang)",
+        "shower": "Partisi tidak bocor; shower 2-3 menit, tekanan & suhu stabil",
+        "hot_water": "Air panas di semua kamar mandi",
+        "wc": "Kloset: flush normal, tidak terus mengalir, kokoh; tidak bocor di bawah wastafel",
+        "fan_smell": "Exhaust fan berfungsi; tidak bau dari floor drain",
+        "cabinets": "Kabinet sejajar, soft close, meja tidak rusak",
+        "counter_silicone": "Silikon antara meja dan dinding",
+        "sink": "Sink: air dingin & panas, buangan lancar, tidak bocor",
+        "appliances": "Peralatan & cooker hood berfungsi",
+        "circuits": "MCB berlabel dan tombol tes ELCB bekerja",
+        "pressure": "Tekanan air di setiap keran",
+        "water_hammer": "Water hammer atau bunyi pompa (buka-tutup cepat tiap keran)",
+        "drain_smell": "Bau dari saluran atau septic tank",
+        "pump_filter": "Pompa menyedot, tekanan filter benar, tidak bocor",
+        "pool_lights": "Lampu kolam pakai ELCB",
+        "pool_level": "Level air stabil 24-48 jam; tidak retak atau keramik kopong",
+        "roof": "Atap & waterproofing (cek ulang saat musim hujan)",
+        "terraces": "Teras tidak menggenang; talang & pipa turun kokoh",
+        "render": "Plesteran tidak retak atau kopong",
+        "railings": "Railing kokoh"
+      },
+      "tpl": {
+        "silicone_missing": "Silikon shower belum dipasang",
+        "lamp_crooked": "Lampu miring",
+        "repaint_wall": "Dinding perlu dicat ulang"
+      },
+      "err": {
+        "afterPhoto": "Foto sesudah belum ada.",
+        "onlyInspector": "Hanya inspektur yang bisa memverifikasi, menutup atau membuka kembali.",
+        "onlyAdmin": "Sanggahan diputuskan oleh manajemen.",
+        "transition": "Perubahan status itu tidak diizinkan.",
+        "generic": "Gagal menyimpan. Coba lagi.",
+        "title": "Isi judul.",
+        "photo": "Gagal mengunggah foto: {{msg}}",
+        "signature": "Isi nama dan tanda tangan di kotak.",
+        "required": "Pilih proyek dan isi unit.",
+        "load": "Gagal memuat: {{msg}}"
+      },
+      "photo": {
+        "before": "Sebelum",
+        "after": "Sesudah"
+      },
+      "tab": {
+        "plan": "Denah",
+        "rooms": "Ruangan",
+        "defects": "Cacat"
+      },
+      "bar": {
+        "open": "Terbuka",
+        "fixed": "Diperbaiki",
+        "verified": "Terverifikasi"
+      }
+    },
+    "menu": {
+      "open": "Buka menu",
+      "title": "Menu",
+      "home": "Beranda",
+      "properties": "Properti",
+      "qc": "Kontrol kualitas"
     }
   },
   "admin": {
@@ -740,7 +937,8 @@
       "intakes": "Tautan listing",
       "gastos": "Pengeluaran",
       "prensa": "Pers & kehadiran",
-      "emails": "Email (QuickMail sendiri)"
+      "emails": "Email (QuickMail sendiri)",
+      "qc": "Kontrol kualitas"
     },
     "common": {
       "save": "Simpan",
@@ -1753,7 +1951,8 @@
       "upload_reports": "Unggah laporan konstruksi",
       "request_vacation": "Ajukan cuti",
       "view_team_calendar": "Lihat kalender tim",
-      "edit_properties": "Edit data properti (progres konstruksi, data, galeri…)"
+      "edit_properties": "Edit data properti (progres konstruksi, data, galeri…)",
+      "qc": "Kontrol kualitas / laporan proyek"
     },
     "vac": {
       "confirmDelete": "Hapus permintaan cuti ini?",
@@ -2185,6 +2384,23 @@
       "reqsTitle": "Permintaan dari {{name}}",
       "projActive": "Aktif",
       "projInactive": "Nonaktif"
+    },
+    "qc": {
+      "title": "Kontrol kualitas / laporan proyek",
+      "searchUnit": "Cari unit",
+      "defects": "Terbuka · diperbaiki · terverifikasi",
+      "print": "Cetak",
+      "pdfClient": "PDF klien",
+      "pdfContractor": "PDF kontraktor",
+      "pdfError": "Gagal membuat PDF: {{msg}}",
+      "pdfClientTitle": "Laporan inspeksi serah terima",
+      "pdfContractorTitle": "Daftar cacat yang belum selesai",
+      "unassigned": "Belum ditugaskan",
+      "nothingPending": "Tidak ada cacat yang tertunda.",
+      "file": {
+        "client": "klien",
+        "contractor": "kontraktor"
+      }
     }
   },
   "footer": {

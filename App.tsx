@@ -64,6 +64,8 @@ const EquipoUpload = lazyWithReload(() => import('./pages/EquipoUpload'));
 const EquipoProperties = lazyWithReload(() => import('./pages/EquipoProperties'));
 const EmpleadosLogin = lazyWithReload(() => import('./pages/EmpleadosLogin'));
 const EmpleadosDashboard = lazyWithReload(() => import('./pages/EmpleadosDashboard'));
+const EmpleadosQC = lazyWithReload(() => import('./pages/EmpleadosQC'));
+const EmpleadosQCInspection = lazyWithReload(() => import('./pages/EmpleadosQCInspection'));
 const AdminPortalManager = lazyWithReload(() => import('./pages/AdminPortalManager'));
 const AdminAgencias = lazyWithReload(() => import('./pages/AdminAgencias'));
 const AgencyPack = lazyWithReload(() => import('./pages/AgencyPack'));
@@ -352,6 +354,8 @@ const App: React.FC = () => {
             <Route path="/empleados" element={<Navigate to={portalPath('empleados')} replace />} />
             <Route path="/empleados/dashboard" element={<EmpleadosDashboard />} />
             <Route path="/empleados/propiedades" element={<EquipoProperties />} />
+            <Route path="/empleados/qc" element={<EmpleadosQC />} />
+            <Route path="/empleados/qc/:id" element={<EmpleadosQCInspection />} />
             <Route path="/empleados/upload" element={<EquipoUpload />} />
             <Route path="/manager" element={<Navigate to="/empleados" replace />} />
             <Route path="/manager/dashboard" element={<Navigate to="/empleados/dashboard" replace />} />

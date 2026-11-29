@@ -633,7 +633,8 @@
       "intakes": "Listing links",
       "gastos": "Expenses",
       "prensa": "Press & presence",
-      "emails": "Emails (own QuickMail)"
+      "emails": "Emails (own QuickMail)",
+      "qc": "Quality control"
     },
     "clientLogin": {
       "title": "Investor Portal",
@@ -1648,7 +1649,8 @@
       "upload_reports": "Upload construction reports",
       "request_vacation": "Request vacation",
       "view_team_calendar": "View team calendar",
-      "edit_properties": "Edit property listings (construction progress, data, gallery…)"
+      "edit_properties": "Edit property listings (construction progress, data, gallery…)",
+      "qc": "Quality control / site reports"
     },
     "vac": {
       "confirmDelete": "Delete this vacation request?",
@@ -2080,6 +2082,23 @@
       "reqsTitle": "Requests from {{name}}",
       "projActive": "Active",
       "projInactive": "Inactive"
+    },
+    "qc": {
+      "title": "Quality control / site reports",
+      "searchUnit": "Search unit",
+      "defects": "Open · fixed · verified",
+      "print": "Print",
+      "pdfClient": "Client PDF",
+      "pdfContractor": "Contractor PDF",
+      "pdfError": "Could not generate the PDF: {{msg}}",
+      "pdfClientTitle": "Handover inspection report",
+      "pdfContractorTitle": "Outstanding defects list",
+      "unassigned": "Unassigned",
+      "nothingPending": "No outstanding defects.",
+      "file": {
+        "client": "client",
+        "contractor": "contractor"
+      }
     }
   },
   "footer": {
@@ -2253,6 +2272,203 @@
     "props": {
       "title": "Edit properties",
       "subtitle": "Update project details, photos and data."
+    },
+    "qc": {
+      "title": "Quality control",
+      "newInspection": "New inspection",
+      "allProjects": "All projects",
+      "empty": "No inspections yet.",
+      "notFound": "Inspection not found.",
+      "back": "Inspections",
+      "project": "Project",
+      "unit": "Unit",
+      "date": "Date",
+      "typeLabel": "Type",
+      "statusLabel": "Status",
+      "all": "all",
+      "floorPlan": "Floor plan",
+      "noPlan": "No project floor plan",
+      "projectPlan": "Project floor plan {{n}}",
+      "uploadPlan": "Upload floor plan",
+      "replacePlan": "Replace floor plan",
+      "noPlanYet": "This inspection has no floor plan. Upload one to drop pins, or add defects from the Defects tab.",
+      "planHint": "Tap the plan where the defect is.",
+      "rooms": "Rooms",
+      "addRoom": "Add room",
+      "removeRoom": "Remove room",
+      "roomName": "Room name",
+      "cancel": "Cancel",
+      "save": "Save",
+      "create": "Create",
+      "confirm": "Confirm",
+      "edit": "Edit",
+      "clear": "Clear",
+      "complete": "Complete inspection",
+      "reopenInspection": "Reopen inspection",
+      "sign": "Client signature",
+      "signed": "Signed",
+      "signature": "Client signature",
+      "clientName": "Client name",
+      "newDefect": "New defect",
+      "editDefect": "Edit defect",
+      "room": "Room",
+      "noRoom": "No room",
+      "category": "Category",
+      "titleLabel": "Title",
+      "description": "Description",
+      "priorityLabel": "Priority",
+      "assignee": "Assignee (mandor)",
+      "company": "Company",
+      "due": "Due date",
+      "addPhoto": "Photo",
+      "addAfterPhoto": "After photo",
+      "uploading": "Uploading photo…",
+      "history": "History",
+      "created": "Created",
+      "noteFor": "Reason for \"{{action}}\"",
+      "noDefects": "No defects.",
+      "fail": "Fails: create defect",
+      "type": {
+        "pre_delivery": "Pre-delivery",
+        "handover": "Handover",
+        "reinspection": "Re-inspection",
+        "warranty": "End of warranty"
+      },
+      "inspStatus": {
+        "in_progress": "In progress",
+        "completed": "Completed",
+        "archived": "Archived"
+      },
+      "status": {
+        "open": "Open",
+        "in_progress": "In progress",
+        "fixed": "Fixed",
+        "verified": "Verified",
+        "closed": "Closed",
+        "reopened": "Reopened",
+        "disputed": "Disputed"
+      },
+      "action": {
+        "open": "Back to open",
+        "in_progress": "Start work",
+        "fixed": "Fixed + photo",
+        "verified": "Verify",
+        "closed": "Close",
+        "reopened": "Reject / reopen",
+        "disputed": "Dispute"
+      },
+      "priority": {
+        "safety": "Safety",
+        "high": "High",
+        "normal": "Normal",
+        "cosmetic": "Cosmetic"
+      },
+      "cat": {
+        "paint": "Paint",
+        "crack": "Crack",
+        "tile": "Tiles",
+        "silicone": "Silicone",
+        "leak": "Leak",
+        "damp": "Damp / mould",
+        "doors_windows": "Doors / windows",
+        "electrical": "Electrical / lights",
+        "plumbing": "Plumbing",
+        "hot_water": "Hot water",
+        "noise": "Noise",
+        "smell": "Smell",
+        "ac": "AC",
+        "pool": "Pool",
+        "roof": "Roof / drainage",
+        "kitchen": "Kitchen set",
+        "cleaning": "Cleaning",
+        "safety": "Safety",
+        "other": "Other"
+      },
+      "roomType": {
+        "all": "General",
+        "bathroom": "Bathroom",
+        "kitchen": "Kitchen",
+        "mep": "Installations (MEP)",
+        "pool": "Pool",
+        "exterior": "Exterior & roof"
+      },
+      "roomDefault": {
+        "living": "Living room",
+        "kitchen": "Kitchen",
+        "bedroom": "Bedroom 1",
+        "bathroom": "Bathroom 1",
+        "mep": "Installations",
+        "pool": "Pool",
+        "exterior": "Exterior & roof"
+      },
+      "check": {
+        "walls": "Walls & ceiling: cracks, stains, damp, mould",
+        "paint": "Paint: missed areas, drips, mismatched touch-ups, paint on fittings or glass",
+        "floor": "Floor: hollow tiles (tap), broken, uneven, grout",
+        "doors_windows": "Doors & windows: close properly, locks & keys, seals, outside sealing",
+        "sockets": "Sockets & switches work and are straight",
+        "lights": "Lights secure, straight and centred",
+        "ac": "AC: cools, no noise, no dripping",
+        "silicone": "Continuous silicone at shower, basin and WC base",
+        "slope": "Fall to drain (pour water, no puddle)",
+        "shower": "Screen does not leak; 2-3 min shower with steady pressure and temperature",
+        "hot_water": "Hot water in every bathroom",
+        "wc": "WC: flushes, does not keep running, secure; no leaks under basin",
+        "fan_smell": "Extractor fan works; no drain smell",
+        "cabinets": "Cabinets aligned, soft close, worktop undamaged",
+        "counter_silicone": "Silicone between worktop and wall",
+        "sink": "Sink: hot & cold water, fast drain, no leaks",
+        "appliances": "Appliances and hood work",
+        "circuits": "Circuits labelled and RCD test button trips",
+        "pressure": "Pressure at every tap",
+        "water_hammer": "Water hammer or pump noise (open and shut each tap quickly)",
+        "drain_smell": "Smell from drains or septic tank",
+        "pump_filter": "Pump primes, filter at correct pressure, no leaks",
+        "pool_lights": "Pool lights on RCD",
+        "pool_level": "Level holds 24-48 h; no cracks or hollow tiles",
+        "roof": "Roof & waterproofing (re-inspect in rainy season)",
+        "terraces": "Terraces without puddles; gutters & downpipes secure",
+        "render": "Render without cracks or hollow areas",
+        "railings": "Railings secure"
+      },
+      "tpl": {
+        "silicone_missing": "Shower silicone not applied",
+        "lamp_crooked": "Light crooked",
+        "repaint_wall": "Wall needs repainting"
+      },
+      "err": {
+        "afterPhoto": "The after photo is missing.",
+        "onlyInspector": "Only the inspector can verify, close or reopen.",
+        "onlyAdmin": "Disputes are resolved by management.",
+        "transition": "That status change is not allowed.",
+        "generic": "Could not save. Please try again.",
+        "title": "Enter a title.",
+        "photo": "Photo upload failed: {{msg}}",
+        "signature": "Enter the name and sign in the box.",
+        "required": "Choose a project and enter the unit.",
+        "load": "Loading failed: {{msg}}"
+      },
+      "photo": {
+        "before": "Before",
+        "after": "After"
+      },
+      "tab": {
+        "plan": "Plan",
+        "rooms": "Rooms",
+        "defects": "Defects"
+      },
+      "bar": {
+        "open": "Open",
+        "fixed": "Fixed",
+        "verified": "Verified"
+      }
+    },
+    "menu": {
+      "open": "Open menu",
+      "title": "Menu",
+      "home": "Home",
+      "properties": "Properties",
+      "qc": "Quality control"
     }
   },
   "vacaciones": {

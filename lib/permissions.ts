@@ -19,6 +19,7 @@ export const EMPLOYEE_PERMISSIONS: EmployeePermission[] = [
   { key: 'request_vacation', label: 'Solicitar vacaciones', defaultOn: true },
   { key: 'view_team_calendar', label: 'Ver calendario del equipo', defaultOn: true },
   { key: 'edit_properties', label: 'Editar fichas de propiedades (avance de obra, datos, galería…)' },
+  { key: 'qc', label: 'Control de calidad / reportes de obra' },
 ];
 
 // Forma mínima del empleado necesaria para evaluar permisos.

@@ -1,0 +1,238 @@
+/**
+ * Módulo QC / reportes de obra (inspecciones de entrega). Lógica pura y tipos: sin React ni supabase.
+ * La tabla de transiciones es la MISMA que el trigger `qc_defect_guard`
+ * (supabase/migrations/20261129120000_qc_module.sql): si cambias una, cambia la otra.
+ */
+
+export type QcType = 'pre_delivery' | 'handover' | 'reinspection' | 'warranty';
+export type QcInspectionStatus = 'in_progress' | 'completed' | 'archived';
+export type QcStatus = 'open' | 'in_progress' | 'fixed' | 'verified' | 'closed' | 'reopened' | 'disputed';
+export type QcPriority = 'safety' | 'high' | 'normal' | 'cosmetic';
+export type QcRoomType = 'all' | 'bathroom' | 'kitchen' | 'mep' | 'pool' | 'exterior';
+
+export interface QcRoom { id: string; name: string; type: QcRoomType }
+
+export interface QcInspection {
+  id: string;
+  project_id: string;
+  unit_label: string;
+  type: QcType;
+  inspector_id: string | null;
+  inspection_date: string;
+  status: QcInspectionStatus;
+  floor_plan: string | null;
+  rooms: QcRoom[];
+  checklist: Record<string, string>; // "<roomId>:<itemKey>" → 'ok' | 'na' | <defect uuid>
+  notes: string | null;
+  client_name: string | null;
+  client_signature_path: string | null;
+  signed_at: string | null;
+  created_by: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface QcPhoto { id: string; defect_id: string; kind: 'before' | 'after'; path: string; created_by: string; created_at: string }
+export interface QcEvent { id: number; defect_id: string; type: 'created' | 'status' | 'edit'; from_status: QcStatus | null; to_status: QcStatus | null; note: string | null; actor: string; created_at: string }
+
+export interface QcDefect {
+  id: string;
+  inspection_id: string;
+  room: string | null;
+  pin_x: number | null;
+  pin_y: number | null;
+  category: string;
+  subcategory: string | null;
+  title: string;
+  description: string | null;
+  priority: QcPriority;
+  assignee_name: string | null;
+  assignee_company: string | null;
+  assignee_wa: string | null;
+  due_date: string | null;
+  status: QcStatus;
+  last_note: string | null;
+  reopen_count: number;
+  fixed_at: string | null; fixed_by: string | null;
+  verified_at: string | null; verified_by: string | null;
+  closed_at: string | null;
+  created_by: string;
+  created_at: string;
+  updated_at: string;
+  qc_photos?: QcPhoto[];
+  qc_events?: QcEvent[];
+}
+
+export const QC_TYPES: QcType[] = ['pre_delivery', 'handover', 'reinspection', 'warranty'];
+export const QC_STATUSES: QcStatus[] = ['open', 'in_progress', 'fixed', 'verified', 'closed', 'reopened', 'disputed'];
+export const QC_PRIORITY_ORDER: QcPriority[] = ['safety', 'high', 'normal', 'cosmetic'];
+
+export const QC_TRANSITIONS: Record<QcStatus, QcStatus[]> = {
+  open: ['in_progress', 'fixed', 'disputed'],
+  reopened: ['in_progress', 'fixed', 'disputed'],
+  in_progress: ['fixed', 'disputed'],
+  fixed: ['verified', 'reopened'],
+  verified: ['closed', 'reopened'],
+  closed: ['reopened'],
+  disputed: ['open', 'closed'],
+};
+const INSPECTOR_ONLY: QcStatus[] = ['verified', 'closed', 'reopened'];
+
+/** Botones de estado que puede pulsar este usuario (el trigger vuelve a decidir en servidor). */
+export function nextStatuses(status: QcStatus, who: { isInspector: boolean; isStaff: boolean }): QcStatus[] {
+  if (status === 'disputed') return who.isStaff ? QC_TRANSITIONS.disputed : [];
+  return QC_TRANSITIONS[status].filter((s) => !INSPECTOR_ONLY.includes(s) || who.isInspector || who.isStaff);
+}
+
+/** Abiertos = aún no arreglados (barra de la lista de inspecciones). */
+export const QC_DONE: QcStatus[] = ['verified', 'closed'];
+
+// 18 chips del research (§4) + 'other' (default de la BD).
+export const QC_CATEGORIES = [
+  'paint', 'crack', 'tile', 'silicone', 'leak', 'damp', 'doors_windows', 'electrical', 'plumbing',
+  'hot_water', 'noise', 'smell', 'ac', 'pool', 'roof', 'kitchen', 'cleaning', 'safety', 'other',
+] as const;
+
+export const QC_ROOM_TYPES: QcRoomType[] = ['all', 'bathroom', 'kitchen', 'mep', 'pool', 'exterior'];
+
+export interface QcCheckItem { key: string; category: string }
+/** Checklist inicial por tipo de estancia (research §4). Textos en locales: empleados.qc.check.<key>. */
+export const QC_CHECKLIST: Record<QcRoomType, QcCheckItem[]> = {
+  all: [
+    { key: 'walls', category: 'crack' },
+    { key: 'paint', category: 'paint' },
+    { key: 'floor', category: 'tile' },
+    { key: 'doors_windows', category: 'doors_windows' },
+    { key: 'sockets', category: 'electrical' },
+    { key: 'lights', category: 'electrical' },
+    { key: 'ac', category: 'ac' },
+  ],
+  bathroom: [
+    { key: 'silicone', category: 'silicone' },
+    { key: 'slope', category: 'tile' },
+    { key: 'shower', category: 'leak' },
+    { key: 'hot_water', category: 'hot_water' },
+    { key: 'wc', category: 'plumbing' },
+    { key: 'fan_smell', category: 'smell' },
+  ],
+  kitchen: [
+    { key: 'cabinets', category: 'kitchen' },
+    { key: 'counter_silicone', category: 'silicone' },
+    { key: 'sink', category: 'plumbing' },
+    { key: 'appliances', category: 'kitchen' },
+  ],
+  mep: [
+    { key: 'circuits', category: 'electrical' },
+    { key: 'pressure', category: 'plumbing' },
+    { key: 'water_hammer', category: 'noise' },
+    { key: 'drain_smell', category: 'smell' },
+  ],
+  pool: [
+    { key: 'pump_filter', category: 'pool' },
+    { key: 'pool_lights', category: 'electrical' },
+    { key: 'pool_level', category: 'pool' },
+  ],
+  exterior: [
+    { key: 'roof', category: 'roof' },
+    { key: 'terraces', category: 'roof' },
+    { key: 'render', category: 'crack' },
+    { key: 'railings', category: 'safety' },
+  ],
+};
+
+/** Ítems de una estancia: las interiores (general, baño, cocina) llevan también los generales. */
+export function checklistFor(type: QcRoomType): QcCheckItem[] {
+  const own = type === 'all' ? [] : QC_CHECKLIST[type];
+  return ['all', 'bathroom', 'kitchen'].includes(type) ? [...QC_CHECKLIST.all, ...own] : own;
+}
+
+/** Estancias por defecto de una inspección nueva (nombre = clave de roomDefault.*; se traduce al crear). */
+export const QC_DEFAULT_ROOMS: { key: string; type: QcRoomType }[] = [
+  { key: 'living', type: 'all' },
+  { key: 'kitchen', type: 'kitchen' },
+  { key: 'bedroom', type: 'all' },
+  { key: 'bathroom', type: 'bathroom' },
+  { key: 'mep', type: 'mep' },
+  { key: 'pool', type: 'pool' },
+  { key: 'exterior', type: 'exterior' },
+];
+
+/** Plantillas rápidas de título (research §4). Texto en empleados.qc.tpl.<key>. */
+export const QC_TEMPLATES: { key: string; category: string }[] = [
+  { key: 'silicone_missing', category: 'silicone' },
+  { key: 'lamp_crooked', category: 'electrical' },
+  { key: 'repaint_wall', category: 'paint' },
+];
+
+export function countByStatus(defects: Pick<QcDefect, 'status'>[]): Record<QcStatus, number> {
+  const out = Object.fromEntries(QC_STATUSES.map((s) => [s, 0])) as Record<QcStatus, number>;
+  for (const d of defects) out[d.status] = (out[d.status] ?? 0) + 1;
+  return out;
+}
+
+/** Barra abiertos / arreglados / verificados. */
+export function progressOf(defects: Pick<QcDefect, 'status'>[]): { open: number; fixed: number; verified: number } {
+  const c = countByStatus(defects);
+  return { open: c.open + c.in_progress + c.reopened + c.disputed, fixed: c.fixed, verified: c.verified + c.closed };
+}
+
+const prioRank = (p: QcPriority) => QC_PRIORITY_ORDER.indexOf(p);
+export function sortByPriority<T extends Pick<QcDefect, 'priority' | 'due_date' | 'created_at'>>(list: T[]): T[] {
+  return [...list].sort((a, b) =>
+    prioRank(a.priority) - prioRank(b.priority)
+    || (a.due_date || '9999').localeCompare(b.due_date || '9999')
+    || a.created_at.localeCompare(b.created_at));
+}
+
+/** Agrupa por estancia en el orden de `rooms`; lo que no tiene estancia va al final con clave ''. */
+export function groupByRoom<T extends Pick<QcDefect, 'room'>>(defects: T[], rooms: QcRoom[] = []): [string, T[]][] {
+  const order = rooms.map((r) => r.name);
+  const map = new Map<string, T[]>();
+  for (const d of defects) {
+    const k = d.room || '';
+    map.set(k, [...(map.get(k) ?? []), d]);
+  }
+  const rank = (k: string) => (k === '' ? 1e9 : order.includes(k) ? order.indexOf(k) : 1e6);
+  return [...map.entries()].sort((a, b) => rank(a[0]) - rank(b[0]) || a[0].localeCompare(b[0]));
+}
+
+/** Agrupa por asignado (nombre + empresa); "sin asignar" (clave '') al final. */
+export function groupByAssignee<T extends Pick<QcDefect, 'assignee_name' | 'assignee_company'>>(defects: T[]): [string, T[]][] {
+  const map = new Map<string, T[]>();
+  for (const d of defects) {
+    const k = [d.assignee_name, d.assignee_company].map((x) => (x || '').trim()).filter(Boolean).join(' · ');
+    map.set(k, [...(map.get(k) ?? []), d]);
+  }
+  return [...map.entries()].sort((a, b) => (a[0] === '' ? 1 : 0) - (b[0] === '' ? 1 : 0) || a[0].localeCompare(b[0]));
+}
+
+/** Ruta privada en el bucket qc-photos: qc/<inspección>/<defecto|plan|sign>/<ts>.<ext> */
+export function qcPhotoPath(inspectionId: string, sub: string, ext = 'webp'): string {
+  return `qc/${inspectionId}/${sub}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+}
+
+/** Error del trigger → clave i18n empleados.qc.err.* */
+export function qcErrorKey(message: string | undefined | null): string {
+  const m = message || '';
+  if (m.includes('after photo required')) return 'afterPhoto';
+  if (m.includes('only the inspector')) return 'onlyInspector';
+  if (m.includes('only admin resolves disputes')) return 'onlyAdmin';
+  if (m.includes('not allowed')) return 'transition';
+  return 'generic';
+}
+
+export const QC_STATUS_COLOR: Record<QcStatus, { pin: string; chip: string }> = {
+  open: { pin: '#dc2626', chip: 'bg-red-50 text-red-700' },
+  reopened: { pin: '#b91c1c', chip: 'bg-red-100 text-red-800' },
+  in_progress: { pin: '#d97706', chip: 'bg-amber-50 text-amber-700' },
+  fixed: { pin: '#2563eb', chip: 'bg-blue-50 text-blue-700' },
+  verified: { pin: '#16a34a', chip: 'bg-green-50 text-green-700' },
+  closed: { pin: '#6b7280', chip: 'bg-gray-100 text-gray-600' },
+  disputed: { pin: '#7c3aed', chip: 'bg-violet-50 text-violet-700' },
+};
+export const QC_PRIORITY_COLOR: Record<QcPriority, string> = {
+  safety: 'bg-red-600 text-white',
+  high: 'bg-orange-100 text-orange-800',
+  normal: 'bg-gray-100 text-gray-700',
+  cosmetic: 'bg-sky-50 text-sky-700',
+};

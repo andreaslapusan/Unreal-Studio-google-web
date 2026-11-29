@@ -25,9 +25,11 @@ interface PortalHeaderProps {
   subtitle?: string;
   /** Controles específicos de la página (divisa, navegación, guía, contraseña…). */
   extra?: React.ReactNode;
+  /** Si se pasa, botón de menú lateral a la izquierda del logo (portal de empleados). */
+  onMenu?: () => void;
 }
 
-export default function PortalHeader({ onLogout, subtitle, extra }: PortalHeaderProps) {
+export default function PortalHeader({ onLogout, subtitle, extra, onMenu }: PortalHeaderProps) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
 
@@ -44,7 +46,18 @@ export default function PortalHeader({ onLogout, subtitle, extra }: PortalHeader
   return (
     <header className="sticky top-0 z-40 bg-almond border-b border-primary/10 px-4 md:px-8 py-3 md:py-4 shadow-sm">
       <div className="max-w-6xl mx-auto flex items-center justify-between gap-3">
-        {/* IZQUIERDA: logo de marca como link a "/" */}
+        {/* IZQUIERDA: (menú lateral) + logo de marca como link a "/" */}
+        <div className="flex items-center gap-3 min-w-0">
+        {onMenu && (
+          <button
+            onClick={onMenu}
+            aria-label={t('empleados.menu.open')}
+            data-testid="side-menu-btn"
+            className="w-10 h-10 shrink-0 rounded-full bg-white border border-primary/10 text-primary flex items-center justify-center shadow-sm active:scale-95 transition"
+          >
+            <span className="material-symbols-outlined text-[22px]">menu</span>
+          </button>
+        )}
         <Link to="/" className="flex flex-col shrink-0 leading-tight min-w-0">
           <BrandLogo imgClassName="h-9 w-auto object-contain" textClassName="font-serif text-2xl font-bold text-primary tracking-tighter" />
           {subtitle && (
@@ -53,6 +66,7 @@ export default function PortalHeader({ onLogout, subtitle, extra }: PortalHeader
             </span>
           )}
         </Link>
+        </div>
 
         {/* DERECHA escritorio: controles en línea */}
         <div className="hidden md:flex items-center gap-3 justify-end">
