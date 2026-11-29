@@ -4,7 +4,7 @@
  * - contractor: por asignado ("sin asignar" al final), solo lo pendiente (no verificado ni cerrado), por prioridad y fecha.
  */
 import { esc } from './kwitansi';
-import { groupByAssignee, groupByRoom, progressOf, sortByPriority, QC_DONE, QC_STATUS_COLOR, type QcDefect, type QcInspection } from './qc';
+import { groupByAssignee, groupByRoom, progressOf, qcDate, sortByPriority, QC_DONE, QC_STATUS_COLOR, type QcDefect, type QcInspection } from './qc';
 
 type T = (key: string, opts?: Record<string, unknown>) => string;
 
@@ -15,6 +15,8 @@ export interface QcReportInput {
   urls: Record<string, string>; // ruta → URL firmada
   mode: 'client' | 'contractor';
   t: T;
+  /** Idioma de las fechas ("29 Nov 2026"); por defecto en. */
+  lang?: string;
 }
 
 const CSS = `<style>
@@ -45,7 +47,7 @@ function defectHtml(d: QcDefect, n: number, inp: QcReportInput, showRoom: boolea
     d.room && showRoom ? esc(d.room) : '',
     esc(t(`empleados.qc.cat.${d.category}`)),
     esc(t(`empleados.qc.priority.${d.priority}`)),
-    d.due_date ? `${esc(t('empleados.qc.due'))}: ${esc(d.due_date)}` : '',
+    d.due_date ? `${esc(t('empleados.qc.due'))}: ${esc(qcDate(d.due_date, inp.lang || 'en'))}` : '',
   ].filter(Boolean).join(' · ');
   return `<div class="d"><b>#${n} ${esc(d.title)}</b><span class="tag" style="background:${QC_STATUS_COLOR[d.status].pin}">${esc(t(`empleados.qc.status.${d.status}`))}</span>
 <div class="meta">${meta}</div>${d.description ? `<div>${esc(d.description)}</div>` : ''}
@@ -57,7 +59,7 @@ export function buildQcReportHtml(inp: QcReportInput): string {
   const num = new Map(defects.map((d, k) => [d.id, k + 1])); // misma numeración que los pins
   const p = progressOf(defects);
   const head = `<h1>${esc(t(mode === 'client' ? 'admin.qc.pdfClientTitle' : 'admin.qc.pdfContractorTitle'))}</h1>
-<div class="meta">${esc(projectName)} · ${esc(i.unit_label)} · ${esc(t(`empleados.qc.type.${i.type}`))} · ${esc(fmtDate(i.inspection_date))}</div>
+<div class="meta">${esc(projectName)} · ${esc(i.unit_label)} · ${esc(t(`empleados.qc.type.${i.type}`))} · ${esc(qcDate(i.inspection_date, inp.lang || 'en'))}</div>
 <div class="sum"><span>${esc(t('empleados.qc.bar.open'))}: ${p.open}</span><span>${esc(t('empleados.qc.bar.fixed'))}: ${p.fixed}</span><span>${esc(t('empleados.qc.bar.verified'))}: ${p.verified}</span></div>`;
 
   if (mode === 'contractor') {
@@ -74,7 +76,7 @@ export function buildQcReportHtml(inp: QcReportInput): string {
   const rooms = groupByRoom(defects, i.rooms).map(([room, list]) =>
     `<h2>${esc(room || t('empleados.qc.noRoom'))}</h2>${list.map((d) => defectHtml(d, num.get(d.id)!, inp, false)).join('')}`);
   const sign = i.client_signature_path && urls[i.client_signature_path]
-    ? `<h2>${esc(t('empleados.qc.signature'))}</h2><div class="sign"><img src="${esc(urls[i.client_signature_path])}"/><div>${esc(i.client_name || '')} · ${esc(fmtDate(i.signed_at))}</div></div>`
+    ? `<h2>${esc(t('empleados.qc.signature'))}</h2><div class="sign"><img src="${esc(urls[i.client_signature_path])}"/><div>${esc(i.client_name || '')} · ${esc(qcDate(i.signed_at, inp.lang || 'en'))}</div></div>`
     : '';
   return `${CSS}<div class="qc">${head}${plan}${rooms.join('')}${sign}</div>`;
 }

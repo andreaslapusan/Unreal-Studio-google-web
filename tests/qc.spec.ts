@@ -3,7 +3,7 @@
 import { test, expect } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { QC_TRANSITIONS, nextStatuses, groupByRoom, groupByAssignee, progressOf, sortByPriority, checklistFor, qcErrorKey, type QcDefect, type QcInspection, type QcStatus } from '../lib/qc';
+import { QC_TRANSITIONS, nextStatuses, groupByRoom, groupByAssignee, progressOf, sortByPriority, checklistFor, qcErrorKey, defaultRoomsFor, checkProgress, guessRoom, qcActorName, qcDate, QC_ROOM_CATEGORIES, QC_TEMPLATES, QC_CATEGORIES, type QcDefect, type QcInspection, type QcStatus } from '../lib/qc';
 import { buildQcReportHtml } from '../lib/qcReport';
 import { QC_PLAN_TEMPLATES, qcUnitTypes, isImageUrl } from '../lib/qcPlans';
 
@@ -83,4 +83,22 @@ test('denah asli por proyecto: rutas qc/templates, tipos sin master plan, solo i
   expect(isImageUrl('https://drive.google.com/file/d/x/preview')).toBe(false);
   expect(isImageUrl('https://x.supabase.co/a/plan.pdf')).toBe(false);
   expect(isImageUrl('https://x.supabase.co/a/plan.webp?t=1')).toBe(true);
+});
+
+test('v2 helpers: rooms per unit type, checklist progress, room guess, names, dates', () => {
+  const r3 = defaultRoomsFor('Villa 3BR');
+  expect(r3.filter((r) => r.key === 'bedroom').map((r) => r.n)).toEqual([1, 2, 3]);
+  expect(r3.filter((r) => r.key === 'bathroom')).toHaveLength(3);
+  expect(defaultRoomsFor('Type A').filter((r) => r.key === 'bedroom')).toHaveLength(1);
+  const rooms = [{ id: 'r1', name: 'Dapur', type: 'kitchen' as const }, { id: 'r2', name: 'Kolam', type: 'pool' as const }];
+  const total = checklistFor('kitchen').length + checklistFor('pool').length;
+  expect(checkProgress({ rooms, checklist: { 'r1:walls': 'ok', 'r2:pump_filter': 'na', 'zz:x': 'ok' } })).toEqual({ done: 2, total });
+  expect(guessRoom([{ room: 'Dapur', pin_x: 0.5, pin_y: 0.5 }], 0.52, 0.5)).toBe('Dapur');
+  expect(guessRoom([{ room: 'Dapur', pin_x: 0.5, pin_y: 0.5 }], 0.9, 0.9)).toBeNull();
+  expect(qcActorName('smoke_admin@x.com')).toBe('Smoke Admin');
+  expect(qcDate('2026-11-29', 'en-GB')).toBe('29 Nov 2026');
+  // cada categoría visible por estancia existe, y cada plantilla apunta a una categoría válida
+  const cats = new Set<string>(QC_CATEGORIES);
+  expect(Object.values(QC_ROOM_CATEGORIES).flat().every((c) => cats.has(c))).toBe(true);
+  expect(QC_TEMPLATES.every((tp) => cats.has(tp.category))).toBe(true);
 });

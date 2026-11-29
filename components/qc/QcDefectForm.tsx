@@ -1,11 +1,12 @@
-/** Crear / editar un defecto. Al guardar: defecto → subir fotos "antes" → filas qc_photos. */
-import React, { useEffect, useState } from 'react';
+/** Crear / editar una temuan. Orden pensado para ≤ 4 toques: foto → (ruangan ya elegida) → categoría → Simpan.
+ * Al guardar: defecto → subir fotos "antes" → filas qc_photos. Sin título se usa el nombre de la categoría. */
+import React, { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { supabase } from '../../lib/supabase';
-import { QC_CATEGORIES, QC_PRIORITY_ORDER, QC_TEMPLATES, qcErrorKey, type QcDefect, type QcInspection, type QcPriority } from '../../lib/qc';
+import { QC_CATEGORIES, QC_PRIORITY_ORDER, QC_ROOM_CATEGORIES, QC_TEMPLATES, qcErrorKey, type QcDefect, type QcInspection, type QcPriority } from '../../lib/qc';
 import { uploadQcImage } from '../../lib/qcData';
 import AsyncButton from '../AsyncButton';
-import QcModal, { qcBtn, qcBtnLight, qcChip, qcField, qcLabel } from './QcModal';
+import QcModal, { qcBtn, qcBtnText, qcChip, qcField, qcLabel } from './QcModal';
 
 export interface QcDefectPreset { room?: string | null; pin_x?: number | null; pin_y?: number | null; category?: string; title?: string }
 
@@ -13,28 +14,38 @@ interface Props {
   inspection: QcInspection;
   defect?: QcDefect | null;
   preset?: QcDefectPreset;
+  /** Temuan ya creadas: mandor anterior + sugerencias. */
+  defects?: QcDefect[];
   onClose: () => void;
   onSaved: (defectId: string) => void | Promise<void>;
 }
 
-export default function QcDefectForm({ inspection, defect, preset, onClose, onSaved }: Props) {
+export default function QcDefectForm({ inspection, defect, preset, defects = [], onClose, onSaved }: Props) {
   const { t } = useTranslation();
+  const last = !defect ? [...defects].reverse().find((d) => d.assignee_name) : undefined;
   const [f, setF] = useState({
     room: defect?.room ?? preset?.room ?? '',
-    category: defect?.category ?? preset?.category ?? 'other',
+    category: defect?.category ?? preset?.category ?? '',
     title: defect?.title ?? preset?.title ?? '',
     description: defect?.description ?? '',
     priority: (defect?.priority ?? 'normal') as QcPriority,
-    assignee_name: defect?.assignee_name ?? '',
-    assignee_company: defect?.assignee_company ?? '',
-    assignee_wa: defect?.assignee_wa ?? '',
+    assignee_name: defect?.assignee_name ?? last?.assignee_name ?? '',
+    assignee_company: defect?.assignee_company ?? last?.assignee_company ?? '',
+    assignee_wa: defect?.assignee_wa ?? last?.assignee_wa ?? '',
     due_date: defect?.due_date ?? '',
   });
   const [files, setFiles] = useState<File[]>([]);
   const [previews, setPreviews] = useState<string[]>([]);
   const [err, setErr] = useState('');
   const [savedId, setSavedId] = useState<string | null>(null);
+  const [allCats, setAllCats] = useState(false);
   const set = (k: keyof typeof f, v: string) => setF((s) => ({ ...s, [k]: v }));
+  const roomType = inspection.rooms.find((r) => r.name === f.room)?.type ?? 'all';
+  const topCats = QC_ROOM_CATEGORIES[roomType];
+  const cats = allCats ? [...QC_CATEGORIES] : [...topCats, ...(f.category && !topCats.includes(f.category) ? [f.category] : [])];
+  const templates = QC_TEMPLATES.filter((tp) => tp.category === f.category);
+  const isTpl = (txt: string) => QC_TEMPLATES.some((tp) => t(`empleados.qc.tpl.${tp.key}`) === txt); // cambiar de categoría borra la plantilla anterior
+  const assignees = useMemo(() => [...new Set(defects.map((d) => d.assignee_name || '').filter(Boolean))], [defects]);
 
   useEffect(() => {
     const urls = files.map((x) => URL.createObjectURL(x));
@@ -44,9 +55,10 @@ export default function QcDefectForm({ inspection, defect, preset, onClose, onSa
 
   const save = async () => {
     setErr('');
-    if (!f.title.trim()) { setErr(t('empleados.qc.err.title')); return; }
+    const title = f.title.trim() || (f.category ? t(`empleados.qc.cat.${f.category}`) : '');
+    if (!title) { setErr(t('empleados.qc.err.title')); return; }
     const row = {
-      room: f.room || null, category: f.category, title: f.title.trim(), description: f.description.trim() || null,
+      room: f.room || null, category: f.category || 'other', title, description: f.description.trim() || null,
       priority: f.priority, assignee_name: f.assignee_name.trim() || null, assignee_company: f.assignee_company.trim() || null,
       assignee_wa: f.assignee_wa.trim() || null, due_date: f.due_date || null,
     };
@@ -71,7 +83,7 @@ export default function QcDefectForm({ inspection, defect, preset, onClose, onSa
         left = left.filter((x) => x !== file);
       }
     } catch (e) {
-      setFiles(left); // quedan solo las que faltan; "Guardar" otra vez las reintenta
+      setFiles(left); // quedan solo las que faltan; "Simpan" otra vez las reintenta
       setErr(t('empleados.qc.err.photo', { msg: (e as Error).message }));
       return;
     }
@@ -82,82 +94,117 @@ export default function QcDefectForm({ inspection, defect, preset, onClose, onSa
   const close = () => (savedId ? void onSaved(savedId) : onClose());
 
   return (
-    <QcModal title={defect ? t('empleados.qc.editDefect') : t('empleados.qc.newDefect')} onClose={close} testId="qc-defect-form" z="z-[210]">
-      <div className="space-y-4">
-        <div>
-          <span className={qcLabel}>{t('empleados.qc.room')}</span>
-          <select className={qcField} value={f.room} onChange={(e) => set('room', e.target.value)}>
-            <option value="">{t('empleados.qc.noRoom')}</option>
-            {inspection.rooms.map((r) => <option key={r.id} value={r.name}>{r.name}</option>)}
-            {f.room && !inspection.rooms.some((r) => r.name === f.room) && <option value={f.room}>{f.room}</option>}
-          </select>
-        </div>
-        <div>
-          <span className={qcLabel}>{t('empleados.qc.category')}</span>
-          <div className="flex flex-wrap gap-1.5">
-            {QC_CATEGORIES.map((c) => (
-              <button key={c} type="button" className={qcChip(f.category === c)} onClick={() => set('category', c)}>{t(`empleados.qc.cat.${c}`)}</button>
-            ))}
-          </div>
-        </div>
-        <label className="block">
-          <span className={qcLabel}>{t('empleados.qc.titleLabel')}</span>
-          <input className={qcField} value={f.title} maxLength={200} onChange={(e) => set('title', e.target.value)} data-testid="qc-defect-title" />
-          {!defect && (
-            <span className="flex flex-wrap gap-1.5 mt-2">
-              {QC_TEMPLATES.map((tp) => (
-                <button key={tp.key} type="button" className="text-[11px] px-2 py-1 rounded-lg bg-almond text-primary/70 hover:text-primary"
-                  onClick={() => setF((s) => ({ ...s, title: t(`empleados.qc.tpl.${tp.key}`), category: tp.category }))}>
-                  {t(`empleados.qc.tpl.${tp.key}`)}
-                </button>
-              ))}
-            </span>
-          )}
-        </label>
-        <label className="block">
-          <span className={qcLabel}>{t('empleados.qc.description')}</span>
-          <textarea className={qcField} rows={2} value={f.description} onChange={(e) => set('description', e.target.value)} />
-        </label>
-        <div>
-          <span className={qcLabel}>{t('empleados.qc.priorityLabel')}</span>
-          <div className="flex flex-wrap gap-1.5">
-            {QC_PRIORITY_ORDER.map((p) => (
-              <button key={p} type="button" className={qcChip(f.priority === p)} onClick={() => set('priority', p)}>{t(`empleados.qc.priority.${p}`)}</button>
-            ))}
-          </div>
-        </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <label className="block"><span className={qcLabel}>{t('empleados.qc.assignee')}</span>
-            <input className={qcField} value={f.assignee_name} onChange={(e) => set('assignee_name', e.target.value)} /></label>
-          <label className="block"><span className={qcLabel}>{t('empleados.qc.company')}</span>
-            <input className={qcField} value={f.assignee_company} onChange={(e) => set('assignee_company', e.target.value)} /></label>
-          <label className="block"><span className={qcLabel}>WhatsApp</span>
-            <input className={qcField} type="tel" inputMode="tel" value={f.assignee_wa} onChange={(e) => set('assignee_wa', e.target.value)} /></label>
-          <label className="block"><span className={qcLabel}>{t('empleados.qc.due')}</span>
-            <input className={qcField} type="date" value={f.due_date} onChange={(e) => set('due_date', e.target.value)} /></label>
-        </div>
+    <QcModal title={defect ? t('empleados.qc.editDefect') : t('empleados.qc.newDefect')} onClose={close} testId="qc-defect-form" z="z-[210]"
+      footer={<>
+        <button type="button" onClick={close} className={qcBtnText}>{t('empleados.qc.cancel')}</button>
+        <AsyncButton onClick={save} className={`flex-1 ${qcBtn}`} data-testid="qc-defect-save">{t('empleados.qc.saveDefect')}</AsyncButton>
+      </>}>
+      <div className="space-y-5">
         <div>
           <span className={qcLabel}>{t('empleados.qc.photo.before')}</span>
-          <div className="flex flex-wrap gap-2 items-center">
-            {previews.map((u, k) => (
-              <span key={u} className="relative">
-                <img src={u} alt="" className="w-16 h-16 object-cover rounded-lg border" />
-                <button type="button" aria-label={t('admin.common.close')} onClick={() => setFiles((fs) => fs.filter((_, j) => j !== k))}
-                  className="absolute -top-2 -right-2 w-5 h-5 rounded-full bg-white border text-[10px] leading-none">✕</button>
-              </span>
-            ))}
-            <label htmlFor="qc-before-input" className={`${qcBtnLight} cursor-pointer inline-flex items-center gap-1`}>
-              <span className="material-symbols-outlined text-base">add_photo_alternate</span>{t('empleados.qc.addPhoto')}
+          {previews.length === 0 ? (
+            <label htmlFor="qc-before-input"
+              className="flex flex-col items-center justify-center gap-1 h-32 rounded-2xl border-2 border-dashed border-primary/30 bg-almond/40 text-primary cursor-pointer active:bg-almond">
+              <span className="material-symbols-outlined text-4xl">photo_camera</span>
+              <span className="text-[15px] font-semibold">{t('empleados.qc.takePhoto')}</span>
             </label>
-            <input id="qc-before-input" data-testid="qc-before-input" type="file" accept="image/*" capture="environment" multiple className="hidden"
-              onChange={(e) => { const fl = Array.from(e.target.files ?? []); setFiles((fs) => [...fs, ...fl]); e.target.value = ''; }} />
+          ) : (
+            <div className="flex flex-wrap gap-2 items-center">
+              {previews.map((u, k) => (
+                <span key={u} className="relative">
+                  <img src={u} alt="" className="w-20 h-20 object-cover rounded-xl border border-gray-200" />
+                  <button type="button" aria-label={t('empleados.qc.removePhoto')} onClick={() => setFiles((fs) => fs.filter((_, j) => j !== k))}
+                    className="absolute -top-2 -right-2 w-7 h-7 rounded-full bg-white border border-gray-300 shadow flex items-center justify-center">
+                    <span className="material-symbols-outlined text-base">close</span></button>
+                </span>
+              ))}
+              <label htmlFor="qc-before-input" aria-label={t('empleados.qc.takePhoto')}
+                className="w-20 h-20 rounded-xl border-2 border-dashed border-primary/30 text-primary flex items-center justify-center cursor-pointer">
+                <span className="material-symbols-outlined text-3xl">add_a_photo</span>
+              </label>
+            </div>
+          )}
+          <input id="qc-before-input" data-testid="qc-before-input" type="file" accept="image/*" capture="environment" multiple className="hidden"
+            onChange={(e) => { const fl = Array.from(e.target.files ?? []); setFiles((fs) => [...fs, ...fl]); e.target.value = ''; }} />
+        </div>
+
+        {inspection.rooms.length > 0 && (
+          <div>
+            <span className={qcLabel}>{t('empleados.qc.room')}</span>
+            <div className="flex gap-2 overflow-x-auto -mx-5 px-5 pb-1 sm:mx-0 sm:px-0 sm:flex-wrap" data-testid="qc-room-chips">
+              {inspection.rooms.map((r) => (
+                <button key={r.id} type="button" className={`${qcChip(f.room === r.name)} shrink-0`} aria-pressed={f.room === r.name}
+                  onClick={() => set('room', f.room === r.name ? '' : r.name)}>{r.name}</button>
+              ))}
+              {f.room && !inspection.rooms.some((r) => r.name === f.room) && <button type="button" className={`${qcChip(true)} shrink-0`}>{f.room}</button>}
+            </div>
+          </div>
+        )}
+
+        <div>
+          <span className={qcLabel}>{t('empleados.qc.category')}</span>
+          <div className="flex flex-wrap gap-2" data-testid="qc-category-chips">
+            {cats.map((c) => (
+              <button key={c} type="button" className={qcChip(f.category === c)} aria-pressed={f.category === c}
+                onClick={() => setF((s) => ({ ...s, category: c, title: isTpl(s.title) ? '' : s.title }))}>
+                {t(`empleados.qc.cat.${c}`)}
+              </button>
+            ))}
+            {!allCats && <button type="button" className={`${qcChip(false)} border-dashed`} onClick={() => setAllCats(true)}>{t('empleados.qc.moreCategories')}</button>}
           </div>
         </div>
-        {err && <p className="text-red-600 text-sm" role="alert">{err}</p>}
-        <div className="flex gap-3 pt-1">
-          <button type="button" onClick={close} className={`flex-1 ${qcBtnLight}`}>{t('empleados.qc.cancel')}</button>
-          <AsyncButton onClick={save} className={`flex-1 ${qcBtn}`} data-testid="qc-defect-save">{t('empleados.qc.save')}</AsyncButton>
+
+        <div>
+          <label className={qcLabel} htmlFor="qc-defect-title">{t('empleados.qc.titleLabel')}</label>
+          {templates.length > 0 && (
+            <div className="flex flex-wrap gap-2 mb-2">
+              {templates.map((tp) => {
+                const txt = t(`empleados.qc.tpl.${tp.key}`);
+                return (
+                  <button key={tp.key} type="button" aria-pressed={f.title === txt}
+                    className={`min-h-[40px] px-3 rounded-xl text-sm font-medium border transition ${f.title === txt ? 'bg-almond border-primary text-primary' : 'bg-almond/40 border-transparent text-primary/80 hover:border-primary/30'}`}
+                    onClick={() => set('title', f.title === txt ? '' : txt)}>
+                    {f.title === txt && <span className="material-symbols-outlined text-base align-[-3px] mr-1">check</span>}{txt}
+                  </button>
+                );
+              })}
+            </div>
+          )}
+          <input id="qc-defect-title" className={qcField} value={f.title} maxLength={200} onChange={(e) => set('title', e.target.value)} data-testid="qc-defect-title"
+            placeholder={f.category ? t(`empleados.qc.cat.${f.category}`) : t('empleados.qc.titlePlaceholder')} />
         </div>
+
+        <div>
+          <span className={qcLabel}>{t('empleados.qc.priorityLabel')}</span>
+          <div className="flex flex-wrap gap-2">
+            {QC_PRIORITY_ORDER.map((p) => (
+              <button key={p} type="button" className={qcChip(f.priority === p)} aria-pressed={f.priority === p} onClick={() => set('priority', p)}>{t(`empleados.qc.priority.${p}`)}</button>
+            ))}
+          </div>
+        </div>
+
+        <details className="group rounded-2xl border border-gray-200 open:bg-gray-50/60" open={!!(defect?.description || defect?.due_date)}>
+          <summary className="flex items-center justify-between min-h-[48px] px-4 cursor-pointer list-none text-[15px] font-semibold text-primary">
+            {t('empleados.qc.moreDetails')}
+            <span className="material-symbols-outlined transition group-open:rotate-180">expand_more</span>
+          </summary>
+          <div className="px-4 pb-4 space-y-4">
+            <label className="block"><span className={qcLabel}>{t('empleados.qc.description')}</span>
+              <textarea className={qcField} rows={2} value={f.description} onChange={(e) => set('description', e.target.value)} /></label>
+            <label className="block"><span className={qcLabel}>{t('empleados.qc.assignee')}</span>
+              <input className={qcField} list="qc-assignees" value={f.assignee_name} onChange={(e) => set('assignee_name', e.target.value)} />
+              <datalist id="qc-assignees">{assignees.map((a) => <option key={a} value={a} />)}</datalist></label>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <label className="block"><span className={qcLabel}>{t('empleados.qc.company')}</span>
+                <input className={qcField} value={f.assignee_company} onChange={(e) => set('assignee_company', e.target.value)} /></label>
+              <label className="block"><span className={qcLabel}>{t('empleados.qc.whatsapp')}</span>
+                <input className={qcField} type="tel" inputMode="tel" value={f.assignee_wa} onChange={(e) => set('assignee_wa', e.target.value)} /></label>
+            </div>
+            <label className="block"><span className={qcLabel}>{t('empleados.qc.due')}</span>
+              <input className={qcField} type="date" value={f.due_date} onChange={(e) => set('due_date', e.target.value)} /></label>
+          </div>
+        </details>
+        {err && <p className="text-red-700 text-[15px]" role="alert">{err}</p>}
       </div>
     </QcModal>
   );

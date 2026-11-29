@@ -1,11 +1,12 @@
-/** /empleados/qc/:id — una inspección: pestañas Plano / Estancias / Defectos (?tab=plan|rooms|defects), firma y completar. */
+/** /empleados/qc/:id — una inspección. Flujo: Ruangan (checklist) → temuan con foto (barra fija "+ Tambah temuan") →
+ * Denah (pins) → Langkah akhir (tanda tangan + selesaikan, principal solo con todo el checklist hecho). ?tab=rooms|plan|defects */
 import React, { useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { supabase } from '../lib/supabase';
 import { useEmployeeGate } from '../lib/useEmployeeGate';
-import { uploadQcImage } from '../lib/qcData';
-import { progressOf, type QcDefect, type QcRoom } from '../lib/qc';
+import { loadQcProjects, uploadQcImage } from '../lib/qcData';
+import { checkProgress, guessRoom, progressOf, qcDate, type QcDefect, type QcRoom } from '../lib/qc';
 import PortalHeader from '../components/PortalHeader';
 import EmployeeSideMenu from '../components/empleados/EmployeeSideMenu';
 import AsyncButton from '../components/AsyncButton';
@@ -15,18 +16,19 @@ import QcDefectList from '../components/qc/QcDefectList';
 import QcDefectForm, { type QcDefectPreset } from '../components/qc/QcDefectForm';
 import QcDefectSheet from '../components/qc/QcDefectSheet';
 import QcSignaturePad from '../components/qc/QcSignaturePad';
-import { qcBtn, qcBtnLight } from '../components/qc/QcModal';
+import { QcCheckBar, QcCountChips } from '../components/qc/QcCounts';
+import { qcBtn, qcBtnLight, qcBtnText } from '../components/qc/QcModal';
 import { useQcBundle } from '../components/qc/useQcBundle';
 
-type Tab = 'plan' | 'rooms' | 'defects';
-const TABS: Tab[] = ['plan', 'rooms', 'defects'];
+type Tab = 'rooms' | 'plan' | 'defects';
+const TABS: Tab[] = ['rooms', 'plan', 'defects'];
 
 export default function EmpleadosQCInspection() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const { id } = useParams();
   const [sp, setSp] = useSearchParams();
-  const tab: Tab = TABS.includes(sp.get('tab') as Tab) ? (sp.get('tab') as Tab) : 'plan';
+  const tab: Tab = TABS.includes(sp.get('tab') as Tab) ? (sp.get('tab') as Tab) : 'rooms';
   const gate = useEmployeeGate('qc');
   const { bundle, urls, error, loading, reload, num } = useQcBundle(gate.ready ? id : undefined);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -35,6 +37,12 @@ export default function EmpleadosQCInspection() {
   const [signOpen, setSignOpen] = useState(false);
   const [err, setErr] = useState('');
   const [planBusy, setPlanBusy] = useState(false);
+  const [projectName, setProjectName] = useState('');
+  const pid = bundle?.inspection.project_id;
+  React.useEffect(() => {
+    if (!pid) return;
+    loadQcProjects().then((ps) => setProjectName(ps.find((p) => p.id === pid)?.name ?? '')).catch(() => {});
+  }, [pid]);
 
   if (!gate.ready || loading) {
     return <div className="min-h-screen bg-almond flex items-center justify-center"><span className="material-symbols-outlined animate-spin text-3xl text-primary">refresh</span></div>;
@@ -49,7 +57,7 @@ export default function EmpleadosQCInspection() {
   if (!bundle) {
     return (
       <div className="min-h-screen bg-almond">{header}
-        <p className="text-center text-primary/60 py-16">{error ? t('empleados.qc.err.load', { msg: error }) : t('empleados.qc.notFound')}</p>
+        <p className="text-center text-primary/70 py-16">{error ? t('empleados.qc.err.load', { msg: error }) : t('empleados.qc.notFound')}</p>
       </div>
     );
   }
@@ -57,8 +65,11 @@ export default function EmpleadosQCInspection() {
   const { inspection: insp, defects } = bundle;
   const isInspector = !!gate.employee?.id && insp.inspector_id === gate.employee.id;
   const sheet = defects.find((d) => d.id === sheetId) ?? null;
-  const pr = progressOf(defects);
   const planUrl = insp.floor_plan ? urls[insp.floor_plan] : undefined;
+  const cp = checkProgress(insp);
+  const allChecked = cp.total > 0 && cp.done === cp.total;
+  const openCount = progressOf(defects).open;
+  const done = insp.status !== 'in_progress';
 
   const onDefectSaved = async (defectId: string) => {
     if (form?.checkKey) {
@@ -89,79 +100,99 @@ export default function EmpleadosQCInspection() {
     await reload();
   };
   const failItem = (room: QcRoom, itemKey: string, category: string) =>
-    setForm({ preset: { room: room.name, category, title: t(`empleados.qc.check.${itemKey}`) }, checkKey: `${room.id}:${itemKey}` });
+    setForm({ preset: { room: room.name, category, title: t(`empleados.qc.checkTitle.${itemKey}`) }, checkKey: `${room.id}:${itemKey}` });
+  const pickOnPlan = (x: number, y: number) => setForm({ preset: { pin_x: x, pin_y: y, room: guessRoom(defects, x, y) } });
+
+  const planBlock = (
+    <div>
+      {planUrl
+        ? <QcPlan imageUrl={planUrl} defects={defects} num={num} onPick={pickOnPlan} onPinClick={(d) => setSheetId(d.id)} />
+        : <p className="text-[15px] text-gray-700 bg-white rounded-2xl border border-gray-200 px-4 py-6 text-center">{t('empleados.qc.noPlanYet')}</p>}
+      <label htmlFor="qc-plan-upload" aria-busy={planBusy} className={`${qcBtnText} cursor-pointer mt-1 ${planBusy ? 'pointer-events-none opacity-50' : ''}`}>
+        <span className={`material-symbols-outlined text-lg ${planBusy ? 'animate-spin' : ''}`}>{planBusy ? 'progress_activity' : 'upload'}</span>
+        {planBusy ? t('empleados.qc.uploading') : planUrl ? t('empleados.qc.replacePlan') : t('empleados.qc.uploadPlan')}
+      </label>
+      <input id="qc-plan-upload" data-testid="qc-plan-upload" type="file" accept="image/*" className="hidden" disabled={planBusy}
+        onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; void uploadPlan(f); }} />
+    </div>
+  );
 
   return (
     <div className="min-h-screen bg-almond overflow-x-hidden">
       {header}
-      <main className="max-w-3xl mx-auto px-4 py-5">
-        <button type="button" onClick={() => navigate('/empleados/qc')} className="text-xs font-bold uppercase tracking-widest text-primary/50 hover:text-primary flex items-center gap-1 mb-3">
-          <span className="material-symbols-outlined text-base">arrow_back</span>{t('empleados.qc.back')}
+      <main className={`${tab === 'plan' ? 'max-w-6xl' : 'max-w-3xl'} mx-auto px-4 pt-4 pb-32`}>
+        <button type="button" onClick={() => navigate('/empleados/qc')} className={`${qcBtnText} -ml-1`}>
+          <span className="material-symbols-outlined text-lg">arrow_back</span>{t('empleados.qc.back')}
         </button>
-        <div className="flex flex-wrap items-start justify-between gap-3 mb-4">
-          <div className="min-w-0">
-            <h1 className="text-2xl font-serif text-primary break-words" data-testid="qc-insp-title">{insp.unit_label}</h1>
-            <p className="text-xs text-primary/50">{t(`empleados.qc.type.${insp.type}`)} · {insp.inspection_date} · {t(`empleados.qc.inspStatus.${insp.status}`)}</p>
-            <p className="text-[11px] text-primary/60 mt-1">{t('empleados.qc.bar.open')} {pr.open} · {t('empleados.qc.bar.fixed')} {pr.fixed} · {t('empleados.qc.bar.verified')} {pr.verified}</p>
-          </div>
-          <div className="flex flex-wrap gap-2">
-            <button type="button" className={`${qcBtnLight} inline-flex items-center gap-1`} onClick={() => setSignOpen(true)} data-testid="qc-sign-btn">
-              <span className="material-symbols-outlined text-base">edit</span>{insp.signed_at ? t('empleados.qc.signed') : t('empleados.qc.sign')}
-            </button>
-            {insp.status === 'in_progress'
-              ? <AsyncButton className={qcBtn} onClick={() => setInspStatus('completed')}>{t('empleados.qc.complete')}</AsyncButton>
-              : insp.status === 'completed' && <AsyncButton className={qcBtnLight} onClick={() => setInspStatus('in_progress')}>{t('empleados.qc.reopenInspection')}</AsyncButton>}
-          </div>
+        <div className="mt-1 mb-4 space-y-2">
+          <h1 className="text-[28px] leading-tight font-serif text-primary break-words" data-testid="qc-insp-title">{insp.unit_label}</h1>
+          <p className="text-[15px] text-gray-700">{[projectName, t(`empleados.qc.type.${insp.type}`), qcDate(insp.inspection_date, i18n.language)].filter(Boolean).join(' · ')}</p>
+          <QcCountChips defects={defects} />
+          <QcCheckBar done={cp.done} total={cp.total} />
         </div>
 
-        <div className="flex gap-1 bg-white rounded-2xl p-1 border border-primary/5 mb-4" role="tablist">
+        <div className="flex gap-1 bg-white rounded-2xl p-1 border border-gray-200 mb-4 sticky top-2 z-20 shadow-sm" role="tablist">
           {TABS.map((k) => (
             <button key={k} role="tab" aria-selected={tab === k} data-testid={`qc-tab-${k}`}
               onClick={() => setSp({ tab: k }, { replace: true })}
-              className={`flex-1 py-2 rounded-xl text-xs font-black uppercase tracking-widest transition ${tab === k ? 'bg-primary text-white' : 'text-primary/60 hover:bg-almond'}`}>
+              className={`flex-1 min-h-[44px] rounded-xl text-[15px] font-semibold transition ${tab === k ? 'bg-primary text-white' : 'text-gray-700 hover:bg-almond'}`}>
               {t(`empleados.qc.tab.${k}`)}{k === 'defects' && defects.length ? ` (${defects.length})` : ''}
             </button>
           ))}
         </div>
-        {err && <p className="text-red-600 text-sm mb-3" role="alert">{err}</p>}
-        {error && <p className="text-red-600 text-sm mb-3" role="alert">{t('empleados.qc.err.load', { msg: error })}</p>}
-        {sp.get('planErr') && !planUrl && <p className="text-red-600 text-sm mb-3" role="alert">{t('empleados.qc.err.photo', { msg: t('empleados.qc.uploadPlan') })}</p>}
+        {err && <p className="text-red-700 text-[15px] mb-3" role="alert">{err}</p>}
+        {error && <p className="text-red-700 text-[15px] mb-3" role="alert">{t('empleados.qc.err.load', { msg: error })}</p>}
+        {sp.get('planErr') && !planUrl && <p className="text-red-700 text-[15px] mb-3" role="alert">{t('empleados.qc.err.photo', { msg: t('empleados.qc.uploadPlan') })}</p>}
 
+        {tab === 'rooms' && <QcRooms inspection={insp} defects={defects} num={num} onFail={failItem} onOpenDefect={(d) => setSheetId(d.id)} onChanged={reload} />}
         {tab === 'plan' && (
-          <div>
-            {planUrl
-              ? <QcPlan imageUrl={planUrl} defects={defects} num={num}
-                  onPick={(x, y) => setForm({ preset: { pin_x: x, pin_y: y } })} onPinClick={(d) => setSheetId(d.id)} />
-              : <p className="text-sm text-primary/50 mb-3">{t('empleados.qc.noPlanYet')}</p>}
-            <label htmlFor="qc-plan-upload" aria-busy={planBusy} className={`${qcBtnLight} cursor-pointer inline-flex items-center gap-1 mt-3 ${planBusy ? 'pointer-events-none opacity-50' : ''}`}>
-              <span className={`material-symbols-outlined text-base ${planBusy ? 'animate-spin' : ''}`}>{planBusy ? 'progress_activity' : 'upload'}</span>
-              {planBusy ? t('empleados.qc.uploading') : planUrl ? t('empleados.qc.replacePlan') : t('empleados.qc.uploadPlan')}
-            </label>
-            <input id="qc-plan-upload" data-testid="qc-plan-upload" type="file" accept="image/*" className="hidden" disabled={planBusy}
-              onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; void uploadPlan(f); }} />
+          <div className="lg:grid lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:gap-6 lg:items-start">
+            {planBlock}
+            <div className="hidden lg:block"><QcDefectList defects={defects} num={num} urls={urls} onOpen={(d) => setSheetId(d.id)} /></div>
           </div>
         )}
-        {tab === 'rooms' && (
-          <QcRooms inspection={insp} defects={defects} onFail={failItem} onOpenDefect={(d) => setSheetId(d.id)} onChanged={reload} />
-        )}
-        {tab === 'defects' && (
-          <div>
-            <button type="button" className={`${qcBtn} inline-flex items-center gap-1 mb-3`} onClick={() => setForm({})} data-testid="qc-add-defect">
-              <span className="material-symbols-outlined text-base">add</span>{t('empleados.qc.newDefect')}
+        {tab === 'defects' && <QcDefectList defects={defects} num={num} urls={urls} onOpen={(d) => setSheetId(d.id)} />}
+
+        <section className="mt-8 bg-white rounded-2xl border border-gray-200 p-4 sm:p-5 space-y-3 max-w-3xl" data-testid="qc-final-step">
+          <h2 className="text-lg font-serif text-primary">{t('empleados.qc.finalStep')}</h2>
+          <p className="text-[15px] text-gray-700">
+            {done ? t('empleados.qc.inspectionDone') : allChecked ? t('empleados.qc.finalReady') : t('empleados.qc.finalPending', { left: cp.total - cp.done })}
+          </p>
+          {insp.signed_at ? (
+            <p className="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-green-50 text-green-800 text-[15px] font-medium" data-testid="qc-signed-badge">
+              <span className="material-symbols-outlined">verified</span>
+              {t('empleados.qc.signedBy', { name: insp.client_name || '', date: qcDate(insp.signed_at, i18n.language) })}
+            </p>
+          ) : (
+            <button type="button" className={`${allChecked ? qcBtnLight : qcBtnText} w-full sm:w-auto`} onClick={() => setSignOpen(true)} data-testid="qc-sign-btn">
+              <span className="material-symbols-outlined">draw</span>{t('empleados.qc.sign')}
             </button>
-            <QcDefectList defects={defects} num={num} onOpen={(d) => setSheetId(d.id)} />
-          </div>
-        )}
+          )}
+          {!done
+            ? <AsyncButton className={`${allChecked ? qcBtn : qcBtnLight} w-full sm:w-auto`} onClick={() => setInspStatus('completed')} data-testid="qc-complete">
+                <span className="material-symbols-outlined">task_alt</span>{t('empleados.qc.complete')}</AsyncButton>
+            : insp.status === 'completed' && <AsyncButton className={`${qcBtnText}`} onClick={() => setInspStatus('in_progress')}>{t('empleados.qc.reopenInspection')}</AsyncButton>}
+        </section>
       </main>
+
+      {!done && (
+        <div className="fixed inset-x-0 bottom-0 z-[150] bg-white/95 backdrop-blur border-t border-gray-200 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+          <div className="max-w-3xl mx-auto">
+            <button type="button" className={`${qcBtn} w-full text-base`} onClick={() => setForm({})} data-testid="qc-add-defect">
+              <span className="material-symbols-outlined">add_a_photo</span>{t('empleados.qc.newDefect')}
+            </button>
+          </div>
+        </div>
+      )}
 
       {sheet && !form && (
         <QcDefectSheet defect={sheet} inspection={insp} num={num.get(sheet.id)} urls={urls} isInspector={isInspector} isStaff={gate.isStaff}
           onClose={() => setSheetId(null)} onChanged={reload} onEdit={() => setForm({ defect: sheet })} />
       )}
       {form && (
-        <QcDefectForm inspection={insp} defect={form.defect} preset={form.preset} onClose={() => setForm(null)} onSaved={onDefectSaved} />
+        <QcDefectForm inspection={insp} defect={form.defect} preset={form.preset} defects={defects} onClose={() => setForm(null)} onSaved={onDefectSaved} />
       )}
-      {signOpen && <QcSignaturePad inspection={insp} onClose={() => setSignOpen(false)} onSaved={async () => { setSignOpen(false); await reload(); }} />}
+      {signOpen && <QcSignaturePad inspection={insp} projectName={projectName} openCount={openCount} onClose={() => setSignOpen(false)} onSaved={async () => { setSignOpen(false); await reload(); }} />}
     </div>
   );
 }

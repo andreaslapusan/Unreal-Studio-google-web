@@ -1,15 +1,19 @@
-/** Admin → Control de calidad: todas las inspecciones, filtro por proyecto y estado; abre el detalle con PDF/imprimir. */
+/** Admin → Control de calidad: todas las inspecciones, filtro por unidad/proyecto/estado; abre el detalle con PDF/imprimir.
+ * Tabla desde sm, tarjetas en móvil (se monta solo una de las dos: mismo data-testid). */
 import React, { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { supabase } from '../../lib/supabase';
 import { loadQcProjects, type QcProject } from '../../lib/qcData';
-import { progressOf, type QcDefect, type QcInspection } from '../../lib/qc';
+import { qcDate, type QcDefect, type QcInspection } from '../../lib/qc';
+import { QcOpenLine, useWide } from '../qc/QcCounts';
+import { qcField } from '../qc/QcModal';
 import QcAdminInspectionModal from './QcAdminInspectionModal';
 
-const sel = 'px-3 py-2 bg-white rounded-xl text-sm border border-gray-200 text-primary';
+const statusPill = (s: string) => (s === 'in_progress' ? 'bg-blue-50 text-blue-800' : s === 'completed' ? 'bg-green-50 text-green-800' : 'bg-gray-100 text-gray-700');
 
 export default function QcPanel() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const wide = useWide(640);
   const [projects, setProjects] = useState<QcProject[]>([]);
   const [rows, setRows] = useState<QcInspection[]>([]);
   const [defects, setDefects] = useState<Pick<QcDefect, 'inspection_id' | 'status'>[]>([]);
@@ -43,55 +47,80 @@ export default function QcPanel() {
   const pName = useMemo(() => new Map(projects.map((p) => [p.id, p.name])), [projects]);
   const shown = rows.filter((r) => (!fp || r.project_id === fp) && (!fs || r.status === fs)
     && (!q || r.unit_label.toLowerCase().includes(q.toLowerCase())));
+  const ds = (id: string) => defects.filter((d) => d.inspection_id === id);
+  const status = (r: QcInspection) => (
+    <span className="inline-flex flex-wrap gap-1">
+      <span className={`px-2 py-0.5 rounded-full text-[13px] font-semibold ${statusPill(r.status)}`}>{t(`empleados.qc.inspStatus.${r.status}`)}</span>
+      {r.signed_at && <span className="px-2 py-0.5 rounded-full text-[13px] font-semibold bg-green-50 text-green-800">{t('empleados.qc.signedShort')}</span>}
+    </span>
+  );
 
   return (
     <div className="animate-in fade-in duration-500">
-      <h2 className="text-2xl font-serif text-primary mb-6">{t('admin.qc.title')}</h2>
-      <div className="flex flex-wrap gap-2 mb-4">
-        <input className={`${sel} flex-1 min-w-[140px]`} placeholder={t('admin.qc.searchUnit')} value={q} onChange={(e) => setQ(e.target.value)} data-testid="qc-admin-search" />
-        <select className={sel} value={fp} onChange={(e) => setFp(e.target.value)} data-testid="qc-admin-project">
+      <h2 className="text-2xl font-serif text-primary mb-1">{t('admin.qc.title')}</h2>
+      <p className="text-[15px] text-gray-600 mb-5">{t('admin.qc.subtitle')}</p>
+      <div className="grid grid-cols-1 sm:grid-cols-[2fr_1.5fr_1fr] gap-2 mb-4">
+        <input className={qcField} placeholder={t('admin.qc.searchUnit')} value={q} onChange={(e) => setQ(e.target.value)} data-testid="qc-admin-search" />
+        <select className={qcField} value={fp} onChange={(e) => setFp(e.target.value)} data-testid="qc-admin-project" aria-label={t('empleados.qc.project')}>
           <option value="">{t('empleados.qc.allProjects')}</option>
           {projects.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
         </select>
-        <select className={sel} value={fs} onChange={(e) => setFs(e.target.value)} data-testid="qc-admin-status">
-          <option value="">{t('empleados.qc.statusLabel')}: {t('empleados.qc.all')}</option>
+        <select className={qcField} value={fs} onChange={(e) => setFs(e.target.value)} data-testid="qc-admin-status" aria-label={t('empleados.qc.statusLabel')}>
+          <option value="">{t('empleados.qc.allStatuses')}</option>
           {(['in_progress', 'completed', 'archived'] as const).map((s) => <option key={s} value={s}>{t(`empleados.qc.inspStatus.${s}`)}</option>)}
         </select>
       </div>
-      {err && <p className="text-red-600 text-sm mb-3" role="alert">{err}</p>}
-      <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-x-auto">
-        <table className="w-full text-sm min-w-[640px]">
-          <thead>
-            <tr className="text-left text-[10px] font-black uppercase tracking-widest text-gray-400 border-b border-gray-100">
-              <th className="px-4 py-3">{t('empleados.qc.unit')}</th>
-              <th className="px-4 py-3">{t('empleados.qc.project')}</th>
-              <th className="px-4 py-3">{t('empleados.qc.typeLabel')}</th>
-              <th className="px-4 py-3">{t('empleados.qc.date')}</th>
-              <th className="px-4 py-3">{t('empleados.qc.statusLabel')}</th>
-              <th className="px-4 py-3">{t('admin.qc.defects')}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {shown.map((r) => {
-              const pr = progressOf(defects.filter((d) => d.inspection_id === r.id));
-              return (
-                <tr key={r.id} onClick={() => setOpenId(r.id)} data-testid="qc-admin-row" className="border-b border-gray-50 hover:bg-almond/60 cursor-pointer">
-                  <td className="px-4 py-3 font-bold text-primary">{r.unit_label}</td>
-                  <td className="px-4 py-3 text-primary/70">{pName.get(r.project_id) || '—'}</td>
-                  <td className="px-4 py-3 text-primary/70">{t(`empleados.qc.type.${r.type}`)}</td>
-                  <td className="px-4 py-3 text-primary/70 whitespace-nowrap">{r.inspection_date}</td>
-                  <td className="px-4 py-3 text-primary/70">{t(`empleados.qc.inspStatus.${r.status}`)}{r.signed_at ? ' · ✍️' : ''}</td>
-                  <td className="px-4 py-3 text-xs whitespace-nowrap">
-                    <span className="text-red-600 font-bold">{pr.open}</span> · <span className="text-blue-600 font-bold">{pr.fixed}</span> · <span className="text-green-700 font-bold">{pr.verified}</span>
-                  </td>
+      {err && <p className="text-red-700 text-[15px] mb-3" role="alert">{err}</p>}
+      {!loaded && <div className="py-10 text-center"><span className="material-symbols-outlined animate-spin text-primary/40">progress_activity</span></div>}
+      {loaded && shown.length === 0 && (
+        <div className="text-center py-12 px-4 bg-white rounded-2xl border border-gray-200">
+          <span className="material-symbols-outlined text-5xl text-primary/30">rule</span>
+          <p className="text-lg font-semibold text-primary mt-2">{rows.length ? t('empleados.qc.noMatch') : t('empleados.qc.empty')}</p>
+          {!rows.length && <p className="text-[15px] text-gray-600 mt-1">{t('admin.qc.emptyHint')}</p>}
+        </div>
+      )}
+      {loaded && shown.length > 0 && (wide ? (
+        <div className="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
+          <table className="w-full text-[15px]">
+            <thead>
+              <tr className="text-left text-sm font-semibold text-gray-600 border-b border-gray-200 bg-gray-50/60">
+                <th className="px-4 py-3">{t('empleados.qc.unit')}</th>
+                <th className="px-4 py-3">{t('empleados.qc.typeLabel')}</th>
+                <th className="px-4 py-3">{t('empleados.qc.date')}</th>
+                <th className="px-4 py-3">{t('empleados.qc.statusLabel')}</th>
+                <th className="px-4 py-3">{t('admin.qc.defects')}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {shown.map((r) => (
+                <tr key={r.id} onClick={() => setOpenId(r.id)} data-testid="qc-admin-row" className="border-b border-gray-100 last:border-0 hover:bg-almond/60 cursor-pointer">
+                  <td className="px-4 py-3"><b className="text-primary">{r.unit_label}</b><span className="block text-sm text-gray-600">{pName.get(r.project_id) || '—'}</span></td>
+                  <td className="px-4 py-3 text-gray-700">{t(`empleados.qc.type.${r.type}`)}</td>
+                  <td className="px-4 py-3 text-gray-700 whitespace-nowrap">{qcDate(r.inspection_date, i18n.language)}</td>
+                  <td className="px-4 py-3">{status(r)}</td>
+                  <td className="px-4 py-3 whitespace-nowrap"><QcOpenLine defects={ds(r.id)} /></td>
                 </tr>
-              );
-            })}
-            {!loaded && <tr><td colSpan={6} className="px-4 py-10 text-center"><span className="material-symbols-outlined animate-spin text-primary/40">progress_activity</span></td></tr>}
-            {loaded && shown.length === 0 && <tr><td colSpan={6} className="px-4 py-10 text-center text-primary/40">{t('empleados.qc.empty')}</td></tr>}
-          </tbody>
-        </table>
-      </div>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      ) : (
+        <ul className="space-y-2">
+          {shown.map((r) => (
+            <li key={r.id}>
+              <button type="button" onClick={() => setOpenId(r.id)} data-testid="qc-admin-row"
+                className="w-full text-left bg-white rounded-2xl p-4 border border-gray-200 shadow-sm active:bg-almond/40">
+                <span className="flex items-start justify-between gap-2">
+                  <span className="min-w-0"><b className="block text-primary text-[17px] break-words">{r.unit_label}</b>
+                    <span className="block text-sm text-gray-600">{pName.get(r.project_id) || '—'} · {qcDate(r.inspection_date, i18n.language)}</span></span>
+                  {status(r)}
+                </span>
+                <span className="block mt-2 text-[15px]"><QcOpenLine defects={ds(r.id)} /></span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      ))}
       {openId && <QcAdminInspectionModal id={openId} projectName={pName.get(rows.find((r) => r.id === openId)?.project_id || '') || ''}
         onClose={() => { setOpenId(null); void load(); }} />}
     </div>

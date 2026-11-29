@@ -146,23 +146,84 @@ export function checklistFor(type: QcRoomType): QcCheckItem[] {
   return ['all', 'bathroom', 'kitchen'].includes(type) ? [...QC_CHECKLIST.all, ...own] : own;
 }
 
-/** Estancias por defecto de una inspección nueva (nombre = clave de roomDefault.*; se traduce al crear). */
-export const QC_DEFAULT_ROOMS: { key: string; type: QcRoomType }[] = [
-  { key: 'living', type: 'all' },
-  { key: 'kitchen', type: 'kitchen' },
-  { key: 'bedroom', type: 'all' },
-  { key: 'bathroom', type: 'bathroom' },
-  { key: 'mep', type: 'mep' },
-  { key: 'pool', type: 'pool' },
-  { key: 'exterior', type: 'exterior' },
+/** Plantillas rápidas de título por categoría (research §4). Texto en empleados.qc.tpl.<key>. */
+export const QC_TEMPLATES: { key: string; category: string }[] = [
+  { key: 'repaint_wall', category: 'paint' }, { key: 'paint_drips', category: 'paint' }, { key: 'paint_on_fittings', category: 'paint' },
+  { key: 'wall_crack', category: 'crack' }, { key: 'ceiling_crack', category: 'crack' },
+  { key: 'tile_hollow', category: 'tile' }, { key: 'tile_broken', category: 'tile' }, { key: 'grout_missing', category: 'tile' },
+  { key: 'silicone_missing', category: 'silicone' }, { key: 'silicone_dirty', category: 'silicone' },
+  { key: 'leak_under_sink', category: 'leak' }, { key: 'shower_screen_leak', category: 'leak' },
+  { key: 'damp_stain', category: 'damp' }, { key: 'mould', category: 'damp' },
+  { key: 'door_not_closing', category: 'doors_windows' }, { key: 'lock_broken', category: 'doors_windows' }, { key: 'window_seal', category: 'doors_windows' },
+  { key: 'socket_dead', category: 'electrical' }, { key: 'lamp_crooked', category: 'electrical' }, { key: 'switch_crooked', category: 'electrical' },
+  { key: 'low_pressure', category: 'plumbing' }, { key: 'drain_slow', category: 'plumbing' }, { key: 'wc_running', category: 'plumbing' },
+  { key: 'no_hot_water', category: 'hot_water' },
+  { key: 'pump_noise', category: 'noise' }, { key: 'drain_smell', category: 'smell' },
+  { key: 'ac_not_cooling', category: 'ac' }, { key: 'ac_dripping', category: 'ac' },
+  { key: 'pool_tile_hollow', category: 'pool' }, { key: 'pool_level_drops', category: 'pool' },
+  { key: 'gutter_loose', category: 'roof' }, { key: 'terrace_puddle', category: 'roof' },
+  { key: 'cabinet_misaligned', category: 'kitchen' }, { key: 'worktop_damaged', category: 'kitchen' },
+  { key: 'needs_cleaning', category: 'cleaning' }, { key: 'railing_loose', category: 'safety' },
 ];
 
-/** Plantillas rápidas de título (research §4). Texto en empleados.qc.tpl.<key>. */
-export const QC_TEMPLATES: { key: string; category: string }[] = [
-  { key: 'silicone_missing', category: 'silicone' },
-  { key: 'lamp_crooked', category: 'electrical' },
-  { key: 'repaint_wall', category: 'paint' },
-];
+/** Las 6 categorías más probables por tipo de estancia (chips visibles; el resto tras "Lainnya…"). */
+export const QC_ROOM_CATEGORIES: Record<QcRoomType, string[]> = {
+  all: ['paint', 'crack', 'tile', 'doors_windows', 'electrical', 'damp'],
+  bathroom: ['silicone', 'leak', 'tile', 'plumbing', 'hot_water', 'smell'],
+  kitchen: ['kitchen', 'silicone', 'plumbing', 'tile', 'electrical', 'paint'],
+  mep: ['electrical', 'plumbing', 'noise', 'smell', 'hot_water', 'ac'],
+  pool: ['pool', 'leak', 'tile', 'electrical', 'crack', 'safety'],
+  exterior: ['roof', 'crack', 'paint', 'damp', 'leak', 'safety'],
+};
+
+/** Estancias iniciales según el tipo de unidad: "3BR" → 3 dormitorios + 3 baños; sin "NBR", 1 de cada.
+ * shortcut: deducido del nombre del tipo (lib/qcPlans); si un proyecto tiene otra distribución, se edita en la pestaña Ruangan. */
+export function defaultRoomsFor(unitType: string): { key: string; n?: number; type: QcRoomType }[] {
+  const br = Number(/(\d)\s*BR/i.exec(unitType)?.[1] || 1);
+  const many = (key: string, type: QcRoomType) => Array.from({ length: br }, (_, k) => ({ key, n: k + 1, type }));
+  return [
+    { key: 'living', type: 'all' }, { key: 'kitchen', type: 'kitchen' },
+    ...many('bedroom', 'all'), ...many('bathroom', 'bathroom'),
+    { key: 'mep', type: 'mep' }, { key: 'pool', type: 'pool' }, { key: 'exterior', type: 'exterior' },
+  ];
+}
+
+/** Puntos del checklist marcados / totales de una inspección (lista y barra final). */
+export function checkProgress(i: Pick<QcInspection, 'rooms' | 'checklist'>): { done: number; total: number } {
+  let done = 0; let total = 0;
+  for (const r of i.rooms ?? []) for (const it of checklistFor(r.type)) { total++; if ((i.checklist ?? {})[`${r.id}:${it.key}`]) done++; }
+  return { done, total };
+}
+
+/** Estancia del pin más cercano (≤ 12 % del plano) al tocar el plano; si no hay, null. */
+export function guessRoom(defects: Pick<QcDefect, 'room' | 'pin_x' | 'pin_y'>[], x: number, y: number): string | null {
+  let best: string | null = null; let bd = 0.12;
+  for (const d of defects) {
+    if (!d.room || d.pin_x == null || d.pin_y == null) continue;
+    const dist = Math.hypot(Number(d.pin_x) - x, Number(d.pin_y) - y);
+    if (dist < bd) { bd = dist; best = d.room; }
+  }
+  return best;
+}
+
+/** Grupos de estado para los chips de filtro y los contadores. */
+export const QC_STATUS_GROUPS: Record<'open' | 'fixed' | 'verified', QcStatus[]> = {
+  open: ['open', 'in_progress', 'reopened', 'disputed'],
+  fixed: ['fixed'],
+  verified: ['verified', 'closed'],
+};
+
+/** "smoke_admin@x.com" → "Smoke Admin" (el historial muestra nombres, no emails). */
+export const qcActorName = (actor: string) =>
+  (actor || '').split('@')[0].split(/[._-]+/).filter(Boolean).map((w) => w[0].toUpperCase() + w.slice(1)).join(' ') || actor;
+
+const asDate = (v: string) => (/^\d{4}-\d{2}-\d{2}$/.test(v) ? new Date(`${v}T12:00:00`) : new Date(v));
+/** "29 Nov 2026" (fecha corta, igual en toda la app QC). */
+export const qcDate = (v: string | null | undefined, lang: string) =>
+  v ? new Intl.DateTimeFormat(lang, { day: 'numeric', month: 'short', year: 'numeric' }).format(asDate(v)) : '';
+/** "29 Nov, 08.53" (historial). */
+export const qcDateTime = (v: string, lang: string) =>
+  new Intl.DateTimeFormat(lang, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(new Date(v));
 
 export function countByStatus(defects: Pick<QcDefect, 'status'>[]): Record<QcStatus, number> {
   const out = Object.fromEntries(QC_STATUSES.map((s) => [s, 0])) as Record<QcStatus, number>;
@@ -224,8 +285,8 @@ export function qcErrorKey(message: string | undefined | null): string {
 export const QC_STATUS_COLOR: Record<QcStatus, { pin: string; chip: string }> = {
   open: { pin: '#dc2626', chip: 'bg-red-50 text-red-700' },
   reopened: { pin: '#b91c1c', chip: 'bg-red-100 text-red-800' },
-  in_progress: { pin: '#d97706', chip: 'bg-amber-50 text-amber-700' },
-  fixed: { pin: '#2563eb', chip: 'bg-blue-50 text-blue-700' },
+  in_progress: { pin: '#2563eb', chip: 'bg-blue-50 text-blue-700' },
+  fixed: { pin: '#d97706', chip: 'bg-amber-50 text-amber-800' },
   verified: { pin: '#16a34a', chip: 'bg-green-50 text-green-700' },
   closed: { pin: '#6b7280', chip: 'bg-gray-100 text-gray-600' },
   disputed: { pin: '#7c3aed', chip: 'bg-violet-50 text-violet-700' },

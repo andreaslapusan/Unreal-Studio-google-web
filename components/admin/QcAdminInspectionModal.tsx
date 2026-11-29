@@ -1,25 +1,28 @@
-/** Detalle admin de una inspección: plano (solo lectura), defectos, detalle y Imprimir / PDF cliente / PDF contratista. */
+/** Detalle admin de una inspección: denah (solo lectura) a la izquierda y temuan a la derecha en pantallas anchas;
+ * acciones: PDF cliente (principal), PDF contratista (secundario), Imprimir (enlace). */
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { downloadPdfFromHtml } from '../../lib/pdf';
+import { qcDate } from '../../lib/qc';
 import { buildQcReportHtml, printHtml, qcPdfName } from '../../lib/qcReport';
 import AsyncButton from '../AsyncButton';
-import QcModal, { qcBtn, qcBtnLight } from '../qc/QcModal';
+import QcModal, { qcBtn, qcBtnLight, qcBtnText } from '../qc/QcModal';
 import QcPlan from '../qc/QcPlan';
 import QcDefectList from '../qc/QcDefectList';
 import QcDefectSheet from '../qc/QcDefectSheet';
+import { QcCountChips } from '../qc/QcCounts';
 import { useQcBundle } from '../qc/useQcBundle';
 
 interface Props { id: string; projectName: string; onClose: () => void }
 
 export default function QcAdminInspectionModal({ id, projectName, onClose }: Props) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { bundle, urls, error, loading, reload, num } = useQcBundle(id);
   const [sheetId, setSheetId] = useState<string | null>(null);
   const [err, setErr] = useState('');
 
   const report = (mode: 'client' | 'contractor') =>
-    buildQcReportHtml({ inspection: bundle!.inspection, defects: bundle!.defects, projectName, urls, mode, t });
+    buildQcReportHtml({ inspection: bundle!.inspection, defects: bundle!.defects, projectName, urls, mode, t, lang: i18n.language });
   const pdf = async (mode: 'client' | 'contractor') => {
     setErr('');
     try { await downloadPdfFromHtml(report(mode), qcPdfName(bundle!.inspection, mode, t)); }
@@ -28,34 +31,44 @@ export default function QcAdminInspectionModal({ id, projectName, onClose }: Pro
 
   const insp = bundle?.inspection;
   const sheet = bundle?.defects.find((d) => d.id === sheetId) ?? null;
+  const planUrl = insp?.floor_plan ? urls[insp.floor_plan] : undefined;
   return (
-    <QcModal wide onClose={onClose} testId="qc-admin-modal" title={insp ? `${insp.unit_label} · ${projectName}` : t('admin.qc.title')}>
+    <QcModal wide onClose={onClose} testId="qc-admin-modal" title={insp ? insp.unit_label : t('admin.qc.title')}
+      footer={bundle && insp ? (
+        <div className="flex-1 flex flex-wrap items-center gap-2">
+          <AsyncButton className={`${qcBtnText} order-last sm:order-none`} data-testid="qc-print"
+            onClick={() => printHtml(report('client'), qcPdfName(insp, 'client', t))}>
+            <span className="material-symbols-outlined text-lg">print</span>{t('admin.qc.print')}
+          </AsyncButton>
+          <span className="hidden sm:block flex-1" />
+          <AsyncButton className={`${qcBtnLight} flex-1 sm:flex-none`} onClick={() => pdf('contractor')} data-testid="qc-pdf-contractor">
+            <span className="material-symbols-outlined text-lg">engineering</span>{t('admin.qc.pdfContractor')}
+          </AsyncButton>
+          <AsyncButton className={`${qcBtn} flex-1 sm:flex-none`} onClick={() => pdf('client')} data-testid="qc-pdf-client">
+            <span className="material-symbols-outlined text-lg">picture_as_pdf</span>{t('admin.qc.pdfClient')}
+          </AsyncButton>
+        </div>
+      ) : undefined}>
       {loading && <span className="material-symbols-outlined animate-spin text-2xl text-primary">refresh</span>}
-      {!loading && !bundle && <p className="text-sm text-primary/60">{error ? t('empleados.qc.err.load', { msg: error }) : t('empleados.qc.notFound')}</p>}
+      {!loading && !bundle && <p className="text-[15px] text-gray-700">{error ? t('empleados.qc.err.load', { msg: error }) : t('empleados.qc.notFound')}</p>}
       {bundle && insp && (
-        <div className="space-y-5">
-          <p className="text-xs text-primary/60">
-            {t(`empleados.qc.type.${insp.type}`)} · {insp.inspection_date} · {t(`empleados.qc.inspStatus.${insp.status}`)}
-            {insp.signed_at && <> · {t('empleados.qc.signed')}: {insp.client_name}</>}
-          </p>
-          <div className="flex flex-wrap gap-2">
-            <AsyncButton className={`${qcBtnLight} inline-flex items-center gap-1`} data-testid="qc-print"
-              onClick={() => printHtml(report('client'), qcPdfName(insp, 'client', t))}>
-              <span className="material-symbols-outlined text-base">print</span>{t('admin.qc.print')}
-            </AsyncButton>
-            <AsyncButton className={`${qcBtn} inline-flex items-center gap-1`} onClick={() => pdf('client')} data-testid="qc-pdf-client">
-              <span className="material-symbols-outlined text-base">picture_as_pdf</span>{t('admin.qc.pdfClient')}
-            </AsyncButton>
-            <AsyncButton className={`${qcBtn} inline-flex items-center gap-1`} onClick={() => pdf('contractor')} data-testid="qc-pdf-contractor">
-              <span className="material-symbols-outlined text-base">picture_as_pdf</span>{t('admin.qc.pdfContractor')}
-            </AsyncButton>
+        <div className="space-y-4">
+          <div className="space-y-2">
+            <p className="text-[15px] text-gray-700">
+              {[projectName, t(`empleados.qc.type.${insp.type}`), qcDate(insp.inspection_date, i18n.language), t(`empleados.qc.inspStatus.${insp.status}`)].filter(Boolean).join(' · ')}
+            </p>
+            {insp.signed_at && (
+              <p className="inline-flex items-center gap-1.5 text-[15px] text-green-800"><span className="material-symbols-outlined text-lg">verified</span>
+                {t('empleados.qc.signedBy', { name: insp.client_name || '', date: qcDate(insp.signed_at, i18n.language) })}</p>
+            )}
+            <QcCountChips defects={bundle.defects} />
           </div>
-          {err && <p className="text-red-600 text-sm" role="alert">{err}</p>}
-          {error && <p className="text-red-600 text-sm" role="alert">{t('empleados.qc.err.load', { msg: error })}</p>}
-          {insp.floor_plan && urls[insp.floor_plan] && (
-            <QcPlan readOnly imageUrl={urls[insp.floor_plan]} defects={bundle.defects} num={num} onPinClick={(d) => setSheetId(d.id)} />
-          )}
-          <QcDefectList defects={bundle.defects} num={num} onOpen={(d) => setSheetId(d.id)} />
+          {err && <p className="text-red-700 text-[15px]" role="alert">{err}</p>}
+          {error && <p className="text-red-700 text-[15px]" role="alert">{t('empleados.qc.err.load', { msg: error })}</p>}
+          <div className={planUrl ? 'lg:grid lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:gap-6 lg:items-start space-y-4 lg:space-y-0' : ''}>
+            {planUrl && <QcPlan readOnly imageUrl={planUrl} defects={bundle.defects} num={num} onPinClick={(d) => setSheetId(d.id)} maxH="60dvh" />}
+            <QcDefectList defects={bundle.defects} num={num} urls={urls} onOpen={(d) => setSheetId(d.id)} />
+          </div>
         </div>
       )}
       {sheet && insp && (

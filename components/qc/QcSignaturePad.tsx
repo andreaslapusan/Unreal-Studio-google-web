@@ -3,14 +3,14 @@ import React, { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { supabase } from '../../lib/supabase';
 import { uploadQcImage } from '../../lib/qcData';
-import type { QcInspection } from '../../lib/qc';
+import { qcDate, type QcInspection } from '../../lib/qc';
 import AsyncButton from '../AsyncButton';
 import QcModal, { qcBtn, qcBtnLight, qcField, qcLabel } from './QcModal';
 
-interface Props { inspection: QcInspection; onClose: () => void; onSaved: () => void | Promise<void> }
+interface Props { inspection: QcInspection; projectName?: string; openCount: number; onClose: () => void; onSaved: () => void | Promise<void> }
 
-export default function QcSignaturePad({ inspection, onClose, onSaved }: Props) {
-  const { t } = useTranslation();
+export default function QcSignaturePad({ inspection, projectName, openCount, onClose, onSaved }: Props) {
+  const { t, i18n } = useTranslation();
   const canvas = useRef<HTMLCanvasElement>(null);
   const drawing = useRef(false);
   const [dirty, setDirty] = useState(false);
@@ -72,18 +72,26 @@ export default function QcSignaturePad({ inspection, onClose, onSaved }: Props) 
   };
 
   return (
-    <QcModal title={t('empleados.qc.signature')} onClose={onClose} testId="qc-sign-modal">
-      <div className="space-y-3">
+    <QcModal title={t('empleados.qc.signature')} onClose={onClose} testId="qc-sign-modal" full
+      footer={<>
+        <button type="button" className={qcBtnLight} onClick={clear} disabled={!dirty}>
+          <span className="material-symbols-outlined">restart_alt</span>{t('empleados.qc.clear')}</button>
+        <AsyncButton className={`flex-1 ${qcBtn}`} onClick={save} data-testid="qc-sign-save">{t('empleados.qc.saveSignature')}</AsyncButton>
+      </>}>
+      <div className="flex flex-col gap-4 h-full min-h-[420px]">
+        <p className="text-[15px] text-primary bg-almond/60 rounded-2xl px-4 py-3 leading-relaxed" data-testid="qc-sign-summary">
+          {t('empleados.qc.signStatement', { unit: inspection.unit_label, project: projectName || '', date: qcDate(inspection.inspection_date, i18n.language) })}{' '}
+          <b className={openCount ? 'text-red-700' : 'text-green-700'}>{openCount ? t('empleados.qc.openCount', { count: openCount }) : t('empleados.qc.allClear')}</b>
+        </p>
         <label className="block"><span className={qcLabel}>{t('empleados.qc.clientName')}</span>
-          <input className={qcField} value={name} onChange={(e) => setName(e.target.value)} data-testid="qc-client-name" /></label>
-        <canvas ref={canvas} data-testid="qc-sign-canvas"
-          className="w-full h-48 bg-gray-50 border border-gray-200 rounded-xl touch-none"
-          onPointerDown={down} onPointerMove={moveP} onPointerUp={() => { drawing.current = false; }} onPointerLeave={() => { drawing.current = false; }} />
-        {err && <p className="text-red-600 text-sm" role="alert">{err}</p>}
-        <div className="flex gap-3">
-          <button type="button" className={`flex-1 ${qcBtnLight}`} onClick={clear}>{t('empleados.qc.clear')}</button>
-          <AsyncButton className={`flex-1 ${qcBtn}`} onClick={save} data-testid="qc-sign-save">{t('empleados.qc.save')}</AsyncButton>
+          <input className={qcField} value={name} onChange={(e) => setName(e.target.value)} data-testid="qc-client-name" autoComplete="name" /></label>
+        <div className="flex-1 flex flex-col min-h-[220px]">
+          <span className={qcLabel}>{t('empleados.qc.signHere')}</span>
+          <canvas ref={canvas} data-testid="qc-sign-canvas"
+            className="w-full flex-1 min-h-[200px] bg-white border-2 border-dashed border-gray-300 rounded-2xl touch-none"
+            onPointerDown={down} onPointerMove={moveP} onPointerUp={() => { drawing.current = false; }} onPointerLeave={() => { drawing.current = false; }} />
         </div>
+        {err && <p className="text-red-700 text-[15px]" role="alert">{err}</p>}
       </div>
     </QcModal>
   );

@@ -8,21 +8,26 @@ import { useTranslation } from 'react-i18next';
 import { supabase } from '../lib/supabase';
 import { useEmployeeGate } from '../lib/useEmployeeGate';
 import { loadQcProjects, type QcProject } from '../lib/qcData';
-import { progressOf, type QcDefect, type QcInspection } from '../lib/qc';
+import { checkProgress, qcDate, type QcDefect, type QcInspection } from '../lib/qc';
 import PortalHeader from '../components/PortalHeader';
 import EmployeeSideMenu from '../components/empleados/EmployeeSideMenu';
 import QcInspectionForm from '../components/qc/QcInspectionForm';
-import { qcBtn } from '../components/qc/QcModal';
+import { qcBtn, qcField } from '../components/qc/QcModal';
+import { QcCheckBar, QcOpenLine } from '../components/qc/QcCounts';
+
+const PROJECT_KEY = 'qc_last_project';
+const readKey = () => { try { return localStorage.getItem(PROJECT_KEY) || ''; } catch { return ''; } };
 
 export default function EmpleadosQC() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const { ready, user, employee, isStaff, logout } = useEmployeeGate('qc');
   const [menuOpen, setMenuOpen] = useState(false);
   const [projects, setProjects] = useState<QcProject[]>([]);
   const [rows, setRows] = useState<QcInspection[]>([]);
   const [defects, setDefects] = useState<Pick<QcDefect, 'inspection_id' | 'status'>[]>([]);
-  const [projectFilter, setProjectFilter] = useState('');
+  const [projectFilter, setProjectFilterRaw] = useState(readKey);
+  const setProjectFilter = (v: string) => { setProjectFilterRaw(v); try { localStorage.setItem(PROJECT_KEY, v); } catch { /* sin storage */ } };
   const [showNew, setShowNew] = useState(false);
   const [err, setErr] = useState('');
   const [loaded, setLoaded] = useState(false);
@@ -50,7 +55,9 @@ export default function EmpleadosQC() {
   }, [ready]);
 
   const pName = useMemo(() => new Map(projects.map((p) => [p.id, p.name])), [projects]);
-  const shown = rows.filter((r) => !projectFilter || r.project_id === projectFilter);
+  const pf = projects.some((p) => p.id === projectFilter) ? projectFilter : ''; // proyecto guardado que ya no existe → todos
+  const shown = rows.filter((r) => !pf || r.project_id === pf);
+  const knownUnits = useMemo(() => rows.reduce<Record<string, string[]>>((m, r) => ({ ...m, [r.project_id]: [...new Set([...(m[r.project_id] ?? []), r.unit_label])] }), {}), [rows]);
 
   if (!ready) {
     return <div className="min-h-screen bg-almond flex items-center justify-center"><span className="material-symbols-outlined animate-spin text-3xl text-primary">refresh</span></div>;
@@ -61,57 +68,52 @@ export default function EmpleadosQC() {
       <EmployeeSideMenu open={menuOpen} onClose={() => setMenuOpen(false)} employee={employee} isStaff={isStaff} />
       <PortalHeader onMenu={() => setMenuOpen(true)} onLogout={logout} subtitle={employee?.full_name || user?.email || ''} />
       <main className="max-w-3xl mx-auto px-4 py-6">
-        <div className="flex items-center justify-between gap-3 mb-4">
-          <h1 className="text-2xl font-serif text-primary">{t('empleados.qc.title')}</h1>
-          <button type="button" className={`${qcBtn} inline-flex items-center gap-1`} onClick={() => setShowNew(true)} data-testid="qc-new-inspection" disabled={!projects.length}>
-            <span className="material-symbols-outlined text-base">add</span>{t('empleados.qc.newInspection')}
-          </button>
-        </div>
+        <h1 className="text-[28px] leading-tight font-serif text-primary">{t('empleados.qc.title')}</h1>
+        <p className="text-[15px] text-gray-700 mt-1 mb-4">{t('empleados.qc.subtitle')}</p>
+        <button type="button" className={`${qcBtn} w-full text-base mb-4`} onClick={() => setShowNew(true)} data-testid="qc-new-inspection" disabled={!projects.length}>
+          <span className="material-symbols-outlined">add</span>{t('empleados.qc.newInspection')}
+        </button>
         {projects.length > 1 && (
-          <select className="mb-4 px-3 py-2 bg-white rounded-xl text-sm border border-primary/15 text-primary w-full sm:w-auto" value={projectFilter} onChange={(e) => setProjectFilter(e.target.value)}>
+          <select className={`${qcField} mb-4`} value={pf} onChange={(e) => setProjectFilter(e.target.value)} aria-label={t('empleados.qc.project')}>
             <option value="">{t('empleados.qc.allProjects')}</option>
             {projects.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
           </select>
         )}
-        {err && <p className="text-red-600 text-sm mb-3" role="alert">{err}</p>}
+        {err && <p className="text-red-700 text-[15px] mb-3" role="alert">{err}</p>}
+        {!loaded && <div className="py-12 text-center"><span className="material-symbols-outlined animate-spin text-3xl text-primary/50">progress_activity</span></div>}
         {loaded && shown.length === 0 && !err && (
-          <div className="text-center py-16">
-            <span className="material-symbols-outlined text-4xl text-primary/20">rule</span>
-            <p className="text-primary/50 mt-2 text-sm">{t('empleados.qc.empty')}</p>
+          <div className="text-center py-12 px-4 bg-white rounded-2xl border border-gray-200">
+            <span className="material-symbols-outlined text-5xl text-primary/30">rule</span>
+            <p className="text-lg font-semibold text-primary mt-2">{t('empleados.qc.empty')}</p>
+            <p className="text-[15px] text-gray-600 mt-1">{t('empleados.qc.emptyHint')}</p>
           </div>
         )}
         <ul className="space-y-3" data-testid="qc-inspection-list">
           {shown.map((r) => {
-            const pr = progressOf(defects.filter((d) => d.inspection_id === r.id));
-            const total = pr.open + pr.fixed + pr.verified;
+            const ds = defects.filter((d) => d.inspection_id === r.id);
+            const cp = checkProgress(r);
             return (
               <li key={r.id}>
                 <button type="button" onClick={() => navigate(`/empleados/qc/${r.id}`)} data-testid="qc-inspection-row"
-                  className="w-full text-left bg-white rounded-2xl p-4 border border-primary/5 shadow-sm hover:border-primary/25 transition">
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="min-w-0">
-                      <p className="font-serif text-lg text-primary truncate">{r.unit_label}</p>
-                      <p className="text-xs text-primary/50 truncate">{pName.get(r.project_id) || '—'} · {t(`empleados.qc.type.${r.type}`)} · {r.inspection_date}</p>
-                    </div>
-                    <span className="text-[10px] font-black uppercase tracking-widest text-primary/50 bg-almond px-2 py-1 rounded-full shrink-0">{t(`empleados.qc.inspStatus.${r.status}`)}</span>
-                  </div>
-                  <div className="mt-3 h-2 rounded-full bg-gray-100 overflow-hidden flex" aria-hidden>
-                    {total > 0 && <>
-                      <span className="bg-red-500" style={{ width: `${(pr.open / total) * 100}%` }} />
-                      <span className="bg-blue-500" style={{ width: `${(pr.fixed / total) * 100}%` }} />
-                      <span className="bg-green-600" style={{ width: `${(pr.verified / total) * 100}%` }} />
-                    </>}
-                  </div>
-                  <p className="mt-1.5 text-[11px] text-primary/60">
-                    {t('empleados.qc.bar.open')} {pr.open} · {t('empleados.qc.bar.fixed')} {pr.fixed} · {t('empleados.qc.bar.verified')} {pr.verified}
-                  </p>
+                  className="w-full text-left bg-white rounded-2xl p-4 border border-gray-200 shadow-sm hover:border-primary/40 active:bg-almond/40 transition">
+                  <span className="flex items-start justify-between gap-2">
+                    <span className="min-w-0">
+                      <span className="block font-serif text-xl text-primary break-words">{r.unit_label}</span>
+                      <span className="block text-[15px] text-gray-700">{[pName.get(r.project_id), t(`empleados.qc.type.${r.type}`)].filter(Boolean).join(' · ')}</span>
+                      <span className="block text-sm text-gray-600">{qcDate(r.inspection_date, i18n.language)}{r.signed_at ? ` · ${t('empleados.qc.signedShort')}` : ''}</span>
+                    </span>
+                    <span className={`text-sm font-semibold px-2.5 py-1 rounded-full shrink-0 ${r.status === 'in_progress' ? 'bg-blue-50 text-blue-800' : r.status === 'completed' ? 'bg-green-50 text-green-800' : 'bg-gray-100 text-gray-700'}`}>
+                      {t(`empleados.qc.inspStatus.${r.status}`)}</span>
+                  </span>
+                  <span className="block mt-3"><QcCheckBar done={cp.done} total={cp.total} compact /></span>
+                  <span className="block mt-1.5 text-[15px]"><QcOpenLine defects={ds} /></span>
                 </button>
               </li>
             );
           })}
         </ul>
       </main>
-      {showNew && <QcInspectionForm projects={projects} onClose={() => setShowNew(false)} onCreated={(id, planFailed) => navigate(`/empleados/qc/${id}?tab=plan${planFailed ? '&planErr=1' : ''}`)} />}
+      {showNew && <QcInspectionForm projects={projects} initialProject={pf} knownUnits={knownUnits} onClose={() => setShowNew(false)} onCreated={(id, planFailed) => navigate(`/empleados/qc/${id}${planFailed ? '?tab=plan&planErr=1' : ''}`)} />}
     </div>
   );
 }
