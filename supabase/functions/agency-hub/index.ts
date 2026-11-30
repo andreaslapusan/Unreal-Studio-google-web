@@ -74,7 +74,10 @@ async function verifyRef(token, email) {
   try {
     const p = JSON.parse(unb64u(body));
     if (!p.exp || p.exp * 1000 < Date.now()) return null;
-    if (String(p.email || "").toLowerCase() !== String(email || "").toLowerCase()) return null;
+    const te = String(p.email || "").toLowerCase(), ae = String(email || "").toLowerCase();
+    const dom = (x) => x.split("@")[1] ?? "";
+    // 30-nov: a colleague at the same company domain (token sent to fom@, director signed up as loekykwe@) counts; free-mail domains must match exactly
+    if (te !== ae && (dom(te) !== dom(ae) || !dom(te) || FREE.has(dom(te)))) return null;
     return p;
   } catch { return null; }
 }
