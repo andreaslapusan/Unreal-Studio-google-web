@@ -1,0 +1,106 @@
+import XCTest
+
+/// Recorre la app con ~30 fotos de prueba (10 grupos de 3 casi iguales) añadidas por el CI.
+/// Nunca confirma el diálogo de borrado de iOS: solo comprueba que la cola se llena.
+final class SwipeCleanUITests: XCTestCase {
+    private let app = XCUIApplication()
+
+    override func setUpWithError() throws { continueAfterFailure = false }
+
+    private func el(_ id: String) -> XCUIElement { app.descendants(matching: .any)[id].firstMatch }
+    private func count(_ id: String) -> Int { Int(el(id).value as? String ?? "") ?? -1 }
+
+    private func waitCount(_ id: String, _ msg: String, timeout: TimeInterval = 10, _ ok: (Int) -> Bool) {
+        let end = Date().addingTimeInterval(timeout)
+        while !ok(count(id)) && Date() < end { RunLoop.current.run(until: Date().addingTimeInterval(0.25)) }
+        XCTAssertTrue(ok(count(id)), "\(msg): \(id)=\(count(id))")
+    }
+
+    private func tap(_ id: String, timeout: TimeInterval = 10) {
+        let e = el(id)
+        XCTAssertTrue(e.waitForExistence(timeout: timeout), "missing \(id)")
+        e.tap()
+    }
+
+    private func shot(_ name: String) {
+        Thread.sleep(forTimeInterval: 1)
+        let a = XCTAttachment(screenshot: app.screenshot())
+        a.name = name
+        a.lifetime = .keepAlways
+        add(a)
+    }
+
+    private func allowPhotosIfAsked() {
+        let allow = app.buttons["perm.allow"]
+        guard allow.waitForExistence(timeout: 4) else { return }
+        shot("00-permiso")
+        allow.tap()
+        let sb = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        for label in ["Allow Full Access", "Permitir acceso total", "Allow Access to All Photos", "Permitir acceso a todas las fotos", "Allow", "OK"] {
+            let b = sb.buttons[label]
+            if b.waitForExistence(timeout: 2) { b.tap(); break }
+        }
+    }
+
+    func testMainFlow() {
+        app.launchArguments = ["-uitestReset", "-AppleLanguages", "(es)", "-AppleLocale", "es_ES"]
+        app.launch()
+
+        // Permiso
+        allowPhotosIfAsked()
+        XCTAssertTrue(el("card").waitForExistence(timeout: 40), "no photo card (permission or empty library)")
+        waitCount("count.remaining", "sample photos not visible", timeout: 20) { $0 >= 20 }
+        shot("01-principal")
+
+        // Deslizar izquierda / derecha
+        el("card").swipeLeft(velocity: .fast)
+        waitCount("count.trash", "swipe left should queue") { $0 == 1 }
+        el("card").swipeRight(velocity: .fast)
+        waitCount("count.kept", "swipe right should keep") { $0 == 1 }
+        shot("02-deslizado")
+
+        // Deshacer
+        tap("btn.undo")
+        waitCount("count.kept", "undo keep") { $0 == 0 }
+
+        // Deshacer sobrevive a un cambio de filtro
+        tap("filters.open")
+        tap("kind.photos")
+        shot("03-filtros")
+        tap("filters.apply")
+        XCTAssertTrue(el("chip.kind").waitForExistence(timeout: 5), "kind chip")
+        tap("btn.undo")
+        waitCount("count.trash", "undo after a filter change") { $0 == 0 }
+
+        // Cambio de álbum
+        tap("filters.open")
+        tap("album.open")
+        tap("album.recents", timeout: 20)
+        tap("filters.apply")
+        XCTAssertTrue(el("chip.album").waitForExistence(timeout: 5), "album chip")
+        XCTAssertTrue(el("card").waitForExistence(timeout: 20), "card after album switch")
+        shot("04-album")
+
+        // Pantalla completa
+        el("card").tap()
+        XCTAssertTrue(el("fullscreen.close").waitForExistence(timeout: 5), "full screen")
+        shot("05-pantalla-completa")
+        tap("fullscreen.close")
+
+        // Fotos similares
+        tap("similar.open")
+        tap("similar.scan")
+        XCTAssertTrue(el("similar.group.0").waitForExistence(timeout: 240), "no similar groups found")
+        shot("06-similares")
+        tap("similar.queue.0")
+        tap("similar.close")
+        waitCount("count.trash", "group should be queued") { $0 >= 1 }
+        shot("07-cola")
+
+        // La revisión lista lo que está en cola (sin confirmar el borrado de iOS)
+        tap("review.open")
+        XCTAssertTrue(el("review.item").waitForExistence(timeout: 10), "review lists queued items")
+        shot("08-revisar")
+        tap("review.close")
+    }
+}

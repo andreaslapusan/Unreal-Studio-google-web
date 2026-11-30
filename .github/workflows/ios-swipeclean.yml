@@ -14,7 +14,62 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  uitests:
+    runs-on: macos-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: apps/swipeclean
+    steps:
+      - uses: actions/checkout@v4
+      - name: Sin red (falla si aparece código de red)
+        run: '! grep -rnE "URLSession|import Network|NWConnection|http://|https://|WKWebView|CFNetwork" SwipeClean'
+      - name: Xcode 26 + XcodeGen
+        run: |
+          X=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1)
+          if [ -n "$X" ]; then sudo xcode-select -s "$X"; fi
+          xcodebuild -version
+          brew install xcodegen >/dev/null
+          xcodegen generate
+      - name: Fotos de prueba (30, 10 grupos casi iguales)
+        run: swift ci/make_samples.swift "$RUNNER_TEMP/samples"
+      - name: Simulador (iPhone, iOS más nuevo) + fotos
+        run: |
+          UDID=$(xcrun simctl list devices available -j | python3 ci/pick_sim.py)
+          echo "UDID=$UDID" >> "$GITHUB_ENV"
+          xcrun simctl boot "$UDID" || true
+          xcrun simctl bootstatus "$UDID" -b
+          xcrun simctl addmedia "$UDID" "$RUNNER_TEMP"/samples/*.jpg
+      - name: Build for testing
+        run: |
+          xcodebuild build-for-testing -project SwipeClean.xcodeproj -scheme SwipeClean -destination "id=$UDID" \
+            -derivedDataPath "$RUNNER_TEMP/dd" > "$RUNNER_TEMP/build.log" 2>&1 \
+            || { grep -E "error:|error -|failed" "$RUNNER_TEMP/build.log" | head -80; tail -40 "$RUNNER_TEMP/build.log"; exit 1; }
+          grep -E "warning: .*(deprecated|Sendable)" "$RUNNER_TEMP/build.log" | sort -u | head -20 || true
+      - name: Permiso de Fotos + UI tests
+        run: |
+          xcrun simctl install "$UDID" "$RUNNER_TEMP/dd/Build/Products/Debug-iphonesimulator/SwipeClean.app"
+          xcrun simctl privacy "$UDID" grant photos com.unrealstudio.swipeclean
+          xcodebuild test-without-building -project SwipeClean.xcodeproj -scheme SwipeClean -destination "id=$UDID" \
+            -derivedDataPath "$RUNNER_TEMP/dd" -resultBundlePath "$RUNNER_TEMP/ui.xcresult" > "$RUNNER_TEMP/test.log" 2>&1 && R=0 || R=$?
+          grep -E "Test Case|error:|XCTAssert|failed|passed|\*\* TEST" "$RUNNER_TEMP/test.log" | head -80
+          exit $R
+      - name: Capturas
+        if: always()
+        run: |
+          mkdir -p "$RUNNER_TEMP/shots"
+          xcrun xcresulttool export attachments --path "$RUNNER_TEMP/ui.xcresult" --output-path "$RUNNER_TEMP/shots" || true
+          cp "$RUNNER_TEMP"/*.log "$RUNNER_TEMP/shots/" 2>/dev/null || true
+          ls -la "$RUNNER_TEMP/shots"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: swipeclean-ui-screenshots
+          path: ${{ runner.temp }}/shots
+          if-no-files-found: warn
+
   testflight:
+    needs: uitests
     runs-on: macos-latest
     timeout-minutes: 30
     env:

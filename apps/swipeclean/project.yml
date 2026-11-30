@@ -7,7 +7,7 @@ options:
 settings:
   base:
     SWIFT_VERSION: "5.0"
-    MARKETING_VERSION: "1.0"
+    MARKETING_VERSION: "1.1"
     CURRENT_PROJECT_VERSION: "1"
 targets:
   SwipeClean:
@@ -32,3 +32,22 @@ targets:
         LSRequiresIPhoneOS: true
         UILaunchScreen: {}
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+  SwipeCleanUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [SwipeCleanUITests]
+    dependencies:
+      - target: SwipeClean
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.unrealstudio.swipeclean.uitests
+        GENERATE_INFOPLIST_FILE: YES
+        TARGETED_DEVICE_FAMILY: "1"
+schemes:
+  SwipeClean:
+    build:
+      targets:
+        SwipeClean: all
+        SwipeCleanUITests: [test]
+    test:
+      targets: [SwipeCleanUITests]
