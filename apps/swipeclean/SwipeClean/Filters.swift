@@ -41,7 +41,11 @@ enum MediaKind: String, CaseIterable, Identifiable, Codable {
         let img = PHAssetMediaType.image.rawValue, vid = PHAssetMediaType.video.rawValue
         switch self {
         case .all, .selfies: return NSPredicate(format: "mediaType == %d || mediaType == %d", img, vid)
-        case .photos: return NSPredicate(format: "mediaType == %d && (mediaSubtypes & %d) == 0", img, PHAssetMediaSubtype.photoScreenshot.rawValue)
+        // PhotoKit mishandles "(mediaSubtypes & x) == 0" (matched 1 of 36 photos in CI); NOT of the "!= 0" form works
+        case .photos: return NSCompoundPredicate(andPredicateWithSubpredicates: [
+            NSPredicate(format: "mediaType == %d", img),
+            NSCompoundPredicate(notPredicateWithSubpredicate: NSPredicate(format: "(mediaSubtypes & %d) != 0", PHAssetMediaSubtype.photoScreenshot.rawValue)),
+        ])
         case .screenshots: return NSPredicate(format: "(mediaSubtypes & %d) != 0", PHAssetMediaSubtype.photoScreenshot.rawValue)
         case .screenRecordings: return NSPredicate(format: "mediaType == %d && (mediaSubtypes & %d) != 0", vid, PHAssetMediaSubtype.videoScreenRecording.rawValue)
         case .videos: return NSPredicate(format: "mediaType == %d", vid)

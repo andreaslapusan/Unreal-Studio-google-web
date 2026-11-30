@@ -95,6 +95,7 @@ final class SwipeCleanUITests: XCTestCase {
         m.lifetime = .keepAlways
         add(m)
         print("KIND MATRIX:", matrix.joined(separator: " "))
+        XCTAssertTrue(matrix.first.map { (Int($0.dropFirst(7)) ?? 0) >= 30 } ?? false, "Fotos filter should keep the 30 sample photos: \(matrix)")
 
         // Cambio de álbum
         tap("filters.open")
