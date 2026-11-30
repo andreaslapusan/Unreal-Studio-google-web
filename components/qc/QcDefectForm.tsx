@@ -74,7 +74,9 @@ export default function QcDefectForm({ inspection, defect, preset, defects = [],
       priority: f.priority, assignee_name: f.assignee_name.trim() || null, assignee_company: f.assignee_company.trim() || null,
       assignee_wa: f.assignee_wa.trim() || null, due_date: f.due_date || null,
       // clave de la plantilla (contador de recurrencia contratista × fallo); texto libre = null
-      subcategory: QC_TEMPLATES.find((tp) => t(`empleados.qc.tpl.${tp.key}`) === title)?.key ?? null,
+      // título sin tocar al editar (p. ej. en otro idioma) = conserva la clave guardada
+      subcategory: QC_TEMPLATES.find((tp) => t(`empleados.qc.tpl.${tp.key}`) === title)?.key
+        ?? (defect && title === defect.title ? defect.subcategory : null),
     };
     let id = defect?.id ?? savedId;
     if (id) {
