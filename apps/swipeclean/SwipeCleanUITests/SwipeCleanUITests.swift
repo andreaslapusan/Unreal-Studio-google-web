@@ -88,6 +88,7 @@ final class SwipeCleanUITests: XCTestCase {
         tap("filters.apply")
         XCTAssertTrue(el("chip.album").waitForExistence(timeout: 5), "album chip")
         XCTAssertTrue(el("card").waitForExistence(timeout: 20), "card after album switch")
+        waitCount("count.remaining", "photos + album filter lost photos", timeout: 20) { $0 >= 20 }
         shot("04-album")
 
         // Pantalla completa

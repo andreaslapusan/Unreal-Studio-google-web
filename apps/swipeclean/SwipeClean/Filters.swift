@@ -127,7 +127,14 @@ struct FilterState: Codable, Equatable {
         } else {
             col = nil
         }
-        if let col { return PHAsset.fetchAssets(in: col, options: o) }
+        // Dentro de una colección PhotoKit no aplica bien los predicados de mediaSubtypes, así que se intersecta
+        // por identificador sobre la biblioteca entera. «Recientes» ya es la biblioteca entera.
+        if let col, col.assetCollectionSubtype != .smartAlbumUserLibrary {
+            var ids: [String] = []
+            PHAsset.fetchAssets(in: col, options: nil).enumerateObjects { a, _, _ in ids.append(a.localIdentifier) }
+            ps.append(NSPredicate(format: "localIdentifier IN %@", ids))
+            o.predicate = NSCompoundPredicate(andPredicateWithSubpredicates: ps)
+        }
         return PHAsset.fetchAssets(with: o)
     }
 }
