@@ -2172,7 +2172,7 @@
       "request_vacation": "Ajukan cuti",
       "view_team_calendar": "Lihat kalender tim",
       "edit_properties": "Edit data properti (progres konstruksi, data, galeri…)",
-      "qc": "Kontrol kualitas / laporan proyek"
+      "qc": "Kontrol kualitas (QC: inspeksi dan daftar cacat)"
     },
     "vac": {
       "confirmDelete": "Hapus permintaan cuti ini?",

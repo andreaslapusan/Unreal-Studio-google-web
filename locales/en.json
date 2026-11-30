@@ -1650,7 +1650,7 @@
       "request_vacation": "Request vacation",
       "view_team_calendar": "View team calendar",
       "edit_properties": "Edit property listings (construction progress, data, gallery…)",
-      "qc": "Quality control / site reports"
+      "qc": "Quality control (QC: inspections and defect lists)"
     },
     "vac": {
       "confirmDelete": "Delete this vacation request?",

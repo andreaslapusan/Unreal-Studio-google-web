@@ -1650,7 +1650,7 @@
       "request_vacation": "Solicitar vacaciones",
       "view_team_calendar": "Ver calendario del equipo",
       "edit_properties": "Editar fichas de propiedades (avance de obra, datos, galería…)",
-      "qc": "Control de calidad / reportes de obra"
+      "qc": "Control de calidad (QC: inspecciones y listas de defectos)"
     },
     "vac": {
       "confirmDelete": "¿Eliminar esta solicitud de vacaciones?",

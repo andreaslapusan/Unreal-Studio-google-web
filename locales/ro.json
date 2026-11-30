@@ -1658,7 +1658,7 @@
       "request_vacation": "Solicită concediu",
       "view_team_calendar": "Vezi calendarul echipei",
       "edit_properties": "Editează fișele proprietăților (progres șantier, date, galerie…)",
-      "qc": "Control calitate / rapoarte de șantier"
+      "qc": "Control calitate (QC: inspecții și liste de defecte)"
     },
     "vac": {
       "confirmDelete": "Ștergeți această solicitare de vacanță?",
