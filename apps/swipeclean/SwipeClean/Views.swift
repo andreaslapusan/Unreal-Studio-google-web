@@ -308,7 +308,7 @@ struct CardView: View {
         let target = CGSize(width: size.width * scale, height: size.height * scale)
         // hq: PhotoKit (Apple) descarga el original del iCloud del propio usuario; la app no tiene código de red propio
         let o = store.imageOptions(network: hq)
-        o.progressHandler = { _, _, _, _ in DispatchQueue.main.async { inCloud = true } }
+        o.progressHandler = { p, _, _, _ in if p < 1 { DispatchQueue.main.async { inCloud = true } } } // solo si de verdad descarga
         store.images.requestImage(for: asset, targetSize: target, contentMode: .aspectFit, options: o) { img, info in
             if let img { image = img } // sin conexión: se queda la versión local (degradada)
             if (info?[PHImageResultIsInCloudKey] as? Bool) == true { inCloud = true }

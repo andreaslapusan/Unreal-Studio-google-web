@@ -99,8 +99,9 @@ final class SwipeCleanUITests: XCTestCase {
         // Fotos similares
         tap("similar.open")
         tap("similar.scan")
-        XCTAssertTrue(el("similar.group.0").waitForExistence(timeout: 240), "no similar groups found")
+        let found = el("similar.group.0").waitForExistence(timeout: 240)
         shot("06-similares")
+        XCTAssertTrue(found, "no similar groups found")
         tap("similar.queue.0")
         tap("similar.close")
         waitCount("count.trash", "group should be queued") { $0 >= 1 }

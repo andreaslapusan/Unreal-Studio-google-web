@@ -180,6 +180,7 @@ struct SimilarView: View {
         } else if scanner.groups.isEmpty {
             VStack(spacing: 16) {
                 Text("No hay fotos similares pendientes.").foregroundStyle(Color.cocoa)
+                Text(verbatim: scanner.summary).font(.caption2.monospaced()).foregroundStyle(Color.cocoa.opacity(0.5))
                 Button("Volver a buscar") { scan() }.buttonStyle(PillStyle(on: false)).accessibilityIdentifier("similar.scan")
             }.padding(.top, 40)
         } else {

@@ -23,6 +23,7 @@ final class SimilarScanner: ObservableObject {
     @Published private(set) var progress = 0.0
     @Published private(set) var running = false
     @Published private(set) var scanned = false
+    @Published private(set) var summary = ""   // recuentos y distancias mínimas del último análisis (calibración)
     private var task: Task<Void, Never>?
 
     func scan(_ filter: FilterState, skip: Set<String>) {
@@ -30,7 +31,7 @@ final class SimilarScanner: ObservableObject {
         running = true
         progress = 0
         task = Task.detached(priority: .utility) {
-            let found = SimilarScanner.findGroups(filter, skip: skip) { p in
+            let found = SimilarScanner.findGroups(filter, skip: skip, summary: { s in Task { @MainActor in self.summary = s } }) { p in
                 Task { @MainActor in self.progress = p }
             }
             await self.finish(found)
@@ -57,7 +58,8 @@ final class SimilarScanner: ObservableObject {
     nonisolated static let exactLimit: Float = 0.04
     nonisolated static let fallbackLimit: Float = 0.09
 
-    nonisolated static func findGroups(_ filter: FilterState, skip: Set<String>, progress: @escaping @Sendable (Double) -> Void) -> [SimilarGroup]? {
+    nonisolated static func findGroups(_ filter: FilterState, skip: Set<String>, summary: @Sendable (String) -> Void = { _ in },
+                                  progress: @escaping @Sendable (Double) -> Void) -> [SimilarGroup]? {
         var assets: [PHAsset] = []
         filter.fetch(newestFirst: false).enumerateObjects { a, _, _ in
             if a.mediaType == .image, a.creationDate != nil, !skip.contains(a.localIdentifier) { assets.append(a) }
@@ -110,15 +112,18 @@ final class SimilarScanner: ObservableObject {
             while parent[x] != x { parent[x] = parent[parent[x]]; x = parent[x] }
             return x
         }
+        var minV = Float.infinity, minH = Float.infinity
         for (a, b) in pairs {
             let ia = assets[a].localIdentifier, ib = assets[b].localIdentifier
             guard let ea = cache[ia], let eb = cache[ib] else { continue }
             let hd = hashDistance(ea.h, eb.h)
+            minH = min(minH, hd)
             var close = hd < exactLimit
             if !close {
                 if let pa = prints[ia], let pb = prints[ib] {
                     var dist: Float = 0
                     if (try? pa.computeDistance(&dist, to: pb)) != nil {
+                        minV = min(minV, dist)
                         close = dist < (pa.requestRevision == 1 ? visionLimitV1 : visionLimitV2)
                     }
                 } else {
@@ -131,6 +136,8 @@ final class SimilarScanner: ObservableObject {
             }
         }
 
+        let entries = need.filter { cache[assets[$0].localIdentifier] != nil }.count
+        summary("\(assets.count) · \(pairs.count) · \(entries)/\(need.count) · \(prints.count) · v\(minV) · h\(minH)")
         var buckets: [Int: [Int]] = [:]
         for i in assets.indices { buckets[root(i), default: []].append(i) }
         // shortcut: best = sharpness + favorite + resolution; face-quality and iOS 18 aesthetics scores not used yet
