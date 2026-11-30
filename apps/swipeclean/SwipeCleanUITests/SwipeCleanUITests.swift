@@ -81,12 +81,28 @@ final class SwipeCleanUITests: XCTestCase {
         tap("btn.undo")
         waitCount("count.trash", "undo after a filter change") { $0 == 0 }
 
+        // Recuento por tipo (diagnóstico, no bloquea): cuántas fotos deja cada filtro
+        var matrix: [String] = []
+        for k in ["photos", "screenshots", "videos", "livePhotos", "favorites", "bursts", "all"] {
+            tap("filters.open")
+            tap("kind.\(k)")
+            tap("filters.apply")
+            RunLoop.current.run(until: Date().addingTimeInterval(2))
+            matrix.append("\(k)=\(count("count.remaining"))")
+        }
+        let m = XCTAttachment(string: matrix.joined(separator: " "))
+        m.name = "kind-matrix"
+        m.lifetime = .keepAlways
+        add(m)
+        print("KIND MATRIX:", matrix.joined(separator: " "))
+
         // Cambio de álbum
         tap("filters.open")
         tap("album.open")
         tap("album.recents", timeout: 20)
         tap("filters.apply")
         XCTAssertTrue(el("chip.album").waitForExistence(timeout: 5), "album chip")
+        XCTAssertFalse(el("chip.kind").exists, "kind reset to all")
         XCTAssertTrue(el("card").waitForExistence(timeout: 20), "card after album switch")
         waitCount("count.remaining", "photos + album filter lost photos", timeout: 20) { $0 >= 20 }
         shot("04-album")
