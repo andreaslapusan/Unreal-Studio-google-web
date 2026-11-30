@@ -2100,7 +2100,39 @@
         "contractor": "contractor"
       },
       "subtitle": "Inspection reports from the site team. Open one to view, print or download the PDF.",
-      "emptyHint": "Inspections appear here once the team starts them in the employee app."
+      "emptyHint": "Inspections appear here once the team starts them in the employee app.",
+      "sheet": {
+        "title": "Snag list",
+        "project": "Project",
+        "unit": "Unit",
+        "contractor": "Contractor",
+        "date": "Date",
+        "footer": "When finished: contractor writes the date and signs. Unreal checks and signs OK. No sign-off, no payment.",
+        "page": "Page {{n}} / {{total}}",
+        "print": "Print site sheet",
+        "excel": "Excel",
+        "blank": "Blank sheet",
+        "blankHint": "Landscape A4 with empty rows to fill in by hand on site.",
+        "pages": "Pages",
+        "col": {
+          "n": "#",
+          "location": "Location",
+          "unit": "Unit",
+          "description": "Description",
+          "photo": "Photo",
+          "reported": "Reported",
+          "finished": "Finished",
+          "contractorSign": "Contractor sign",
+          "unrealOk": "Unreal OK"
+        }
+      },
+      "zones": {
+        "title": "Zones per project",
+        "hint": "New inspections use these zones instead of the default rooms.",
+        "allUnits": "All units",
+        "empty": "No zones yet: default rooms are used.",
+        "floor": "Floor"
+      }
     }
   },
   "footer": {
@@ -2295,7 +2327,9 @@
       "planFloor": {
         "gf": "Ground floor",
         "ff": "First floor",
-        "site": "Site plan"
+        "site": "Site plan",
+        "sf": "Second floor",
+        "roof": "Roof"
       },
       "uploadPlan": "Upload plan",
       "replacePlan": "Replace plan",
@@ -2360,7 +2394,7 @@
         "open": "Back to open",
         "in_progress": "Start work",
         "fixed": "Mark as fixed",
-        "verified": "Verify",
+        "verified": "Confirm (Unreal)",
         "closed": "Close defect",
         "reopened": "Reject fix",
         "disputed": "Dispute"
@@ -2390,7 +2424,8 @@
         "kitchen": "Kitchen set",
         "cleaning": "Cleaning",
         "safety": "Safety",
-        "other": "Other"
+        "other": "Other",
+        "design": "Design vs drawings"
       },
       "roomType": {
         "all": "General",
@@ -2409,7 +2444,12 @@
         "pool": "Pool",
         "exterior": "Exterior & roof",
         "bedroomN": "Bedroom {{n}}",
-        "bathroomN": "Bathroom {{n}}"
+        "bathroomN": "Bathroom {{n}}",
+        "bar": "Bar",
+        "reception": "Reception",
+        "toilet": "Toilet",
+        "garden": "Garden",
+        "parking": "Parking"
       },
       "check": {
         "walls": "Walls & ceiling: cracks, stains, damp, mould",
@@ -2439,7 +2479,15 @@
         "roof": "Roof & waterproofing (re-inspect in rainy season)",
         "terraces": "Terraces without puddles; gutters & downpipes secure",
         "render": "Render without cracks or hollow areas",
-        "railings": "Railings secure"
+        "railings": "Railings secure",
+        "ceiling_paint": "Ceiling: look up under side light, no patches or uneven paint",
+        "edges_corners": "Edges & corners: no dark edges, filled, at 90°",
+        "surfaces_burns": "Floors & stone free of cigarette burns; natural stone grouted",
+        "led_concealed": "LED strip hidden behind a strip in the door colour; sockets and ceiling lights flush, no gaps",
+        "as_drawn": "Built as per drawings: columns, walls, finishes and materials",
+        "wall_tiles": "Bathroom wall tiles: not loose or broken (tap)",
+        "surge_stabilizer": "Stabiliser / surge protector and earthing on pumps, water heater and main panel",
+        "final_clean": "Handover: plastics and protection removed, furniture legs levelled, final clean like new"
       },
       "tpl": {
         "silicone_missing": "Silicone missing",
@@ -2477,7 +2525,25 @@
         "cabinet_misaligned": "Cabinet misaligned",
         "worktop_damaged": "Worktop damaged",
         "needs_cleaning": "Needs cleaning",
-        "railing_loose": "Railing loose"
+        "railing_loose": "Railing loose",
+        "touch_up_paint": "Touch-up paint",
+        "ceiling_paint": "Repaint ceiling",
+        "edge_filler": "Filler on edge / corner",
+        "paint_on_door": "Paint on door / frame",
+        "frame_residue": "White residue on frame",
+        "tile_loose": "Loose tile",
+        "stone_grout": "Grout the stone",
+        "burn_mark": "Cigarette burn",
+        "fitting_gap": "Gap around socket / light",
+        "bulb_missing": "Bulb missing",
+        "led_exposed": "LED strip exposed",
+        "no_surge_protection": "No stabiliser / surge protector",
+        "window_adjust": "Adjust window",
+        "not_as_drawing": "Not as per drawing",
+        "wrong_material": "Wrong material",
+        "plastics_left": "Remove plastics",
+        "furniture_legs": "Level furniture legs",
+        "protection_left": "Remove protection (kitchen)"
       },
       "err": {
         "afterPhoto": "The after photo is missing.",
@@ -2489,7 +2555,8 @@
         "photo": "Photo upload failed: {{msg}}",
         "signature": "Enter the name and sign in the box.",
         "required": "Choose a project and enter the unit.",
-        "load": "Loading failed: {{msg}}"
+        "load": "Loading failed: {{msg}}",
+        "contractorSign": "The contractor sign-off is missing."
       },
       "photo": {
         "before": "Before",
@@ -2589,8 +2656,25 @@
         "roof": "Roof & waterproofing",
         "terraces": "Terraces & gutters",
         "render": "Render",
-        "railings": "Railings"
-      }
+        "railings": "Railings",
+        "ceiling_paint": "Ceiling paint",
+        "edges_corners": "Edges & corners",
+        "surfaces_burns": "Burns / stone grout",
+        "led_concealed": "LED & gaps",
+        "as_drawn": "Not as per drawings",
+        "wall_tiles": "Wall tiles",
+        "surge_stabilizer": "No surge protection",
+        "final_clean": "Handover cleaning"
+      },
+      "contractor": "Contractor",
+      "commonAreas": "Common areas",
+      "quickText": "Quick text",
+      "addFloor": "Add floor",
+      "contractorDone": "Done by contractor",
+      "markContractorDone": "Contractor finished and signs",
+      "unrealConfirmed": "Confirmed by Unreal",
+      "waitUnreal": "Waiting for Unreal to confirm",
+      "waitContractor": "The contractor signs first"
     },
     "menu": {
       "open": "Open menu",

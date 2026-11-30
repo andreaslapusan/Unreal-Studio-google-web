@@ -1,11 +1,12 @@
-/** Mulai inspeksi: proyek → tipe unit → unit → jenis inspeksi. Denah asli y ruangan salen solos del tipo de unidad;
- * "Unggah denah sendiri" y "Ubah ruangan" quedan como enlaces secundarios. */
+/** Mulai inspeksi: proyek → tipe unit (o zonas comunes) → unit → contratista → jenis inspeksi. Se adjuntan TODAS las plantas
+ * del tipo (denah asli) y las estancias salen de las zonas del proyecto (qc_zones) o, si no hay, del tipo de unidad.
+ * "Unggah denah sendiri" (para la planta elegida) y "Ubah ruangan" quedan como enlaces secundarios. */
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { supabase } from '../../lib/supabase';
-import { defaultRoomsFor, QC_ROOM_TYPES, QC_TYPES, type QcRoom, type QcRoomType, type QcType } from '../../lib/qc';
-import { signQcPaths, uploadQcImage, type QcProject } from '../../lib/qcData';
-import { qcPlanTemplates, qcUnitTypes } from '../../lib/qcPlans';
+import { defaultRoomsFor, zonesFor, QC_COMMON, QC_COMMON_ROOMS, QC_ROOM_TYPES, QC_TYPES, type QcRoom, type QcRoomType, type QcType, type QcZone } from '../../lib/qc';
+import { loadQcContractors, loadQcZones, signQcPaths, uploadQcImage, type QcContractor, type QcProject } from '../../lib/qcData';
+import { floorRank, qcPlansFor, qcUnitTypes } from '../../lib/qcPlans';
 import { baliToday } from '../../lib/timezone';
 import AsyncButton from '../AsyncButton';
 import QcModal, { qcBtn, qcBtnText, qcChip, qcField, qcLabel } from './QcModal';
@@ -19,11 +20,8 @@ interface Props {
   onCreated: (id: string, planFailed?: boolean) => void;
 }
 
-/** Denah asli por defecto: planta baja del tipo elegido (o el primero del proyecto). */
-const defaultPlan = (projectId: string, unitType: string) => {
-  const tpl = qcPlanTemplates(projectId);
-  return (tpl.find((p) => p.unitType === unitType && p.floor === 'gf') ?? tpl.find((p) => p.unitType === unitType) ?? tpl[0])?.path ?? '';
-};
+/** Planta que se previsualiza por defecto: la primera del tipo elegido. */
+const defaultPlan = (projectId: string, unitType: string) => qcPlansFor(projectId, unitType)[0]?.path ?? '';
 
 export default function QcInspectionForm({ projects, initialProject, knownUnits = {}, onClose, onCreated }: Props) {
   const { t } = useTranslation();
@@ -37,20 +35,37 @@ export default function QcInspectionForm({ projects, initialProject, knownUnits 
   const [planPreview, setPlanPreview] = useState('');
   const [planFile, setPlanFile] = useState<File | null>(null);
   const [filePreview, setFilePreview] = useState('');
-  const roomsFor = (ut: string): QcRoom[] => defaultRoomsFor(ut).map((r, k) => ({
-    id: `r${k + 1}`, type: r.type,
-    name: r.n ? t(`empleados.qc.roomDefault.${r.key}N`, { n: r.n }) : t(`empleados.qc.roomDefault.${r.key}`),
-  }));
-  const [rooms, setRooms] = useState<QcRoom[]>(() => roomsFor(qcUnitTypes(first)[0] ?? ''));
+  const [zones, setZones] = useState<QcZone[]>([]);
+  const [contractors, setContractors] = useState<QcContractor[]>([]);
+  const [contractor, setContractor] = useState('');
+  // Estancias: zonas configuradas del proyecto si las hay; si no, por defecto del tipo (o de zonas comunes).
+  const roomsFor = (ut: string, zs: QcZone[] = zones): QcRoom[] => {
+    const conf = zonesFor(zs, ut);
+    if (conf.length) return conf.map((z, k) => ({ id: `r${k + 1}`, name: z.name, type: z.type, floor: z.floor }));
+    const base = ut === QC_COMMON ? QC_COMMON_ROOMS : defaultRoomsFor(ut);
+    return base.map((r, k) => ({
+      id: `r${k + 1}`, type: r.type,
+      name: 'n' in r && r.n ? t(`empleados.qc.roomDefault.${r.key}N`, { n: r.n }) : t(`empleados.qc.roomDefault.${r.key}`),
+    }));
+  };
+  const [rooms, setRooms] = useState<QcRoom[]>(() => roomsFor(qcUnitTypes(first)[0] ?? '', []));
   const [editRooms, setEditRooms] = useState(false);
   const [err, setErr] = useState('');
-  const unitTypes = qcUnitTypes(projectId);
-  const floors = qcPlanTemplates(projectId).filter((p) => p.floor === 'site' || !unitType || p.unitType === unitType);
+  // Tipos con plano + tipos que solo existen como zonas configuradas + zonas comunes (siempre disponible).
+  const unitTypes = [...new Set([...qcUnitTypes(projectId), ...zones.map((z) => z.unit_type).filter((u) => u !== '*' && u !== QC_COMMON), QC_COMMON])];
+  const floors = qcPlansFor(projectId, unitType);
   const pickProject = (id: string) => {
     const ut = qcUnitTypes(id)[0] ?? '';
-    setProjectId(id); setUnitType(ut); setPlanUrl(defaultPlan(id, ut)); setPlanFile(null); setRooms(roomsFor(ut));
+    setProjectId(id); setUnitType(ut); setPlanUrl(defaultPlan(id, ut)); setPlanFile(null); setZones([]); setRooms(roomsFor(ut, []));
   };
   const pickType = (ut: string) => { setUnitType(ut); setPlanUrl(defaultPlan(projectId, ut)); setPlanFile(null); setRooms(roomsFor(ut)); };
+
+  useEffect(() => { // zonas configuradas del proyecto → estancias (si el usuario aún no las ha editado)
+    let live = true;
+    loadQcZones(projectId).then((zs) => { if (!live) return; setZones(zs); if (!editRooms && zs.length) setRooms(roomsFor(unitType, zs)); }).catch(() => {});
+    return () => { live = false; };
+  }, [projectId]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { loadQcContractors().then(setContractors).catch(() => {}); }, []);
 
   useEffect(() => { // miniatura del denah elegido (rutas privadas → URL firmada)
     let live = true;
@@ -70,14 +85,19 @@ export default function QcInspectionForm({ projects, initialProject, knownUnits 
     setErr('');
     if (!projectId || !unit.trim()) { setErr(t('empleados.qc.err.required')); return; }
     const clean = rooms.filter((r) => r.name.trim()).map((r) => ({ ...r, name: r.name.trim() }));
+    const plans = floors;
+    const wa = contractors.find((c) => c.name === contractor.trim())?.whatsapp || null;
     const { data, error } = await supabase.from('qc_inspections')
-      .insert({ project_id: projectId, unit_label: unit.trim(), type, inspection_date: date, rooms: clean, floor_plan: planFile ? null : planUrl || null })
+      .insert({ project_id: projectId, unit_label: unit.trim(), type, inspection_date: date, rooms: clean,
+        floor_plans: plans, floor_plan: plans[0]?.path ?? null, contractor_name: contractor.trim() || null, contractor_wa: wa })
       .select('id').single();
     if (error || !data) { setErr(t('empleados.qc.err.generic')); return; }
     if (planFile) {
       try {
         const path = await uploadQcImage(planFile, data.id, 'plan');
-        const { error: e2 } = await supabase.from('qc_inspections').update({ floor_plan: path }).eq('id', data.id);
+        const floor = floors.find((p) => p.path === planUrl)?.floor ?? 'gf'; // el plano propio sustituye a la planta elegida
+        const next = [...floors.filter((p) => p.floor !== floor), { floor, path }].sort((a, b) => floorRank(a.floor) - floorRank(b.floor));
+        const { error: e2 } = await supabase.from('qc_inspections').update({ floor_plan: next[0].path, floor_plans: next }).eq('id', data.id);
         if (e2) throw e2;
       } catch (e) {
         // la inspección ya existe; la pestaña Denah avisa y deja subirlo otra vez
@@ -102,12 +122,11 @@ export default function QcInspectionForm({ projects, initialProject, knownUnits 
             {projects.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
           </select></label>
 
-        {unitTypes.length > 1 && (
-          <div><span className={qcLabel}>{t('empleados.qc.unitType')}</span>
-            <div className="flex flex-wrap gap-2" data-testid="qc-unit-type">
-              {unitTypes.map((u) => <button key={u} type="button" className={qcChip(unitType === u)} aria-pressed={unitType === u} onClick={() => pickType(u)}>{u}</button>)}
-            </div></div>
-        )}
+        <div><span className={qcLabel}>{t('empleados.qc.unitType')}</span>
+          <div className="flex flex-wrap gap-2" data-testid="qc-unit-type">
+            {unitTypes.map((u) => <button key={u} type="button" className={qcChip(unitType === u)} aria-pressed={unitType === u} onClick={() => pickType(u)}>
+              {u === QC_COMMON ? t('empleados.qc.commonAreas') : u}</button>)}
+          </div></div>
 
         <div className="grid grid-cols-1 min-[400px]:grid-cols-2 gap-4">
           <label className="block"><span className={qcLabel}>{t('empleados.qc.unit')}</span>
@@ -118,6 +137,10 @@ export default function QcInspectionForm({ projects, initialProject, knownUnits 
             <input className={qcField} type="date" value={date} onChange={(e) => setDate(e.target.value)} /></label>
         </div>
 
+        <label className="block"><span className={qcLabel}>{t('empleados.qc.contractor')}</span>
+          <input className={qcField} value={contractor} maxLength={120} list="qc-contractors" onChange={(e) => setContractor(e.target.value)} data-testid="qc-contractor" />
+          <datalist id="qc-contractors">{contractors.map((c) => <option key={c.id} value={c.name}>{c.category ?? ''}</option>)}</datalist></label>
+
         <div><span className={qcLabel}>{t('empleados.qc.typeLabel')}</span>
           <div className="grid grid-cols-2 gap-2">
             {QC_TYPES.map((x) => <button key={x} type="button" className={`${qcChip(type === x)} rounded-2xl`} aria-pressed={type === x} onClick={() => setType(x)}>{t(`empleados.qc.type.${x}`)}</button>)}
@@ -125,7 +148,7 @@ export default function QcInspectionForm({ projects, initialProject, knownUnits 
 
         <div>
           <span className={qcLabel}>{t('empleados.qc.floorPlan')}</span>
-          {floors.length > 1 && !planFile && (
+          {floors.length > 1 && (
             <div className="flex flex-wrap gap-2 mb-2" data-testid="qc-plan-select">
               {floors.map((p) => (
                 <button key={p.path} type="button" className={qcChip(planUrl === p.path)} aria-pressed={planUrl === p.path} onClick={() => setPlanUrl(p.path)}>

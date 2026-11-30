@@ -14,6 +14,7 @@ import EmployeeSideMenu from '../components/empleados/EmployeeSideMenu';
 import QcInspectionForm from '../components/qc/QcInspectionForm';
 import { qcBtn, qcField } from '../components/qc/QcModal';
 import { QcCheckBar, QcOpenLine } from '../components/qc/QcCounts';
+import { QcBlankSheetButton } from '../components/qc/QcSheet';
 
 const PROJECT_KEY = 'qc_last_project';
 const readKey = () => { try { return localStorage.getItem(PROJECT_KEY) || ''; } catch { return ''; } };
@@ -73,6 +74,7 @@ export default function EmpleadosQC() {
         <button type="button" className={`${qcBtn} w-full text-base mb-4`} onClick={() => setShowNew(true)} data-testid="qc-new-inspection" disabled={!projects.length}>
           <span className="material-symbols-outlined">add</span>{t('empleados.qc.newInspection')}
         </button>
+        {projects.length > 0 && <div className="-mt-2 mb-3"><QcBlankSheetButton projects={projects} initialProject={pf} /></div>}
         {projects.length > 1 && (
           <select className={`${qcField} mb-4`} value={pf} onChange={(e) => setProjectFilter(e.target.value)} aria-label={t('empleados.qc.project')}>
             <option value="">{t('empleados.qc.allProjects')}</option>

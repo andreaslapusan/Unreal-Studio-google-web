@@ -1,14 +1,14 @@
-/** Crear / editar una temuan. Orden pensado para ≤ 4 toques: foto → (ruangan ya elegida) → categoría → Simpan.
+/** Crear / editar una temuan. Orden pensado para ≤ 3 toques: foto → texto rápido (pone título + categoría) → Simpan.
  * Al guardar: defecto → subir fotos "antes" → filas qc_photos. Sin título se usa el nombre de la categoría. */
 import React, { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { supabase } from '../../lib/supabase';
-import { QC_CATEGORIES, QC_PRIORITY_ORDER, QC_ROOM_CATEGORIES, QC_TEMPLATES, qcErrorKey, type QcDefect, type QcInspection, type QcPriority } from '../../lib/qc';
+import { QC_CATEGORIES, QC_PRIORITY_ORDER, QC_QUICK, QC_ROOM_CATEGORIES, QC_TEMPLATES, qcErrorKey, qcTemplate, type QcDefect, type QcInspection, type QcPriority } from '../../lib/qc';
 import { uploadQcImage } from '../../lib/qcData';
 import AsyncButton from '../AsyncButton';
 import QcModal, { qcBtn, qcBtnText, qcChip, qcField, qcLabel } from './QcModal';
 
-export interface QcDefectPreset { room?: string | null; pin_x?: number | null; pin_y?: number | null; category?: string; title?: string }
+export interface QcDefectPreset { room?: string | null; floor?: string | null; pin_x?: number | null; pin_y?: number | null; category?: string; title?: string }
 
 interface Props {
   inspection: QcInspection;
@@ -30,8 +30,8 @@ export default function QcDefectForm({ inspection, defect, preset, defects = [],
     description: defect?.description ?? '',
     priority: (defect?.priority ?? 'normal') as QcPriority,
     assignee_name: defect?.assignee_name ?? last?.assignee_name ?? '',
-    assignee_company: defect?.assignee_company ?? last?.assignee_company ?? '',
-    assignee_wa: defect?.assignee_wa ?? last?.assignee_wa ?? '',
+    assignee_company: defect?.assignee_company ?? last?.assignee_company ?? inspection.contractor_name ?? '',
+    assignee_wa: defect?.assignee_wa ?? last?.assignee_wa ?? inspection.contractor_wa ?? '',
     due_date: defect?.due_date ?? '',
   });
   const [files, setFiles] = useState<File[]>([]);
@@ -45,6 +45,13 @@ export default function QcDefectForm({ inspection, defect, preset, defects = [],
   const cats = allCats ? [...QC_CATEGORIES] : [...topCats, ...(f.category && !topCats.includes(f.category) ? [f.category] : [])];
   const templates = QC_TEMPLATES.filter((tp) => tp.category === f.category);
   const isTpl = (txt: string) => QC_TEMPLATES.some((tp) => t(`empleados.qc.tpl.${tp.key}`) === txt); // cambiar de categoría borra la plantilla anterior
+  const pickQuick = (key: string) => {
+    const tp = qcTemplate(key); const txt = t(`empleados.qc.tpl.${key}`);
+    setF((s) => (s.title === txt ? { ...s, title: '' } : { ...s, title: txt, category: tp?.category ?? s.category, priority: tp?.priority ?? s.priority }));
+  };
+  // Estancias de la planta del pin (las que no tienen planta valen para todas).
+  const floor = defect?.floor ?? preset?.floor ?? null;
+  const roomList = inspection.rooms.filter((r) => !floor || !r.floor || r.floor === floor);
   const assignees = useMemo(() => [...new Set(defects.map((d) => d.assignee_name || '').filter(Boolean))], [defects]);
 
   useEffect(() => {
@@ -68,7 +75,7 @@ export default function QcDefectForm({ inspection, defect, preset, defects = [],
       if (error) { setErr(t(`empleados.qc.err.${qcErrorKey(error.message)}`)); return; }
     } else {
       const { data, error } = await supabase.from('qc_defects')
-        .insert({ ...row, inspection_id: inspection.id, pin_x: preset?.pin_x ?? null, pin_y: preset?.pin_y ?? null })
+        .insert({ ...row, inspection_id: inspection.id, floor: preset?.floor || null, pin_x: preset?.pin_x ?? null, pin_y: preset?.pin_y ?? null })
         .select('id').single();
       if (error || !data) { setErr(t(`empleados.qc.err.${qcErrorKey(error?.message)}`)); return; }
       id = data.id as string;
@@ -128,11 +135,23 @@ export default function QcDefectForm({ inspection, defect, preset, defects = [],
             onChange={(e) => { const fl = Array.from(e.target.files ?? []); setFiles((fs) => [...fs, ...fl]); e.target.value = ''; }} />
         </div>
 
-        {inspection.rooms.length > 0 && (
+        {!defect && (
+          <div>
+            <span className={qcLabel}>{t('empleados.qc.quickText')}</span>
+            <div className="flex flex-wrap gap-2" data-testid="qc-quick-chips">
+              {QC_QUICK.map((key) => {
+                const txt = t(`empleados.qc.tpl.${key}`);
+                return <button key={key} type="button" className={qcChip(f.title === txt)} aria-pressed={f.title === txt} onClick={() => pickQuick(key)}>{txt}</button>;
+              })}
+            </div>
+          </div>
+        )}
+
+        {roomList.length > 0 && (
           <div>
             <span className={qcLabel}>{t('empleados.qc.room')}</span>
             <div className="flex gap-2 overflow-x-auto -mx-5 px-5 pb-1 sm:mx-0 sm:px-0 sm:flex-wrap" data-testid="qc-room-chips">
-              {inspection.rooms.map((r) => (
+              {roomList.map((r) => (
                 <button key={r.id} type="button" className={`${qcChip(f.room === r.name)} shrink-0`} aria-pressed={f.room === r.name}
                   onClick={() => set('room', f.room === r.name ? '' : r.name)}>{r.name}</button>
               ))}

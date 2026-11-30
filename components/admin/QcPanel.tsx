@@ -6,8 +6,10 @@ import { supabase } from '../../lib/supabase';
 import { loadQcProjects, type QcProject } from '../../lib/qcData';
 import { qcDate, type QcDefect, type QcInspection } from '../../lib/qc';
 import { QcOpenLine, useWide } from '../qc/QcCounts';
-import { qcField } from '../qc/QcModal';
+import { qcBtnText, qcField } from '../qc/QcModal';
 import QcAdminInspectionModal from './QcAdminInspectionModal';
+import QcZonesModal from './QcZonesModal';
+import { QcBlankSheetButton } from '../qc/QcSheet';
 
 const statusPill = (s: string) => (s === 'in_progress' ? 'bg-blue-50 text-blue-800' : s === 'completed' ? 'bg-green-50 text-green-800' : 'bg-gray-100 text-gray-700');
 
@@ -21,6 +23,7 @@ export default function QcPanel() {
   const [fs, setFs] = useState('');
   const [q, setQ] = useState('');
   const [openId, setOpenId] = useState<string | null>(null);
+  const [zonesOpen, setZonesOpen] = useState(false);
   const [err, setErr] = useState('');
   const [loaded, setLoaded] = useState(false);
 
@@ -58,7 +61,14 @@ export default function QcPanel() {
   return (
     <div className="animate-in fade-in duration-500">
       <h2 className="text-2xl font-serif text-primary mb-1">{t('admin.qc.title')}</h2>
-      <p className="text-[15px] text-gray-600 mb-5">{t('admin.qc.subtitle')}</p>
+      <p className="text-[15px] text-gray-600 mb-2">{t('admin.qc.subtitle')}</p>
+      {projects.length > 0 && (
+        <div className="flex flex-wrap gap-x-4 mb-4">
+          <QcBlankSheetButton projects={projects} initialProject={fp} />
+          <button type="button" className={qcBtnText} onClick={() => setZonesOpen(true)} data-testid="qc-zones-open">
+            <span className="material-symbols-outlined text-lg">grid_view</span>{t('admin.qc.zones.title')}</button>
+        </div>
+      )}
       <div className="grid grid-cols-1 sm:grid-cols-[2fr_1.5fr_1fr] gap-2 mb-4">
         <input className={qcField} placeholder={t('admin.qc.searchUnit')} value={q} onChange={(e) => setQ(e.target.value)} data-testid="qc-admin-search" />
         <select className={qcField} value={fp} onChange={(e) => setFp(e.target.value)} data-testid="qc-admin-project" aria-label={t('empleados.qc.project')}>
@@ -121,6 +131,7 @@ export default function QcPanel() {
           ))}
         </ul>
       ))}
+      {zonesOpen && <QcZonesModal projects={projects} onClose={() => setZonesOpen(false)} />}
       {openId && <QcAdminInspectionModal id={openId} projectName={pName.get(rows.find((r) => r.id === openId)?.project_id || '') || ''}
         onClose={() => { setOpenId(null); void load(); }} />}
     </div>

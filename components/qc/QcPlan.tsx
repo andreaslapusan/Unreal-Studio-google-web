@@ -2,7 +2,8 @@
  * Tocar el plano → onPick; tocar un pin → onPinClick. */
 import React, { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { QC_STATUS_COLOR, type QcDefect } from '../../lib/qc';
+import { defectFloor, QC_STATUS_COLOR, type QcDefect, type QcFloorPlan } from '../../lib/qc';
+import { qcChip } from './QcModal';
 
 interface Props {
   imageUrl: string;
@@ -100,6 +101,42 @@ export default function QcPlan({ imageUrl, defects, num, readOnly, onPick, onPin
         ))}
         {!readOnly && <li className="text-gray-500">{t('empleados.qc.pinchHint')}</li>}
       </ul>
+    </div>
+  );
+}
+
+interface FloorsProps extends Omit<Props, 'imageUrl' | 'onPick'> {
+  plans: QcFloorPlan[];
+  urls: Record<string, string>;
+  floor: string;
+  onFloor: (floor: string) => void;
+  onPick?: (x: number, y: number, floor: string) => void;
+  /** Extra junto a los chips de planta (p. ej. "+ planta"). */
+  extra?: React.ReactNode;
+}
+
+/** Varias plantas: chips de planta (con nº de temuan) + el plano de la elegida con SOLO sus pins (los demás no se pierden). */
+export function QcFloorPlans({ plans, urls, floor, onFloor, onPick, extra, defects, ...rest }: FloorsProps) {
+  const { t } = useTranslation();
+  const cur = plans.find((p) => p.floor === floor) ?? plans[0];
+  const on = (f: string) => defects.filter((d) => defectFloor(d, plans) === f);
+  return (
+    <div>
+      {(plans.length > 1 || extra) && (
+        <div className="flex flex-wrap items-center gap-2 mb-2" role="tablist" data-testid="qc-floor-tabs">
+          {plans.map((p) => {
+            const n = on(p.floor).length;
+            return (
+              <button key={p.floor} type="button" role="tab" aria-selected={p.floor === cur?.floor} className={qcChip(p.floor === cur?.floor)} onClick={() => onFloor(p.floor)}>
+                {t(`empleados.qc.planFloor.${p.floor}`)}{n ? ` (${n})` : ''}</button>
+            );
+          })}
+          {extra}
+        </div>
+      )}
+      {cur && urls[cur.path]
+        ? <div key={cur.floor}><QcPlan {...rest} imageUrl={urls[cur.path]} defects={on(cur.floor)} onPick={onPick && ((x, y) => onPick(x, y, cur.floor))} /></div>
+        : null}
     </div>
   );
 }

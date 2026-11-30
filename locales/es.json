@@ -2100,7 +2100,39 @@
         "contractor": "contratista"
       },
       "subtitle": "Informes de inspección del equipo de obra. Ábralos para ver, imprimir o descargar el PDF.",
-      "emptyHint": "Las inspecciones aparecen aquí cuando el equipo las empieza en la app de empleados."
+      "emptyHint": "Las inspecciones aparecen aquí cuando el equipo las empieza en la app de empleados.",
+      "sheet": {
+        "title": "Lista de repasos",
+        "project": "Proyecto",
+        "unit": "Unidad",
+        "contractor": "Contratista",
+        "date": "Fecha",
+        "footer": "Al terminar: fecha y firma del contratista. Unreal revisa y firma el OK. Sin firma no se paga.",
+        "page": "Página {{n}} / {{total}}",
+        "print": "Imprimir hoja de obra",
+        "excel": "Excel",
+        "blank": "Hoja en blanco",
+        "blankHint": "A4 horizontal con filas vacías para apuntar a mano en obra.",
+        "pages": "Páginas",
+        "col": {
+          "n": "#",
+          "location": "Ubicación",
+          "unit": "Unidad",
+          "description": "Descripción",
+          "photo": "Foto",
+          "reported": "Fecha reporte",
+          "finished": "Fecha fin",
+          "contractorSign": "Firma contratista",
+          "unrealOk": "OK Unreal"
+        }
+      },
+      "zones": {
+        "title": "Zonas por proyecto",
+        "hint": "Las inspecciones nuevas usan estas zonas en lugar de las estancias por defecto.",
+        "allUnits": "Todas las unidades",
+        "empty": "Sin zonas: se usan las estancias por defecto.",
+        "floor": "Planta"
+      }
     }
   },
   "footer": {
@@ -2295,7 +2327,9 @@
       "planFloor": {
         "gf": "Planta baja",
         "ff": "Planta primera",
-        "site": "Plano de conjunto"
+        "site": "Plano de conjunto",
+        "sf": "Segunda planta",
+        "roof": "Cubierta"
       },
       "uploadPlan": "Subir plano",
       "replacePlan": "Cambiar plano",
@@ -2360,7 +2394,7 @@
         "open": "Volver a abierto",
         "in_progress": "Empezar arreglo",
         "fixed": "Marcar como arreglado",
-        "verified": "Verificar",
+        "verified": "Confirmar (Unreal)",
         "closed": "Cerrar defecto",
         "reopened": "Rechazar arreglo",
         "disputed": "Disputar"
@@ -2390,7 +2424,8 @@
         "kitchen": "Cocina",
         "cleaning": "Limpieza",
         "safety": "Seguridad",
-        "other": "Otro"
+        "other": "Otro",
+        "design": "Diseño vs planos"
       },
       "roomType": {
         "all": "General",
@@ -2409,7 +2444,12 @@
         "pool": "Piscina",
         "exterior": "Exterior y tejado",
         "bedroomN": "Dormitorio {{n}}",
-        "bathroomN": "Baño {{n}}"
+        "bathroomN": "Baño {{n}}",
+        "bar": "Bar",
+        "reception": "Recepción",
+        "toilet": "Aseo",
+        "garden": "Jardín",
+        "parking": "Parking"
       },
       "check": {
         "walls": "Paredes y techo: grietas, manchas, humedad, moho",
@@ -2439,7 +2479,15 @@
         "roof": "Tejado e impermeabilización (re-inspeccionar en lluvias)",
         "terraces": "Terrazas sin charcos; canalones y bajantes firmes",
         "render": "Revoco sin grietas ni zonas huecas",
-        "railings": "Barandillas firmes"
+        "railings": "Barandillas firmes",
+        "ceiling_paint": "Techo: mirar desde abajo con luz lateral, sin parches ni pintura desigual",
+        "edges_corners": "Cantos y esquinas: sin bordes oscuros, con masilla, a 90°",
+        "surfaces_burns": "Suelos y piedra sin quemaduras de cigarro; piedra natural rejuntada",
+        "led_concealed": "Tira LED oculta tras listón del color de la puerta; enchufes y focos a ras, sin holgura",
+        "as_drawn": "Construido según planos: columnas, paredes, acabados y materiales",
+        "wall_tiles": "Azulejos de pared del baño: ni sueltos ni rotos (golpear)",
+        "surge_stabilizer": "Estabilizador / protector de sobretensión y toma de tierra en bombas, termo y cuadro",
+        "final_clean": "Entrega: plásticos y protecciones fuera, patas de muebles niveladas, limpieza final como nuevo"
       },
       "tpl": {
         "silicone_missing": "Falta silicona",
@@ -2477,7 +2525,25 @@
         "cabinet_misaligned": "Mueble desalineado",
         "worktop_damaged": "Encimera dañada",
         "needs_cleaning": "Falta limpieza",
-        "railing_loose": "Barandilla floja"
+        "railing_loose": "Barandilla floja",
+        "touch_up_paint": "Retoque de pintura",
+        "ceiling_paint": "Repintar techo",
+        "edge_filler": "Masilla en canto / esquina",
+        "paint_on_door": "Pintura en puerta / marco",
+        "frame_residue": "Restos blancos en marco",
+        "tile_loose": "Baldosa suelta",
+        "stone_grout": "Rejuntar piedra",
+        "burn_mark": "Quemadura de cigarro",
+        "fitting_gap": "Holgura en enchufe / foco",
+        "bulb_missing": "Falta bombilla",
+        "led_exposed": "Tira LED a la vista",
+        "no_surge_protection": "Sin estabilizador / protector",
+        "window_adjust": "Ajustar ventana",
+        "not_as_drawing": "No según planos",
+        "wrong_material": "Material distinto al proyecto",
+        "plastics_left": "Quitar plásticos",
+        "furniture_legs": "Nivelar patas de muebles",
+        "protection_left": "Quitar protección (cocina)"
       },
       "err": {
         "afterPhoto": "Falta la foto de después.",
@@ -2489,7 +2555,8 @@
         "photo": "Error al subir la foto: {{msg}}",
         "signature": "Escribe el nombre y firma en el recuadro.",
         "required": "Elige proyecto y escribe la unidad.",
-        "load": "Error al cargar: {{msg}}"
+        "load": "Error al cargar: {{msg}}",
+        "contractorSign": "Falta la firma del contratista."
       },
       "photo": {
         "before": "Antes",
@@ -2589,8 +2656,25 @@
         "roof": "Tejado e impermeabilización",
         "terraces": "Terrazas y canalones",
         "render": "Revoco",
-        "railings": "Barandillas"
-      }
+        "railings": "Barandillas",
+        "ceiling_paint": "Pintura del techo",
+        "edges_corners": "Cantos y esquinas",
+        "surfaces_burns": "Quemaduras / rejuntado piedra",
+        "led_concealed": "LED y holguras",
+        "as_drawn": "No según planos",
+        "wall_tiles": "Azulejos de pared",
+        "surge_stabilizer": "Sin protección de sobretensión",
+        "final_clean": "Limpieza de entrega"
+      },
+      "contractor": "Contratista",
+      "commonAreas": "Zonas comunes",
+      "quickText": "Texto rápido",
+      "addFloor": "Añadir planta",
+      "contractorDone": "Hecho por el contratista",
+      "markContractorDone": "El contratista lo ha terminado y firma",
+      "unrealConfirmed": "Confirmado por Unreal",
+      "waitUnreal": "Pendiente de confirmar por Unreal",
+      "waitContractor": "Primero firma el contratista"
     },
     "menu": {
       "open": "Abrir menú",

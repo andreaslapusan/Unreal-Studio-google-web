@@ -7,7 +7,7 @@ import React, { useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { supabase } from '../../lib/supabase';
-import { nextStatuses, qcActorName, qcDate, qcDateTime, qcErrorKey, QC_PRIORITY_COLOR, QC_STATUS_COLOR, type QcDefect, type QcInspection, type QcStatus } from '../../lib/qc';
+import { defectFloor, inspectionPlans, nextStatuses, qcActorName, qcDate, qcDateTime, qcErrorKey, QC_PRIORITY_COLOR, QC_STATUS_COLOR, type QcDefect, type QcInspection, type QcStatus } from '../../lib/qc';
 import { uploadQcImage } from '../../lib/qcData';
 import AsyncButton from '../AsyncButton';
 import QcModal, { qcBtn, qcBtnLight, qcBtnText, qcField, qcLabel } from './QcModal';
@@ -39,11 +39,24 @@ export default function QcDefectSheet({ defect: d, inspection, num, urls, isInsp
   // Igual que el trigger: tras reabrir hace falta una foto de después NUEVA.
   const lastReopen = (d.qc_events ?? []).filter((e) => e.to_status === 'reopened').reduce((m, e) => (e.created_at > m ? e.created_at : m), '');
   const hasAfter = photos.some((p) => p.kind === 'after' && new Date(p.created_at).getTime() > (lastReopen ? new Date(lastReopen).getTime() : -Infinity));
-  const buttons = nextStatuses(d.status, { isInspector, isStaff });
+  // "Confirmado por Unreal" (verified) solo tras la firma del contratista (el trigger lo exige igual).
+  const buttons = nextStatuses(d.status, { isInspector, isStaff }).filter((s) => s !== 'verified' || !!d.contractor_signed_at);
+  const [signName, setSignName] = useState<string | null>(null);
+  const plans = inspectionPlans(inspection);
+  const dFloor = defectFloor(d, plans);
   const primary = PRIMARY_ORDER.find((s) => buttons.includes(s));
   const secondary = buttons.filter((s) => s !== primary);
   const canAddAfter = ['open', 'in_progress', 'reopened', 'fixed'].includes(d.status);
-  const planUrl = inspection.floor_plan ? urls[inspection.floor_plan] : undefined;
+  const planPath = plans.find((p) => p.floor === dFloor)?.path;
+  const planUrl = planPath ? urls[planPath] : undefined;
+  const canSign = !d.contractor_signed_at && !['verified', 'closed', 'disputed'].includes(d.status);
+  const saveSign = async () => {
+    setErr('');
+    const { error } = await supabase.from('qc_defects').update({ contractor_signed_name: (signName || '').trim() }).eq('id', d.id);
+    if (error) { setErr(t(`empleados.qc.err.${qcErrorKey(error.message)}`)); return; }
+    setSignName(null);
+    await onChanged();
+  };
 
   const move = async (to: QcStatus, n?: string) => {
     setErr('');
@@ -144,7 +157,7 @@ export default function QcDefectSheet({ defect: d, inspection, num, urls, isInsp
         </div>
         <dl className="grid grid-cols-2 gap-x-4 gap-y-3 text-[15px]">
           {([
-            ['room', d.room || t('empleados.qc.noRoom')],
+            ['room', [plans.length > 1 ? t(`empleados.qc.planFloor.${dFloor}`) : '', d.room || t('empleados.qc.noRoom')].filter(Boolean).join(' · ')],
             ['category', t(`empleados.qc.cat.${d.category}`)],
             ['assignee', d.assignee_name ? [d.assignee_name, d.assignee_company].filter(Boolean).join(' · ') : '—'],
             ['due', d.due_date ? qcDate(d.due_date, i18n.language) : '—'],
@@ -156,6 +169,33 @@ export default function QcDefectSheet({ defect: d, inspection, num, urls, isInsp
           <a className={`${qcBtnLight} w-full`} href={`https://wa.me/${d.assignee_wa.replace(/\D/g, '')}`} target="_blank" rel="noreferrer">
             <span className="material-symbols-outlined">chat</span>{t('empleados.qc.whatsappMandor')}</a>
         )}
+        <div className="rounded-2xl border border-gray-200 divide-y divide-gray-100" data-testid="qc-signoff">
+          <div className="px-3 py-2.5 space-y-2">
+            <p className="text-sm text-gray-600">{t('empleados.qc.contractorDone')}</p>
+            {d.contractor_signed_at ? (
+              <p className="text-[15px] font-medium text-green-800 flex items-center gap-1.5"><span className="material-symbols-outlined text-lg">task_alt</span>
+                {d.contractor_signed_name} · {qcDateTime(d.contractor_signed_at, i18n.language)}</p>
+            ) : signName !== null ? (
+              <div className="flex flex-wrap gap-2">
+                <input className={`${qcField} flex-1 min-w-[160px]`} value={signName} maxLength={120} autoFocus aria-label={t('empleados.qc.contractor')}
+                  onChange={(e) => setSignName(e.target.value)} data-testid="qc-sign-name" />
+                <AsyncButton className={qcBtn} disabled={!signName.trim()} onClick={saveSign} data-testid="qc-sign-save">{t('empleados.qc.confirm')}</AsyncButton>
+              </div>
+            ) : canSign ? (
+              <button type="button" className={`${qcBtnLight} w-full`} data-testid="qc-sign-contractor"
+                onClick={() => setSignName(d.assignee_company || d.assignee_name || inspection.contractor_name || '')}>
+                <span className="material-symbols-outlined">draw</span>{t('empleados.qc.markContractorDone')}</button>
+            ) : <p className="text-[15px] text-gray-500">—</p>}
+          </div>
+          <div className="px-3 py-2.5">
+            <p className="text-sm text-gray-600">{t('empleados.qc.unrealConfirmed')}</p>
+            {d.verified_at ? (
+              <p className="text-[15px] font-medium text-green-800 flex items-center gap-1.5"><span className="material-symbols-outlined text-lg">verified</span>
+                {d.verified_name || qcActorName(d.verified_by || '')} · {qcDateTime(d.verified_at, i18n.language)}</p>
+            ) : <p className="text-[15px] text-gray-500">{d.contractor_signed_at ? t('empleados.qc.waitUnreal') : t('empleados.qc.waitContractor')}</p>}
+          </div>
+        </div>
+
         {d.description && <p className="text-[15px] text-primary/90 whitespace-pre-wrap bg-gray-50 rounded-xl px-3 py-2">{d.description}</p>}
         {d.last_note && <p className="text-[15px] text-gray-700 italic">“{d.last_note}”</p>}
 

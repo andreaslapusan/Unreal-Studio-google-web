@@ -2108,7 +2108,39 @@
         "contractor": "constructor"
       },
       "subtitle": "Rapoarte de inspecție de la echipa de șantier. Deschide unul pentru a vedea, tipări sau descărca PDF.",
-      "emptyHint": "Inspecțiile apar aici după ce echipa le începe în aplicația angajaților."
+      "emptyHint": "Inspecțiile apar aici după ce echipa le începe în aplicația angajaților.",
+      "sheet": {
+        "title": "Listă de remedieri",
+        "project": "Proiect",
+        "unit": "Unitate",
+        "contractor": "Antreprenor",
+        "date": "Data",
+        "footer": "La final: antreprenorul scrie data și semnează. Unreal verifică și semnează OK. Fără semnătură, fără plată.",
+        "page": "Pagina {{n}} / {{total}}",
+        "print": "Tipărește fișa de șantier",
+        "excel": "Excel",
+        "blank": "Fișă goală",
+        "blankHint": "A4 orizontal cu rânduri goale de completat de mână pe șantier.",
+        "pages": "Pagini",
+        "col": {
+          "n": "#",
+          "location": "Locație",
+          "unit": "Unitate",
+          "description": "Descriere",
+          "photo": "Foto",
+          "reported": "Data raport",
+          "finished": "Data final",
+          "contractorSign": "Semnătură antreprenor",
+          "unrealOk": "OK Unreal"
+        }
+      },
+      "zones": {
+        "title": "Zone pe proiect",
+        "hint": "Inspecțiile noi folosesc aceste zone în loc de camerele implicite.",
+        "allUnits": "Toate unitățile",
+        "empty": "Nicio zonă: se folosesc camerele implicite.",
+        "floor": "Etaj"
+      }
     }
   },
   "footer": {
@@ -2303,7 +2335,9 @@
       "planFloor": {
         "gf": "Parter",
         "ff": "Etaj 1",
-        "site": "Plan de ansamblu"
+        "site": "Plan de ansamblu",
+        "sf": "Etajul doi",
+        "roof": "Acoperiș"
       },
       "uploadPlan": "Încarcă planul",
       "replacePlan": "Schimbă planul",
@@ -2368,7 +2402,7 @@
         "open": "Înapoi la deschis",
         "in_progress": "Începe lucrul",
         "fixed": "Marchează reparat",
-        "verified": "Verifică",
+        "verified": "Confirmă (Unreal)",
         "closed": "Închide defectul",
         "reopened": "Respinge reparația",
         "disputed": "Contestă"
@@ -2398,7 +2432,8 @@
         "kitchen": "Bucătărie",
         "cleaning": "Curățenie",
         "safety": "Siguranță",
-        "other": "Altele"
+        "other": "Altele",
+        "design": "Proiect vs planuri"
       },
       "roomType": {
         "all": "General",
@@ -2417,7 +2452,12 @@
         "pool": "Piscină",
         "exterior": "Exterior și acoperiș",
         "bedroomN": "Dormitor {{n}}",
-        "bathroomN": "Baie {{n}}"
+        "bathroomN": "Baie {{n}}",
+        "bar": "Bar",
+        "reception": "Recepție",
+        "toilet": "Toaletă",
+        "garden": "Grădină",
+        "parking": "Parcare"
       },
       "check": {
         "walls": "Pereți și tavan: fisuri, pete, umezeală, mucegai",
@@ -2447,7 +2487,15 @@
         "roof": "Acoperiș și hidroizolație (re-inspectează în sezonul ploios)",
         "terraces": "Terase fără bălți; jgheaburi și burlane fixe",
         "render": "Tencuială fără fisuri sau zone goale",
-        "railings": "Balustrade fixe"
+        "railings": "Balustrade fixe",
+        "ceiling_paint": "Tavan: privește de jos cu lumină laterală, fără pete sau vopsea inegală",
+        "edges_corners": "Muchii și colțuri: fără margini închise, chituite, la 90°",
+        "surfaces_burns": "Pardoseli și piatră fără arsuri de țigară; piatra naturală rostuită",
+        "led_concealed": "Bandă LED ascunsă după șipcă în culoarea ușii; prize și spoturi la nivel, fără spații",
+        "as_drawn": "Construit conform planurilor: stâlpi, pereți, finisaje și materiale",
+        "wall_tiles": "Faianța din baie: nu e desprinsă sau spartă (bate ușor)",
+        "surge_stabilizer": "Stabilizator / protecție la supratensiune și împământare la pompe, boiler și tablou",
+        "final_clean": "Predare: folii și protecții scoase, picioare mobilier reglate, curățenie finală ca nou"
       },
       "tpl": {
         "silicone_missing": "Lipsește siliconul",
@@ -2485,7 +2533,25 @@
         "cabinet_misaligned": "Mobilier nealiniat",
         "worktop_damaged": "Blat deteriorat",
         "needs_cleaning": "Necesită curățenie",
-        "railing_loose": "Balustradă slăbită"
+        "railing_loose": "Balustradă slăbită",
+        "touch_up_paint": "Retuș vopsea",
+        "ceiling_paint": "Revopsit tavan",
+        "edge_filler": "Chit la muchie / colț",
+        "paint_on_door": "Vopsea pe ușă / toc",
+        "frame_residue": "Urme albe pe toc",
+        "tile_loose": "Plăci desprinse",
+        "stone_grout": "Rostuit piatra",
+        "burn_mark": "Arsură de țigară",
+        "fitting_gap": "Spațiu la priză / spot",
+        "bulb_missing": "Lipsește becul",
+        "led_exposed": "Bandă LED la vedere",
+        "no_surge_protection": "Fără stabilizator / protecție",
+        "window_adjust": "Reglat fereastra",
+        "not_as_drawing": "Nu conform planului",
+        "wrong_material": "Material greșit",
+        "plastics_left": "Scoate foliile",
+        "furniture_legs": "Reglează picioarele mobilei",
+        "protection_left": "Scoate protecția (bucătărie)"
       },
       "err": {
         "afterPhoto": "Lipsește fotografia de după.",
@@ -2497,7 +2563,8 @@
         "photo": "Eroare la încărcarea fotografiei: {{msg}}",
         "signature": "Scrie numele și semnează în chenar.",
         "required": "Alege proiectul și scrie unitatea.",
-        "load": "Eroare la încărcare: {{msg}}"
+        "load": "Eroare la încărcare: {{msg}}",
+        "contractorSign": "Lipsește semnătura antreprenorului."
       },
       "photo": {
         "before": "Înainte",
@@ -2601,8 +2668,25 @@
         "roof": "Acoperiș și hidroizolație",
         "terraces": "Terase și jgheaburi",
         "render": "Tencuială",
-        "railings": "Balustrade"
-      }
+        "railings": "Balustrade",
+        "ceiling_paint": "Vopsea tavan",
+        "edges_corners": "Muchii și colțuri",
+        "surfaces_burns": "Arsuri / rosturi piatră",
+        "led_concealed": "LED și spații",
+        "as_drawn": "Nu conform planurilor",
+        "wall_tiles": "Faianță",
+        "surge_stabilizer": "Fără protecție la supratensiune",
+        "final_clean": "Curățenie predare"
+      },
+      "contractor": "Antreprenor",
+      "commonAreas": "Zone comune",
+      "quickText": "Text rapid",
+      "addFloor": "Adaugă etaj",
+      "contractorDone": "Finalizat de antreprenor",
+      "markContractorDone": "Antreprenorul a terminat și semnează",
+      "unrealConfirmed": "Confirmat de Unreal",
+      "waitUnreal": "Așteaptă confirmarea Unreal",
+      "waitContractor": "Mai întâi semnează antreprenorul"
     },
     "menu": {
       "open": "Deschide meniul",

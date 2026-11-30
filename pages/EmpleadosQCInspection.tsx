@@ -6,11 +6,13 @@ import { useTranslation } from 'react-i18next';
 import { supabase } from '../lib/supabase';
 import { useEmployeeGate } from '../lib/useEmployeeGate';
 import { loadQcProjects, uploadQcImage } from '../lib/qcData';
-import { checkProgress, guessRoom, progressOf, qcDate, type QcDefect, type QcRoom } from '../lib/qc';
+import { checkProgress, defectFloor, guessRoom, inspectionPlans, progressOf, qcDate, type QcDefect, type QcRoom } from '../lib/qc';
+import { floorRank, QC_FLOORS } from '../lib/qcPlans';
 import PortalHeader from '../components/PortalHeader';
 import EmployeeSideMenu from '../components/empleados/EmployeeSideMenu';
 import AsyncButton from '../components/AsyncButton';
-import QcPlan from '../components/qc/QcPlan';
+import { QcFloorPlans } from '../components/qc/QcPlan';
+import { QcSheetActions } from '../components/qc/QcSheet';
 import QcRooms from '../components/qc/QcRooms';
 import QcDefectList from '../components/qc/QcDefectList';
 import QcDefectForm, { type QcDefectPreset } from '../components/qc/QcDefectForm';
@@ -37,6 +39,8 @@ export default function EmpleadosQCInspection() {
   const [signOpen, setSignOpen] = useState(false);
   const [err, setErr] = useState('');
   const [planBusy, setPlanBusy] = useState(false);
+  const [floor, setFloor] = useState('');
+  const [newFloor, setNewFloor] = useState(''); // planta que se va a añadir con el siguiente archivo
   const [projectName, setProjectName] = useState('');
   const pid = bundle?.inspection.project_id;
   React.useEffect(() => {
@@ -65,7 +69,11 @@ export default function EmpleadosQCInspection() {
   const { inspection: insp, defects } = bundle;
   const isInspector = !!gate.employee?.id && insp.inspector_id === gate.employee.id;
   const sheet = defects.find((d) => d.id === sheetId) ?? null;
-  const planUrl = insp.floor_plan ? urls[insp.floor_plan] : undefined;
+  const plans = inspectionPlans(insp);
+  const curFloor = plans.some((p) => p.floor === floor) ? floor : plans[0]?.floor ?? '';
+  const curPlan = plans.find((p) => p.floor === curFloor);
+  const planUrl = curPlan ? urls[curPlan.path] : undefined;
+  const missingFloors = QC_FLOORS.filter((f) => !plans.some((p) => p.floor === f));
   const cp = checkProgress(insp);
   const allChecked = cp.total > 0 && cp.done === cp.total;
   const openCount = progressOf(defects).open;
@@ -84,14 +92,19 @@ export default function EmpleadosQCInspection() {
     setErr(''); setPlanBusy(true);
     try {
       const path = await uploadQcImage(file, insp.id, 'plan');
-      const { error: e } = await supabase.from('qc_inspections').update({ floor_plan: path }).eq('id', insp.id);
+      // sustituye la planta actual o añade la nueva; los pins guardan su planta, así que no se mueven
+      const f = newFloor || curFloor || 'gf';
+      const next = [...plans.filter((p) => p.floor !== f), { floor: f, path }]
+        .sort((a, b) => floorRank(a.floor) - floorRank(b.floor));
+      const { error: e } = await supabase.from('qc_inspections').update({ floor_plans: next, floor_plan: next[0].path }).eq('id', insp.id);
       if (e) throw e;
+      setFloor(f);
       if (sp.get('planErr')) setSp({ tab: 'plan' }, { replace: true });
       await reload();
     } catch (e) {
       setErr(t('empleados.qc.err.photo', { msg: (e as Error).message }));
     } finally {
-      setPlanBusy(false);
+      setPlanBusy(false); setNewFloor('');
     }
   };
   const setInspStatus = async (status: 'in_progress' | 'completed') => {
@@ -101,17 +114,31 @@ export default function EmpleadosQCInspection() {
   };
   const failItem = (room: QcRoom, itemKey: string, category: string) =>
     setForm({ preset: { room: room.name, category, title: t(`empleados.qc.checkTitle.${itemKey}`) }, checkKey: `${room.id}:${itemKey}` });
-  const pickOnPlan = (x: number, y: number) => setForm({ preset: { pin_x: x, pin_y: y, room: guessRoom(defects, x, y) } });
+  const pickOnPlan = (x: number, y: number, f: string) =>
+    setForm({ preset: { pin_x: x, pin_y: y, floor: f, room: guessRoom(defects.filter((d) => defectFloor(d, plans) === f), x, y) } });
 
   const planBlock = (
     <div>
-      {planUrl
-        ? <QcPlan imageUrl={planUrl} defects={defects} num={num} onPick={pickOnPlan} onPinClick={(d) => setSheetId(d.id)} />
-        : <p className="text-[15px] text-gray-700 bg-white rounded-2xl border border-gray-200 px-4 py-6 text-center">{t('empleados.qc.noPlanYet')}</p>}
-      <label htmlFor="qc-plan-upload" aria-busy={planBusy} className={`${qcBtnText} cursor-pointer mt-1 ${planBusy ? 'pointer-events-none opacity-50' : ''}`}>
-        <span className={`material-symbols-outlined text-lg ${planBusy ? 'animate-spin' : ''}`}>{planBusy ? 'progress_activity' : 'upload'}</span>
-        {planBusy ? t('empleados.qc.uploading') : planUrl ? t('empleados.qc.replacePlan') : t('empleados.qc.uploadPlan')}
-      </label>
+      <QcFloorPlans plans={plans} urls={urls} floor={curFloor} onFloor={setFloor} defects={defects} num={num} onPick={pickOnPlan} onPinClick={(d) => setSheetId(d.id)} />
+      {!planUrl && <p className="text-[15px] text-gray-700 bg-white rounded-2xl border border-gray-200 px-4 py-6 text-center">{t('empleados.qc.noPlanYet')}</p>}
+      <div className="flex flex-wrap items-center gap-x-4 mt-1">
+        <label htmlFor="qc-plan-upload" aria-busy={planBusy} className={`${qcBtnText} cursor-pointer ${planBusy ? 'pointer-events-none opacity-50' : ''}`}
+          onClick={() => setNewFloor('')}>
+          <span className={`material-symbols-outlined text-lg ${planBusy ? 'animate-spin' : ''}`}>{planBusy ? 'progress_activity' : 'upload'}</span>
+          {planBusy ? t('empleados.qc.uploading') : planUrl ? t('empleados.qc.replacePlan') : t('empleados.qc.uploadPlan')}
+        </label>
+        {plans.length > 0 && missingFloors.length > 0 && !planBusy && (
+          <label className="inline-flex items-center gap-1.5 text-[15px] font-semibold text-primary/75">
+            <span className="material-symbols-outlined text-lg">add</span>
+            <select className="bg-transparent border-0 p-0 pr-6 font-semibold text-primary/75 focus:ring-0" value="" data-testid="qc-add-floor"
+              aria-label={t('empleados.qc.addFloor')}
+              onChange={(e) => { setNewFloor(e.target.value); document.getElementById('qc-plan-upload')?.click(); }}>
+              <option value="">{t('empleados.qc.addFloor')}</option>
+              {missingFloors.map((f) => <option key={f} value={f}>{t(`empleados.qc.planFloor.${f}`)}</option>)}
+            </select>
+          </label>
+        )}
+      </div>
       <input id="qc-plan-upload" data-testid="qc-plan-upload" type="file" accept="image/*" className="hidden" disabled={planBusy}
         onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; void uploadPlan(f); }} />
     </div>
@@ -129,6 +156,8 @@ export default function EmpleadosQCInspection() {
           <p className="text-[15px] text-gray-700">{[projectName, t(`empleados.qc.type.${insp.type}`), qcDate(insp.inspection_date, i18n.language)].filter(Boolean).join(' · ')}</p>
           <QcCountChips defects={defects} />
           <QcCheckBar done={cp.done} total={cp.total} />
+          {insp.contractor_name && <p className="text-[15px] text-gray-700"><span className="material-symbols-outlined text-lg align-[-4px] mr-1">engineering</span>{insp.contractor_name}</p>}
+          <QcSheetActions inspection={insp} defects={defects} urls={urls} num={num} projectName={projectName} />
         </div>
 
         <div className="flex gap-1 bg-white rounded-2xl p-1 border border-gray-200 mb-4 sticky top-2 z-20 shadow-sm" role="tablist">
@@ -190,7 +219,7 @@ export default function EmpleadosQCInspection() {
           onClose={() => setSheetId(null)} onChanged={reload} onEdit={() => setForm({ defect: sheet })} />
       )}
       {form && (
-        <QcDefectForm inspection={insp} defect={form.defect} preset={form.preset} defects={defects} onClose={() => setForm(null)} onSaved={onDefectSaved} />
+        <QcDefectForm inspection={insp} defect={form.defect} preset={{ floor: plans.length ? curFloor : null, ...form.preset }} defects={defects} onClose={() => setForm(null)} onSaved={onDefectSaved} />
       )}
       {signOpen && <QcSignaturePad inspection={insp} projectName={projectName} openCount={openCount} onClose={() => setSignOpen(false)} onSaved={async () => { setSignOpen(false); await reload(); }} />}
     </div>

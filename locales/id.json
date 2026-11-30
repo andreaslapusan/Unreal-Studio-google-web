@@ -702,7 +702,9 @@
       "planFloor": {
         "gf": "Lantai dasar",
         "ff": "Lantai 1",
-        "site": "Denah tapak"
+        "site": "Denah tapak",
+        "sf": "Lantai 3",
+        "roof": "Atap"
       },
       "uploadPlan": "Unggah denah",
       "replacePlan": "Ganti denah",
@@ -767,7 +769,7 @@
         "open": "Kembalikan ke terbuka",
         "in_progress": "Mulai dikerjakan",
         "fixed": "Tandai sudah diperbaiki",
-        "verified": "Verifikasi",
+        "verified": "Konfirmasi (Unreal)",
         "closed": "Tutup temuan",
         "reopened": "Tolak perbaikan",
         "disputed": "Ajukan keberatan"
@@ -797,7 +799,8 @@
         "kitchen": "Kitchen set",
         "cleaning": "Kebersihan",
         "safety": "Keselamatan",
-        "other": "Lainnya"
+        "other": "Lainnya",
+        "design": "Desain vs gambar"
       },
       "roomType": {
         "all": "Umum",
@@ -816,7 +819,12 @@
         "pool": "Kolam",
         "exterior": "Luar & atap",
         "bedroomN": "Kamar tidur {{n}}",
-        "bathroomN": "Kamar mandi {{n}}"
+        "bathroomN": "Kamar mandi {{n}}",
+        "bar": "Bar",
+        "reception": "Resepsionis",
+        "toilet": "Toilet",
+        "garden": "Taman",
+        "parking": "Parkir"
       },
       "check": {
         "walls": "Dinding & plafon: retak, noda, lembab, jamur",
@@ -846,7 +854,15 @@
         "roof": "Atap & waterproofing (cek ulang saat musim hujan)",
         "terraces": "Teras tidak menggenang; talang & pipa turun kokoh",
         "render": "Plesteran tidak retak atau kopong",
-        "railings": "Railing kokoh"
+        "railings": "Railing kokoh",
+        "ceiling_paint": "Plafon: lihat dari bawah dengan cahaya samping, tanpa tambalan atau cat tidak rata",
+        "edges_corners": "Sudut dan tepi: tidak gelap, diplamir, 90°",
+        "surfaces_burns": "Lantai dan batu tanpa bekas puntung rokok; batu alam sudah di-nat",
+        "led_concealed": "Lampu LED tersembunyi di balik list warna pintu; stopkontak dan lampu plafon rata, tanpa celah",
+        "as_drawn": "Dibangun sesuai gambar: kolom, dinding, finishing dan material",
+        "wall_tiles": "Keramik dinding kamar mandi: tidak kopong atau pecah (ketuk)",
+        "surge_stabilizer": "Stabilizer / pelindung lonjakan dan grounding di pompa, water heater dan panel",
+        "final_clean": "Serah terima: plastik dan pelindung dilepas, kaki furnitur rata, bersih seperti baru"
       },
       "tpl": {
         "silicone_missing": "Silikon belum dipasang",
@@ -884,7 +900,25 @@
         "cabinet_misaligned": "Kabinet tidak sejajar",
         "worktop_damaged": "Meja dapur rusak",
         "needs_cleaning": "Perlu dibersihkan",
-        "railing_loose": "Railing goyang"
+        "railing_loose": "Railing goyang",
+        "touch_up_paint": "Touch-up cat",
+        "ceiling_paint": "Cat ulang plafon",
+        "edge_filler": "Plamir sudut / tepi",
+        "paint_on_door": "Cat di pintu / kusen",
+        "frame_residue": "Sisa putih di kusen",
+        "tile_loose": "Keramik lepas",
+        "stone_grout": "Nat batu",
+        "burn_mark": "Bekas puntung rokok",
+        "fitting_gap": "Celah di stopkontak / lampu",
+        "bulb_missing": "Bohlam tidak ada",
+        "led_exposed": "Lampu LED kelihatan",
+        "no_surge_protection": "Tanpa stabilizer / pelindung",
+        "window_adjust": "Setel jendela",
+        "not_as_drawing": "Tidak sesuai gambar",
+        "wrong_material": "Material salah",
+        "plastics_left": "Lepas plastik",
+        "furniture_legs": "Ratakan kaki furnitur",
+        "protection_left": "Lepas pelindung (dapur)"
       },
       "err": {
         "afterPhoto": "Foto sesudah belum ada.",
@@ -896,7 +930,8 @@
         "photo": "Gagal mengunggah foto: {{msg}}",
         "signature": "Isi nama dan tanda tangan di kotak.",
         "required": "Pilih proyek dan isi unit.",
-        "load": "Gagal memuat: {{msg}}"
+        "load": "Gagal memuat: {{msg}}",
+        "contractorSign": "Tanda tangan kontraktor belum ada."
       },
       "photo": {
         "before": "Sebelum",
@@ -996,8 +1031,25 @@
         "roof": "Atap & waterproofing",
         "terraces": "Teras & talang",
         "render": "Plesteran",
-        "railings": "Railing"
-      }
+        "railings": "Railing",
+        "ceiling_paint": "Cat plafon",
+        "edges_corners": "Sudut dan tepi",
+        "surfaces_burns": "Bekas bakar / nat batu",
+        "led_concealed": "LED dan celah",
+        "as_drawn": "Tidak sesuai gambar",
+        "wall_tiles": "Keramik dinding",
+        "surge_stabilizer": "Tanpa pelindung lonjakan",
+        "final_clean": "Kebersihan serah terima"
+      },
+      "contractor": "Kontraktor",
+      "commonAreas": "Area bersama",
+      "quickText": "Teks cepat",
+      "addFloor": "Tambah lantai",
+      "contractorDone": "Selesai oleh kontraktor",
+      "markContractorDone": "Kontraktor sudah selesai dan tanda tangan",
+      "unrealConfirmed": "Dikonfirmasi oleh Unreal",
+      "waitUnreal": "Menunggu konfirmasi Unreal",
+      "waitContractor": "Kontraktor tanda tangan dulu"
     },
     "menu": {
       "open": "Buka menu",
@@ -2529,7 +2581,39 @@
         "contractor": "kontraktor"
       },
       "subtitle": "Laporan inspeksi dari tim lapangan. Buka untuk lihat, cetak atau unduh PDF.",
-      "emptyHint": "Inspeksi muncul di sini setelah tim memulainya di aplikasi karyawan."
+      "emptyHint": "Inspeksi muncul di sini setelah tim memulainya di aplikasi karyawan.",
+      "sheet": {
+        "title": "Daftar perbaikan",
+        "project": "Proyek",
+        "unit": "Unit",
+        "contractor": "Kontraktor",
+        "date": "Tanggal",
+        "footer": "Setelah selesai: kontraktor tulis tanggal dan tanda tangan. Unreal cek dan tanda tangan OK. Tanpa tanda tangan, tidak dibayar.",
+        "page": "Halaman {{n}} / {{total}}",
+        "print": "Cetak lembar lapangan",
+        "excel": "Excel",
+        "blank": "Lembar kosong",
+        "blankHint": "A4 landscape dengan baris kosong untuk ditulis tangan di lapangan.",
+        "pages": "Halaman",
+        "col": {
+          "n": "#",
+          "location": "Lokasi",
+          "unit": "Unit",
+          "description": "Deskripsi",
+          "photo": "Foto",
+          "reported": "Tgl lapor",
+          "finished": "Tgl selesai",
+          "contractorSign": "TTD kontraktor",
+          "unrealOk": "OK Unreal"
+        }
+      },
+      "zones": {
+        "title": "Zona per proyek",
+        "hint": "Inspeksi baru memakai zona ini, bukan ruangan bawaan.",
+        "allUnits": "Semua unit",
+        "empty": "Belum ada zona: memakai ruangan bawaan.",
+        "floor": "Lantai"
+      }
     }
   },
   "footer": {
