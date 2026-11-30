@@ -35,11 +35,20 @@ final class SwipeCleanUITests: XCTestCase {
         guard allow.waitForExistence(timeout: 4) else { return }
         shot("00-permiso")
         allow.tap()
-        let sb = XCUIApplication(bundleIdentifier: "com.apple.springboard")
-        for label in ["Allow Full Access", "Permitir acceso total", "Allow Access to All Photos", "Permitir acceso a todas las fotos", "Allow", "OK"] {
-            let b = sb.buttons[label]
-            if b.waitForExistence(timeout: 2) { b.tap(); break }
+        // iOS 18+: hoja de acceso total; puede venir de SpringBoard o del propio proceso
+        let hosts = [XCUIApplication(bundleIdentifier: "com.apple.springboard"), app]
+        let labels = ["Allow Full Access", "Permitir acceso total", "Allow Access to All Photos", "Permitir acceso a todas las fotos", "Allow", "Permitir"]
+        let end = Date().addingTimeInterval(20)
+        while Date() < end {
+            for h in hosts {
+                for l in labels where h.buttons[l].exists {
+                    h.buttons[l].tap()
+                    return
+                }
+            }
+            RunLoop.current.run(until: Date().addingTimeInterval(0.5))
         }
+        XCTFail("photo permission sheet not found")
     }
 
     func testMainFlow() {
