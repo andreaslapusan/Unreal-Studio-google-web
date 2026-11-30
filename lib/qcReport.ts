@@ -106,7 +106,8 @@ export function qcSheetRows({ inspection: i, defects, urls, t, lang = 'en', num 
   return defects.filter((d) => !pendingOnly || !QC_DONE.includes(d.status))
     .sort((a, b) => (num.get(a.id) ?? 0) - (num.get(b.id) ?? 0))
     .map((d) => {
-      const fl = plans.length > 1 ? t(`empleados.qc.planFloor.${defectFloor(d, plans)}`) : '';
+      // a defect with no floor and no pin has no known floor: don't print the first floor as if it were its location (30-nov)
+      const fl = plans.length > 1 && (d.floor || d.pin_x != null) ? t(`empleados.qc.planFloor.${defectFloor(d, plans)}`) : '';
       const before = (d.qc_photos ?? []).find((p) => p.kind === 'before');
       return {
         n: String(num.get(d.id) ?? ''),
