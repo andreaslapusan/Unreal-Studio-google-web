@@ -142,6 +142,8 @@ html,body{margin:0!important;padding:0!important;background:#fff}
 .qs td.ph{padding:0.8mm}
 .qs td.ph img{display:block;width:100%;height:17.5mm;object-fit:cover}
 .qs td.s{font-size:10.5pt;color:#14532d}
+.qs td>div{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+.qs td.s>div{-webkit-line-clamp:4}
 .qs .ft{margin-top:auto;padding-top:1.5mm;display:flex;justify-content:space-between;font-size:9.5pt;color:#444}
 </style>`;
 
@@ -155,9 +157,11 @@ export function buildQcSiteSheetHtml(rows: QcSheetRow[], head: QcSheetHeader, t:
   const field = (k: keyof QcSheetHeader) => `<div class="f"><small>${esc(t(`admin.qc.sheet.${k}`))}</small><b>${esc(head[k])}</b></div>`;
   const cols = `<colgroup>${QC_SHEET_COLS.map((c) => `<col style="width:${COL_W[c]}%"/>`).join('')}</colgroup>`;
   const th = `<thead><tr>${QC_SHEET_COLS.map((c) => `<th>${esc(t(`admin.qc.sheet.col.${c}`))}</th>`).join('')}</tr></thead>`;
-  const td = (r: QcSheetRow) => `<tr class="r"><td class="n">${esc(r.n)}</td><td>${esc(r.location)}</td><td>${esc(r.unit)}</td><td class="d">${esc(r.description)}</td>`
+  // texto recortado a 3-4 líneas: una fila que crece descuadra la paginación (8 filas fijas por hoja)
+  const c = (v: string) => `<div>${esc(v)}</div>`;
+  const td = (r: QcSheetRow) => `<tr class="r"><td class="n">${esc(r.n)}</td><td>${c(r.location)}</td><td>${c(r.unit)}</td><td class="d">${c(r.description)}</td>`
     + `<td class="ph">${r.photo ? `<img src="${esc(r.photo)}"/>` : ''}</td><td>${esc(r.reported)}</td><td>${esc(r.finished)}</td>`
-    + `<td class="s">${esc(r.contractorSign)}</td><td class="s">${esc(r.unrealOk)}</td></tr>`;
+    + `<td class="s">${c(r.contractorSign)}</td><td class="s">${c(r.unrealOk)}</td></tr>`;
   const body = pages.map((pg, k) => `<section class="pg"><div class="hd"><h1>${esc(t('admin.qc.sheet.title'))}</h1>${field('project')}${field('unit')}${field('contractor')}${field('date')}</div>`
     + `<table>${cols}${th}<tbody>${pg.map(td).join('')}</tbody></table>`
     + `<div class="ft"><span>${esc(t('admin.qc.sheet.footer'))}</span><span>${esc(t('admin.qc.sheet.page', { n: k + 1, total: pages.length }))}</span></div></section>`).join('');

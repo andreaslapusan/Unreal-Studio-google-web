@@ -113,7 +113,7 @@ export default function EmpleadosQCInspection() {
     await reload();
   };
   const failItem = (room: QcRoom, itemKey: string, category: string) =>
-    setForm({ preset: { room: room.name, category, title: t(`empleados.qc.checkTitle.${itemKey}`) }, checkKey: `${room.id}:${itemKey}` });
+    setForm({ preset: { room: room.name, ...(room.floor ? { floor: room.floor } : {}), category, title:t(`empleados.qc.checkTitle.${itemKey}`) }, checkKey: `${room.id}:${itemKey}` });
   const pickOnPlan = (x: number, y: number, f: string) =>
     setForm({ preset: { pin_x: x, pin_y: y, floor: f, room: guessRoom(defects.filter((d) => defectFloor(d, plans) === f), x, y) } });
 

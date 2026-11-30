@@ -171,6 +171,7 @@ test('v3 site sheet: A4 landscape, no notes column, paginated with header + page
   expect(rows[1].location).toBe('empleados.qc.planFloor.ff · Living');
   const html = buildQcSiteSheetHtml(rows, { project: 'Golf Bay', unit: 'GBL-01', contractor: 'Aswin', date: '30/11/2026' }, t);
   expect(html).toContain('@page{size:A4 landscape');
+  expect(html).toContain('-webkit-line-clamp:3'); // filas de alto fijo: textos largos no rompen la paginación
   expect(html).not.toMatch(/note/i);
   expect(html).not.toContain('<b>x</b>');
   expect(html.match(/<section class="pg">/g)).toHaveLength(2);
