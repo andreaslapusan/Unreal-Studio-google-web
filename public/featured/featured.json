@@ -98,5 +98,15 @@
     "outlet": "Cestovatel.cz",
     "url": "https://cestovatel.cz/clanky/vista-mar-villas-unreal-studio-bali/",
     "logo": "/featured/logos/cestovatel-cz.png"
+  },
+  {
+    "outlet": "openPR",
+    "url": "https://www.openpr.com/news/4690049/unreal-studio-bali-completes-venaso-villas-in-tabanan",
+    "logo": "/featured/logos/openpr.svg"
+  },
+  {
+    "outlet": "Categorynet",
+    "url": "https://communiques.categorynet.com/construction/526446-unreal-studio-bali-acheve-les-venaso-villas-a-tabanan/",
+    "logo": "/featured/logos/categorynet.png"
   }
 ]
