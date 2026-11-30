@@ -4,7 +4,7 @@
  * - contractor: por asignado ("sin asignar" al final), solo lo pendiente (no verificado ni cerrado), por prioridad y fecha.
  */
 import { esc } from './kwitansi';
-import { groupByAssignee, groupByRoom, progressOf, qcDate, sortByPriority, QC_DONE, QC_STATUS_COLOR, type QcDefect, type QcInspection } from './qc';
+import { defectFloor, groupByAssignee, groupByRoom, inspectionPlans, progressOf, qcDate, sortByPriority, QC_DONE, QC_STATUS_COLOR, type QcDefect, type QcInspection } from './qc';
 
 type T = (key: string, opts?: Record<string, unknown>) => string;
 
@@ -69,10 +69,10 @@ export function buildQcReportHtml(inp: QcReportInput): string {
     return `${CSS}<div class="qc">${head}${groups.join('') || `<p>${esc(t('admin.qc.nothingPending'))}</p>`}</div>`;
   }
 
-  const plan = i.floor_plan && urls[i.floor_plan]
-    ? `<div class="plan"><img src="${esc(urls[i.floor_plan])}"/>${defects.filter((d) => d.pin_x != null && d.pin_y != null).map((d) =>
-      `<span class="pin" style="left:${Number(d.pin_x) * 100}%;top:${Number(d.pin_y) * 100}%;background:${QC_STATUS_COLOR[d.status].pin}">${num.get(d.id)}</span>`).join('')}</div>`
-    : '';
+  const plans = inspectionPlans(i);
+  const plan = plans.filter((pl) => urls[pl.path]).map((pl) => `${plans.length > 1 ? `<h2>${esc(t(`empleados.qc.planFloor.${pl.floor}`))}</h2>` : ''}<div class="plan"><img src="${esc(urls[pl.path])}"/>${defects
+    .filter((d) => d.pin_x != null && d.pin_y != null && defectFloor(d, plans) === pl.floor).map((d) =>
+      `<span class="pin" style="left:${Number(d.pin_x) * 100}%;top:${Number(d.pin_y) * 100}%;background:${QC_STATUS_COLOR[d.status].pin}">${num.get(d.id)}</span>`).join('')}</div>`).join('');
   const rooms = groupByRoom(defects, i.rooms).map(([room, list]) =>
     `<h2>${esc(room || t('empleados.qc.noRoom'))}</h2>${list.map((d) => defectHtml(d, num.get(d.id)!, inp, false)).join('')}`);
   const sign = i.client_signature_path && urls[i.client_signature_path]
@@ -85,6 +85,93 @@ export function qcPdfName(i: QcInspection, mode: 'client' | 'contractor', t: T):
   const safe = (s: string) => s.replace(/[^\w.-]+/g, '-');
   return `QC-${safe(i.unit_label)}-${fmtDate(i.inspection_date)}-${safe(t(`admin.qc.file.${mode}`))}.pdf`;
 }
+
+/* ───────────── Hoja de obra (A4 horizontal, en funda en la fachada) + Excel con las mismas columnas ───────────── */
+
+export const QC_SHEET_COLS = ['n', 'location', 'unit', 'description', 'photo', 'reported', 'finished', 'contractorSign', 'unrealOk'] as const;
+export type QcSheetCol = typeof QC_SHEET_COLS[number];
+export type QcSheetRow = Record<QcSheetCol, string>;
+/** Filas por página: 20 mm de alto para escribir a mano con letra legible a ~1 m. */
+export const QC_SHEET_ROWS_PER_PAGE = 8;
+const COL_W: Record<QcSheetCol, number> = { n: 3.5, location: 13, unit: 9, description: 22, photo: 10.5, reported: 9.5, finished: 10.5, contractorSign: 11.5, unrealOk: 10.5 };
+
+interface SheetData { inspection: QcInspection; defects: QcDefect[]; urls: Record<string, string>; t: T; lang?: string; num: Map<string, number> }
+
+/** Filas de la hoja/Excel por número de defecto. pendingOnly (hoja): fuera lo ya confirmado por Unreal o cerrado.
+ * photo = URL firmada de la 1ª foto "antes" (en Excel se sustituye por el nº de fotos: la URL caduca en 1 h). */
+export function qcSheetRows({ inspection: i, defects, urls, t, lang = 'en', num }: SheetData, pendingOnly: boolean): QcSheetRow[] {
+  const plans = inspectionPlans(i);
+  return defects.filter((d) => !pendingOnly || !QC_DONE.includes(d.status))
+    .sort((a, b) => (num.get(a.id) ?? 0) - (num.get(b.id) ?? 0))
+    .map((d) => {
+      const fl = plans.length > 1 ? t(`empleados.qc.planFloor.${defectFloor(d, plans)}`) : '';
+      const before = (d.qc_photos ?? []).find((p) => p.kind === 'before');
+      return {
+        n: String(num.get(d.id) ?? ''),
+        location: [fl, d.room].filter(Boolean).join(' · '),
+        unit: i.unit_label,
+        description: d.title,
+        photo: before ? urls[before.path] ?? '' : '',
+        reported: qcDate(d.created_at, lang),
+        finished: qcDate(d.contractor_signed_at, lang),
+        contractorSign: d.contractor_signed_name || '',
+        unrealOk: d.verified_name ? `${d.verified_name} · ${qcDate(d.verified_at, lang)}` : '',
+      };
+    });
+}
+
+export interface QcSheetHeader { project: string; unit: string; contractor: string; date: string }
+
+const SHEET_CSS = `<style>
+@page{size:A4 landscape;margin:7mm}
+html,body{margin:0!important;padding:0!important;background:#fff}
+.qs{font-family:Arial,Helvetica,sans-serif;color:#111;font-size:12pt;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.qs .pg{height:194mm;display:flex;flex-direction:column;box-sizing:border-box;break-after:page;page-break-after:always}
+.qs .pg:last-child{break-after:auto;page-break-after:auto}
+.qs .hd{display:flex;align-items:flex-end;gap:6mm;border-bottom:2.5px solid #3F2305;padding-bottom:2mm;margin-bottom:2.5mm}
+.qs h1{font-family:Georgia,serif;font-size:18pt;margin:0;color:#3F2305;white-space:nowrap}
+.qs .f{font-size:12pt;flex:1;min-width:0}
+.qs .f small{display:block;font-size:8.5pt;color:#555;text-transform:uppercase;letter-spacing:.04em}
+.qs .f b{display:block;min-height:6mm;border-bottom:1px dotted #999;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qs table{width:100%;border-collapse:collapse;table-layout:fixed}
+.qs th{font-size:10pt;line-height:1.15;text-align:left;background:#efe9e1;border:1px solid #333;padding:1.5mm;vertical-align:bottom}
+.qs td{border:1px solid #333;padding:1.2mm 1.5mm;font-size:12pt;line-height:1.2;vertical-align:middle;overflow:hidden;word-wrap:break-word}
+.qs tr.r{height:20mm}
+.qs td.n{text-align:center;font-weight:700;font-size:13pt}
+.qs td.d{font-weight:700;font-size:13pt}
+.qs td.ph{padding:0.8mm}
+.qs td.ph img{display:block;width:100%;height:17.5mm;object-fit:cover}
+.qs td.s{font-size:10.5pt;color:#14532d}
+.qs .ft{margin-top:auto;padding-top:1.5mm;display:flex;justify-content:space-between;font-size:9.5pt;color:#444}
+</style>`;
+
+/** Hoja de obra imprimible: A4 horizontal, cabecera y nº de página en cada hoja, filas vacías hasta completar la última
+ * (para apuntar a mano). Sin columna de notas. rows = [] → hoja en blanco de minPages páginas. */
+export function buildQcSiteSheetHtml(rows: QcSheetRow[], head: QcSheetHeader, t: T, minPages = 1): string {
+  const empty = Object.fromEntries(QC_SHEET_COLS.map((c) => [c, ''])) as QcSheetRow;
+  const n = Math.max(1, minPages, Math.ceil(rows.length / QC_SHEET_ROWS_PER_PAGE)) * QC_SHEET_ROWS_PER_PAGE;
+  const all = [...rows, ...Array<QcSheetRow>(n - rows.length).fill(empty)];
+  const pages = Array.from({ length: n / QC_SHEET_ROWS_PER_PAGE }, (_, k) => all.slice(k * QC_SHEET_ROWS_PER_PAGE, (k + 1) * QC_SHEET_ROWS_PER_PAGE));
+  const field = (k: keyof QcSheetHeader) => `<div class="f"><small>${esc(t(`admin.qc.sheet.${k}`))}</small><b>${esc(head[k])}</b></div>`;
+  const cols = `<colgroup>${QC_SHEET_COLS.map((c) => `<col style="width:${COL_W[c]}%"/>`).join('')}</colgroup>`;
+  const th = `<thead><tr>${QC_SHEET_COLS.map((c) => `<th>${esc(t(`admin.qc.sheet.col.${c}`))}</th>`).join('')}</tr></thead>`;
+  const td = (r: QcSheetRow) => `<tr class="r"><td class="n">${esc(r.n)}</td><td>${esc(r.location)}</td><td>${esc(r.unit)}</td><td class="d">${esc(r.description)}</td>`
+    + `<td class="ph">${r.photo ? `<img src="${esc(r.photo)}"/>` : ''}</td><td>${esc(r.reported)}</td><td>${esc(r.finished)}</td>`
+    + `<td class="s">${esc(r.contractorSign)}</td><td class="s">${esc(r.unrealOk)}</td></tr>`;
+  const body = pages.map((pg, k) => `<section class="pg"><div class="hd"><h1>${esc(t('admin.qc.sheet.title'))}</h1>${field('project')}${field('unit')}${field('contractor')}${field('date')}</div>`
+    + `<table>${cols}${th}<tbody>${pg.map(td).join('')}</tbody></table>`
+    + `<div class="ft"><span>${esc(t('admin.qc.sheet.footer'))}</span><span>${esc(t('admin.qc.sheet.page', { n: k + 1, total: pages.length }))}</span></div></section>`).join('');
+  return `${SHEET_CSS}<div class="qs">${body}</div>`;
+}
+
+/** Excel con las mismas columnas que la hoja (la foto como nº de fotos: las URL firmadas caducan). */
+export function qcSheetXlsxRows(rows: QcSheetRow[], defects: QcDefect[], num: Map<string, number>, t: T): string[][] {
+  const photos = new Map(defects.map((d) => [String(num.get(d.id) ?? ''), (d.qc_photos ?? []).filter((p) => p.kind === 'before').length]));
+  return [QC_SHEET_COLS.map((c) => t(`admin.qc.sheet.col.${c}`)),
+    ...rows.map((r) => QC_SHEET_COLS.map((c) => (c === 'photo' ? String(photos.get(r.n) || '') : r[c])))];
+}
+
+export const qcSheetFileName = (unit: string, date: string) => `QC-${unit.replace(/[^\w.-]+/g, '-')}-${date.slice(0, 10)}.xlsx`;
 
 /** Imprime el HTML en un iframe oculto (mismo patrón que VacationCalendar). */
 export function printHtml(html: string, title: string): void {

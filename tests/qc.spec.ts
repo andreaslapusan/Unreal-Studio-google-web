@@ -102,3 +102,118 @@ test('v2 helpers: rooms per unit type, checklist progress, room guess, names, da
   expect(Object.values(QC_ROOM_CATEGORIES).flat().every((c) => cats.has(c))).toBe(true);
   expect(QC_TEMPLATES.every((tp) => cats.has(tp.category))).toBe(true);
 });
+
+// ───────────── v3 (30-nov): plantas, firma contratista, hoja A4 horizontal, Excel, i18n ─────────────
+import { inspectionPlans, defectFloor, zonesFor, QC_QUICK, qcTemplate, QC_CHECKLIST, type QcZone } from '../lib/qc';
+import { qcPlansFor } from '../lib/qcPlans';
+import { buildQcSiteSheetHtml, qcSheetRows, qcSheetXlsxRows, QC_SHEET_COLS, QC_SHEET_ROWS_PER_PAGE } from '../lib/qcReport';
+import { buildXlsx } from '../lib/xlsx';
+import { unzipSync, strFromU8 } from 'fflate';
+
+const insp3 = (over: Partial<QcInspection> = {}) => ({
+  id: 'i1', project_id: 'p', unit_label: 'GBL-01', type: 'pre_delivery', inspector_id: null, inspection_date: '2026-11-30',
+  status: 'in_progress', floor_plan: 'qc/a.webp', floor_plans: [{ floor: 'gf', path: 'qc/a.webp' }, { floor: 'ff', path: 'qc/b.webp' }],
+  rooms: [], checklist: {}, notes: null, client_name: null, client_signature_path: null, signed_at: null, created_by: 'a', created_at: '', updated_at: '', ...over,
+}) as QcInspection;
+
+test('v3 floors: plans per floor, v2 fallback, defects keep their floor', () => {
+  expect(inspectionPlans(insp3()).map((p) => p.floor)).toEqual(['gf', 'ff']);
+  expect(inspectionPlans(insp3({ floor_plans: [] }))).toEqual([{ floor: 'gf', path: 'qc/a.webp' }]);
+  expect(inspectionPlans(insp3({ floor_plans: [], floor_plan: null }))).toEqual([]);
+  const plans = inspectionPlans(insp3());
+  expect(defectFloor({ floor: 'ff' }, plans)).toBe('ff');
+  expect(defectFloor({ floor: null }, plans)).toBe('gf');
+  // Villa 3BR Golf Bay: planta baja + primera, sin master plan; Venaso: + master plan al final; zonas comunes: solo master plan
+  expect(qcPlansFor('ea9a7aad-cfcb-4df9-abd5-eeb5fad72b46', 'Villa 3BR').map((p) => p.floor)).toEqual(['gf', 'ff']);
+  expect(qcPlansFor('5493f1d5-2f6a-4afd-b588-e32dda4a61e1', 'Villa 3BR').map((p) => p.floor)).toEqual(['gf', 'ff', 'site']);
+  expect(qcPlansFor('6135a2a8-939b-434c-b726-63d1748fe749', 'common').map((p) => p.floor)).toEqual(['site']);
+  expect(qcPlansFor('unknown', 'x')).toEqual([]);
+});
+
+test('v3 zones: unit type, all-units and common do not mix', () => {
+  const z = (unit_type: string, name: string, sort = 0): QcZone => ({ id: name, project_id: 'p', unit_type, floor: null, name, type: 'all', sort });
+  const zs = [z('*', 'Terrace', 2), z('Loft Type 1', 'Living', 1), z('common', 'Pool'), z('Loft Type 2', 'Other')];
+  expect(zonesFor(zs, 'Loft Type 1').map((x) => x.name)).toEqual(['Living', 'Terrace']);
+  expect(zonesFor(zs, 'common').map((x) => x.name)).toEqual(['Pool']);
+  expect(zonesFor([], 'Loft Type 1')).toEqual([]);
+});
+
+test('v3 quick texts point to templates; owner examples present; sign-off error key', () => {
+  expect(QC_QUICK.every((k) => !!qcTemplate(k))).toBe(true);
+  expect(QC_QUICK).toEqual(expect.arrayContaining(['touch_up_paint', 'grout_missing', 'tile_loose']));
+  expect(qcTemplate('no_surge_protection')?.priority).toBe('safety');
+  expect(qcErrorKey('qc: contractor sign-off required')).toBe('contractorSign');
+});
+
+test('v3 migration: verify needs contractor sign-off, transitions unchanged, down restores v2', () => {
+  const dir = join(test.info().project.testDir, '..', 'supabase/migrations');
+  const up = readFileSync(join(dir, '20261130120000_qc_v3_levels_signoff_zones.sql'), 'utf8');
+  const down = readFileSync(join(dir, '20261130120000_qc_v3_levels_signoff_zones.down.sql'), 'utf8');
+  const pairs = (sql: string) => [...sql.slice(sql.indexOf('v_ok := (old.status'), sql.indexOf('if not v_ok')).matchAll(/\('(\w+)','(\w+)'\)/g)].map((m) => m[0]).sort();
+  const v2 = readFileSync(join(dir, '20261129120000_qc_module.sql'), 'utf8');
+  expect(pairs(up)).toEqual(pairs(v2));
+  expect(up).toContain("contractor sign-off required");
+  expect(up).not.toMatch(/\bdrop (table|column)\b/i); // solo aditiva
+  expect(down).not.toContain('contractor sign-off required');
+});
+
+test('v3 site sheet: A4 landscape, no notes column, paginated with header + page numbers, blank sheet', () => {
+  const t = (k: string, o?: Record<string, unknown>) => (o ? `${k}:${o.n}/${o.total}` : k);
+  const i = insp3({ contractor_name: 'Aswin' });
+  const defects = Array.from({ length: 10 }, (_, k) => d({ id: `d${k}`, title: `T${k}`, room: 'Living', floor: k % 2 ? 'ff' : 'gf', created_at: `2026-11-30T0${k}:00:00Z` }));
+  defects[3] = { ...defects[3], status: 'verified', verified_name: 'Baron', verified_at: '2026-11-30T10:00:00Z', contractor_signed_name: 'Aswin', contractor_signed_at: '2026-11-30T09:00:00Z' };
+  defects[0] = { ...defects[0], title: '<b>x</b>', qc_photos: [{ id: 'p', defect_id: 'd0', kind: 'before', path: 'qc/p.webp', created_by: 'a', created_at: '' }] };
+  const num = new Map(defects.map((x, k) => [x.id, k + 1]));
+  const data = { inspection: i, defects, urls: { 'qc/p.webp': 'https://signed/p' }, t, lang: 'en-GB', num };
+  const rows = qcSheetRows(data, true);
+  expect(rows).toHaveLength(9); // el confirmado por Unreal sale de la hoja
+  expect(rows[0].photo).toBe('https://signed/p');
+  expect(rows[1].location).toBe('empleados.qc.planFloor.ff · Living');
+  const html = buildQcSiteSheetHtml(rows, { project: 'Golf Bay', unit: 'GBL-01', contractor: 'Aswin', date: '30/11/2026' }, t);
+  expect(html).toContain('@page{size:A4 landscape');
+  expect(html).not.toMatch(/note/i);
+  expect(html).not.toContain('<b>x</b>');
+  expect(html.match(/<section class="pg">/g)).toHaveLength(2);
+  expect(html.match(/<thead>/g)).toHaveLength(2); // cabecera repetida en cada página
+  expect(html).toContain("admin.qc.sheet.page:2/2");
+  expect(html.match(/<tr class="r">/g)).toHaveLength(2 * QC_SHEET_ROWS_PER_PAGE); // última página rellenada con filas vacías
+  expect(Number(/\.qs td\{[^}]*font-size:(\d+)pt/.exec(html)?.[1])).toBeGreaterThanOrEqual(12);
+  const blank = buildQcSiteSheetHtml([], { project: 'Golf Bay', unit: '', contractor: '', date: '' }, t, 3);
+  expect(blank.match(/<section class="pg">/g)).toHaveLength(3);
+  expect(blank).not.toContain('<img');
+  // Excel: mismas columnas; incluye lo confirmado con nombre; foto = nº de fotos
+  const all = qcSheetRows(data, false);
+  const x = qcSheetXlsxRows(all, defects, num, t);
+  expect(x[0]).toEqual(QC_SHEET_COLS.map((c) => `admin.qc.sheet.col.${c}`));
+  expect(x).toHaveLength(11);
+  expect(x[4][8]).toBe('Baron · 30 Nov 2026');
+  expect(x[1][4]).toBe('1');
+  const files = unzipSync(buildXlsx(x, 'GBL-01'));
+  expect(Object.keys(files)).toContain('xl/worksheets/sheet1.xml');
+  const sheet = strFromU8(files['xl/worksheets/sheet1.xml']);
+  expect(sheet).toContain('&lt;b&gt;x&lt;/b&gt;');
+  expect(sheet).toContain('r="I11"');
+});
+
+test('v3 i18n: every QC key the code uses exists and is non-empty in es/en/ro/id', () => {
+  const root = join(test.info().project.testDir, '..');
+  const get = (o: Record<string, unknown>, k: string) => k.split('.').reduce<unknown>((n, p) => (n as Record<string, unknown> | undefined)?.[p], o);
+  const keys = [
+    ...QC_QUICK.map((k) => `empleados.qc.tpl.${k}`), ...QC_TEMPLATES.map((tp) => `empleados.qc.tpl.${tp.key}`),
+    ...QC_CATEGORIES.map((c) => `empleados.qc.cat.${c}`),
+    ...Object.values(QC_CHECKLIST).flat().flatMap((it) => [`empleados.qc.check.${it.key}`, `empleados.qc.checkTitle.${it.key}`]),
+    ...['gf', 'ff', 'sf', 'roof', 'site'].map((f) => `empleados.qc.planFloor.${f}`),
+    ...['pool', 'bar', 'reception', 'toilet', 'garden', 'parking'].map((r) => `empleados.qc.roomDefault.${r}`),
+    ...QC_SHEET_COLS.map((c) => `admin.qc.sheet.col.${c}`),
+  ];
+  // claves literales t('…') de los ficheros QC tocados en v3
+  for (const f of ['components/qc/QcSheet.tsx', 'components/admin/QcZonesModal.tsx', 'components/qc/QcDefectSheet.tsx', 'components/qc/QcInspectionForm.tsx', 'components/qc/QcDefectForm.tsx', 'pages/EmpleadosQCInspection.tsx', 'lib/qcReport.ts']) {
+    keys.push(...[...readFileSync(join(root, f), 'utf8').matchAll(/\bt\('((?:empleados\.qc|admin\.qc)\.[\w.]+)'/g)].map((m) => m[1]));
+  }
+  for (const lang of ['es', 'en', 'ro', 'id']) {
+    const json = JSON.parse(readFileSync(join(root, `locales/${lang}.json`), 'utf8'));
+    const ok = (k: string) => { const v = get(json, k) ?? get(json, `${k}_other`); return typeof v === 'string' && !!v.trim(); }; // plurales i18next
+    const missing = [...new Set(keys)].filter((k) => !ok(k));
+    expect(missing, lang).toEqual([]);
+  }
+});

@@ -1,7 +1,7 @@
 /** Acceso a datos del módulo QC (tablas qc_* + bucket PRIVADO qc-photos). Reglas de estado: trigger en BD. */
 import { supabase } from './supabase';
 import { compressImage } from './imageCompress';
-import { qcPhotoPath, type QcDefect, type QcInspection } from './qc';
+import { inspectionPlans, qcPhotoPath, type QcDefect, type QcInspection, type QcZone } from './qc';
 
 export const QC_BUCKET = 'qc-photos';
 
@@ -42,6 +42,23 @@ export async function loadQcProjects(): Promise<QcProject[]> {
   }));
 }
 
+/** Zonas configuradas del proyecto (qc_zones; lectura can_qc, escritura admin/team). */
+export async function loadQcZones(projectId?: string): Promise<QcZone[]> {
+  let q = supabase.from('qc_zones').select('*').order('sort').order('name');
+  if (projectId) q = q.eq('project_id', projectId);
+  const { data, error } = await q;
+  if (error) throw error;
+  return (data ?? []) as QcZone[];
+}
+
+export interface QcContractor { id: string; name: string; whatsapp: string | null; category: string | null }
+/** Contratistas de Contactos/Proveedores (RPC: service_contacts es solo admin). */
+export async function loadQcContractors(): Promise<QcContractor[]> {
+  const { data, error } = await supabase.rpc('qc_contractors_list');
+  if (error) throw error;
+  return (data ?? []) as QcContractor[];
+}
+
 export interface QcBundle { inspection: QcInspection; defects: QcDefect[] }
 
 /** Inspección + defectos con sus fotos y su historial (embed de PostgREST, una sola consulta). */
@@ -63,7 +80,7 @@ export async function loadInspectionBundle(id: string): Promise<QcBundle | null>
 /** Todas las rutas de imagen de un bundle (plano, fotos, firma) para firmarlas de una vez. */
 export function bundlePaths(b: QcBundle): string[] {
   return [
-    b.inspection.floor_plan, b.inspection.client_signature_path,
+    b.inspection.floor_plan, b.inspection.client_signature_path, ...inspectionPlans(b.inspection).map((p) => p.path),
     ...b.defects.flatMap((d) => (d.qc_photos ?? []).map((p) => p.path)),
   ].filter((p): p is string => !!p);
 }

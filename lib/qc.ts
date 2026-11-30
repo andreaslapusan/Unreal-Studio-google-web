@@ -10,7 +10,9 @@ export type QcStatus = 'open' | 'in_progress' | 'fixed' | 'verified' | 'closed' 
 export type QcPriority = 'safety' | 'high' | 'normal' | 'cosmetic';
 export type QcRoomType = 'all' | 'bathroom' | 'kitchen' | 'mep' | 'pool' | 'exterior';
 
-export interface QcRoom { id: string; name: string; type: QcRoomType }
+export interface QcRoom { id: string; name: string; type: QcRoomType; floor?: string | null }
+/** Plano de una planta: floor = gf|ff|sf|roof|site (lib/qcPlans › QC_FLOORS). */
+export interface QcFloorPlan { floor: string; path: string }
 
 export interface QcInspection {
   id: string;
@@ -21,6 +23,10 @@ export interface QcInspection {
   inspection_date: string;
   status: QcInspectionStatus;
   floor_plan: string | null;
+  /** v3: un plano por planta; vacío en inspecciones v2 → inspectionPlans() cae a floor_plan. */
+  floor_plans?: QcFloorPlan[];
+  contractor_name?: string | null;
+  contractor_wa?: string | null;
   rooms: QcRoom[];
   checklist: Record<string, string>; // "<roomId>:<itemKey>" → 'ok' | 'na' | <defect uuid>
   notes: string | null;
@@ -39,6 +45,8 @@ export interface QcDefect {
   id: string;
   inspection_id: string;
   room: string | null;
+  /** Planta del pin (QcFloorPlan.floor); null = primera planta de la inspección. */
+  floor?: string | null;
   pin_x: number | null;
   pin_y: number | null;
   category: string;
@@ -55,6 +63,10 @@ export interface QcDefect {
   reopen_count: number;
   fixed_at: string | null; fixed_by: string | null;
   verified_at: string | null; verified_by: string | null;
+  /** Cadena de firma: contratista da por hecho (hora del servidor) → Unreal confirma (verified, con nombre). */
+  contractor_signed_at?: string | null;
+  contractor_signed_name?: string | null;
+  verified_name?: string | null;
   closed_at: string | null;
   created_by: string;
   created_at: string;
@@ -90,7 +102,7 @@ export const QC_DONE: QcStatus[] = ['verified', 'closed'];
 // 18 chips del research (§4) + 'other' (default de la BD).
 export const QC_CATEGORIES = [
   'paint', 'crack', 'tile', 'silicone', 'leak', 'damp', 'doors_windows', 'electrical', 'plumbing',
-  'hot_water', 'noise', 'smell', 'ac', 'pool', 'roof', 'kitchen', 'cleaning', 'safety', 'other',
+  'hot_water', 'noise', 'smell', 'ac', 'pool', 'roof', 'kitchen', 'cleaning', 'safety', 'design', 'other',
 ] as const;
 
 export const QC_ROOM_TYPES: QcRoomType[] = ['all', 'bathroom', 'kitchen', 'mep', 'pool', 'exterior'];
@@ -101,14 +113,20 @@ export const QC_CHECKLIST: Record<QcRoomType, QcCheckItem[]> = {
   all: [
     { key: 'walls', category: 'crack' },
     { key: 'paint', category: 'paint' },
+    { key: 'ceiling_paint', category: 'paint' },
+    { key: 'edges_corners', category: 'paint' },
     { key: 'floor', category: 'tile' },
+    { key: 'surfaces_burns', category: 'tile' },
     { key: 'doors_windows', category: 'doors_windows' },
     { key: 'sockets', category: 'electrical' },
     { key: 'lights', category: 'electrical' },
+    { key: 'led_concealed', category: 'electrical' },
     { key: 'ac', category: 'ac' },
+    { key: 'as_drawn', category: 'design' },
   ],
   bathroom: [
     { key: 'silicone', category: 'silicone' },
+    { key: 'wall_tiles', category: 'tile' },
     { key: 'slope', category: 'tile' },
     { key: 'shower', category: 'leak' },
     { key: 'hot_water', category: 'hot_water' },
@@ -126,6 +144,7 @@ export const QC_CHECKLIST: Record<QcRoomType, QcCheckItem[]> = {
     { key: 'pressure', category: 'plumbing' },
     { key: 'water_hammer', category: 'noise' },
     { key: 'drain_smell', category: 'smell' },
+    { key: 'surge_stabilizer', category: 'safety' },
   ],
   pool: [
     { key: 'pump_filter', category: 'pool' },
@@ -137,6 +156,7 @@ export const QC_CHECKLIST: Record<QcRoomType, QcCheckItem[]> = {
     { key: 'terraces', category: 'roof' },
     { key: 'render', category: 'crack' },
     { key: 'railings', category: 'safety' },
+    { key: 'final_clean', category: 'cleaning' },
   ],
 };
 
@@ -146,8 +166,8 @@ export function checklistFor(type: QcRoomType): QcCheckItem[] {
   return ['all', 'bathroom', 'kitchen'].includes(type) ? [...QC_CHECKLIST.all, ...own] : own;
 }
 
-/** Plantillas rápidas de título por categoría (research §4). Texto en empleados.qc.tpl.<key>. */
-export const QC_TEMPLATES: { key: string; category: string }[] = [
+/** Plantillas rápidas de título por categoría (research §4 + reunión 30-nov). Texto en empleados.qc.tpl.<key>. */
+export const QC_TEMPLATES: { key: string; category: string; priority?: QcPriority }[] = [
   { key: 'repaint_wall', category: 'paint' }, { key: 'paint_drips', category: 'paint' }, { key: 'paint_on_fittings', category: 'paint' },
   { key: 'wall_crack', category: 'crack' }, { key: 'ceiling_crack', category: 'crack' },
   { key: 'tile_hollow', category: 'tile' }, { key: 'tile_broken', category: 'tile' }, { key: 'grout_missing', category: 'tile' },
@@ -164,7 +184,22 @@ export const QC_TEMPLATES: { key: string; category: string }[] = [
   { key: 'gutter_loose', category: 'roof' }, { key: 'terrace_puddle', category: 'roof' },
   { key: 'cabinet_misaligned', category: 'kitchen' }, { key: 'worktop_damaged', category: 'kitchen' },
   { key: 'needs_cleaning', category: 'cleaning' }, { key: 'railing_loose', category: 'safety' },
+  // 30-nov (reunión obra): fallos típicos de Golf Bay / Venaso
+  { key: 'touch_up_paint', category: 'paint' }, { key: 'ceiling_paint', category: 'paint' }, { key: 'edge_filler', category: 'paint' },
+  { key: 'paint_on_door', category: 'paint' }, { key: 'frame_residue', category: 'paint', priority: 'cosmetic' },
+  { key: 'tile_loose', category: 'tile' }, { key: 'stone_grout', category: 'tile' }, { key: 'burn_mark', category: 'tile' },
+  { key: 'fitting_gap', category: 'electrical' }, { key: 'bulb_missing', category: 'electrical' }, { key: 'led_exposed', category: 'electrical' },
+  { key: 'no_surge_protection', category: 'safety', priority: 'safety' }, { key: 'window_adjust', category: 'doors_windows' },
+  { key: 'not_as_drawing', category: 'design' }, { key: 'wrong_material', category: 'design' },
+  { key: 'plastics_left', category: 'cleaning' }, { key: 'furniture_legs', category: 'cleaning' }, { key: 'protection_left', category: 'cleaning' },
 ];
+
+/** Textos rápidos de 2-3 palabras arriba del formulario (Andreas: "touch-up paint", "grout", "loose tile"). Elegir uno pone título + categoría. */
+export const QC_QUICK: string[] = [
+  'touch_up_paint', 'grout_missing', 'tile_loose', 'tile_broken', 'ceiling_paint', 'edge_filler', 'paint_on_door', 'fitting_gap',
+  'bulb_missing', 'burn_mark', 'stone_grout', 'window_adjust', 'led_exposed', 'damp_stain', 'not_as_drawing', 'needs_cleaning',
+];
+export const qcTemplate = (key: string) => QC_TEMPLATES.find((tp) => tp.key === key);
 
 /** Las 6 categorías más probables por tipo de estancia (chips visibles; el resto tras "Lainnya…"). */
 export const QC_ROOM_CATEGORIES: Record<QcRoomType, string[]> = {
@@ -187,6 +222,28 @@ export function defaultRoomsFor(unitType: string): { key: string; n?: number; ty
     { key: 'mep', type: 'mep' }, { key: 'pool', type: 'pool' }, { key: 'exterior', type: 'exterior' },
   ];
 }
+
+/** "Unidad" de zonas comunes (piscina, bar, recepción… de Lofts o cualquier proyecto con zonas compartidas). */
+export const QC_COMMON = 'common';
+export const QC_COMMON_ROOMS: { key: string; type: QcRoomType }[] = [
+  { key: 'pool', type: 'pool' }, { key: 'bar', type: 'kitchen' }, { key: 'reception', type: 'all' },
+  { key: 'toilet', type: 'bathroom' }, { key: 'garden', type: 'exterior' }, { key: 'parking', type: 'exterior' },
+];
+
+/** Zona configurada por admin (tabla qc_zones). unit_type: tipo exacto, 'common' o '*' (todas las unidades). */
+export interface QcZone { id: string; project_id: string; unit_type: string; floor: string | null; name: string; type: QcRoomType; sort: number }
+/** Zonas que aplican a un tipo de unidad; [] = no hay configuración → usar los valores por defecto. */
+export const zonesFor = (zones: QcZone[], unitType: string): QcZone[] =>
+  zones.filter((z) => z.unit_type === unitType || (z.unit_type === '*' && unitType !== QC_COMMON))
+    .sort((a, b) => a.sort - b.sort || a.name.localeCompare(b.name));
+
+/** Planos de la inspección por planta (v2: solo floor_plan → una planta 'gf'). */
+export function inspectionPlans(i: Pick<QcInspection, 'floor_plan' | 'floor_plans'>): QcFloorPlan[] {
+  if (i.floor_plans?.length) return i.floor_plans;
+  return i.floor_plan ? [{ floor: 'gf', path: i.floor_plan }] : [];
+}
+/** Planta efectiva de un defecto: sin planta (v2 o sin pin) = la primera de la inspección. */
+export const defectFloor = (d: Pick<QcDefect, 'floor'>, plans: QcFloorPlan[]) => d.floor || plans[0]?.floor || '';
 
 /** Puntos del checklist marcados / totales de una inspección (lista y barra final). */
 export function checkProgress(i: Pick<QcInspection, 'rooms' | 'checklist'>): { done: number; total: number } {
@@ -278,6 +335,7 @@ export function qcErrorKey(message: string | undefined | null): string {
   if (m.includes('after photo required')) return 'afterPhoto';
   if (m.includes('only the inspector')) return 'onlyInspector';
   if (m.includes('only admin resolves disputes')) return 'onlyAdmin';
+  if (m.includes('contractor sign-off required')) return 'contractorSign';
   if (m.includes('not allowed')) return 'transition';
   return 'generic';
 }

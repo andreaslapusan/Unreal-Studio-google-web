@@ -1,9 +1,16 @@
 /** Denah asli per proyek/tipe unit (Drive ARCHITECT/…/FLOOR PLAN + LISTINGS 2D, 29-nov-2026).
  * Imágenes en el bucket PRIVADO qc-photos bajo qc/templates/ (subidas con ~/jobs/qc-plans/upload_templates.py);
  * se firman como cualquier otra ruta qc/… (signQcPaths). Clave = projects.id.
- * shortcut: lista en código, no tabla; si el equipo tiene que añadir planos sin deploy, pasar a tabla qc_plan_templates. */
+ * shortcut: lista en código, no tabla; si el equipo tiene que añadir planos sin deploy, pasar a tabla qc_plan_templates.
+ * Proyectos sin plantillas: cada inspección sube sus planos por planta (EmpleadosQCInspection). */
 
-export type QcPlanFloor = 'gf' | 'ff' | 'site';
+import { QC_COMMON } from './qc';
+
+/** Plantas en orden (planta baja, primera, segunda, cubierta, master plan). Texto: empleados.qc.planFloor.<key>. */
+export const QC_FLOORS = ['gf', 'ff', 'sf', 'roof', 'site'] as const;
+export type QcPlanFloor = typeof QC_FLOORS[number];
+/** Orden de una planta (desconocidas al final). */
+export const floorRank = (f: string) => { const k = (QC_FLOORS as readonly string[]).indexOf(f); return k < 0 ? 99 : k; };
 export interface QcPlanTemplate { unitType: string; floor: QcPlanFloor; path: string }
 
 const T = (unitType: string, floor: QcPlanFloor, file: string): QcPlanTemplate => ({ unitType, floor, path: `qc/templates/${file}.webp` });
@@ -40,6 +47,14 @@ export const qcPlanTemplates = (projectId: string): QcPlanTemplate[] => QC_PLAN_
 /** Tipos de unidad del proyecto en orden, sin el master plan. */
 export const qcUnitTypes = (projectId: string): string[] =>
   [...new Set(qcPlanTemplates(projectId).filter((p) => p.floor !== 'site').map((p) => p.unitType))];
+
+/** Planos de una inspección nueva: todas las plantas del tipo + el master plan (zonas comunes: solo el master plan). */
+export function qcPlansFor(projectId: string, unitType: string): { floor: QcPlanFloor; path: string }[] {
+  const tpl = qcPlanTemplates(projectId);
+  const own = unitType === QC_COMMON ? [] : tpl.filter((p) => p.unitType === unitType && p.floor !== 'site');
+  const list = [...own, ...tpl.filter((p) => p.floor === 'site')];
+  return list.sort((a, b) => floorRank(a.floor) - floorRank(b.floor)).map(({ floor, path }) => ({ floor, path }));
+}
 
 /** projects.floor_plans son PDFs/Drive /preview: solo sirven como denah si son imagen. */
 export const isImageUrl = (u: string) => /\.(png|jpe?g|webp|gif)(\?|#|$)/i.test(u);
