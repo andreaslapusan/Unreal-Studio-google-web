@@ -2,7 +2,7 @@
  * La usan la página de inspección del empleado, el modal admin, la lista QC del empleado y el panel admin. */
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { groupByAssignee, type QcDefect, type QcInspection } from '../../lib/qc';
+import { groupByAssignee, qcDate, type QcDefect, type QcInspection } from '../../lib/qc';
 import { buildQcSiteSheetHtml, printHtml, qcSheetFileName, qcSheetRows, qcSheetXlsxRows } from '../../lib/qcReport';
 import { buildXlsx, downloadBytes } from '../../lib/xlsx';
 import { baliToday } from '../../lib/timezone';
@@ -18,7 +18,7 @@ interface Props { inspection: QcInspection; defects: QcDefect[]; urls: Record<st
 export function QcSheetActions({ inspection, defects, urls, num, projectName, className = '' }: Props) {
   const { t, i18n } = useTranslation();
   const data = { inspection, defects, urls, t, lang: i18n.language, num };
-  const head = { project: projectName, unit: inspection.unit_label, contractor: contractorOf(inspection, defects), date: new Date().toLocaleDateString(i18n.language) };
+  const head = { project: projectName, unit: inspection.unit_label, contractor: contractorOf(inspection, defects), date: qcDate(baliToday(), i18n.language) };
   const print = () => printHtml(buildQcSiteSheetHtml(qcSheetRows(data, true, baliToday()), head, t), `${t('admin.qc.sheet.title')} ${inspection.unit_label}`);
   const excel = () => downloadBytes(buildXlsx(qcSheetXlsxRows(qcSheetRows(data, false), defects, num, t), inspection.unit_label, [5, 26, 10, 40, 8, 14, 14, 14, 22, 24]),
     qcSheetFileName(inspection.unit_label, baliToday()));
