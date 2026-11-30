@@ -27,10 +27,12 @@ final class Store: ObservableObject {
     private let d = UserDefaults.standard
 
     init() {
-        kept = Set(d.stringArray(forKey: "kept") ?? [])
-        trash = d.stringArray(forKey: "trash") ?? []
-        trashSet = Set(trash)
-        keptCount = kept.count
+        let d = UserDefaults.standard
+        let k = Set(d.stringArray(forKey: "kept") ?? []), t = d.stringArray(forKey: "trash") ?? []
+        kept = k
+        trash = t
+        trashSet = Set(t)
+        keptCount = k.count
         filter = LibraryFilter(rawValue: d.string(forKey: "filter") ?? "") ?? .all
         newestFirst = d.object(forKey: "newestFirst") as? Bool ?? true
         images.allowsCachingHighQualityImages = false
