@@ -187,13 +187,13 @@ test('v3 site sheet: A4 landscape, no notes column, paginated with header + page
   const x = qcSheetXlsxRows(all, defects, num, t);
   expect(x[0]).toEqual(QC_SHEET_COLS.map((c) => `admin.qc.sheet.col.${c}`));
   expect(x).toHaveLength(11);
-  expect(x[4][8]).toBe('Baron · 30 Nov 2026');
+  expect(x[4][9]).toBe('Baron · 30 Nov 2026');
   expect(x[1][4]).toBe('1');
   const files = unzipSync(buildXlsx(x, 'GBL-01'));
   expect(Object.keys(files)).toContain('xl/worksheets/sheet1.xml');
   const sheet = strFromU8(files['xl/worksheets/sheet1.xml']);
   expect(sheet).toContain('&lt;b&gt;x&lt;/b&gt;');
-  expect(sheet).toContain('r="I11"');
+  expect(sheet).toContain('r="J11"');
 });
 
 test('v3 i18n: every QC key the code uses exists and is non-empty in es/en/ro/id', () => {
@@ -208,7 +208,7 @@ test('v3 i18n: every QC key the code uses exists and is non-empty in es/en/ro/id
     ...QC_SHEET_COLS.map((c) => `admin.qc.sheet.col.${c}`),
   ];
   // claves literales t('…') de los ficheros QC tocados en v3
-  for (const f of ['components/qc/QcSheet.tsx', 'components/admin/QcZonesModal.tsx', 'components/qc/QcDefectSheet.tsx', 'components/qc/QcInspectionForm.tsx', 'components/qc/QcDefectForm.tsx', 'pages/EmpleadosQCInspection.tsx', 'lib/qcReport.ts']) {
+  for (const f of ['components/admin/QcPanel.tsx', 'components/qc/QcDefectList.tsx', 'components/qc/QcCounts.tsx', 'components/qc/QcSheet.tsx', 'components/admin/QcZonesModal.tsx', 'components/qc/QcDefectSheet.tsx', 'components/qc/QcInspectionForm.tsx', 'components/qc/QcDefectForm.tsx', 'pages/EmpleadosQCInspection.tsx', 'lib/qcReport.ts']) {
     keys.push(...[...readFileSync(join(root, f), 'utf8').matchAll(/\bt\('((?:empleados\.qc|admin\.qc)\.[\w.]+)'/g)].map((m) => m[1]));
   }
   for (const lang of ['es', 'en', 'ro', 'id']) {
@@ -217,4 +217,70 @@ test('v3 i18n: every QC key the code uses exists and is non-empty in es/en/ro/id
     const missing = [...new Set(keys)].filter((k) => !ok(k));
     expect(missing, lang).toEqual([]);
   }
+});
+
+import { QC_DUE_DAYS, qcDefaultDue, isOverdue, qcTally } from '../lib/qc';
+
+test('v4 audit templates: unique keys, no duplicate texts, every audit fault covered, valid category/priority', () => {
+  const keys = QC_TEMPLATES.map((tp) => tp.key);
+  expect(new Set(keys).size).toBe(keys.length);
+  const en = JSON.parse(readFileSync(join(test.info().project.testDir, '..', 'locales/en.json'), 'utf8')).empleados.qc.tpl;
+  const texts = keys.map((k) => en[k].toLowerCase());
+  expect(new Set(texts).size).toBe(texts.length);
+  for (const k of ['wall_not_square', 'water_infiltration', 'no_drip_edge', 'switch_misaligned', 'pool_filter_backwash', 'vo_unapproved', 'workers_short', 'ppe_missing']) expect(keys).toContain(k);
+  expect(QC_TEMPLATES.every((tp) => (QC_CATEGORIES as readonly string[]).includes(tp.category))).toBe(true);
+  expect(qcTemplate('concrete_defective')?.priority).toBe('safety');
+});
+
+test('v4 deadlines: default by severity, overdue only while waiting on the contractor', () => {
+  expect(QC_DUE_DAYS).toEqual({ safety: 2, high: 2, normal: 7, cosmetic: 14 });
+  expect(qcDefaultDue('safety', '2026-11-30')).toBe('2026-12-02');
+  expect(qcDefaultDue('normal', '2026-11-30')).toBe('2026-12-07');
+  expect(qcDefaultDue('cosmetic', '2026-12-25')).toBe('2027-01-08');
+  expect(isOverdue(d({ due_date: '2026-11-29' }), '2026-11-30')).toBe(true);
+  expect(isOverdue(d({ due_date: '2026-11-30' }), '2026-11-30')).toBe(false); // vence hoy: aún en plazo
+  expect(isOverdue(d({ due_date: '2026-11-01', status: 'reopened' }), '2026-11-30')).toBe(true);
+  expect(isOverdue(d({ due_date: '2026-11-01', status: 'fixed' }), '2026-11-30')).toBe(false); // espera a Unreal
+  expect(isOverdue(d({ due_date: null }), '2026-11-30')).toBe(false);
+  // hoja: columna de fecha límite y la vencida en rojo
+  const t = (k: string) => k;
+  const defects = [d({ id: 'a', due_date: '2026-11-01' }), d({ id: 'b', due_date: '2026-12-30' })];
+  const rows = qcSheetRows({ inspection: insp3(), defects, urls: {}, t, lang: 'en-GB', num: new Map([['a', 1], ['b', 2]]) }, true, '2026-11-30');
+  expect(rows.map((r) => [r.due, !!r.late])).toEqual([['1 Nov 2026', true], ['30 Dec 2026', false]]);
+  expect(buildQcSiteSheetHtml(rows, { project: '', unit: '', contractor: '', date: '' }, t)).toContain('<td class="late">1 Nov 2026</td>');
+  expect(QC_SHEET_COLS.indexOf('due')).toBe(QC_SHEET_COLS.indexOf('reported') + 1);
+});
+
+test('v4 recurrence: contractor x fault, reopens first', () => {
+  const list = [
+    d({ assignee_company: 'Aswin', subcategory: 'wall_not_square', reopen_count: 2, inspection_id: 'p1' }),
+    d({ assignee_company: 'Aswin', subcategory: 'wall_not_square', reopen_count: 1, inspection_id: 'p2' }),
+    d({ assignee_company: 'HGP', subcategory: 'pipe_leak', inspection_id: 'p1' }),
+    d({ assignee_company: 'HGP', subcategory: 'pipe_leak', inspection_id: 'p1' }),
+  ];
+  const r = qcTally(list, (x) => `${x.assignee_company} · ${x.subcategory}`, (x) => x.inspection_id);
+  expect(r).toEqual([
+    { key: 'Aswin · wall_not_square', defects: 2, reopens: 3, projects: 2 },
+    { key: 'HGP · pipe_leak', defects: 2, reopens: 0, projects: 1 },
+  ]);
+  expect(qcErrorKey('qc: before and after photos required')).toBe('proofPhotos');
+  expect(qcErrorKey('qc: after photo required')).toBe('afterPhoto');
+});
+
+test('v4 migration: additive, transitions unchanged, sign needs after photo, verify needs both, digest is data-only', () => {
+  const dir = join(test.info().project.testDir, '..', 'supabase/migrations');
+  const up = readFileSync(join(dir, '20261130140000_qc_v4_deadlines_proof.sql'), 'utf8');
+  const down = readFileSync(join(dir, '20261130140000_qc_v4_deadlines_proof.down.sql'), 'utf8');
+  const v2 = readFileSync(join(dir, '20261129120000_qc_module.sql'), 'utf8');
+  const pairs = (sql: string) => [...sql.slice(sql.indexOf('v_ok := (old.status'), sql.indexOf('if not v_ok')).matchAll(/\('(\w+)','(\w+)'\)/g)].map((m) => m[0]).sort();
+  expect(pairs(up)).toEqual(pairs(v2));
+  expect(up).not.toMatch(/\bdrop (table|column)\b/i);
+  expect(up).toContain('before and after photos required');
+  expect(up).toMatch(/when 'safety' then 2 when 'high' then 2 when 'cosmetic' then 14 else 7/);
+  expect(up).toContain("d.status in ('open', 'in_progress', 'reopened')"); // = QC_CHASE
+  expect(up).not.toMatch(/net\.http|http_post|pg_net/i); // no envía nada
+  expect(up).toMatch(/revoke all on function public\.qc_overdue_digest\(int\) from public, anon/);
+  expect(down).toContain('drop function if exists public.qc_overdue_digest(int)');
+  expect(down).not.toContain('before and after photos required');
+  expect(down).toContain('contractor sign-off required');
 });

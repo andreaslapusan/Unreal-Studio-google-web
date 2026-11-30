@@ -2131,7 +2131,8 @@
           "reported": "Data raport",
           "finished": "Data final",
           "contractorSign": "Semnătură antreprenor",
-          "unrealOk": "OK Unreal"
+          "unrealOk": "OK Unreal",
+          "due": "Termen"
         }
       },
       "zones": {
@@ -2140,6 +2141,14 @@
         "allUnits": "Toate unitățile",
         "empty": "Nicio zonă: se folosesc camerele implicite.",
         "floor": "Etaj"
+      },
+      "recurrence": {
+        "title": "Defecte care se repetă",
+        "hint": "Defecte și respingeri pe antreprenor și pe tip de defect.",
+        "contractor": "Antreprenor",
+        "fault": "Antreprenor · defect",
+        "reopens": "Respingeri",
+        "projects": "Proiecte"
       }
     }
   },
@@ -2433,7 +2442,8 @@
         "cleaning": "Curățenie",
         "safety": "Siguranță",
         "other": "Altele",
-        "design": "Proiect vs planuri"
+        "design": "Proiect vs planuri",
+        "structure": "Structură / trasare"
       },
       "roomType": {
         "all": "General",
@@ -2551,7 +2561,40 @@
         "wrong_material": "Material greșit",
         "plastics_left": "Scoate foliile",
         "furniture_legs": "Reglează picioarele mobilei",
-        "protection_left": "Scoate protecția (bucătărie)"
+        "protection_left": "Scoate protecția (bucătărie)",
+        "wall_not_square": "Perete strâmb / nu la 90°",
+        "plaster_not_flush": "Tencuială nealiniată cu stâlpul",
+        "setting_out_wrong": "Trasare sau cotă greșită",
+        "concrete_defective": "Beton defect (test ciocan)",
+        "tile_crooked_base": "Faianță pe bază strâmbă (stop)",
+        "water_infiltration": "Infiltrație de apă",
+        "pipe_leak": "Țeavă care curge",
+        "damp_fix_cause": "Umezeală: repară cauza, nu vopsi",
+        "batako_low_wall": "Batako jos (folosește hebel + membrană)",
+        "no_slope_drain": "Fără pantă sau scurgere spre exterior",
+        "no_vapour_barrier": "Lipsă barieră vapori / izolație",
+        "no_drip_edge": "Ușă/fereastră fără lăcrimar sau streașină",
+        "opening_size_wrong": "Gol sau toc cu dimensiune greșită",
+        "door_stop_missing": "Contraplacă îndoită sau lipsă opritor",
+        "basin_off_centre": "Lavoar sau robinet decentrat / strâmb",
+        "wc_loose": "WC nesigilat sau mișcă",
+        "garden_drainage": "Drenaj/grădină fără pantă spre canal",
+        "pool_filter_backwash": "Piscină: filtru inversat sau backwash KO",
+        "pool_light": "Lumină piscină nu merge sau greșit pusă",
+        "socket_missing": "Lipsă priză sau întrerupător",
+        "switch_misaligned": "Întrerupător nealiniat / altă înălțime",
+        "switch_logic": "Logică întrerupătoare greșită (cap-scară)",
+        "wire_exposed": "Cablu sau tub la vedere / deschis",
+        "mcb_tripping": "Tablou slăbit sau MCB care sare",
+        "exterior_light_missing": "Lipsă lumină exterior / grădină",
+        "render_patchy": "Tencuială sau stuc pe petice",
+        "no_approved_sample": "Finisaj fără mostră aprobată",
+        "kitchen_sizes": "Bucătărie fără cote plită/chiuvetă/robinet",
+        "item_missing": "Lipsă element (paravan, plită…)",
+        "vo_unapproved": "Extra/VO fără aprobare scrisă",
+        "slippery_floor": "Pardoseală alunecoasă (antiderapant)",
+        "ppe_missing": "Lipsă EIP / siguranță",
+        "workers_short": "Mai puțini muncitori decât s-a convenit"
       },
       "err": {
         "afterPhoto": "Lipsește fotografia de după.",
@@ -2564,7 +2607,8 @@
         "signature": "Scrie numele și semnează în chenar.",
         "required": "Alege proiectul și scrie unitatea.",
         "load": "Eroare la încărcare: {{msg}}",
-        "contractorSign": "Lipsește semnătura antreprenorului."
+        "contractorSign": "Lipsește semnătura antreprenorului.",
+        "proofPhotos": "Pentru confirmare e nevoie de foto înainte și după."
       },
       "photo": {
         "before": "Înainte",
@@ -2686,7 +2730,15 @@
       "markContractorDone": "Antreprenorul a terminat și semnează",
       "unrealConfirmed": "Confirmat de Unreal",
       "waitUnreal": "Așteaptă confirmarea Unreal",
-      "waitContractor": "Mai întâi semnează antreprenorul"
+      "waitContractor": "Mai întâi semnează antreprenorul",
+      "overdue": "Depășit",
+      "overdueCount_one": "{{count}} depășit",
+      "overdueCount_few": "{{count}} depășite",
+      "overdueCount_other": "{{count}} depășite",
+      "reopenCount_one": "Respins de {{count}} dată",
+      "reopenCount_few": "Respins de {{count}} ori",
+      "reopenCount_other": "Respins de {{count}} de ori",
+      "signNeedsAfter": "Foto DUPĂ ca să marchezi gata"
     },
     "menu": {
       "open": "Deschide meniul",

@@ -800,7 +800,8 @@
         "cleaning": "Kebersihan",
         "safety": "Keselamatan",
         "other": "Lainnya",
-        "design": "Desain vs gambar"
+        "design": "Desain vs gambar",
+        "structure": "Struktur / uitzet"
       },
       "roomType": {
         "all": "Umum",
@@ -918,7 +919,40 @@
         "wrong_material": "Material salah",
         "plastics_left": "Lepas plastik",
         "furniture_legs": "Ratakan kaki furnitur",
-        "protection_left": "Lepas pelindung (dapur)"
+        "protection_left": "Lepas pelindung (dapur)",
+        "wall_not_square": "Dinding tidak lurus / tidak 90°",
+        "plaster_not_flush": "Plester tidak rata dengan kolom",
+        "setting_out_wrong": "Uitzet atau level salah",
+        "concrete_defective": "Beton jelek (tes palu)",
+        "tile_crooked_base": "Keramik di dasar miring (stop)",
+        "water_infiltration": "Bocor / rembesan air",
+        "pipe_leak": "Pipa bocor",
+        "damp_fix_cause": "Lembap: perbaiki sumbernya, jangan dicat",
+        "batako_low_wall": "Batako di bawah (pakai hebel + membran)",
+        "no_slope_drain": "Tidak ada kemiringan / saluran keluar",
+        "no_vapour_barrier": "Tidak ada vapour barrier / insulasi",
+        "no_drip_edge": "Pintu/jendela tanpa drip edge / overstek",
+        "opening_size_wrong": "Ukuran lubang / kusen salah",
+        "door_stop_missing": "Strike plate bengkok / tidak ada door stop",
+        "basin_off_centre": "Wastafel / kran tidak di tengah / miring",
+        "wc_loose": "Kloset tidak disil / goyang",
+        "garden_drainage": "Drainase/taman tidak miring ke saluran",
+        "pool_filter_backwash": "Kolam: filter terbalik / backwash gagal",
+        "pool_light": "Lampu kolam mati / salah posisi",
+        "socket_missing": "Stop kontak / saklar kurang",
+        "switch_misaligned": "Saklar tidak sejajar / tinggi beda",
+        "switch_logic": "Logika saklar salah (2 arah)",
+        "wire_exposed": "Kabel / pipa listrik terbuka",
+        "mcb_tripping": "Panel longgar / MCB turun",
+        "exterior_light_missing": "Lampu luar / taman kurang",
+        "render_patchy": "Acian / stuko belang",
+        "no_approved_sample": "Finishing tanpa sampel disetujui",
+        "kitchen_sizes": "Dapur dibuat tanpa ukuran kompor/sink/kran",
+        "item_missing": "Barang kurang (partisi, kompor…)",
+        "vo_unapproved": "Tambahan/VO tanpa persetujuan tertulis",
+        "slippery_floor": "Lantai licin (anti-slip)",
+        "ppe_missing": "APD / K3 kurang",
+        "workers_short": "Tukang kurang dari kesepakatan"
       },
       "err": {
         "afterPhoto": "Foto sesudah belum ada.",
@@ -931,7 +965,8 @@
         "signature": "Isi nama dan tanda tangan di kotak.",
         "required": "Pilih proyek dan isi unit.",
         "load": "Gagal memuat: {{msg}}",
-        "contractorSign": "Tanda tangan kontraktor belum ada."
+        "contractorSign": "Tanda tangan kontraktor belum ada.",
+        "proofPhotos": "Konfirmasi perlu foto sebelum dan sesudah."
       },
       "photo": {
         "before": "Sebelum",
@@ -1049,7 +1084,13 @@
       "markContractorDone": "Kontraktor sudah selesai dan tanda tangan",
       "unrealConfirmed": "Dikonfirmasi oleh Unreal",
       "waitUnreal": "Menunggu konfirmasi Unreal",
-      "waitContractor": "Kontraktor tanda tangan dulu"
+      "waitContractor": "Kontraktor tanda tangan dulu",
+      "overdue": "Lewat batas",
+      "overdueCount_one": "{{count}} lewat batas",
+      "overdueCount_other": "{{count}} lewat batas",
+      "reopenCount_one": "Ditolak {{count}} kali",
+      "reopenCount_other": "Ditolak {{count}} kali",
+      "signNeedsAfter": "Foto SESUDAH untuk tandai selesai"
     },
     "menu": {
       "open": "Buka menu",
@@ -2604,7 +2645,8 @@
           "reported": "Tgl lapor",
           "finished": "Tgl selesai",
           "contractorSign": "TTD kontraktor",
-          "unrealOk": "OK Unreal"
+          "unrealOk": "OK Unreal",
+          "due": "Batas waktu"
         }
       },
       "zones": {
@@ -2613,6 +2655,14 @@
         "allUnits": "Semua unit",
         "empty": "Belum ada zona: memakai ruangan bawaan.",
         "floor": "Lantai"
+      },
+      "recurrence": {
+        "title": "Kesalahan berulang",
+        "hint": "Temuan dan penolakan per kontraktor dan per jenis kesalahan.",
+        "contractor": "Kontraktor",
+        "fault": "Kontraktor · kesalahan",
+        "reopens": "Penolakan",
+        "projects": "Proyek"
       }
     }
   },

@@ -19,8 +19,8 @@ export function QcSheetActions({ inspection, defects, urls, num, projectName, cl
   const { t, i18n } = useTranslation();
   const data = { inspection, defects, urls, t, lang: i18n.language, num };
   const head = { project: projectName, unit: inspection.unit_label, contractor: contractorOf(inspection, defects), date: new Date().toLocaleDateString(i18n.language) };
-  const print = () => printHtml(buildQcSiteSheetHtml(qcSheetRows(data, true), head, t), `${t('admin.qc.sheet.title')} ${inspection.unit_label}`);
-  const excel = () => downloadBytes(buildXlsx(qcSheetXlsxRows(qcSheetRows(data, false), defects, num, t), inspection.unit_label, [5, 26, 10, 40, 8, 14, 14, 22, 24]),
+  const print = () => printHtml(buildQcSiteSheetHtml(qcSheetRows(data, true, baliToday()), head, t), `${t('admin.qc.sheet.title')} ${inspection.unit_label}`);
+  const excel = () => downloadBytes(buildXlsx(qcSheetXlsxRows(qcSheetRows(data, false), defects, num, t), inspection.unit_label, [5, 26, 10, 40, 8, 14, 14, 14, 22, 24]),
     qcSheetFileName(inspection.unit_label, baliToday()));
   return (
     <div className={`flex flex-wrap gap-x-4 ${className}`}>

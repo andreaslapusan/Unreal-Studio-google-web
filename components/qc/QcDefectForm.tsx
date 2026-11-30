@@ -3,7 +3,8 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { supabase } from '../../lib/supabase';
-import { QC_CATEGORIES, QC_PRIORITY_ORDER, QC_QUICK, QC_ROOM_CATEGORIES, QC_TEMPLATES, qcErrorKey, qcTemplate, type QcDefect, type QcInspection, type QcPriority } from '../../lib/qc';
+import { QC_CATEGORIES, QC_PRIORITY_ORDER, QC_QUICK, QC_ROOM_CATEGORIES, QC_TEMPLATES, qcDefaultDue, qcErrorKey, qcTemplate, type QcDefect, type QcInspection, type QcPriority } from '../../lib/qc';
+import { baliToday } from '../../lib/timezone';
 import { uploadQcImage } from '../../lib/qcData';
 import AsyncButton from '../AsyncButton';
 import QcModal, { qcBtn, qcBtnText, qcChip, qcField, qcLabel } from './QcModal';
@@ -32,14 +33,17 @@ export default function QcDefectForm({ inspection, defect, preset, defects = [],
     assignee_name: defect?.assignee_name ?? last?.assignee_name ?? '',
     assignee_company: defect?.assignee_company ?? last?.assignee_company ?? inspection.contractor_name ?? '',
     assignee_wa: defect?.assignee_wa ?? last?.assignee_wa ?? inspection.contractor_wa ?? '',
-    due_date: defect?.due_date ?? '',
+    due_date: defect?.due_date ?? qcDefaultDue('normal', baliToday()),
   });
+  // Plazo automático por severidad hasta que el usuario lo cambia a mano (auditoría: "sin plazo por ítem, nadie persigue").
+  const [dueTouched, setDueTouched] = useState(!!defect);
   const [files, setFiles] = useState<File[]>([]);
   const [previews, setPreviews] = useState<string[]>([]);
   const [err, setErr] = useState('');
   const [savedId, setSavedId] = useState<string | null>(null);
   const [allCats, setAllCats] = useState(false);
   const set = (k: keyof typeof f, v: string) => setF((s) => ({ ...s, [k]: v }));
+  const setPriority = (p: QcPriority) => setF((s) => ({ ...s, priority: p, due_date: dueTouched ? s.due_date : qcDefaultDue(p, baliToday()) }));
   const roomType = inspection.rooms.find((r) => r.name === f.room)?.type ?? 'all';
   const topCats = QC_ROOM_CATEGORIES[roomType];
   const cats = allCats ? [...QC_CATEGORIES] : [...topCats, ...(f.category && !topCats.includes(f.category) ? [f.category] : [])];
@@ -48,6 +52,7 @@ export default function QcDefectForm({ inspection, defect, preset, defects = [],
   const pickQuick = (key: string) => {
     const tp = qcTemplate(key); const txt = t(`empleados.qc.tpl.${key}`);
     setF((s) => (s.title === txt ? { ...s, title: '' } : { ...s, title: txt, category: tp?.category ?? s.category, priority: tp?.priority ?? s.priority }));
+    if (tp?.priority && !dueTouched) setF((s) => ({ ...s, due_date: qcDefaultDue(s.priority, baliToday()) }));
   };
   // Estancias de la planta del pin (las que no tienen planta valen para todas).
   const floor = defect?.floor ?? preset?.floor ?? null;
@@ -68,6 +73,8 @@ export default function QcDefectForm({ inspection, defect, preset, defects = [],
       room: f.room || null, category: f.category || 'other', title, description: f.description.trim() || null,
       priority: f.priority, assignee_name: f.assignee_name.trim() || null, assignee_company: f.assignee_company.trim() || null,
       assignee_wa: f.assignee_wa.trim() || null, due_date: f.due_date || null,
+      // clave de la plantilla (contador de recurrencia contratista × fallo); texto libre = null
+      subcategory: QC_TEMPLATES.find((tp) => t(`empleados.qc.tpl.${tp.key}`) === title)?.key ?? null,
     };
     let id = defect?.id ?? savedId;
     if (id) {
@@ -197,12 +204,15 @@ export default function QcDefectForm({ inspection, defect, preset, defects = [],
           <span className={qcLabel}>{t('empleados.qc.priorityLabel')}</span>
           <div className="flex flex-wrap gap-2">
             {QC_PRIORITY_ORDER.map((p) => (
-              <button key={p} type="button" className={qcChip(f.priority === p)} aria-pressed={f.priority === p} onClick={() => set('priority', p)}>{t(`empleados.qc.priority.${p}`)}</button>
+              <button key={p} type="button" className={qcChip(f.priority === p)} aria-pressed={f.priority === p} onClick={() => setPriority(p)}>{t(`empleados.qc.priority.${p}`)}</button>
             ))}
           </div>
+          <label className="block mt-3"><span className={qcLabel}>{t('empleados.qc.due')}</span>
+            <input className={qcField} type="date" value={f.due_date} data-testid="qc-defect-due"
+              onChange={(e) => { setDueTouched(true); set('due_date', e.target.value); }} /></label>
         </div>
 
-        <details className="group rounded-2xl border border-gray-200 open:bg-gray-50/60" open={!!(defect?.description || defect?.due_date)}>
+        <details className="group rounded-2xl border border-gray-200 open:bg-gray-50/60" open={!!defect?.description}>
           <summary className="flex items-center justify-between min-h-[48px] px-4 cursor-pointer list-none text-[15px] font-semibold text-primary">
             {t('empleados.qc.moreDetails')}
             <span className="material-symbols-outlined transition group-open:rotate-180">expand_more</span>
@@ -219,8 +229,6 @@ export default function QcDefectForm({ inspection, defect, preset, defects = [],
               <label className="block"><span className={qcLabel}>{t('empleados.qc.whatsapp')}</span>
                 <input className={qcField} type="tel" inputMode="tel" value={f.assignee_wa} onChange={(e) => set('assignee_wa', e.target.value)} /></label>
             </div>
-            <label className="block"><span className={qcLabel}>{t('empleados.qc.due')}</span>
-              <input className={qcField} type="date" value={f.due_date} onChange={(e) => set('due_date', e.target.value)} /></label>
           </div>
         </details>
         {err && <p className="text-red-700 text-[15px]" role="alert">{err}</p>}

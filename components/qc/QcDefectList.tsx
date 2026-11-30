@@ -2,7 +2,8 @@
  * mandor, prioritas). Tarjeta: foto, título, "ruangan · kategori · mandor", estado. Se usa también en el admin. */
 import React, { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { QC_CATEGORIES, QC_PRIORITY_COLOR, QC_PRIORITY_ORDER, QC_STATUS_COLOR, QC_STATUS_GROUPS, type QcDefect } from '../../lib/qc';
+import { isOverdue, qcDate, QC_CATEGORIES, QC_PRIORITY_COLOR, QC_PRIORITY_ORDER, QC_STATUS_COLOR, QC_STATUS_GROUPS, type QcDefect } from '../../lib/qc';
+import { baliToday } from '../../lib/timezone';
 import { qcChip, qcField, qcLabel } from './QcModal';
 
 interface Props {
@@ -16,7 +17,8 @@ type Group = keyof typeof QC_STATUS_GROUPS | '';
 const GROUPS: Group[] = ['open', 'fixed', 'verified', ''];
 
 export default function QcDefectList({ defects, num, urls = {}, onOpen }: Props) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const today = baliToday();
   const [group, setGroup] = useState<Group>('');
   const [showFilters, setShowFilters] = useState(false);
   const [fl, setFl] = useState({ room: '', priority: '', category: '', assignee: '' });
@@ -84,6 +86,12 @@ export default function QcDefectList({ defects, num, urls = {}, onOpen }: Props)
                       {(d.priority === 'safety' || d.priority === 'high') && (
                         <span className={`text-[13px] px-2 py-0.5 rounded-full font-semibold ${QC_PRIORITY_COLOR[d.priority]}`}>{t(`empleados.qc.priority.${d.priority}`)}</span>
                       )}
+                      {isOverdue(d, today) ? (
+                        <span className="text-[13px] px-2 py-0.5 rounded-full font-semibold bg-red-600 text-white" data-testid="qc-row-overdue">{t('empleados.qc.overdue')} · {qcDate(d.due_date, i18n.language)}</span>
+                      ) : d.due_date && !['verified', 'closed'].includes(d.status) && (
+                        <span className="text-[13px] px-2 py-0.5 rounded-full font-medium bg-gray-100 text-gray-700">{t('empleados.qc.due')} {qcDate(d.due_date, i18n.language)}</span>
+                      )}
+                      {d.reopen_count > 0 && <span className="text-[13px] px-2 py-0.5 rounded-full font-semibold bg-red-100 text-red-800">{t('empleados.qc.reopenCount', { count: d.reopen_count })}</span>}
                     </span>
                   </span>
                   <span className="material-symbols-outlined text-gray-400 shrink-0">chevron_right</span>

@@ -2123,7 +2123,8 @@
           "reported": "Reported",
           "finished": "Finished",
           "contractorSign": "Contractor sign",
-          "unrealOk": "Unreal OK"
+          "unrealOk": "Unreal OK",
+          "due": "Due date"
         }
       },
       "zones": {
@@ -2132,6 +2133,14 @@
         "allUnits": "All units",
         "empty": "No zones yet: default rooms are used.",
         "floor": "Floor"
+      },
+      "recurrence": {
+        "title": "Repeated faults",
+        "hint": "Defects and rejections per contractor and per fault type.",
+        "contractor": "Contractor",
+        "fault": "Contractor · fault",
+        "reopens": "Rejections",
+        "projects": "Projects"
       }
     }
   },
@@ -2425,7 +2434,8 @@
         "cleaning": "Cleaning",
         "safety": "Safety",
         "other": "Other",
-        "design": "Design vs drawings"
+        "design": "Design vs drawings",
+        "structure": "Structure / setting-out"
       },
       "roomType": {
         "all": "General",
@@ -2543,7 +2553,40 @@
         "wrong_material": "Wrong material",
         "plastics_left": "Remove plastics",
         "furniture_legs": "Level furniture legs",
-        "protection_left": "Remove protection (kitchen)"
+        "protection_left": "Remove protection (kitchen)",
+        "wall_not_square": "Wall not straight / not 90°",
+        "plaster_not_flush": "Plaster not flush with column",
+        "setting_out_wrong": "Wrong setting-out or level",
+        "concrete_defective": "Defective concrete (hammer test)",
+        "tile_crooked_base": "Tiles on crooked base (stop)",
+        "water_infiltration": "Leak / water infiltration",
+        "pipe_leak": "Pipe leak",
+        "damp_fix_cause": "Damp: fix the cause, not paint",
+        "batako_low_wall": "Batako low wall (use hebel + membrane)",
+        "no_slope_drain": "No slope or drain to outside",
+        "no_vapour_barrier": "Missing vapour barrier / insulation",
+        "no_drip_edge": "Door/window without drip edge or eave",
+        "opening_size_wrong": "Wrong opening or frame size",
+        "door_stop_missing": "Bent strike plate or no door stop",
+        "basin_off_centre": "Basin or tap off-centre / crooked",
+        "wc_loose": "Toilet not sealed or loose",
+        "garden_drainage": "Drainage/garden not falling to drain",
+        "pool_filter_backwash": "Pool: reversed filter or backwash fail",
+        "pool_light": "Pool light not working or misplaced",
+        "socket_missing": "Missing socket or switch",
+        "switch_misaligned": "Switch not aligned / wrong height",
+        "switch_logic": "Wrong switching logic (2-way)",
+        "wire_exposed": "Exposed wire or open conduit",
+        "mcb_tripping": "Loose panel or tripping MCB",
+        "exterior_light_missing": "Missing exterior / garden light",
+        "render_patchy": "Patchy render or stucco",
+        "no_approved_sample": "Finish without approved sample",
+        "kitchen_sizes": "Kitchen made without hob/sink/tap size",
+        "item_missing": "Missing item (screen, hob…)",
+        "vo_unapproved": "Extra/VO without written approval",
+        "slippery_floor": "Slippery floor (anti-slip)",
+        "ppe_missing": "Missing PPE / safety",
+        "workers_short": "Fewer workers than agreed"
       },
       "err": {
         "afterPhoto": "The after photo is missing.",
@@ -2556,7 +2599,8 @@
         "signature": "Enter the name and sign in the box.",
         "required": "Choose a project and enter the unit.",
         "load": "Loading failed: {{msg}}",
-        "contractorSign": "The contractor sign-off is missing."
+        "contractorSign": "The contractor sign-off is missing.",
+        "proofPhotos": "Confirming needs a before and an after photo."
       },
       "photo": {
         "before": "Before",
@@ -2674,7 +2718,13 @@
       "markContractorDone": "Contractor finished and signs",
       "unrealConfirmed": "Confirmed by Unreal",
       "waitUnreal": "Waiting for Unreal to confirm",
-      "waitContractor": "The contractor signs first"
+      "waitContractor": "The contractor signs first",
+      "overdue": "Overdue",
+      "overdueCount_one": "{{count}} overdue",
+      "overdueCount_other": "{{count}} overdue",
+      "reopenCount_one": "Rejected {{count}} time",
+      "reopenCount_other": "Rejected {{count}} times",
+      "signNeedsAfter": "AFTER photo to mark as done"
     },
     "menu": {
       "open": "Open menu",

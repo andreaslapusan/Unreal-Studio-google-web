@@ -4,7 +4,9 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { supabase } from '../../lib/supabase';
 import { loadQcProjects, type QcProject } from '../../lib/qcData';
-import { qcDate, type QcDefect, type QcInspection } from '../../lib/qc';
+import { qcDate, qcTally, type QcDefect, type QcInspection } from '../../lib/qc';
+
+type Row = Pick<QcDefect, 'inspection_id' | 'status' | 'due_date' | 'category' | 'subcategory' | 'assignee_company' | 'assignee_name' | 'reopen_count'>;
 import { QcOpenLine, useWide } from '../qc/QcCounts';
 import { qcBtnText, qcField } from '../qc/QcModal';
 import QcAdminInspectionModal from './QcAdminInspectionModal';
@@ -18,7 +20,7 @@ export default function QcPanel() {
   const wide = useWide(640);
   const [projects, setProjects] = useState<QcProject[]>([]);
   const [rows, setRows] = useState<QcInspection[]>([]);
-  const [defects, setDefects] = useState<Pick<QcDefect, 'inspection_id' | 'status'>[]>([]);
+  const [defects, setDefects] = useState<Row[]>([]);
   const [fp, setFp] = useState('');
   const [fs, setFs] = useState('');
   const [q, setQ] = useState('');
@@ -32,13 +34,13 @@ export default function QcPanel() {
       const [p, i, d] = await Promise.all([
         loadQcProjects(),
         supabase.from('qc_inspections').select('*').order('inspection_date', { ascending: false }),
-        supabase.from('qc_defects').select('inspection_id, status'),
+        supabase.from('qc_defects').select('inspection_id, status, due_date, category, subcategory, assignee_company, assignee_name, reopen_count'),
       ]);
       if (i.error) throw i.error;
       if (d.error) throw d.error;
       setProjects(p);
       setRows((i.data ?? []) as QcInspection[]);
-      setDefects((d.data ?? []) as Pick<QcDefect, 'inspection_id' | 'status'>[]);
+      setDefects((d.data ?? []) as Row[]);
       setErr('');
     } catch (e) {
       setErr(t('empleados.qc.err.load', { msg: (e as Error).message }));
@@ -51,6 +53,15 @@ export default function QcPanel() {
   const shown = rows.filter((r) => (!fp || r.project_id === fp) && (!fs || r.status === fs)
     && (!q || r.unit_label.toLowerCase().includes(q.toLowerCase())));
   const ds = (id: string) => defects.filter((d) => d.inspection_id === id);
+  // Recurrencia (auditoría §2.12): contratista y contratista × fallo, con nº de defectos, reaperturas y proyectos (filtro de proyecto aplicado).
+  const insp = useMemo(() => new Map(rows.map((r) => [r.id, r])), [rows]);
+  const recurrence = useMemo(() => {
+    const list = defects.filter((d) => insp.has(d.inspection_id) && (!fp || insp.get(d.inspection_id)!.project_id === fp));
+    const who = (d: Row) => (d.assignee_company || '').trim() || (insp.get(d.inspection_id)!.contractor_name || '').trim() || (d.assignee_name || '').trim() || '—';
+    const fault = (d: Row) => (d.subcategory ? t(`empleados.qc.tpl.${d.subcategory}`) : t(`empleados.qc.cat.${d.category}`));
+    const proj = (d: Row) => insp.get(d.inspection_id)!.project_id;
+    return { byContractor: qcTally(list, who, proj), byFault: qcTally(list, (d) => `${who(d)} · ${fault(d)}`, proj).slice(0, 15) };
+  }, [defects, insp, fp, t]);
   const status = (r: QcInspection) => (
     <span className="inline-flex flex-wrap gap-1">
       <span className={`px-2 py-0.5 rounded-full text-[13px] font-semibold ${statusPill(r.status)}`}>{t(`empleados.qc.inspStatus.${r.status}`)}</span>
@@ -131,6 +142,38 @@ export default function QcPanel() {
           ))}
         </ul>
       ))}
+      {loaded && recurrence.byContractor.length > 0 && (
+        <section className="mt-8" data-testid="qc-recurrence">
+          <h3 className="text-xl font-serif text-primary mb-1">{t('admin.qc.recurrence.title')}</h3>
+          <p className="text-[15px] text-gray-600 mb-3">{t('admin.qc.recurrence.hint')}</p>
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            {([['contractor', recurrence.byContractor], ['fault', recurrence.byFault]] as const).map(([k, list]) => (
+              <div key={k} className="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-x-auto">
+                <table className="w-full text-[15px]">
+                  <thead>
+                    <tr className="text-left text-sm font-semibold text-gray-600 border-b border-gray-200 bg-gray-50/60">
+                      <th className="px-4 py-2.5">{t(`admin.qc.recurrence.${k}`)}</th>
+                      <th className="px-3 py-2.5 text-right">{t('admin.qc.defects')}</th>
+                      <th className="px-3 py-2.5 text-right">{t('admin.qc.recurrence.reopens')}</th>
+                      <th className="px-3 py-2.5 text-right">{t('admin.qc.recurrence.projects')}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {list.map((r) => (
+                      <tr key={r.key} className="border-b border-gray-100 last:border-0">
+                        <td className="px-4 py-2 text-primary break-words">{r.key}</td>
+                        <td className="px-3 py-2 text-right tabular-nums">{r.defects}</td>
+                        <td className={`px-3 py-2 text-right tabular-nums ${r.reopens ? 'text-red-700 font-semibold' : 'text-gray-500'}`}>{r.reopens}</td>
+                        <td className="px-3 py-2 text-right tabular-nums text-gray-700">{r.projects}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
       {zonesOpen && <QcZonesModal projects={projects} onClose={() => setZonesOpen(false)} />}
       {openId && <QcAdminInspectionModal id={openId} projectName={pName.get(rows.find((r) => r.id === openId)?.project_id || '') || ''}
         onClose={() => { setOpenId(null); void load(); }} />}

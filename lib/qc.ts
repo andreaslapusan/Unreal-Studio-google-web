@@ -102,7 +102,7 @@ export const QC_DONE: QcStatus[] = ['verified', 'closed'];
 // 18 chips del research (§4) + 'other' (default de la BD).
 export const QC_CATEGORIES = [
   'paint', 'crack', 'tile', 'silicone', 'leak', 'damp', 'doors_windows', 'electrical', 'plumbing',
-  'hot_water', 'noise', 'smell', 'ac', 'pool', 'roof', 'kitchen', 'cleaning', 'safety', 'design', 'other',
+  'hot_water', 'noise', 'smell', 'ac', 'pool', 'roof', 'kitchen', 'cleaning', 'safety', 'design', 'structure', 'other',
 ] as const;
 
 export const QC_ROOM_TYPES: QcRoomType[] = ['all', 'bathroom', 'kitchen', 'mep', 'pool', 'exterior'];
@@ -192,6 +192,25 @@ export const QC_TEMPLATES: { key: string; category: string; priority?: QcPriorit
   { key: 'no_surge_protection', category: 'safety', priority: 'safety' }, { key: 'window_adjust', category: 'doors_windows' },
   { key: 'not_as_drawing', category: 'design' }, { key: 'wrong_material', category: 'design' },
   { key: 'plastics_left', category: 'cleaning' }, { key: 'furniture_legs', category: 'cleaning' }, { key: 'protection_left', category: 'cleaning' },
+  // 30-nov (auditoría 2,5 años de fallos de obra, ~/jobs/qc/AUDIT-FALLOS-OBRA): solo las que no estaban ya
+  { key: 'wall_not_square', category: 'structure', priority: 'high' }, { key: 'plaster_not_flush', category: 'structure' },
+  { key: 'setting_out_wrong', category: 'structure', priority: 'high' }, { key: 'concrete_defective', category: 'structure', priority: 'safety' },
+  { key: 'tile_crooked_base', category: 'tile', priority: 'high' },
+  { key: 'water_infiltration', category: 'leak', priority: 'high' }, { key: 'pipe_leak', category: 'leak', priority: 'high' },
+  { key: 'damp_fix_cause', category: 'damp', priority: 'high' }, { key: 'batako_low_wall', category: 'damp', priority: 'high' },
+  { key: 'no_slope_drain', category: 'roof', priority: 'high' }, { key: 'no_vapour_barrier', category: 'roof', priority: 'high' },
+  { key: 'no_drip_edge', category: 'doors_windows', priority: 'high' }, { key: 'opening_size_wrong', category: 'doors_windows', priority: 'high' },
+  { key: 'door_stop_missing', category: 'doors_windows', priority: 'cosmetic' },
+  { key: 'basin_off_centre', category: 'plumbing' }, { key: 'wc_loose', category: 'plumbing' }, { key: 'garden_drainage', category: 'plumbing', priority: 'high' },
+  { key: 'pool_filter_backwash', category: 'pool', priority: 'high' }, { key: 'pool_light', category: 'pool' },
+  { key: 'socket_missing', category: 'electrical' }, { key: 'switch_misaligned', category: 'electrical' }, { key: 'switch_logic', category: 'electrical' },
+  { key: 'wire_exposed', category: 'electrical', priority: 'safety' }, { key: 'mcb_tripping', category: 'electrical', priority: 'high' },
+  { key: 'exterior_light_missing', category: 'electrical' },
+  { key: 'render_patchy', category: 'paint' }, { key: 'no_approved_sample', category: 'design' },
+  { key: 'kitchen_sizes', category: 'kitchen', priority: 'high' }, { key: 'item_missing', category: 'other' },
+  { key: 'vo_unapproved', category: 'design', priority: 'high' },
+  { key: 'slippery_floor', category: 'safety', priority: 'safety' }, { key: 'ppe_missing', category: 'safety', priority: 'safety' },
+  { key: 'workers_short', category: 'other', priority: 'high' },
 ];
 
 /** Textos rápidos de 2-3 palabras arriba del formulario (Andreas: "touch-up paint", "grout", "loose tile"). Elegir uno pone título + categoría. */
@@ -200,6 +219,32 @@ export const QC_QUICK: string[] = [
   'bulb_missing', 'burn_mark', 'stone_grout', 'window_adjust', 'led_exposed', 'damp_stain', 'not_as_drawing', 'needs_cleaning',
 ];
 export const qcTemplate = (key: string) => QC_TEMPLATES.find((tp) => tp.key === key);
+
+/** Plazo por defecto según severidad (auditoría §2.3): crítico 2 días, normal 7, leve 14. Editable en el formulario.
+ * Misma tabla que el trigger qc_defect_guard (20261130140000_qc_v4_deadlines_proof.sql). */
+export const QC_DUE_DAYS: Record<QcPriority, number> = { safety: 2, high: 2, normal: 7, cosmetic: 14 };
+const addDays = (ymd: string, n: number) => {
+  const dt = new Date(`${ymd}T12:00:00Z`); dt.setUTCDate(dt.getUTCDate() + n); return dt.toISOString().slice(0, 10);
+};
+export const qcDefaultDue = (p: QcPriority, today: string) => addDays(today, QC_DUE_DAYS[p]);
+/** Estados que esperan al contratista (los que se persiguen; = qc_overdue_digest). 'fixed' ya espera a Unreal. */
+export const QC_CHASE: QcStatus[] = ['open', 'in_progress', 'reopened'];
+/** Vencido = esperando al contratista y la fecha límite (Bali, YYYY-MM-DD) ya pasó. */
+export const isOverdue = (d: Pick<QcDefect, 'status' | 'due_date'>, today: string) =>
+  !!d.due_date && QC_CHASE.includes(d.status) && d.due_date < today;
+
+/** Recurrencia (auditoría §2.12): nº de defectos, reaperturas y proyectos por clave (contratista, contratista × plantilla…). */
+export function qcTally<T extends Pick<QcDefect, 'reopen_count'>>(list: T[], key: (d: T) => string, project: (d: T) => string) {
+  const m = new Map<string, { key: string; defects: number; reopens: number; projects: Set<string> }>();
+  for (const d of list) {
+    const k = key(d);
+    const r = m.get(k) ?? { key: k, defects: 0, reopens: 0, projects: new Set<string>() };
+    r.defects++; r.reopens += d.reopen_count || 0; r.projects.add(project(d));
+    m.set(k, r);
+  }
+  return [...m.values()].map((r) => ({ key: r.key, defects: r.defects, reopens: r.reopens, projects: r.projects.size }))
+    .sort((a, b) => b.reopens - a.reopens || b.defects - a.defects || a.key.localeCompare(b.key));
+}
 
 /** Las 6 categorías más probables por tipo de estancia (chips visibles; el resto tras "Lainnya…"). */
 export const QC_ROOM_CATEGORIES: Record<QcRoomType, string[]> = {
@@ -336,6 +381,7 @@ export function qcErrorKey(message: string | undefined | null): string {
   if (m.includes('only the inspector')) return 'onlyInspector';
   if (m.includes('only admin resolves disputes')) return 'onlyAdmin';
   if (m.includes('contractor sign-off required')) return 'contractorSign';
+  if (m.includes('before and after photos required')) return 'proofPhotos';
   if (m.includes('not allowed')) return 'transition';
   return 'generic';
 }

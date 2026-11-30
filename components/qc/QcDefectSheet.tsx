@@ -7,8 +7,9 @@ import React, { useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { supabase } from '../../lib/supabase';
-import { defectFloor, inspectionPlans, nextStatuses, qcActorName, qcDate, qcDateTime, qcErrorKey, QC_PRIORITY_COLOR, QC_STATUS_COLOR, type QcDefect, type QcInspection, type QcStatus } from '../../lib/qc';
+import { defectFloor, inspectionPlans, isOverdue, nextStatuses, qcActorName, qcDate, qcDateTime, qcErrorKey, QC_PRIORITY_COLOR, QC_STATUS_COLOR, type QcDefect, type QcInspection, type QcStatus } from '../../lib/qc';
 import { uploadQcImage } from '../../lib/qcData';
+import { baliToday } from '../../lib/timezone';
 import AsyncButton from '../AsyncButton';
 import QcModal, { qcBtn, qcBtnLight, qcBtnText, qcField, qcLabel } from './QcModal';
 
@@ -39,8 +40,10 @@ export default function QcDefectSheet({ defect: d, inspection, num, urls, isInsp
   // Igual que el trigger: tras reabrir hace falta una foto de después NUEVA.
   const lastReopen = (d.qc_events ?? []).filter((e) => e.to_status === 'reopened').reduce((m, e) => (e.created_at > m ? e.created_at : m), '');
   const hasAfter = photos.some((p) => p.kind === 'after' && new Date(p.created_at).getTime() > (lastReopen ? new Date(lastReopen).getTime() : -Infinity));
-  // "Confirmado por Unreal" (verified) solo tras la firma del contratista (el trigger lo exige igual).
-  const buttons = nextStatuses(d.status, { isInspector, isStaff }).filter((s) => s !== 'verified' || !!d.contractor_signed_at);
+  const hasBefore = photos.some((p) => p.kind === 'before');
+  // "Confirmado por Unreal" (verified) solo tras la firma del contratista y con foto de antes + después (el trigger lo exige igual).
+  const proofMissing = !hasBefore || !photos.some((p) => p.kind === 'after');
+  const buttons = nextStatuses(d.status, { isInspector, isStaff }).filter((s) => s !== 'verified' || (!!d.contractor_signed_at && !proofMissing));
   const [signName, setSignName] = useState<string | null>(null);
   const plans = inspectionPlans(inspection);
   const dFloor = defectFloor(d, plans);
@@ -136,6 +139,7 @@ export default function QcDefectSheet({ defect: d, inspection, num, urls, isInsp
     </div>
   ) : buttons.length ? (
     <div className="flex-1 space-y-2">
+      {d.status === 'fixed' && d.contractor_signed_at && proofMissing && <p className="text-[15px] text-red-700" role="alert">{t('empleados.qc.err.proofPhotos')}</p>}
       {primary && statusBtn(primary, true)}
       {secondary.length > 0 && <div className="flex flex-wrap gap-2">{secondary.map((s) => statusBtn(s, false))}</div>}
     </div>
@@ -154,6 +158,8 @@ export default function QcDefectSheet({ defect: d, inspection, num, urls, isInsp
         <div className="flex flex-wrap gap-1.5 items-center">
           <span className={`px-2.5 py-1 rounded-full text-sm font-semibold ${QC_STATUS_COLOR[d.status].chip}`} data-testid="qc-sheet-status">{t(`empleados.qc.status.${d.status}`)}</span>
           {d.priority !== 'normal' && <span className={`px-2.5 py-1 rounded-full text-sm font-semibold ${QC_PRIORITY_COLOR[d.priority]}`}>{t(`empleados.qc.priority.${d.priority}`)}</span>}
+          {isOverdue(d, baliToday()) && <span className="px-2.5 py-1 rounded-full text-sm font-semibold bg-red-600 text-white" data-testid="qc-sheet-overdue">{t('empleados.qc.overdue')}</span>}
+          {d.reopen_count > 0 && <span className="px-2.5 py-1 rounded-full text-sm font-semibold bg-red-100 text-red-800" data-testid="qc-sheet-reopens">{t('empleados.qc.reopenCount', { count: d.reopen_count })}</span>}
         </div>
         <dl className="grid grid-cols-2 gap-x-4 gap-y-3 text-[15px]">
           {([
@@ -181,6 +187,9 @@ export default function QcDefectSheet({ defect: d, inspection, num, urls, isInsp
                   onChange={(e) => setSignName(e.target.value)} data-testid="qc-sign-name" />
                 <AsyncButton className={qcBtn} disabled={!signName.trim()} onClick={saveSign} data-testid="qc-sign-save">{t('empleados.qc.confirm')}</AsyncButton>
               </div>
+            ) : canSign && !hasAfter ? (
+              <label htmlFor="qc-after-add" className={`${qcBtnLight} w-full cursor-pointer`} data-testid="qc-sign-needs-after">
+                <span className="material-symbols-outlined">photo_camera</span>{t('empleados.qc.signNeedsAfter')}</label>
             ) : canSign ? (
               <button type="button" className={`${qcBtnLight} w-full`} data-testid="qc-sign-contractor"
                 onClick={() => setSignName(d.assignee_company || d.assignee_name || inspection.contractor_name || '')}>

@@ -26,7 +26,7 @@ export default function EmpleadosQC() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [projects, setProjects] = useState<QcProject[]>([]);
   const [rows, setRows] = useState<QcInspection[]>([]);
-  const [defects, setDefects] = useState<Pick<QcDefect, 'inspection_id' | 'status'>[]>([]);
+  const [defects, setDefects] = useState<Pick<QcDefect, 'inspection_id' | 'status' | 'due_date'>[]>([]);
   const [projectFilter, setProjectFilterRaw] = useState(readKey);
   const setProjectFilter = (v: string) => { setProjectFilterRaw(v); try { localStorage.setItem(PROJECT_KEY, v); } catch { /* sin storage */ } };
   const [showNew, setShowNew] = useState(false);
@@ -41,13 +41,13 @@ export default function EmpleadosQC() {
         const [p, i, d] = await Promise.all([
           loadQcProjects(),
           supabase.from('qc_inspections').select('*').order('inspection_date', { ascending: false }).order('created_at', { ascending: false }),
-          supabase.from('qc_defects').select('inspection_id, status'),
+          supabase.from('qc_defects').select('inspection_id, status, due_date'),
         ]);
         if (i.error) throw i.error;
         if (d.error) throw d.error;
         setProjects(p);
         setRows((i.data ?? []) as QcInspection[]);
-        setDefects((d.data ?? []) as Pick<QcDefect, 'inspection_id' | 'status'>[]);
+        setDefects((d.data ?? []) as Pick<QcDefect, 'inspection_id' | 'status' | 'due_date'>[]);
       } catch (e) {
         setErr(t('empleados.qc.err.load', { msg: (e as Error).message }));
       }

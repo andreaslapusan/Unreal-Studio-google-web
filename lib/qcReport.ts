@@ -4,7 +4,7 @@
  * - contractor: por asignado ("sin asignar" al final), solo lo pendiente (no verificado ni cerrado), por prioridad y fecha.
  */
 import { esc } from './kwitansi';
-import { defectFloor, groupByAssignee, groupByRoom, inspectionPlans, progressOf, qcDate, sortByPriority, QC_DONE, QC_STATUS_COLOR, type QcDefect, type QcInspection } from './qc';
+import { defectFloor, groupByAssignee, groupByRoom, inspectionPlans, isOverdue, progressOf, qcDate, sortByPriority, QC_DONE, QC_STATUS_COLOR, type QcDefect, type QcInspection } from './qc';
 
 type T = (key: string, opts?: Record<string, unknown>) => string;
 
@@ -88,18 +88,20 @@ export function qcPdfName(i: QcInspection, mode: 'client' | 'contractor', t: T):
 
 /* ───────────── Hoja de obra (A4 horizontal, en funda en la fachada) + Excel con las mismas columnas ───────────── */
 
-export const QC_SHEET_COLS = ['n', 'location', 'unit', 'description', 'photo', 'reported', 'finished', 'contractorSign', 'unrealOk'] as const;
+export const QC_SHEET_COLS = ['n', 'location', 'unit', 'description', 'photo', 'reported', 'due', 'finished', 'contractorSign', 'unrealOk'] as const;
 export type QcSheetCol = typeof QC_SHEET_COLS[number];
-export type QcSheetRow = Record<QcSheetCol, string>;
+/** late = vencido (la hoja marca la fecha límite en rojo). */
+export type QcSheetRow = Record<QcSheetCol, string> & { late?: boolean };
 /** Filas por página: 20 mm de alto para escribir a mano con letra legible a ~1 m. */
 export const QC_SHEET_ROWS_PER_PAGE = 8;
-const COL_W: Record<QcSheetCol, number> = { n: 3.5, location: 13, unit: 9, description: 22, photo: 10.5, reported: 9.5, finished: 10.5, contractorSign: 11.5, unrealOk: 10.5 };
+// v4: columna 'due' (8.5 %) sacada de foto, ubicación, unidad y fechas; la descripción casi intacta.
+const COL_W: Record<QcSheetCol, number> = { n: 3.5, location: 11, unit: 7.5, description: 21, photo: 8.5, reported: 8.5, due: 8.5, finished: 9.5, contractorSign: 11.5, unrealOk: 10.5 };
 
 interface SheetData { inspection: QcInspection; defects: QcDefect[]; urls: Record<string, string>; t: T; lang?: string; num: Map<string, number> }
 
 /** Filas de la hoja/Excel por número de defecto. pendingOnly (hoja): fuera lo ya confirmado por Unreal o cerrado.
  * photo = URL firmada de la 1ª foto "antes" (en Excel se sustituye por el nº de fotos: la URL caduca en 1 h). */
-export function qcSheetRows({ inspection: i, defects, urls, t, lang = 'en', num }: SheetData, pendingOnly: boolean): QcSheetRow[] {
+export function qcSheetRows({ inspection: i, defects, urls, t, lang = 'en', num }: SheetData, pendingOnly: boolean, today = ''): QcSheetRow[] {
   const plans = inspectionPlans(i);
   return defects.filter((d) => !pendingOnly || !QC_DONE.includes(d.status))
     .sort((a, b) => (num.get(a.id) ?? 0) - (num.get(b.id) ?? 0))
@@ -113,6 +115,8 @@ export function qcSheetRows({ inspection: i, defects, urls, t, lang = 'en', num 
         description: d.title,
         photo: before ? urls[before.path] ?? '' : '',
         reported: qcDate(d.created_at, lang),
+        due: qcDate(d.due_date, lang),
+        late: !!today && isOverdue(d, today),
         finished: qcDate(d.contractor_signed_at, lang),
         contractorSign: d.contractor_signed_name || '',
         unrealOk: d.verified_name ? `${d.verified_name} · ${qcDate(d.verified_at, lang)}` : '',
@@ -142,6 +146,7 @@ html,body{margin:0!important;padding:0!important;background:#fff}
 .qs td.ph{padding:0.8mm}
 .qs td.ph img{display:block;width:100%;height:17.5mm;object-fit:cover}
 .qs td.s{font-size:10.5pt;color:#14532d}
+.qs td.late{color:#b91c1c;font-weight:700}
 .qs td>div{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
 .qs td.s>div{-webkit-line-clamp:4}
 .qs .ft{margin-top:auto;padding-top:1.5mm;display:flex;justify-content:space-between;font-size:9.5pt;color:#444}
@@ -150,7 +155,7 @@ html,body{margin:0!important;padding:0!important;background:#fff}
 /** Hoja de obra imprimible: A4 horizontal, cabecera y nº de página en cada hoja, filas vacías hasta completar la última
  * (para apuntar a mano). Sin columna de notas. rows = [] → hoja en blanco de minPages páginas. */
 export function buildQcSiteSheetHtml(rows: QcSheetRow[], head: QcSheetHeader, t: T, minPages = 1): string {
-  const empty = Object.fromEntries(QC_SHEET_COLS.map((c) => [c, ''])) as QcSheetRow;
+  const empty = Object.fromEntries(QC_SHEET_COLS.map((c) => [c, ''])) as Record<QcSheetCol, string>;
   const n = Math.max(1, minPages, Math.ceil(rows.length / QC_SHEET_ROWS_PER_PAGE)) * QC_SHEET_ROWS_PER_PAGE;
   const all = [...rows, ...Array<QcSheetRow>(n - rows.length).fill(empty)];
   const pages = Array.from({ length: n / QC_SHEET_ROWS_PER_PAGE }, (_, k) => all.slice(k * QC_SHEET_ROWS_PER_PAGE, (k + 1) * QC_SHEET_ROWS_PER_PAGE));
@@ -160,7 +165,7 @@ export function buildQcSiteSheetHtml(rows: QcSheetRow[], head: QcSheetHeader, t:
   // texto recortado a 3-4 líneas: una fila que crece descuadra la paginación (8 filas fijas por hoja)
   const c = (v: string) => `<div>${esc(v)}</div>`;
   const td = (r: QcSheetRow) => `<tr class="r"><td class="n">${esc(r.n)}</td><td>${c(r.location)}</td><td>${c(r.unit)}</td><td class="d">${c(r.description)}</td>`
-    + `<td class="ph">${r.photo ? `<img src="${esc(r.photo)}"/>` : ''}</td><td>${esc(r.reported)}</td><td>${esc(r.finished)}</td>`
+    + `<td class="ph">${r.photo ? `<img src="${esc(r.photo)}"/>` : ''}</td><td>${esc(r.reported)}</td><td${r.late ? ' class="late"' : ''}>${esc(r.due)}</td><td>${esc(r.finished)}</td>`
     + `<td class="s">${c(r.contractorSign)}</td><td class="s">${c(r.unrealOk)}</td></tr>`;
   const body = pages.map((pg, k) => `<section class="pg"><div class="hd"><h1>${esc(t('admin.qc.sheet.title'))}</h1>${field('project')}${field('unit')}${field('contractor')}${field('date')}</div>`
     + `<table>${cols}${th}<tbody>${pg.map(td).join('')}</tbody></table>`

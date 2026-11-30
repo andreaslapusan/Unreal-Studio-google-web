@@ -2123,7 +2123,8 @@
           "reported": "Fecha reporte",
           "finished": "Fecha fin",
           "contractorSign": "Firma contratista",
-          "unrealOk": "OK Unreal"
+          "unrealOk": "OK Unreal",
+          "due": "Fecha límite"
         }
       },
       "zones": {
@@ -2132,6 +2133,14 @@
         "allUnits": "Todas las unidades",
         "empty": "Sin zonas: se usan las estancias por defecto.",
         "floor": "Planta"
+      },
+      "recurrence": {
+        "title": "Fallos que se repiten",
+        "hint": "Defectos y rechazos por contratista y por tipo de fallo.",
+        "contractor": "Contratista",
+        "fault": "Contratista · fallo",
+        "reopens": "Rechazos",
+        "projects": "Proyectos"
       }
     }
   },
@@ -2425,7 +2434,8 @@
         "cleaning": "Limpieza",
         "safety": "Seguridad",
         "other": "Otro",
-        "design": "Diseño vs planos"
+        "design": "Diseño vs planos",
+        "structure": "Estructura / replanteo"
       },
       "roomType": {
         "all": "General",
@@ -2543,7 +2553,40 @@
         "wrong_material": "Material distinto al proyecto",
         "plastics_left": "Quitar plásticos",
         "furniture_legs": "Nivelar patas de muebles",
-        "protection_left": "Quitar protección (cocina)"
+        "protection_left": "Quitar protección (cocina)",
+        "wall_not_square": "Pared no recta / no a 90º",
+        "plaster_not_flush": "Enlucido no enrasado con columna",
+        "setting_out_wrong": "Replanteo o cota incorrecta",
+        "concrete_defective": "Hormigón defectuoso (martillo)",
+        "tile_crooked_base": "Alicatado sobre base torcida (parar)",
+        "water_infiltration": "Gotera / filtración",
+        "pipe_leak": "Fuga de tubería",
+        "damp_fix_cause": "Humedad: quitar la causa, no repintar",
+        "batako_low_wall": "Batako en zona baja (hebel + membrana)",
+        "no_slope_drain": "Sin pendiente o desagüe al exterior",
+        "no_vapour_barrier": "Falta barrera de vapor / aislamiento",
+        "no_drip_edge": "Puerta/ventana sin goterón o alero",
+        "opening_size_wrong": "Medida de hueco o marco incorrecta",
+        "door_stop_missing": "Cerradero doblado o falta tope",
+        "basin_off_centre": "Lavabo o grifo descentrado / torcido",
+        "wc_loose": "WC sin sellar o se mueve",
+        "garden_drainage": "Drenaje/jardín sin pendiente a la red",
+        "pool_filter_backwash": "Piscina: filtro invertido o backwash KO",
+        "pool_light": "Luz de piscina no va o mal puesta",
+        "socket_missing": "Falta enchufe o interruptor",
+        "switch_misaligned": "Interruptor no alineado / otra altura",
+        "switch_logic": "Lógica de interruptores mal (conmutado)",
+        "wire_exposed": "Cable o conducto a la vista / abierto",
+        "mcb_tripping": "Panel suelto o MCB que salta",
+        "exterior_light_missing": "Falta luz exterior o de jardín",
+        "render_patchy": "Enlucido o estuco en parches",
+        "no_approved_sample": "Acabado sin muestra aprobada",
+        "kitchen_sizes": "Cocina sin medida de placa/fregadero/grifo",
+        "item_missing": "Falta elemento (mampara, placa…)",
+        "vo_unapproved": "Extra/VO sin aprobación escrita",
+        "slippery_floor": "Suelo resbaladizo (antideslizante)",
+        "ppe_missing": "Falta de EPI / seguridad",
+        "workers_short": "Menos obreros de los pactados"
       },
       "err": {
         "afterPhoto": "Falta la foto de después.",
@@ -2556,7 +2599,8 @@
         "signature": "Escribe el nombre y firma en el recuadro.",
         "required": "Elige proyecto y escribe la unidad.",
         "load": "Error al cargar: {{msg}}",
-        "contractorSign": "Falta la firma del contratista."
+        "contractorSign": "Falta la firma del contratista.",
+        "proofPhotos": "Para confirmar hacen falta foto de antes y de después."
       },
       "photo": {
         "before": "Antes",
@@ -2674,7 +2718,13 @@
       "markContractorDone": "El contratista lo ha terminado y firma",
       "unrealConfirmed": "Confirmado por Unreal",
       "waitUnreal": "Pendiente de confirmar por Unreal",
-      "waitContractor": "Primero firma el contratista"
+      "waitContractor": "Primero firma el contratista",
+      "overdue": "Vencido",
+      "overdueCount_one": "{{count}} vencido",
+      "overdueCount_other": "{{count}} vencidos",
+      "reopenCount_one": "Rechazado {{count}} vez",
+      "reopenCount_other": "Rechazado {{count}} veces",
+      "signNeedsAfter": "Foto DESPUÉS para marcar hecho"
     },
     "menu": {
       "open": "Abrir menú",
