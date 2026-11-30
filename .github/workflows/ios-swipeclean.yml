@@ -1,0 +1,96 @@
+# Swipe Clean (app nativa SwiftUI, apps/swipeclean) → TestFlight interno.
+# Mismos secrets que ios-testflight.yml: ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8, IOS_DIST_P12(+_PASSWORD); var APPLE_TEAM_ID.
+# Requisito previo: ficha de la app com.unrealstudio.swipeclean en App Store Connect (solo web; la API no crea apps).
+name: iOS Swipe Clean
+
+on:
+  push:
+    branches: ['swipeclean', 'main']
+    paths: ['apps/swipeclean/**', 'scripts/asc-profile.mjs', '.github/workflows/ios-swipeclean.yml']
+  workflow_dispatch:
+
+concurrency:
+  group: ios-swipeclean-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  testflight:
+    runs-on: macos-latest
+    timeout-minutes: 30
+    env:
+      TEAM_ID: ${{ vars.APPLE_TEAM_ID }}
+      APP_ID: com.unrealstudio.swipeclean
+    defaults:
+      run:
+        working-directory: apps/swipeclean
+    steps:
+      - uses: actions/checkout@v4
+      - name: Sin red (falla si aparece código de red)
+        run: '! grep -rnE "URLSession|import Network|NWConnection|http://|https://|WKWebView|CFNetwork" SwipeClean'
+      - name: Xcode 26 + XcodeGen
+        run: |
+          X=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1)
+          if [ -n "$X" ]; then sudo xcode-select -s "$X"; fi
+          xcodebuild -version
+          brew install xcodegen >/dev/null
+          xcodegen generate
+      - name: Clave ASC + certificado de distribución
+        env:
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          P12: ${{ secrets.IOS_DIST_P12 }}
+          P12_PW: ${{ secrets.IOS_DIST_P12_PASSWORD }}
+        run: |
+          test -n "$ASC_KEY_P8" && test -n "$P12" || { echo "Faltan secrets"; exit 1; }
+          mkdir -p ~/.appstoreconnect/private_keys
+          printf '%s' "$ASC_KEY_P8" > ~/.appstoreconnect/private_keys/AuthKey_${{ secrets.ASC_KEY_ID }}.p8
+          KC="$RUNNER_TEMP/build.keychain-db"; KCPW=$(uuidgen)
+          security create-keychain -p "$KCPW" "$KC"
+          security set-keychain-settings -lut 21600 "$KC"
+          security unlock-keychain -p "$KCPW" "$KC"
+          echo "$P12" | base64 --decode > "$RUNNER_TEMP/dist.p12"
+          security import "$RUNNER_TEMP/dist.p12" -P "$P12_PW" -A -t cert -f pkcs12 -k "$KC"
+          security set-key-partition-list -S apple-tool:,apple: -k "$KCPW" "$KC" >/dev/null
+          security list-keychains -d user -s "$KC" $(security list-keychains -d user | tr -d '"')
+          rm "$RUNNER_TEMP/dist.p12"
+      - name: Perfil App Store
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          PROFILE=$(ASC_KEY_PATH=~/.appstoreconnect/private_keys/AuthKey_$ASC_KEY_ID.p8 node ../../scripts/asc-profile.mjs "$APP_ID" "$RUNNER_TEMP/app.mobileprovision")
+          UUID=$(security cms -D -i "$RUNNER_TEMP/app.mobileprovision" | plutil -extract UUID raw -)
+          for d in ~/Library/MobileDevice/Provisioning\ Profiles ~/Library/Developer/Xcode/UserData/Provisioning\ Profiles; do mkdir -p "$d"; cp "$RUNNER_TEMP/app.mobileprovision" "$d/$UUID.mobileprovision"; done
+          echo "PROFILE=$PROFILE" >> "$GITHUB_ENV"
+      - name: Archive
+        run: |
+          xcodebuild archive -project SwipeClean.xcodeproj -scheme SwipeClean -configuration Release \
+            -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/App.xcarchive" \
+            CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM="$TEAM_ID" CODE_SIGN_IDENTITY="Apple Distribution" \
+            PROVISIONING_PROFILE_SPECIFIER="$PROFILE" CURRENT_PROJECT_VERSION="${{ github.run_number }}${{ github.run_attempt }}"
+      - name: Comprobar binario (plist + entitlements)
+        run: |
+          APP="$RUNNER_TEMP/App.xcarchive/Products/Applications/SwipeClean.app"
+          plutil -p "$APP/Info.plist" | grep -E "NSPhotoLibraryUsageDescription|CFBundleVersion|ITSAppUses"
+          cat "$APP"/*.lproj/InfoPlist.strings | plutil -p - 2>/dev/null || ls "$APP"/*.lproj
+          codesign -d --entitlements - "$APP"
+      - name: Export + subir a TestFlight
+        run: |
+          cat > "$RUNNER_TEMP/ExportOptions.plist" <<PLIST
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>destination</key><string>upload</string>
+            <key>teamID</key><string>$TEAM_ID</string>
+            <key>signingStyle</key><string>manual</string>
+            <key>signingCertificate</key><string>Apple Distribution</string>
+            <key>provisioningProfiles</key><dict><key>$APP_ID</key><string>$PROFILE</string></dict>
+            <key>manageAppVersionAndBuildNumber</key><false/>
+          </dict></plist>
+          PLIST
+          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/App.xcarchive" \
+            -exportOptionsPlist "$RUNNER_TEMP/ExportOptions.plist" -exportPath "$RUNNER_TEMP/export" \
+            -authenticationKeyPath ~/.appstoreconnect/private_keys/AuthKey_${{ secrets.ASC_KEY_ID }}.p8 \
+            -authenticationKeyID "${{ secrets.ASC_KEY_ID }}" -authenticationKeyIssuerID "${{ secrets.ASC_ISSUER_ID }}"
+      - if: always()
+        run: rm -rf ~/.appstoreconnect; security delete-keychain "$RUNNER_TEMP/build.keychain-db" || true

@@ -1,0 +1,34 @@
+# XcodeGen spec — `xcodegen generate` crea SwipeClean.xcodeproj (lo hace el CI, no se versiona).
+name: SwipeClean
+options:
+  bundleIdPrefix: com.unrealstudio
+  deploymentTarget: { iOS: "16.0" }
+  developmentLanguage: es
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "1"
+targets:
+  SwipeClean:
+    type: application
+    platform: iOS
+    sources: [SwipeClean]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.unrealstudio.swipeclean
+        TARGETED_DEVICE_FAMILY: "1"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        GENERATE_INFOPLIST_FILE: NO
+    info:
+      path: SwipeClean/Info.plist
+      properties:
+        CFBundleDisplayName: Swipe Clean
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleLocalizations: [es, en]
+        NSPhotoLibraryUsageDescription: "Para revisar y borrar fotos en tu iPhone. Nada sale del dispositivo."
+        ITSAppUsesNonExemptEncryption: false
+        LSRequiresIPhoneOS: true
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
