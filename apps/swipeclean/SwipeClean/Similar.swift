@@ -76,6 +76,27 @@ final class SimilarScanner: ObservableObject {
 
     func remove(_ id: String) { groups.removeAll { $0.id == id } }
 
+    /// Quita de los grupos las fotos ya en cola o que ya no existen; un grupo con 1 foto desaparece (nunca huecos en blanco).
+    func prune(queued: Set<String>) {
+        drop(queued)
+        let all = groups.flatMap(\.ids)
+        guard !all.isEmpty else { return }
+        Task.detached(priority: .userInitiated) {
+            var alive = Set<String>()
+            PHAsset.fetchAssets(withLocalIdentifiers: all, options: nil).enumerateObjects { a, _, _ in alive.insert(a.localIdentifier) }
+            let gone = Set(all).subtracting(alive)
+            await self.drop(gone)
+        }
+    }
+
+    private func drop(_ gone: Set<String>) {
+        guard !gone.isEmpty else { return }
+        groups = groups.compactMap { g in
+            let ids = g.ids.filter { !gone.contains($0) }
+            return ids.count > 1 ? SimilarGroup(id: g.id, ids: ids) : nil
+        }
+    }
+
     private func finish(_ g: [SimilarGroup]?, _ f: CancelFlag) {
         guard running, f === flag else { return } // un análisis cancelado no cierra el siguiente
         if let g {
@@ -113,7 +134,12 @@ final class SimilarScanner: ObservableObject {
     nonisolated static let exactRel: Float = 0.12    // …y también relativos al contraste (fotos oscuras o planas no cuentan)
     nonisolated static let nearHashRel: Float = 0.6  // el encuadre debe parecerse siempre, aunque Vision diga que sí
     nonisolated static let fallbackRel: Float = 0.2  // sin Vision: solo píxeles muy parecidos
-    nonisolated static let farFactor: Float = 0.5    // a más de 60 s solo distancias muy bajas (no la misma escena otro rato)
+    nonisolated static let farFactor: Float = 0.5    // a más de 30 s solo distancias muy bajas (no la misma escena otro rato)
+    nonisolated static let farSeconds: TimeInterval = 30
+    nonisolated static let pairStrict: Float = 0.3   // grupo de solo 2 fotos con >30 s: distancia Vision < 30 % del límite
+    nonisolated static let docWords = 8              // texto con ≥8 palabras = documento/página…
+    nonisolated static let samePageMin: Float = 0.5    // …y dos páginas solo se agrupan si comparten ≥50 % de las palabras
+    nonisolated static let textSide: CGFloat = 1024
     nonisolated static let farHashRel: Float = 0.35
     nonisolated static let window: TimeInterval = 3 * 3600 // solo se comparan fotos hechas con ±3 h de diferencia…
     nonisolated static let maxNeighbors = 8                // …y como mucho con las 8 anteriores
@@ -142,7 +168,7 @@ final class SimilarScanner: ObservableObject {
         var needSet = Set<Int>()
         for (a, b) in pairs { needSet.insert(a); needSet.insert(b) }
 
-        var cache = loadCache()
+        var cache: [String: PrintEntry] = loadCache(cacheURL)
         // Primero las que faltan (lentas), luego las ya guardadas (rápidas): la estimación de tiempo no se queda corta.
         let need = needSet.sorted { (cache[assets[$0].localIdentifier] == nil ? 0 : 1, $0) < (cache[assets[$1].localIdentifier] == nil ? 0 : 1, $1) }
         let missing = need.filter { cache[assets[$0].localIdentifier] == nil }.count
@@ -200,44 +226,39 @@ final class SimilarScanner: ObservableObject {
                 if cached == nil {
                     computed += 1
                     if let entry { fresh[a.localIdentifier] = entry; added[a.localIdentifier] = entry }
-                    if fresh.count >= 100 { appendCache(fresh); fresh = [:] } // guardado incremental: se reanuda aquí
+                    if fresh.count >= 100 { appendCache(fresh, cacheURL); fresh = [:] } // guardado incremental: se reanuda aquí
                 }
                 if let fp { prints[a.localIdentifier] = fp }
                 if done % 10 == 0 {
                     let t = Date().timeIntervalSince(start)
                     let left = Double(max(missing - computed, 0)) * t / Double(max(computed, 1)) + Double(need.count - done) * 0.0005
-                    progress(Double(done) / Double(max(need.count, 1)), computed >= 20 || missing == 0 ? left : nil)
+                    progress(0.9 * Double(done) / Double(max(need.count, 1)), computed >= 20 || missing == 0 ? left : nil)
                 }
                 lock.unlock()
             }
         }
-        appendCache(fresh)
+        appendCache(fresh, cacheURL)
         if cancelled.isSet { return nil }
         cache.merge(added) { _, b in b }
-        progress(1, 0)
 
         var minV = Float.infinity, minFar = Float.infinity, minH = Float.infinity, minFarH = Float.infinity
         var maxOkV: Float = 0, maxOkN: Float = 0, minNoV = Float.infinity
-        var parent = Array(assets.indices)
-        func root(_ x: Int) -> Int {
-            var x = x
-            while parent[x] != x { parent[x] = parent[parent[x]]; x = parent[x] }
-            return x
-        }
+        var cands: [(a: Int, b: Int, r: Float)] = [] // r = distancia Vision / límite (0 = casi idénticas por píxeles)
         for (a, b) in pairs {
             let ia = assets[a].localIdentifier, ib = assets[b].localIdentifier
             guard let ea = cache[ia], let eb = cache[ib] else { continue }
             let hd = hashDistance(ea.h, eb.h)
             let nd = hd / max(rms(ea.h), rms(eb.h), 0.02)
-            let far = assets[b].creationDate!.timeIntervalSince(assets[a].creationDate!) > 60
+            let far = assets[b].creationDate!.timeIntervalSince(assets[a].creationDate!) > farSeconds
             if far { minFarH = min(minFarH, nd) } else { minH = min(minH, nd) }
-            var close = hd < exactLimit && nd < exactRel
+            var close = hd < exactLimit && nd < exactRel, r: Float = 0
             if !close, nd < (far ? farHashRel : nearHashRel) {
                 if let pa = prints[ia], let pb = prints[ib] {
                     var dist: Float = 0
                     if (try? pa.computeDistance(&dist, to: pb)) != nil {
                         if far { minFar = min(minFar, dist) } else { minV = min(minV, dist) }
-                        close = dist < (pa.requestRevision == 1 ? visionLimitV1 : visionLimitV2) * (far ? farFactor : 1)
+                        r = dist / (pa.requestRevision == 1 ? visionLimitV1 : visionLimitV2)
+                        close = r < (far ? farFactor : 1)
                         if close { maxOkV = max(maxOkV, dist) } else { minNoV = min(minNoV, dist) }
                     }
                 } else if !far {
@@ -246,14 +267,39 @@ final class SimilarScanner: ObservableObject {
             }
             if close {
                 maxOkN = max(maxOkN, nd)
-                let ra = root(a), rb = root(b)
-                if ra != rb { parent[ra] = rb }
+                cands.append((a, b, r))
             }
         }
 
-        debug("a\(assets.count) sc\(screenshots) p\(pairs.count) n\(need.count) c\(added.count) f\(prints.count) fb\(fallbacks) fm\(fastMax) s\(minSide) v\(minV) vf\(minFar) vok\(maxOkV) vno\(minNoV) nh\(minH) nf\(minFarH) nok\(maxOkN)")
+        // Documentos: páginas distintas se parecen mucho en miniatura; solo se agrupan si el texto es casi el mismo.
+        let docIdx = Array(Set(cands.flatMap { [$0.a, $0.b] })).sorted()
+        guard let texts = readTexts(docIdx.map { assets[$0] }, cancelled: cancelled, progress: progress) else { return nil }
+        progress(1, 0)
+        var parent = Array(assets.indices)
+        func root(_ x: Int) -> Int {
+            var x = x
+            while parent[x] != x { parent[x] = parent[parent[x]]; x = parent[x] }
+            return x
+        }
+        var ratio: [Int: Float] = [:], docCut = 0
+        for c in cands {
+            guard samePage(texts[assets[c.a].localIdentifier], texts[assets[c.b].localIdentifier]) else { docCut += 1; continue }
+            ratio[c.a * assets.count + c.b] = c.r
+            let ra = root(c.a), rb = root(c.b)
+            if ra != rb { parent[ra] = rb }
+        }
+
         var buckets: [Int: [Int]] = [:]
         for i in assets.indices { buckets[root(i), default: []].append(i) }
+        // Solo 2 fotos y separadas >30 s: misma escena otro rato salvo que sean casi idénticas.
+        var pairCut = 0
+        for (k, idx) in buckets where idx.count == 2 {
+            let x = idx.min()!, y = idx.max()!
+            if assets[y].creationDate!.timeIntervalSince(assets[x].creationDate!) > farSeconds,
+               (ratio[x * assets.count + y] ?? 1) >= pairStrict { buckets[k] = nil; pairCut += 1 }
+        }
+        let docs = texts.values.filter { $0.count >= docWords }.count
+        debug("a\(assets.count) sc\(screenshots) p\(pairs.count) n\(need.count) c\(added.count) f\(prints.count) fb\(fallbacks) fm\(fastMax) s\(minSide) v\(minV) vf\(minFar) vok\(maxOkV) vno\(minNoV) nh\(minH) nf\(minFarH) nok\(maxOkN) e\(cands.count) t\(texts.count) d\(docs) dx\(docCut) px\(pairCut)")
         // shortcut: best = sharpness + favorite + resolution; face-quality and iOS 18 aesthetics scores not used yet
         func score(_ i: Int) -> Double {
             let a = assets[i]
@@ -265,6 +311,65 @@ final class SimilarScanner: ObservableObject {
                 let ids = idx.sorted { score($0) > score($1) }.map { assets[$0].localIdentifier }
                 return SimilarGroup(id: ids[0], ids: ids)
             }
+    }
+
+    /// Dos fotos con texto (≥8 palabras cada una) solo cuentan como la misma si comparten la mayoría de palabras.
+    nonisolated static func samePage(_ x: [String]?, _ y: [String]?) -> Bool {
+        guard let x, let y, x.count >= docWords, y.count >= docWords else { return true }
+        let sx = Set(x), inter = sx.intersection(y).count
+        return Float(inter) / Float(max(sx.count + y.count - inter, 1)) >= samePageMin
+    }
+
+    /// Palabras de cada foto candidata (OCR rápido en el iPhone), con caché propia en similar-text-v1.bin.
+    nonisolated static func readTexts(_ list: [PHAsset], cancelled: CancelFlag,
+                                      progress: @escaping @Sendable (Double, TimeInterval?) -> Void) -> [String: [String]]? {
+        var texts: [String: [String]] = loadCache(textURL)
+        let todo = list.filter { texts[$0.localIdentifier] == nil }
+        let o = PHImageRequestOptions()
+        o.isSynchronous = true
+        o.isNetworkAccessAllowed = false
+        o.deliveryMode = .highQualityFormat
+        o.resizeMode = .fast
+        let lock = NSLock(), start = Date()
+        var next = 0, fresh: [String: [String]] = [:]
+        DispatchQueue.concurrentPerform(iterations: workers) { _ in
+            while true {
+                lock.lock()
+                let k = next
+                next += 1
+                lock.unlock()
+                if k >= todo.count || cancelled.isSet { return }
+                var w: [String]?
+                autoreleasepool {
+                    let box = ImageBox()
+                    PHImageManager.default().requestImage(for: todo[k], targetSize: CGSize(width: textSide, height: textSide),
+                                                          contentMode: .aspectFit, options: o) { img, _ in box.cg = img?.cgImage }
+                    w = box.cg.map(words) // sin imagen local no se guarda: se reintenta en el próximo análisis
+                }
+                lock.lock()
+                if let w { fresh[todo[k].localIdentifier] = w; texts[todo[k].localIdentifier] = w }
+                if fresh.count >= 100 { appendCache(fresh, textURL); fresh = [:] }
+                if k % 10 == 0 {
+                    let t = Date().timeIntervalSince(start)
+                    progress(0.9 + 0.1 * Double(k) / Double(todo.count), Double(todo.count - k) * t / Double(max(k, 1)))
+                }
+                lock.unlock()
+            }
+        }
+        appendCache(fresh, textURL)
+        return cancelled.isSet ? nil : texts
+    }
+
+    nonisolated static func words(_ cg: CGImage) -> [String] {
+        let req = VNRecognizeTextRequest()
+        req.recognitionLevel = .fast
+        req.usesLanguageCorrection = false
+        #if targetEnvironment(simulator)
+        req.usesCPUOnly = true
+        #endif
+        try? VNImageRequestHandler(cgImage: cg, options: [:]).perform([req])
+        let text = (req.results ?? []).compactMap { $0.topCandidates(1).first?.string }.joined(separator: " ").lowercased()
+        return Set(text.split { !$0.isLetter && !$0.isNumber }.map(String.init).filter { $0.count >= 3 }).sorted()
     }
 
     nonisolated static func makeEntry(_ cg: CGImage) -> (PrintEntry, VNFeaturePrintObservation?) {
@@ -323,39 +428,43 @@ final class SimilarScanner: ObservableObject {
         FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0].appendingPathComponent("similar-v2.bin")
     }
 
-    nonisolated static func loadCache() -> [String: PrintEntry] {
+    nonisolated static var textURL: URL {
+        FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0].appendingPathComponent("similar-text-v1.bin")
+    }
+
+    nonisolated static func loadCache<T: Codable>(_ url: URL) -> [String: T] {
         let caches = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
         try? FileManager.default.removeItem(at: caches.appendingPathComponent("similar-v1.plist")) // huellas antiguas a 256 px
-        guard let d = try? Data(contentsOf: cacheURL) else { return [:] }
+        guard let d = try? Data(contentsOf: url) else { return [:] }
         let dec = PropertyListDecoder()
-        var out: [String: PrintEntry] = [:], i = 0
+        var out: [String: T] = [:], i = 0
         while i + 4 <= d.count {
             let n = (0..<4).reduce(0) { $0 | Int(d[d.startIndex + i + $1]) << (8 * $1) }
             guard i + 4 + n <= d.count,
-                  let chunk = try? dec.decode([String: PrintEntry].self, from: d.subdata(in: (d.startIndex + i + 4)..<(d.startIndex + i + 4 + n)))
+                  let chunk = try? dec.decode([String: T].self, from: d.subdata(in: (d.startIndex + i + 4)..<(d.startIndex + i + 4 + n)))
             else { break }
             out.merge(chunk) { _, b in b }
             i += 4 + n
         }
-        if i < d.count, let h = try? FileHandle(forWritingTo: cacheURL) { // cola a medias (app cerrada al escribir)
+        if i < d.count, let h = try? FileHandle(forWritingTo: url) { // cola a medias (app cerrada al escribir)
             try? h.truncate(atOffset: UInt64(i))
             try? h.close()
         }
         return out
     }
 
-    nonisolated static func appendCache(_ c: [String: PrintEntry]) {
+    nonisolated static func appendCache<T: Codable>(_ c: [String: T], _ url: URL) {
         let e = PropertyListEncoder()
         e.outputFormat = .binary
         guard !c.isEmpty, let body = try? e.encode(c) else { return }
         var rec = Data((0..<4).map { UInt8((body.count >> (8 * $0)) & 0xff) })
         rec.append(body)
-        if let h = try? FileHandle(forWritingTo: cacheURL) {
+        if let h = try? FileHandle(forWritingTo: url) {
             _ = try? h.seekToEnd()
             try? h.write(contentsOf: rec)
             try? h.close()
         } else {
-            try? rec.write(to: cacheURL, options: .atomic)
+            try? rec.write(to: url, options: .atomic)
         }
     }
 }

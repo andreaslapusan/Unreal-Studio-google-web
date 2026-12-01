@@ -37,10 +37,11 @@ struct FilterSheet: View {
                             Text(verbatim: p == .month ? f.dateLabel : p.title).tag(p)
                         }
                     }
-                    if f.date == .custom {
-                        DatePicker("Desde", selection: $f.from, in: ...Date(), displayedComponents: .date)
-                        DatePicker("Hasta", selection: $f.to, in: ...Date(), displayedComponents: .date)
-                    }
+                    // Elegir «Desde» o «Hasta» pasa a un rango propio; con un periodo se muestran sus fechas.
+                    DatePicker("Desde", selection: day(\.from, 0), in: ...Date(), displayedComponents: .date)
+                        .accessibilityIdentifier("filters.from")
+                    DatePicker("Hasta", selection: day(\.to, 1), in: ...Date(), displayedComponents: .date)
+                        .accessibilityIdentifier("filters.to")
                     NavigationLink { MonthsView(f: $f) } label: { Label("Elegir un mes", systemImage: "calendar") }
                         .accessibilityIdentifier("months.open")
                 }
@@ -64,6 +65,22 @@ struct FilterSheet: View {
                 }
             }
         }
+    }
+}
+
+extension FilterSheet {
+    /// Fecha mostrada: la del rango propio, o la del periodo elegido (fin = último día incluido).
+    func day(_ key: WritableKeyPath<FilterState, Date>, _ end: Int) -> Binding<Date> {
+        Binding(get: {
+            guard f.date != .custom, let r = f.range else { return f[keyPath: key] }
+            return end == 0 ? r.0 : min(r.1.addingTimeInterval(-1), Date())
+        }, set: { v in
+            var x = f
+            if x.date != .custom, let r = x.range { (x.from, x.to) = (r.0, min(r.1.addingTimeInterval(-1), Date())) }
+            x[keyPath: key] = v
+            x.date = .custom
+            f = x
+        })
     }
 }
 
@@ -149,6 +166,7 @@ struct SimilarView: View {
     @EnvironmentObject var scanner: SimilarScanner
     @Environment(\.dismiss) private var dismiss
     @State private var marks: [String: Bool] = [:] // id -> borrar
+    @State private var full: PHAsset?
 
     var body: some View {
         NavigationStack {
@@ -157,7 +175,13 @@ struct SimilarView: View {
             }
             .background(Color.paper.ignoresSafeArea())
             .navigationTitle("Fotos similares").navigationBarTitleDisplayMode(.inline)
-            .onAppear { if scanner.interrupted && !scanner.running { scan() } } // reanuda un análisis que iOS cortó
+            .onAppear {
+                if scanner.interrupted && !scanner.running { scan() } // reanuda un análisis que iOS cortó
+                scanner.prune(queued: Set(store.trash)) // en cola o borradas: fuera del grupo
+            }
+            .fullScreenCover(isPresented: Binding(get: { full != nil }, set: { if !$0 { full = nil } })) {
+                if let a = full { FullScreenView(asset: a) { full = nil } }
+            }
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Cerrar") { dismiss() }.accessibilityIdentifier("similar.close") }
             }
@@ -193,7 +217,7 @@ struct SimilarView: View {
                 Spacer()
                 Button("Volver a buscar") { scan() }.buttonStyle(PillStyle(on: false))
             }
-            Text("La mejor de cada grupo queda marcada para guardar. Toca una foto para cambiarla. Nada se borra hasta «Revisar y borrar».")
+            Text("La mejor de cada grupo queda marcada para guardar. Toca ✓/✕ para cambiarla y la foto para verla en grande. Nada se borra hasta «Revisar y borrar».")
                 .font(.footnote).foregroundStyle(Color.cocoa.opacity(0.75))
             Button("Guardar la mejor y poner el resto en cola (todos)") { scanner.groups.forEach(queue) }
                 .buttonStyle(MainButtonStyle()).accessibilityIdentifier("similar.queueAll")
@@ -206,13 +230,18 @@ struct SimilarView: View {
         return VStack(alignment: .leading, spacing: 8) {
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 6) {
-                    ForEach(g.ids, id: \.self) { id in
+                    ForEach(Array(g.ids.enumerated()), id: \.element) { j, id in
                         Thumb(id: id, size: 116)
                             .frame(width: 116, height: 116)
+                            .accessibilityIdentifier("similar.photo.\(i).\(j)")
                             .overlay(alignment: .topTrailing) {
-                                Image(systemName: isDelete(id, in: g) ? "xmark.circle.fill" : "checkmark.circle.fill")
-                                    .font(.title3).foregroundStyle(isDelete(id, in: g) ? Color.roseDeep : Color.mintDeep)
-                                    .background(Circle().fill(.white)).padding(5)
+                                Button { marks[id] = !isDelete(id, in: g) } label: {
+                                    Image(systemName: isDelete(id, in: g) ? "xmark.circle.fill" : "checkmark.circle.fill")
+                                        .font(.title2).foregroundStyle(isDelete(id, in: g) ? Color.roseDeep : Color.mintDeep)
+                                        .background(Circle().fill(.white)).padding(5)
+                                }
+                                .accessibilityLabel(isDelete(id, in: g) ? Text("Borrar") : Text("Guardar"))
+                                .accessibilityIdentifier("similar.mark.\(i).\(j)")
                             }
                             .overlay(alignment: .bottomLeading) {
                                 if id == g.ids.first {
@@ -222,7 +251,7 @@ struct SimilarView: View {
                                 }
                             }
                             .opacity(isDelete(id, in: g) ? 0.75 : 1)
-                            .onTapGesture { marks[id] = !isDelete(id, in: g) }
+                            .onTapGesture { full = PHAsset.fetchAssets(withLocalIdentifiers: [id], options: nil).firstObject }
                     }
                 }
             }

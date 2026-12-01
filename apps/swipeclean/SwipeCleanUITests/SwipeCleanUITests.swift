@@ -1,6 +1,6 @@
 import XCTest
 
-/// Recorre la app con ~30 fotos de prueba (10 grupos de 3 casi iguales) + 6 capturas de chats distintos, añadidas por el CI.
+/// Recorre la app con ~30 fotos de prueba (10 grupos de 3 casi iguales) + 4 páginas de texto distintas + 6 capturas de chats distintos, añadidas por el CI.
 /// Nunca confirma el diálogo de borrado de iOS: solo comprueba que la cola se llena.
 final class SwipeCleanUITests: XCTestCase {
     private let app = XCUIApplication()
@@ -14,6 +14,10 @@ final class SwipeCleanUITests: XCTestCase {
         let end = Date().addingTimeInterval(timeout)
         while !ok(count(id)) && Date() < end { RunLoop.current.run(until: Date().addingTimeInterval(0.25)) }
         XCTAssertTrue(ok(count(id)), "\(msg): \(id)=\(count(id))")
+    }
+
+    private func photos(_ g: Int) -> Int {
+        app.descendants(matching: .any).matching(NSPredicate(format: "identifier BEGINSWITH %@", "similar.photo.\(g).")).count
     }
 
     private func tap(_ id: String, timeout: TimeInterval = 10) {
@@ -114,6 +118,13 @@ final class SwipeCleanUITests: XCTestCase {
         shot("05-pantalla-completa")
         tap("fullscreen.close")
 
+        // Filtros > Fecha: Desde/Hasta siempre visibles
+        tap("filters.open")
+        XCTAssertTrue(el("filters.from").waitForExistence(timeout: 5), "date from row")
+        XCTAssertTrue(el("filters.to").exists, "date to row")
+        tap("filters.reset")
+        tap("filters.apply")
+
         // Fotos similares
         tap("similar.open")
         tap("similar.scan")
@@ -130,6 +141,39 @@ final class SwipeCleanUITests: XCTestCase {
         dbg.lifetime = .keepAlways
         add(dbg)
         XCTAssertTrue(app.staticTexts["10 grupos"].exists, "expected exactly 10 similar groups: \(el("similar.count").value as? String ?? "-")")
+        // Tocar una foto del grupo: pantalla completa y «Volver»
+        tap("similar.photo.0.0")
+        XCTAssertTrue(el("fullscreen.close").waitForExistence(timeout: 5), "group photo full screen")
+        shot("06c-similar-pantalla-completa")
+        tap("fullscreen.close")
+        XCTAssertTrue(el("similar.group.0").waitForExistence(timeout: 5), "back to groups")
+        XCTAssertEqual(photos(0), 3, "group 0 starts with 3 photos")
+
+        // Deslizar dentro del grupo: saltar (botón y gesto abajo) no decide; izquierda pone en cola
+        tap("similar.swipe.0")
+        XCTAssertTrue(el("chip.group").waitForExistence(timeout: 5), "group chip")
+        waitCount("count.remaining", "group swipe shows the 3 photos") { $0 == 3 }
+        let trash0 = count("count.trash"), kept0 = count("count.kept")
+        tap("btn.skip")
+        waitCount("count.remaining", "skip button") { $0 == 2 }
+        XCTAssertEqual(count("count.trash"), trash0, "skip must not queue")
+        XCTAssertEqual(count("count.kept"), kept0, "skip must not keep")
+        el("card").swipeLeft(velocity: .fast)
+        waitCount("count.trash", "swipe left in group") { $0 == trash0 + 1 }
+        el("card").swipeDown(velocity: .fast)
+        waitCount("count.remaining", "skip gesture") { $0 == 0 }
+        shot("06d-grupo-saltado")
+        tap("chip.group")
+
+        // La foto en cola desaparece del grupo (sin hueco); el grupo sigue con 2
+        tap("similar.open")
+        XCTAssertTrue(el("similar.group.0").waitForExistence(timeout: 10), "groups kept after swipe")
+        let end = Date().addingTimeInterval(10)
+        while photos(0) != 2 && Date() < end { RunLoop.current.run(until: Date().addingTimeInterval(0.25)) }
+        XCTAssertEqual(photos(0), 2, "queued photo should leave the group")
+        XCTAssertTrue(app.staticTexts["10 grupos"].exists, "group with 2 photos stays")
+        shot("06e-grupo-sin-la-foto")
+
         tap("similar.queue.0")
         tap("similar.close")
         waitCount("count.trash", "group should be queued") { $0 >= 1 }

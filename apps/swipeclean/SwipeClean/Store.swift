@@ -27,6 +27,7 @@ final class Store: ObservableObject {
     private var fetch = PHFetchResult<PHAsset>()
     private var index = 0
     private var fronts: [PHAsset] = []                    // fotos devueltas por «Deshacer», se muestran primero
+    private var skipped: Set<String> = []                 // «Saltar»: sin decidir, vuelven al recargar
     private var loadToken = 0
     private var bytesToken = 0
     private var sizeCache: [String: Int64] = [:]
@@ -67,6 +68,7 @@ final class Store: ObservableObject {
         let decided = decidedIDs, queued = trashSet
         let full = g == nil && f.isDefault
         fronts = []
+        skipped = []
         loading = true
         Task.detached(priority: .userInitiated) { [weak self] in
             let r: PHFetchResult<PHAsset>
@@ -113,6 +115,15 @@ final class Store: ObservableObject {
         if fronts.isEmpty || fetch.contains(a) { remaining = max(0, remaining - 1) }
         if !fronts.isEmpty { fronts.removeLast() }
         save()
+        advance()
+    }
+
+    /// Pasa a la siguiente sin decidir (no entra en el historial ni en la cola).
+    func skip() {
+        guard let a = current else { return }
+        skipped.insert(a.localIdentifier)
+        if fronts.isEmpty || fetch.contains(a) { remaining = max(0, remaining - 1) }
+        if !fronts.isEmpty { fronts.removeLast() }
         advance()
     }
 
@@ -225,7 +236,7 @@ final class Store: ObservableObject {
         PHPhotoLibrary.shared().performChanges({ PHAssetChangeRequest(for: a).isFavorite = on }, completionHandler: nil)
     }
 
-    private func isDecided(_ id: String) -> Bool { kept.contains(id) || trashSet.contains(id) }
+    private func isDecided(_ id: String) -> Bool { kept.contains(id) || trashSet.contains(id) || skipped.contains(id) }
 
     private func advance() {
         while index < fetch.count && isDecided(fetch.object(at: index).localIdentifier) { index += 1 }

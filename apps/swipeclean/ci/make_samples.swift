@@ -1,9 +1,11 @@
 // Genera 30 JPEG de prueba: 10 escenas distintas × 3 variantes casi iguales (desplazadas y algo más oscuras).
 // Fecha EXIF: cada escena un día distinto (a media tarde), variantes con 2 s; la app solo compara fotos con ±3 h.
+// Más 4 páginas DISTINTAS de un documento impreso (misma maqueta, 20 s entre sí): nunca deben agruparse.
 // Más 6 capturas de pantalla de chats DISTINTOS (misma interfaz, 20 s entre sí): nunca deben agruparse.
 // Photos marca como captura (mediaSubtypes .photoScreenshot) un PNG con EXIF UserComment "Screenshot", como hace iOS;
 // la matriz "kind-matrix" del UI test muestra si el simulador lo respetó (screenshots=6).
 import CoreGraphics
+import CoreText
 import Foundation
 import ImageIO
 
@@ -89,4 +91,34 @@ for c in 0..<6 {
     CGImageDestinationAddImage(dest, ctx.makeImage()!, props as CFDictionary)
     precondition(CGImageDestinationFinalize(dest), "write failed \(url.path)")
 }
-print("30 samples + 6 screenshots in \(out.path)")
+let syl = ["ra", "mo", "ten", "lu", "ca", "bri", "sol", "de", "na", "por", "vi", "es", "tan", "go", "mi", "re", "pla", "zu", "ter", "co"]
+func word() -> String { (0..<(2 + Int(rnd() * 3))).map { _ in syl[Int(rnd() * Double(syl.count))] }.joined() }
+let font = CTFontCreateWithName("Helvetica" as CFString, 40, nil)
+func draw(_ ctx: CGContext, _ text: String, _ x: Double, _ y: Double) {
+    let attrs = [NSAttributedString.Key(kCTFontAttributeName as String): font,
+                 NSAttributedString.Key(kCTForegroundColorAttributeName as String): CGColor(gray: 0.1, alpha: 1)] as [NSAttributedString.Key: Any]
+    ctx.textPosition = CGPoint(x: x, y: y)
+    CTLineDraw(CTLineCreateWithAttributedString(NSAttributedString(string: text, attributes: attrs)), ctx)
+}
+let PW = 1200, PH = 1600
+for pg in 0..<4 {
+    let ctx = CGContext(data: nil, width: PW, height: PH, bitsPerComponent: 8, bytesPerRow: 0,
+                        space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue)!
+    ctx.setFillColor(CGColor(gray: 0.97, alpha: 1)); ctx.fill(CGRect(x: 0, y: 0, width: PW, height: PH))
+    draw(ctx, "INFORME ANUAL  pagina \(pg + 1)", 90, Double(PH) - 140)
+    var y = Double(PH) - 240
+    while y > 120 { // misma maqueta en todas las páginas; el texto cambia
+        draw(ctx, (0..<6).map { _ in word() }.joined(separator: " "), 90, y)
+        y -= 62
+    }
+    let url = out.appendingPathComponent(String(format: "doc%02d.jpg", pg))
+    let dest = CGImageDestinationCreateWithURL(url as CFURL, "public.jpeg" as CFString, 1, nil)!
+    let date = fmt.string(from: base.addingTimeInterval(25 * 86400 + Double(pg) * 20))
+    let props: [CFString: Any] = [
+        kCGImageDestinationLossyCompressionQuality: 0.9,
+        kCGImagePropertyExifDictionary: [kCGImagePropertyExifDateTimeOriginal: date, kCGImagePropertyExifDateTimeDigitized: date],
+    ]
+    CGImageDestinationAddImage(dest, ctx.makeImage()!, props as CFDictionary)
+    precondition(CGImageDestinationFinalize(dest), "write failed \(url.path)")
+}
+print("30 samples + 4 document pages + 6 screenshots in \(out.path)")

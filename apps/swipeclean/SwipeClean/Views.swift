@@ -219,10 +219,13 @@ struct SwipeScreen: View {
     }
 
     private var controls: some View {
-        HStack(spacing: 18) {
+        HStack(spacing: store.group == nil ? 18 : 12) {
             roundButton("xmark", .roseDeep, "Borrar", "btn.delete") { store.decide(.delete) }.disabled(store.current == nil)
             roundButton("arrow.uturn.backward", .cocoa, "Deshacer", "btn.undo") { store.undo() }.disabled(!store.canUndo)
             roundButton("heart.fill", .lilac, "Favorita", "btn.favorite") { store.decide(.favorite) }.disabled(store.current == nil)
+            if store.group != nil {
+                roundButton("forward.end.fill", .cocoa, "Saltar", "btn.skip") { store.skip() }.disabled(store.current == nil)
+            }
             roundButton("checkmark", .mintDeep, "Guardar", "btn.keep") { store.decide(.keep) }.disabled(store.current == nil)
         }
     }
@@ -266,6 +269,7 @@ struct CardView: View {
                 stamp("BORRAR", .roseDeep).opacity(Double(-drag.width / 120))
                 stamp("GUARDAR", .mintDeep).opacity(Double(drag.width / 120))
                 stamp("FAVORITA", .lilac).opacity(Double(-drag.height / 140) - Double(abs(drag.width) / 80))
+                if store.group != nil { stamp("SALTAR", .cocoa).opacity(Double(drag.height / 140) - Double(abs(drag.width) / 80)) }
             }
             .shadow(color: .black.opacity(0.10), radius: 12, y: 6)
             .offset(drag)
@@ -278,7 +282,8 @@ struct CardView: View {
         }
         .accessibilityElement(children: .combine)
         .accessibilityLabel(asset.mediaType == .video ? Text("Vídeo") : Text("Foto"))
-        .accessibilityHint(Text("Izquierda: borrar. Derecha: guardar. Arriba: favorita. Toca para verla entera."))
+        .accessibilityHint(store.group == nil ? Text("Izquierda: borrar. Derecha: guardar. Arriba: favorita. Toca para verla entera.")
+                                              : Text("Izquierda: borrar. Derecha: guardar. Abajo: saltar. Toca para verla entera."))
         .accessibilityAddTraits(.isButton)
         .accessibilityIdentifier("card")
     }
@@ -295,6 +300,7 @@ struct CardView: View {
         if horizontal && (w < -110 || pw < -170) { fly(CGSize(width: -size.width * 1.5, height: 0)) { store.decide(.delete) } }
         else if horizontal && (w > 110 || pw > 170) { fly(CGSize(width: size.width * 1.5, height: 0)) { store.decide(.keep) } }
         else if !horizontal && (h < -130 || ph < -220) { fly(CGSize(width: 0, height: -size.height * 1.5)) { store.decide(.favorite) } }
+        else if !horizontal && store.group != nil && (h > 130 || ph > 220) { fly(CGSize(width: 0, height: size.height * 1.5)) { store.skip() } }
         else { withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) { drag = .zero } }
     }
 
@@ -335,7 +341,7 @@ struct CardView: View {
     }
 }
 
-/// Pantalla completa: toca para cerrar, pellizca para ampliar.
+/// Pantalla completa: «Volver», tocar o deslizar abajo para cerrar; pellizca para ampliar.
 // shortcut: pinch zoom without panning and no video playback; add both if Andreas asks
 struct FullScreenView: View {
     @EnvironmentObject var store: Store
@@ -345,20 +351,24 @@ struct FullScreenView: View {
     @State private var image: UIImage?
     @State private var zoom: CGFloat = 1
     @GestureState private var pinch: CGFloat = 1
+    @State private var pull: CGFloat = 0
 
     var body: some View {
         ZStack {
             Color.black.ignoresSafeArea()
             if let image {
-                Image(uiImage: image).resizable().scaledToFit().scaleEffect(zoom * pinch)
+                Image(uiImage: image).resizable().scaledToFit().scaleEffect(zoom * pinch).offset(y: pull)
             } else {
                 ProgressView().tint(.white)
             }
             VStack {
                 HStack {
+                    Button(action: close) {
+                        Label("Volver", systemImage: "chevron.left").font(.headline).foregroundStyle(Color.cocoa)
+                            .padding(.horizontal, 14).padding(.vertical, 9).background(.white.opacity(0.92), in: Capsule())
+                    }
+                    .accessibilityLabel(Text("Volver")).accessibilityIdentifier("fullscreen.close")
                     Spacer()
-                    Button(action: close) { Image(systemName: "xmark.circle.fill").font(.largeTitle).foregroundStyle(.white.opacity(0.9)) }
-                        .accessibilityLabel(Text("Cerrar")).accessibilityIdentifier("fullscreen.close")
                 }
                 Spacer()
             }.padding()
@@ -366,6 +376,9 @@ struct FullScreenView: View {
         .contentShape(Rectangle())
         .onTapGesture(perform: close)
         .gesture(MagnificationGesture().updating($pinch) { v, s, _ in s = v }.onEnded { zoom = max(1, min(zoom * $0, 5)) })
+        .simultaneousGesture(DragGesture()
+            .onChanged { if zoom == 1 { pull = max(0, $0.translation.height) } }
+            .onEnded { v in if zoom == 1 && v.translation.height > 120 { close() } else { withAnimation { pull = 0 } } })
         .onAppear {
             let b = UIScreen.main.bounds.size, s = UIScreen.main.scale * 1.5
             store.images.requestImage(for: asset, targetSize: CGSize(width: b.width * s, height: b.height * s), contentMode: .aspectFit,

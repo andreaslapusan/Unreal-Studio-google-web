@@ -72,7 +72,7 @@
 "No hay fotos similares pendientes." = "No similar photos left.";
 "Volver a buscar" = "Search again";
 "%lld grupos" = "%lld groups";
-"La mejor de cada grupo queda marcada para guardar. Toca una foto para cambiarla. Nada se borra hasta «Revisar y borrar»." = "The best photo of each group is marked to keep. Tap a photo to change it. Nothing is deleted until “Review and delete”.";
+"La mejor de cada grupo queda marcada para guardar. Toca ✓/✕ para cambiarla y la foto para verla en grande. Nada se borra hasta «Revisar y borrar»." = "The best photo of each group is marked to keep. Tap ✓/✕ to change it and the photo to view it full screen. Nothing is deleted until “Review and delete”.";
 "Guardar la mejor y poner el resto en cola (todos)" = "Keep the best, queue the rest (all groups)";
 "Mejor" = "Best";
 "Deslizar" = "Swipe";
@@ -91,3 +91,7 @@
 "Calculando tiempo…" = "Estimating time…";
 "Queda menos de 1 min." = "Less than 1 min left.";
 "Quedan unos %lld min." = "About %lld min left.";
+"Saltar" = "Skip";
+"SALTAR" = "SKIP";
+"Volver" = "Back";
+"Izquierda: borrar. Derecha: guardar. Abajo: saltar. Toca para verla entera." = "Left: delete. Right: keep. Down: skip. Tap to view full screen.";
