@@ -125,7 +125,10 @@ final class SwipeCleanUITests: XCTestCase {
             shot("06b-grupo-extra")
             for _ in 0..<20 where !el("similar.queue.0").isHittable { app.swipeDown() }
         }
-        print("SIMILAR DEBUG:", el("similar.count").value as? String ?? "-")
+        let dbg = XCTAttachment(string: el("similar.count").value as? String ?? "-")
+        dbg.name = "similar-debug"
+        dbg.lifetime = .keepAlways
+        add(dbg)
         XCTAssertTrue(app.staticTexts["10 grupos"].exists, "expected exactly 10 similar groups: \(el("similar.count").value as? String ?? "-")")
         tap("similar.queue.0")
         tap("similar.close")
