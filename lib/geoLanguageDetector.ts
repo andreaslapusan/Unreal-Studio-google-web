@@ -104,6 +104,13 @@ export const geoLanguageDetector: LanguageDetectorAsyncModule = {
       return pathLang;
     }
 
+    // 0c. /report/… (enlaces de reportes en emails): idioma del navegador, si no inglés.
+    if (window.location.pathname.startsWith('/report/')) {
+      const dev = deviceLang() || 'en';
+      callback(dev);
+      return dev;
+    }
+
     // 1. localStorage override
     try {
       const stored = localStorage.getItem(STORAGE_KEY);
