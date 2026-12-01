@@ -1,5 +1,8 @@
 // Genera 30 JPEG de prueba: 10 escenas distintas × 3 variantes casi iguales (desplazadas y algo más oscuras).
 // Fecha EXIF: cada escena un día distinto (a media tarde), variantes con 2 s; la app solo compara fotos con ±3 h.
+// Más 6 capturas de pantalla de chats DISTINTOS (misma interfaz, 20 s entre sí): nunca deben agruparse.
+// Photos marca como captura (mediaSubtypes .photoScreenshot) un PNG con EXIF UserComment "Screenshot", como hace iOS;
+// la matriz "kind-matrix" del UI test muestra si el simulador lo respetó (screenshots=6).
 import CoreGraphics
 import Foundation
 import ImageIO
@@ -58,4 +61,32 @@ for s in 0..<10 {
         precondition(CGImageDestinationFinalize(dest), "write failed \(url.path)")
     }
 }
-print("30 samples in \(out.path)")
+let SW = 1179, SH = 2556
+for c in 0..<6 {
+    let ctx = CGContext(data: nil, width: SW, height: SH, bitsPerComponent: 8, bytesPerRow: 0,
+                        space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue)!
+    ctx.setFillColor(CGColor(red: 0.93, green: 0.9, blue: 0.85, alpha: 1)); ctx.fill(CGRect(x: 0, y: 0, width: SW, height: SH))
+    ctx.setFillColor(CGColor(red: 0.97, green: 0.97, blue: 0.97, alpha: 1))
+    ctx.fill(CGRect(x: 0, y: SH - 300, width: SW, height: 300)); ctx.fill(CGRect(x: 0, y: 0, width: SW, height: 260)) // cabecera + barra de escribir
+    var y = Double(SH - 380)
+    while y > 320 { // burbujas de chat: lado, ancho y alto al azar en cada captura
+        let mine = rnd() < 0.5, w = 300 + rnd() * 600, h = 90 + rnd() * 260
+        ctx.setFillColor(mine ? CGColor(red: 0.85, green: 0.98, blue: 0.8, alpha: 1) : CGColor(red: 1, green: 1, blue: 1, alpha: 1))
+        let r = CGRect(x: mine ? Double(SW) - 40 - w : 40, y: y - h, width: w, height: h)
+        ctx.addPath(CGPath(roundedRect: r, cornerWidth: 30, cornerHeight: 30, transform: nil)); ctx.fillPath()
+        ctx.setFillColor(CGColor(gray: 0.25, alpha: 1))
+        var ty = r.maxY - 50
+        while ty > r.minY + 20 { ctx.fill(CGRect(x: r.minX + 30, y: ty, width: (w - 60) * (0.5 + rnd() * 0.5), height: 22)); ty -= 44 }
+        y -= h + 30 + rnd() * 60
+    }
+    let url = out.appendingPathComponent(String(format: "shot%02d.png", c))
+    let dest = CGImageDestinationCreateWithURL(url as CFURL, "public.png" as CFString, 1, nil)!
+    let date = fmt.string(from: base.addingTimeInterval(20 * 86400 + Double(c) * 20))
+    let props: [CFString: Any] = [
+        kCGImagePropertyExifDictionary: [kCGImagePropertyExifUserComment: "Screenshot",
+                                         kCGImagePropertyExifDateTimeOriginal: date, kCGImagePropertyExifDateTimeDigitized: date],
+    ]
+    CGImageDestinationAddImage(dest, ctx.makeImage()!, props as CFDictionary)
+    precondition(CGImageDestinationFinalize(dest), "write failed \(url.path)")
+}
+print("30 samples + 6 screenshots in \(out.path)")

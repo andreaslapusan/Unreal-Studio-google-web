@@ -1,6 +1,6 @@
 import XCTest
 
-/// Recorre la app con ~30 fotos de prueba (10 grupos de 3 casi iguales) añadidas por el CI.
+/// Recorre la app con ~30 fotos de prueba (10 grupos de 3 casi iguales) + 6 capturas de chats distintos, añadidas por el CI.
 /// Nunca confirma el diálogo de borrado de iOS: solo comprueba que la cola se llena.
 final class SwipeCleanUITests: XCTestCase {
     private let app = XCUIApplication()

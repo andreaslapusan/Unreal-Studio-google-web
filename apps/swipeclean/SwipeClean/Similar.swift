@@ -106,13 +106,15 @@ final class SimilarScanner: ObservableObject {
         bgTask = .invalid
     }
 
-    // Distancias de partida, sin calibrar con una biblioteca real (revisión 2 de la huella, iOS 17+).
-    nonisolated static let visionLimitV2: Float = 0.6
-    nonisolated static let visionLimitV1: Float = 18
-    nonisolated static let exactLimit: Float = 0.04
-    nonisolated static let fallbackLimit: Float = 0.09
-    nonisolated static let farFactor: Float = 0.7 // a más de 60 s, más estricto: misma escena, distinta foto no es repetida
-    nonisolated static let farHashLimit: Float = 0.12 // …y además el encuadre (16x16) debe parecerse
+    // Revisión 1.3 (1-dic): en una fototeca real de 19k fotos 0.6 daba 11k grupos; ahora solo casi duplicadas.
+    nonisolated static let visionLimitV2: Float = 0.4
+    nonisolated static let visionLimitV1: Float = 12
+    nonisolated static let exactLimit: Float = 0.04  // píxeles 16x16 casi iguales…
+    nonisolated static let exactRel: Float = 0.12    // …y también relativos al contraste (fotos oscuras o planas no cuentan)
+    nonisolated static let nearHashRel: Float = 0.6  // el encuadre debe parecerse siempre, aunque Vision diga que sí
+    nonisolated static let fallbackRel: Float = 0.2  // sin Vision: solo píxeles muy parecidos
+    nonisolated static let farFactor: Float = 0.5    // a más de 60 s solo distancias muy bajas (no la misma escena otro rato)
+    nonisolated static let farHashRel: Float = 0.35
     nonisolated static let window: TimeInterval = 3 * 3600 // solo se comparan fotos hechas con ±3 h de diferencia…
     nonisolated static let maxNeighbors = 8                // …y como mucho con las 8 anteriores
     nonisolated static let workers = 4
@@ -120,9 +122,11 @@ final class SimilarScanner: ObservableObject {
 
     nonisolated static func findGroups(_ filter: FilterState, skip: Set<String>, cancelled: CancelFlag, debug: @Sendable (String) -> Void = { _ in },
                                        progress: @escaping @Sendable (Double, TimeInterval?) -> Void) -> [SimilarGroup]? {
-        var assets: [PHAsset] = []
+        var assets: [PHAsset] = [], screenshots = 0
         filter.fetch(newestFirst: false).enumerateObjects { a, _, _ in
-            if a.mediaType == .image, a.creationDate != nil, !skip.contains(a.localIdentifier) { assets.append(a) }
+            guard a.mediaType == .image, a.creationDate != nil, !skip.contains(a.localIdentifier) else { return }
+            // Capturas fuera: misma interfaz = huellas casi iguales aunque el contenido (chats, órdenes…) sea distinto.
+            if a.mediaSubtypes.contains(.photoScreenshot) { screenshots += 1 } else { assets.append(a) }
         }
         assets.sort { $0.creationDate! < $1.creationDate! }
 
@@ -212,7 +216,8 @@ final class SimilarScanner: ObservableObject {
         cache.merge(added) { _, b in b }
         progress(1, 0)
 
-        var minV = Float.infinity, minH = Float.infinity, minFar = Float.infinity, minFarH = Float.infinity
+        var minV = Float.infinity, minFar = Float.infinity, minH = Float.infinity, minFarH = Float.infinity
+        var maxOkV: Float = 0, maxOkN: Float = 0, minNoV = Float.infinity
         var parent = Array(assets.indices)
         func root(_ x: Int) -> Int {
             var x = x
@@ -223,28 +228,30 @@ final class SimilarScanner: ObservableObject {
             let ia = assets[a].localIdentifier, ib = assets[b].localIdentifier
             guard let ea = cache[ia], let eb = cache[ib] else { continue }
             let hd = hashDistance(ea.h, eb.h)
-            minH = min(minH, hd)
+            let nd = hd / max(rms(ea.h), rms(eb.h), 0.02)
             let far = assets[b].creationDate!.timeIntervalSince(assets[a].creationDate!) > 60
-            if far { minFarH = min(minFarH, hd) }
-            var close = hd < exactLimit
-            if !close, !far || hd < farHashLimit {
+            if far { minFarH = min(minFarH, nd) } else { minH = min(minH, nd) }
+            var close = hd < exactLimit && nd < exactRel
+            if !close, nd < (far ? farHashRel : nearHashRel) {
                 if let pa = prints[ia], let pb = prints[ib] {
                     var dist: Float = 0
                     if (try? pa.computeDistance(&dist, to: pb)) != nil {
                         if far { minFar = min(minFar, dist) } else { minV = min(minV, dist) }
                         close = dist < (pa.requestRevision == 1 ? visionLimitV1 : visionLimitV2) * (far ? farFactor : 1)
+                        if close { maxOkV = max(maxOkV, dist) } else { minNoV = min(minNoV, dist) }
                     }
-                } else {
-                    close = hd < fallbackLimit // Vision no disponible: comparación de píxeles algo más laxa
+                } else if !far {
+                    close = nd < fallbackRel
                 }
             }
             if close {
+                maxOkN = max(maxOkN, nd)
                 let ra = root(a), rb = root(b)
                 if ra != rb { parent[ra] = rb }
             }
         }
 
-        debug("a\(assets.count) p\(pairs.count) n\(need.count) c\(added.count) f\(prints.count) fb\(fallbacks) fm\(fastMax) s\(minSide) v\(minV) vf\(minFar) h\(minH) hf\(minFarH)")
+        debug("a\(assets.count) sc\(screenshots) p\(pairs.count) n\(need.count) c\(added.count) f\(prints.count) fb\(fallbacks) fm\(fastMax) s\(minSide) v\(minV) vf\(minFar) vok\(maxOkV) vno\(minNoV) nh\(minH) nf\(minFarH) nok\(maxOkN)")
         var buckets: [Int: [Int]] = [:]
         for i in assets.indices { buckets[root(i), default: []].append(i) }
         // shortcut: best = sharpness + favorite + resolution; face-quality and iOS 18 aesthetics scores not used yet
@@ -305,6 +312,10 @@ final class SimilarScanner: ObservableObject {
         var s: Float = 0
         for i in a.indices { let d = a[i] - b[i]; s += d * d }
         return (s / Float(a.count)).squareRoot()
+    }
+
+    nonisolated static func rms(_ a: [Float]) -> Float { // la huella ya va sin media: rms = contraste
+        a.isEmpty ? 0 : (a.reduce(0) { $0 + $1 * $1 } / Float(a.count)).squareRoot()
     }
 
     // Caché en bloques añadidos al final: [UInt32 longitud][plist binario con un lote de huellas]…

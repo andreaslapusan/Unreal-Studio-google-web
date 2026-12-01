@@ -31,7 +31,7 @@ jobs:
           xcodebuild -version
           brew install xcodegen >/dev/null
           xcodegen generate
-      - name: Fotos de prueba (30, 10 grupos casi iguales)
+      - name: Fotos de prueba (30, 10 grupos casi iguales + 6 capturas distintas)
         run: swift ci/make_samples.swift "$RUNNER_TEMP/samples"
       - name: Simulador (iPhone, iOS más nuevo) + fotos
         timeout-minutes: 12
@@ -40,7 +40,7 @@ jobs:
           echo "UDID=$UDID" >> "$GITHUB_ENV"
           xcrun simctl boot "$UDID" || true
           for t in 1 2 3; do timeout 240 xcrun simctl bootstatus "$UDID" -b && break; echo "boot retry $t"; xcrun simctl shutdown "$UDID" || true; xcrun simctl boot "$UDID" || true; done
-          xcrun simctl addmedia "$UDID" "$RUNNER_TEMP"/samples/*.jpg
+          xcrun simctl addmedia "$UDID" "$RUNNER_TEMP"/samples/*.jpg "$RUNNER_TEMP"/samples/*.png
       - name: Build for testing
         run: |
           xcodebuild build-for-testing -project SwipeClean.xcodeproj -scheme SwipeClean -destination "id=$UDID" \
