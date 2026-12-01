@@ -111,6 +111,7 @@ final class SimilarScanner: ObservableObject {
     nonisolated static let visionLimitV1: Float = 18
     nonisolated static let exactLimit: Float = 0.04
     nonisolated static let fallbackLimit: Float = 0.09
+    nonisolated static let farFactor: Float = 0.7 // a más de 60 s, más estricto: misma escena, distinta foto no es repetida
     nonisolated static let window: TimeInterval = 3 * 3600 // solo se comparan fotos hechas con ±3 h de diferencia…
     nonisolated static let maxNeighbors = 8                // …y como mucho con las 8 anteriores
     nonisolated static let workers = 4
@@ -208,7 +209,7 @@ final class SimilarScanner: ObservableObject {
         cache.merge(added) { _, b in b }
         progress(1, 0)
 
-        var minV = Float.infinity, minH = Float.infinity
+        var minV = Float.infinity, minH = Float.infinity, minFar = Float.infinity
         var parent = Array(assets.indices)
         func root(_ x: Int) -> Int {
             var x = x
@@ -225,8 +226,9 @@ final class SimilarScanner: ObservableObject {
                 if let pa = prints[ia], let pb = prints[ib] {
                     var dist: Float = 0
                     if (try? pa.computeDistance(&dist, to: pb)) != nil {
-                        minV = min(minV, dist)
-                        close = dist < (pa.requestRevision == 1 ? visionLimitV1 : visionLimitV2)
+                        let far = assets[b].creationDate!.timeIntervalSince(assets[a].creationDate!) > 60
+                        if far { minFar = min(minFar, dist) } else { minV = min(minV, dist) }
+                        close = dist < (pa.requestRevision == 1 ? visionLimitV1 : visionLimitV2) * (far ? farFactor : 1)
                     }
                 } else {
                     close = hd < fallbackLimit // Vision no disponible: comparación de píxeles algo más laxa
@@ -238,7 +240,7 @@ final class SimilarScanner: ObservableObject {
             }
         }
 
-        debug("a\(assets.count) p\(pairs.count) n\(need.count) c\(added.count) f\(prints.count) fb\(fallbacks) s\(minSide) v\(minV) h\(minH)")
+        debug("a\(assets.count) p\(pairs.count) n\(need.count) c\(added.count) f\(prints.count) fb\(fallbacks) s\(minSide) v\(minV) vf\(minFar) h\(minH)")
         var buckets: [Int: [Int]] = [:]
         for i in assets.indices { buckets[root(i), default: []].append(i) }
         // shortcut: best = sharpness + favorite + resolution; face-quality and iOS 18 aesthetics scores not used yet

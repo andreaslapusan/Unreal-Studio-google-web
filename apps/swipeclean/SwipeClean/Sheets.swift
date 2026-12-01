@@ -189,6 +189,7 @@ struct SimilarView: View {
         } else {
             HStack {
                 Text(verbatim: String(localized: "\(scanner.groups.count) grupos")).font(.headline).foregroundStyle(Color.cocoa)
+                    .accessibilityIdentifier("similar.count").accessibilityValue(scanner.debug)
                 Spacer()
                 Button("Volver a buscar") { scan() }.buttonStyle(PillStyle(on: false))
             }

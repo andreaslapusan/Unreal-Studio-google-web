@@ -125,7 +125,8 @@ final class SwipeCleanUITests: XCTestCase {
             shot("06b-grupo-extra")
             for _ in 0..<20 where !el("similar.queue.0").isHittable { app.swipeDown() }
         }
-        XCTAssertTrue(app.staticTexts["10 grupos"].exists, "expected exactly 10 similar groups")
+        print("SIMILAR DEBUG:", el("similar.count").value as? String ?? "-")
+        XCTAssertTrue(app.staticTexts["10 grupos"].exists, "expected exactly 10 similar groups: \(el("similar.count").value as? String ?? "-")")
         tap("similar.queue.0")
         tap("similar.close")
         waitCount("count.trash", "group should be queued") { $0 >= 1 }
