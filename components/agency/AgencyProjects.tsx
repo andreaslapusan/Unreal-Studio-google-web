@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { projectSeoSlug } from '../../lib/projectUrl';
 import { useCurrency } from '../../App';
-import { AgencyData, ProjectInfo, PropertyRow, UnitRow, shortProjectName, groupUnits, copyText, isUnitAvailable, partnerParam, unitPct, renderLinks, useShortLink } from './useAgencyData';
+import { AgencyData, ProjectInfo, PropertyRow, UnitRow, shortProjectName, groupUnits, copyText, isUnitAvailable, partnerParam, unitPct, renderLinks, useShortLink, downloadClientTemplate } from './useAgencyData';
 import { card, btnGhost, Empty, ListRow, SectionTitle } from './ui';
 
 export default function AgencyProjects({ data }: { data: AgencyData }) {
@@ -88,10 +88,17 @@ const ProjectCard: React.FC<CardProps> = ({ p, info, units: all, partnerId, part
             {/* Fotos y planos: carpetas públicas de Drive del proyecto (la agencia descarga todo de ahí). */}
             {[...(renderLinks(info)?.map((l) => [`photos-${l.label}`, 'photo_library', l.url, t('agencyPortal.projects.photosType', { label: l.label })])
                 ?? [['photos', 'photo_library', info?.drive_renders_url, t('agencyPortal.projects.photos')]]),
-              ['plans', 'architecture', info?.drive_2d_plans_url, t('agencyPortal.projects.plans')]].map(([k, icon, url, label]) => url && (
-              <a key={k} href={url} target="_blank" rel="noopener noreferrer" className={btnGhost}>
+              ['plans', 'architecture', info?.drive_2d_plans_url, t('agencyPortal.projects.plans')],
+              ['permits', 'verified', info?.drive_permits_url, t('agencyPortal.projects.permits')],
+              ['legal', 'gavel', info?.drive_legal_url, t('agencyPortal.projects.legal')]].map(([k, icon, url, label]) => url && (
+              <a key={k} href={url} target="_blank" rel="noopener noreferrer" className={`${btnGhost} !whitespace-normal text-center`}>
                 <span className="material-symbols-outlined text-base">{icon}</span>{label}
               </a>
+            ))}
+            {info?.client_contract_template_path && (['docx', 'pdf'] as const).map((ext) => (
+              <button key={ext} type="button" onClick={() => void downloadClientTemplate(info.client_contract_template_path!, ext)} className={`${btnGhost} col-span-2 !whitespace-normal text-center`} data-client-template={ext}>
+                <span className="material-symbols-outlined text-base">{ext === 'pdf' ? 'picture_as_pdf' : 'description'}</span>{t('agencyPortal.projects.clientTemplate')} ({ext === 'pdf' ? 'PDF' : 'Word'})
+              </button>
             ))}
             {p.walkthrough_url && (
               <a href={p.walkthrough_url} target="_blank" rel="noopener noreferrer" className={btnGhost}>

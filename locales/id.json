@@ -3678,7 +3678,10 @@
       "photos": "Foto (Drive)",
       "photosType": "Foto {{label}}",
       "plans": "Denah (Drive)",
-      "yourCommission": "Komisi Anda"
+      "yourCommission": "Komisi Anda",
+      "permits": "Izin (Drive)",
+      "legal": "Dokumen legal (Drive)",
+      "clientTemplate": "Template kontrak klien"
     },
     "clients": {
       "search": "Cari klien, email, proyek…",
@@ -3806,7 +3809,10 @@
         "email": "Subjek: {{name}}, {{area}}\n\nHalo,\n\nBerikut informasi {{name}}, proyek Unreal Studio di {{area}}.\n{{facts}}.\n\nUnreal Studio mendesain dan membangun proyeknya sendiri di Bali tanpa perantara, serta menangani seluruh sisi hukum pembelian.\n\nFoto, denah, dan info lengkap: {{link}}\n\nSilakan hubungi saya jika ada pertanyaan.\n{{agency}}",
         "beds_one": "1 kamar tidur",
         "beds_other": "{{count}} kamar tidur"
-      }
+      },
+      "permits": "Izin",
+      "legal": "Dokumen legal",
+      "clientTemplate": "Template kontrak klien"
     },
     "news": {
       "sub": "Progres konstruksi dan perubahan pada proyek yang dijual.",

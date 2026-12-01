@@ -3702,7 +3702,10 @@
       "photos": "Fotografii (Drive)",
       "photosType": "Fotografii {{label}}",
       "plans": "Planuri (Drive)",
-      "yourCommission": "Comisionul tău"
+      "yourCommission": "Comisionul tău",
+      "permits": "Autorizații (Drive)",
+      "legal": "Documente juridice (Drive)",
+      "clientTemplate": "Model de contract pentru client"
     },
     "clients": {
       "search": "Caută client, email, proiect…",
@@ -3832,7 +3835,10 @@
         "beds_one": "1 dormitor",
         "beds_other": "{{count}} de dormitoare",
         "beds_few": "{{count}} dormitoare"
-      }
+      },
+      "permits": "Autorizații",
+      "legal": "Documente juridice",
+      "clientTemplate": "Model de contract pentru client"
     },
     "news": {
       "sub": "Progresul lucrărilor și schimbări în proiectele de vânzare.",

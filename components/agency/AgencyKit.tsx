@@ -10,7 +10,7 @@ import i18n, { preloadAllLocales } from '../../lib/i18n';
 void preloadAllLocales(); // getFixedT(idioma del cliente) necesita los 4 JSON
 import { projectSeoSlug } from '../../lib/projectUrl';
 import { useCurrency } from '../../App';
-import { AgencyData, PropertyRow, availableUnits, copyText, partnerParam, shortProjectName, renderLinks } from './useAgencyData';
+import { AgencyData, PropertyRow, availableUnits, copyText, partnerParam, shortProjectName, renderLinks, downloadClientTemplate } from './useAgencyData';
 import { card, btnGhost, Empty, SectionTitle } from './ui';
 import { reportHref } from '../../lib/reportFiles';
 
@@ -41,6 +41,8 @@ export default function AgencyKit({ data }: { data: AgencyData }) {
     ...(renderLinks(info)?.map((l) => ({ key: `renders-${l.label}`, icon: 'image', label: t('agencyPortal.projects.photosType', { label: l.label }), url: l.url }))
       ?? [{ key: 'renders', icon: 'image', label: t('agencyPortal.kit.renders'), url: info?.drive_renders_url }]),
     { key: 'plans', icon: 'architecture', label: t('agencyPortal.kit.plans'), url: info?.drive_2d_plans_url },
+    { key: 'permits', icon: 'verified', label: t('agencyPortal.kit.permits'), url: info?.drive_permits_url },
+    { key: 'legal', icon: 'gavel', label: t('agencyPortal.kit.legal'), url: info?.drive_legal_url },
     { key: 'folder', icon: 'folder_open', label: t('agencyPortal.kit.folder'), url: info?.drive_brochure_folder_url },
     { key: 'video', icon: 'play_circle', label: t('agencyPortal.kit.video'), url: info?.video_url || p.drone_video_url },
     { key: 'tour', icon: 'videocam', label: t('agencyPortal.kit.tour'), url: info?.walkthrough_url || p.walkthrough_url },
@@ -86,7 +88,7 @@ export default function AgencyKit({ data }: { data: AgencyData }) {
             <h3 className="font-serif text-xl text-primary">{shortProjectName(p.name)}</h3>
             {p.area && <p className="text-xs text-primary/50 mt-0.5">{p.area}</p>}
             <h4 className="text-[10px] font-black uppercase tracking-widest text-primary/40 mt-5 mb-2">{t('agencyPortal.kit.files')}</h4>
-            {files.length === 0 && <p className="text-sm text-primary/50">{t('agencyPortal.kit.noFiles')}</p>}
+            {files.length === 0 && !info?.client_contract_template_path && <p className="text-sm text-primary/50">{t('agencyPortal.kit.noFiles')}</p>}
             <ul className="divide-y divide-gray-100">
               {files.map((f) => (
                 <li key={f.key}>
@@ -95,6 +97,16 @@ export default function AgencyKit({ data }: { data: AgencyData }) {
                     <span className="flex-1 truncate">{f.label}</span>
                     <span className="material-symbols-outlined text-base text-primary/30">open_in_new</span>
                   </a>
+                </li>
+              ))}
+              {info?.client_contract_template_path && (['docx', 'pdf'] as const).map((ext) => (
+                <li key={`tpl-${ext}`}>
+                  <button type="button" onClick={() => void downloadClientTemplate(info.client_contract_template_path!, ext)} data-client-template={ext}
+                    className="w-full flex items-center gap-3 py-2.5 text-sm font-bold text-primary hover:text-primary/70 text-left">
+                    <span className="material-symbols-outlined text-xl text-primary/40">{ext === 'pdf' ? 'picture_as_pdf' : 'description'}</span>
+                    <span className="flex-1 truncate">{t('agencyPortal.kit.clientTemplate')} ({ext === 'pdf' ? 'PDF' : 'Word'})</span>
+                    <span className="material-symbols-outlined text-base text-primary/30">download</span>
+                  </button>
                 </li>
               ))}
             </ul>

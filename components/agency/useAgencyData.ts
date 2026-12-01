@@ -75,7 +75,7 @@ interface WebProject extends ProjectInfo {
 export const pickBrochure = (b: Record<string, string> | null | undefined, fallback: string | null | undefined, lang: string | null | undefined): string | null =>
   (lang && b?.[lang]) || b?.en || b?.es || fallback || null;
 
-const WEB_COLS = 'id, slug, name, image, investor_price, price_currency, bedrooms, completion_date, is_hidden, visibility_status, status, location, completion_percent, updated_at, construction_update_url, construction_update_date, brochure_url, brochures, drive_renders_url, drive_renders_links, drive_2d_plans_url, drive_brochure_folder_url, video_url, walkthrough_url, tenure, years_contract, sort_order, description, description_en, description_ro, description_id, completion_date, completion_date_en, completion_date_id'; // sort_order: PostgREST 42703 if an rpc orders by a column not selected
+const WEB_COLS = 'id, slug, name, image, investor_price, price_currency, bedrooms, completion_date, is_hidden, visibility_status, status, location, completion_percent, updated_at, construction_update_url, construction_update_date, brochure_url, brochures, drive_renders_url, drive_renders_links, drive_2d_plans_url, drive_permits_url, drive_legal_url, client_contract_template_path, drive_brochure_folder_url, video_url, walkthrough_url, tenure, years_contract, sort_order, description, description_en, description_ro, description_id, completion_date, completion_date_en, completion_date_id'; // sort_order: PostgREST 42703 if an rpc orders by a column not selected
 
 /** Misma regla que el catálogo público (pages/Projects.tsx): ni ocultas ni sold out. */
 export const isOnSaleOnWeb = (p: { is_hidden: boolean | null; visibility_status: string | null }) =>
@@ -96,6 +96,15 @@ export const renderLinks = (p?: { drive_renders_links?: RenderLink[] | null } | 
   return l.length ? l : null;
 };
 
+/** Plantilla de contrato de cliente del proyecto (bucket privado): enlace firmado corto y descarga. */
+export const downloadClientTemplate = async (pdfPath: string, ext: 'pdf' | 'docx') => {
+  const path = ext === 'pdf' ? pdfPath : pdfPath.replace(/\.pdf$/i, '.docx');
+  const { data, error } = await supabase.storage.from('agency-contracts').createSignedUrl(path, 600, { download: path.split('/').pop()! });
+  if (error || !data?.signedUrl) return false;
+  window.location.href = data.signedUrl;
+  return true;
+};
+
 /** Campos de la tabla projects (misma slug que properties) para material y novedades. */
 export interface ProjectInfo {
   slug: string;
@@ -110,6 +119,10 @@ export interface ProjectInfo {
   drive_renders_url: string | null;
   drive_renders_links: RenderLink[] | null;
   drive_2d_plans_url: string | null;
+  drive_permits_url?: string | null;
+  drive_legal_url?: string | null;
+  /** PDF in bucket agency-contracts/templates/<slug>/; the DOCX sits next to it with the same name. */
+  client_contract_template_path?: string | null;
   drive_brochure_folder_url: string | null;
   video_url: string | null;
   walkthrough_url: string | null;

@@ -3679,7 +3679,10 @@
       "photos": "Fotos (Drive)",
       "photosType": "Fotos {{label}}",
       "plans": "Planos (Drive)",
-      "yourCommission": "Tu comisión"
+      "yourCommission": "Tu comisión",
+      "permits": "Licencias (Drive)",
+      "legal": "Documentos legales (Drive)",
+      "clientTemplate": "Plantilla de contrato de cliente"
     },
     "clients": {
       "search": "Buscar cliente, email, proyecto…",
@@ -3807,7 +3810,10 @@
         "email": "Asunto: {{name}}, {{area}}\n\nHola:\n\nTe envío la ficha de {{name}}, un proyecto de Unreal Studio en {{area}}.\n{{facts}}.\n\nUnreal Studio diseña y construye sus propios proyectos en Bali, sin intermediarios, y se encarga de toda la parte legal de la compra.\n\nFotos, planos y más información: {{link}}\n\nQuedo a tu disposición para cualquier duda.\n{{agency}}",
         "beds_one": "1 dormitorio",
         "beds_other": "{{count}} dormitorios"
-      }
+      },
+      "permits": "Licencias",
+      "legal": "Documentos legales",
+      "clientTemplate": "Plantilla de contrato de cliente"
     },
     "news": {
       "sub": "Avances de obra y cambios en los proyectos a la venta.",
