@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { projectSeoSlug } from '../../lib/projectUrl';
 import { useCurrency } from '../../App';
+import { localizedCompletion, localizeMonthYear } from '../../lib/projectTerms';
 import { AgencyData, ProjectInfo, PropertyRow, UnitRow, shortProjectName, groupUnits, copyText, isUnitAvailable, partnerParam, unitPct, renderLinks, useShortLink, downloadClientTemplate } from './useAgencyData';
 import { card, btnSolid, Empty, ListRow, SectionTitle } from './ui';
 
@@ -46,7 +47,12 @@ const ActGroup = ({ title, children }: { title: string; children: React.ReactNod
 interface CardProps { p: PropertyRow; info?: ProjectInfo; units: UnitRow[]; partnerId: string; partnerRef: string }
 
 const ProjectCard: React.FC<CardProps> = ({ p, info, units: all, partnerId, partnerRef }) => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  // Mismos textos traducidos que la web pública (columnas *_<lang> de projects); fuera de ES nunca español → _en.
+  const lang = (i18n.language || 'es').slice(0, 2);
+  const w = info as any;
+  const pitch = lang === 'es' ? p.short_pitch : (w?.[`description_${lang}`] || w?.description_en || p.short_pitch);
+  const delivery = w?.completion_date ? localizedCompletion(w, lang) : localizeMonthYear(p.delivery_date || '', lang);
   const { formatPrice } = useCurrency();
   const [copied, setCopied] = useState(false);
   const avail = all.filter(isUnitAvailable);
@@ -77,12 +83,12 @@ const ProjectCard: React.FC<CardProps> = ({ p, info, units: all, partnerId, part
               {avail.length ? t('agencyPortal.projects.availableN', { count: avail.length }) : t('agencyPortal.projects.onSale')}
             </span>
           </div>
-          {p.short_pitch && <p className="text-sm text-primary/70 mt-2 line-clamp-2">{p.short_pitch}</p>}
+          {pitch && <p className="text-sm text-primary/70 mt-2 line-clamp-2">{pitch}</p>}
           <div className="flex flex-wrap gap-x-6 gap-y-1 text-xs text-primary/60 mt-3">
             {/* Mismo precio y formato que la tarjeta de la web */}
             {price > 0 && <span>{t('projects.card.from')} <strong className="text-primary">{formatPrice(price, cur)}</strong></span>}
             {typeof p.pct_progress === 'number' && <span>{t('agenciasDashboard.constructionProgress')}: <strong className="text-primary">{p.pct_progress}%</strong></span>}
-            {p.delivery_date && <span>{t('agenciasDashboard.estimatedDelivery')} <strong className="text-primary">{p.delivery_date}</strong></span>}
+            {delivery && <span>{t('agenciasDashboard.estimatedDelivery')} <strong className="text-primary">{delivery}</strong></span>}
             {soldN > 0 && <span>{t('agencyPortal.projects.soldN', { count: soldN })}</span>}
           </div>
           {/* Andreas 1-dic: botones marrones de una línea, agrupados: enlace · material · Drive · contrato. */}

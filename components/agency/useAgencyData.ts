@@ -353,18 +353,15 @@ export function useAgencyData(userId: string | undefined, notLinkedMsg: string):
         const web = (pj.data ?? []) as unknown as WebProject[];
         const propRows = (props.data ?? []) as Omit<PropertyRow, 'investor_price' | 'price_currency' | 'bedrooms' | 'in_catalog'>[];
         const bySlug = new Map(propRows.map((r) => [r.slug, r]));
-        // textos en el idioma de la agencia (listing_partners.lang): campo_<lang> → _en (si no es ES) → base ES
-        const L = (p.lang || 'es').slice(0, 2);
-        const loc = (w: WebProject, base: 'description' | 'completion_date'): string | null =>
-          (L !== 'es' && (w[`${base}_${L}`] || w[`${base}_en`])) || w[base] || null;
+        // textos base en ES; AgencyProjects los traduce al idioma activo de la UI (campo_<lang> → _en)
         const catalog: PropertyRow[] = web.filter(isOnSaleOnWeb).map((w) => {
           const pr = bySlug.get(w.slug);
           return {
             id: pr?.id ?? w.id, project_id: w.id, slug: w.slug, name: w.name,
-            short_pitch: L === 'es' ? (pr?.short_pitch ?? loc(w, 'description')) : (loc(w, 'description') ?? pr?.short_pitch ?? null),
+            short_pitch: pr?.short_pitch ?? w.description ?? null,
             area: pr?.area ?? w.location,
             pct_progress: w.completion_percent ?? pr?.pct_progress ?? null,
-            delivery_date: loc(w, 'completion_date') || pr?.delivery_date || null,
+            delivery_date: w.completion_date || pr?.delivery_date || null,
             hero_image_url: pr?.hero_image_url ?? (w.image ? getImageUrl(w.image) : null),
             brand_pdf_url: pickBrochure(w.brochures, pr?.brand_pdf_url ?? w.brochure_url, p.lang),
             walkthrough_url: pr?.walkthrough_url ?? w.walkthrough_url,
