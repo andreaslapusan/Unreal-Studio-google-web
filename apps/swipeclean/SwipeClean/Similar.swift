@@ -112,6 +112,7 @@ final class SimilarScanner: ObservableObject {
     nonisolated static let exactLimit: Float = 0.04
     nonisolated static let fallbackLimit: Float = 0.09
     nonisolated static let farFactor: Float = 0.7 // a más de 60 s, más estricto: misma escena, distinta foto no es repetida
+    nonisolated static let farHashLimit: Float = 0.12 // …y además el encuadre (16x16) debe parecerse
     nonisolated static let window: TimeInterval = 3 * 3600 // solo se comparan fotos hechas con ±3 h de diferencia…
     nonisolated static let maxNeighbors = 8                // …y como mucho con las 8 anteriores
     nonisolated static let workers = 4
@@ -154,7 +155,7 @@ final class SimilarScanner: ObservableObject {
         hq.isNetworkAccessAllowed = false
         hq.deliveryMode = .highQualityFormat
         hq.resizeMode = .fast
-        var minSide = Int.max, fallbacks = 0
+        var minSide = Int.max, fallbacks = 0, fastMax = 0
 
         let lock = NSLock()
         var next = 0, done = 0, computed = 0
@@ -178,7 +179,9 @@ final class SimilarScanner: ObservableObject {
                     } else if cached == nil {
                         let box = ImageBox()
                         manager.requestImage(for: a, targetSize: size, contentMode: .aspectFit, options: o) { img, _ in box.cg = img?.cgImage }
-                        if (box.cg.map { max($0.width, $0.height) } ?? 0) < 100 {
+                        let fastSide = box.cg.map { max($0.width, $0.height) } ?? 0
+                        lock.lock(); fastMax = max(fastMax, fastSide); lock.unlock()
+                        if fastSide < 60 { // shortcut: below 60 px Vision is unreliable; the HQ fallback is slow but rare on device
                             lock.lock(); fallbacks += 1; lock.unlock()
                             manager.requestImage(for: a, targetSize: size, contentMode: .aspectFit, options: hq) { img, _ in if let c = img?.cgImage { box.cg = c } }
                         }
@@ -209,7 +212,7 @@ final class SimilarScanner: ObservableObject {
         cache.merge(added) { _, b in b }
         progress(1, 0)
 
-        var minV = Float.infinity, minH = Float.infinity, minFar = Float.infinity
+        var minV = Float.infinity, minH = Float.infinity, minFar = Float.infinity, minFarH = Float.infinity
         var parent = Array(assets.indices)
         func root(_ x: Int) -> Int {
             var x = x
@@ -221,12 +224,13 @@ final class SimilarScanner: ObservableObject {
             guard let ea = cache[ia], let eb = cache[ib] else { continue }
             let hd = hashDistance(ea.h, eb.h)
             minH = min(minH, hd)
+            let far = assets[b].creationDate!.timeIntervalSince(assets[a].creationDate!) > 60
+            if far { minFarH = min(minFarH, hd) }
             var close = hd < exactLimit
-            if !close {
+            if !close, !far || hd < farHashLimit {
                 if let pa = prints[ia], let pb = prints[ib] {
                     var dist: Float = 0
                     if (try? pa.computeDistance(&dist, to: pb)) != nil {
-                        let far = assets[b].creationDate!.timeIntervalSince(assets[a].creationDate!) > 60
                         if far { minFar = min(minFar, dist) } else { minV = min(minV, dist) }
                         close = dist < (pa.requestRevision == 1 ? visionLimitV1 : visionLimitV2) * (far ? farFactor : 1)
                     }
@@ -240,7 +244,7 @@ final class SimilarScanner: ObservableObject {
             }
         }
 
-        debug("a\(assets.count) p\(pairs.count) n\(need.count) c\(added.count) f\(prints.count) fb\(fallbacks) s\(minSide) v\(minV) vf\(minFar) h\(minH)")
+        debug("a\(assets.count) p\(pairs.count) n\(need.count) c\(added.count) f\(prints.count) fb\(fallbacks) fm\(fastMax) s\(minSide) v\(minV) vf\(minFar) h\(minH) hf\(minFarH)")
         var buckets: [Int: [Int]] = [:]
         for i in assets.indices { buckets[root(i), default: []].append(i) }
         // shortcut: best = sharpness + favorite + resolution; face-quality and iOS 18 aesthetics scores not used yet
