@@ -3973,7 +3973,9 @@
     "login": "This report is private. Log in to your portal to view it.",
     "denied": "You don't have access to this report.",
     "goPortal": "Go to my portal",
-    "adminSaveFirst": "Save the project first, then upload the report again."
+    "adminSaveFirst": "Save the project first, then upload the report again.",
+    "asClient": "I'm a client",
+    "asAgency": "I'm an agency"
   },
   "fin": {
     "fee": {

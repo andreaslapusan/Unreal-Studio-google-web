@@ -3974,7 +3974,9 @@
     "login": "Laporan ini bersifat pribadi. Masuk ke portal Anda untuk melihatnya.",
     "denied": "Anda tidak memiliki akses ke laporan ini.",
     "goPortal": "Ke portal saya",
-    "adminSaveFirst": "Simpan proyek terlebih dahulu, lalu unggah ulang laporannya."
+    "adminSaveFirst": "Simpan proyek terlebih dahulu, lalu unggah ulang laporannya.",
+    "asClient": "Saya klien",
+    "asAgency": "Saya agensi"
   },
   "fin": {
     "fee": {

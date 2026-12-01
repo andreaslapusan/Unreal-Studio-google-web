@@ -316,7 +316,7 @@ async function report(projectId) {
     if (!claim?.length) continue;
     const t = REPORT[L(r.lang)], v = { project, agency: r.agency_name, date: pj.construction_update_date ? new Date(pj.construction_update_date).toLocaleDateString(LOCALE[L(r.lang)], { dateStyle: "long", timeZone: "UTC" }) : "" };
     const settings = `${SITE}/agencias/dashboard?view=profile`;
-    const inner = H1(esc(fill(t.heading, v))) + P(esc(fill(t.p1, v))) + BTN(`${SITE}/report/${path}`, t.button) + P(esc(t.sign))
+    const inner = H1(esc(fill(t.heading, v))) + P(esc(fill(t.p1, v))) + BTN(`${SITE}/report/${path}?a=1`, t.button) + P(esc(t.sign))
       + `<p style="font-size:12px;line-height:1.6;margin:18px 0 0;color:rgba(63,35,5,.55);">${esc(t.off)} <a href="${settings}" style="color:${BROWN};">${settings}</a></p>`;
     const m = await sendMail(r.email, fill(t.subject, v), inner, [], r.market);
     if (!m.ok) await db.from("agency_report_sends").delete().eq("report_path", path).eq("partner_id", r.partner_id);

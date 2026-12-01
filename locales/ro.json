@@ -4000,7 +4000,9 @@
     "login": "Acest raport este privat. Autentifică-te în portalul tău pentru a-l vedea.",
     "denied": "Nu ai acces la acest raport.",
     "goPortal": "Mergi la portalul meu",
-    "adminSaveFirst": "Salvează mai întâi proiectul, apoi încarcă din nou raportul."
+    "adminSaveFirst": "Salvează mai întâi proiectul, apoi încarcă din nou raportul.",
+    "asClient": "Sunt client",
+    "asAgency": "Sunt agenție"
   },
   "fin": {
     "fee": {

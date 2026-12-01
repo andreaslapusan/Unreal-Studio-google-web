@@ -28,6 +28,12 @@ const PORTAL_DASH: Record<PortalKey, string> = {
   admin: '/admin',
 };
 
+// ?next=/report/… (enlace de reporte sin sesión) → tras entrar volvemos al reporte; solo rutas /report/ propias.
+const nextDest = (portal: PortalKey): string => {
+  const n = new URLSearchParams(window.location.search).get('next') || '';
+  return /^\/report\/property-updates\/[^?#]+$/.test(n) && !n.includes('..') ? n : PORTAL_DASH[portal];
+};
+
 const hasStoredSession = (): boolean => {
   try { return Object.keys(localStorage).some((k) => /^sb-.*-auth-token$/.test(k) && !!JSON.parse(localStorage.getItem(k) || '{}')?.refresh_token); }
   catch { return false; }
@@ -137,7 +143,7 @@ const PortalLogin: React.FC<{ portal: PortalKey; dark?: boolean }> = ({ portal, 
       // Así un usuario "recordado" NO se queda atascado en el login por un hipo
       // de la RPC (era la causa de "a veces no me recuerda").
       if (list === null || list.includes(portal)) {
-        navigate(PORTAL_DASH[portal], { replace: true });
+        navigate(nextDest(portal), { replace: true });
         return;
       }
       // Verificado y NO pertenece a este portal → se queda en el formulario.
@@ -191,7 +197,7 @@ const PortalLogin: React.FC<{ portal: PortalKey; dark?: boolean }> = ({ portal, 
             return;
           }
         }
-        navigate(PORTAL_DASH[portal], { replace: true });
+        navigate(nextDest(portal), { replace: true });
         return;
       }
 

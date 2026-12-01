@@ -11,18 +11,27 @@ export default function ReportOpen() {
   const { t, i18n } = useTranslation();
   const [state, setState] = useState<'loading' | 'login' | 'denied'>('loading');
 
+  const lang = (['es', 'en', 'ro', 'id'].includes(i18n.language) ? i18n.language : 'es') as 'es' | 'en' | 'ro' | 'id';
+  const back = '?next=' + encodeURIComponent(window.location.pathname);
+  const loginOf = (p: Portal) => portalPath(p, lang) + back;
+  // ?a=1 = enlace del email a agencias → su login directo (los enviados sin ?a=1 eligen abajo).
+  const fromAgency = new URLSearchParams(window.location.search).get('a') === '1';
+
   useEffect(() => {
     const path = decodeURIComponent(window.location.pathname.replace(/^\/report\//, ''));
     void (async () => {
       const { data } = await supabase.auth.getSession();
-      if (!data.session) { setState('login'); return; }
+      if (!data.session) {
+        if (fromAgency) window.location.replace(loginOf('agencias'));
+        else setState('login');
+        return;
+      }
       const r = await signReport(path);
       if (r.url) window.location.replace(r.url);
       else setState(r.status === 401 ? 'login' : 'denied');
     })();
   }, []);
 
-  const lang = (['es', 'en', 'ro', 'id'].includes(i18n.language) ? i18n.language : 'es') as 'es' | 'en' | 'ro' | 'id';
   return (
     <div className="min-h-screen flex items-center justify-center bg-almond/30 px-4">
       <div className="bg-white rounded-3xl shadow-xl p-8 max-w-sm w-full text-center">
@@ -31,7 +40,10 @@ export default function ReportOpen() {
           {state === 'loading' ? t('reportOpen.opening') : state === 'login' ? t('reportOpen.login') : t('reportOpen.denied')}
         </p>
         {state !== 'loading' && (
-          <a href={portalPath('cliente' as Portal, lang)} className="inline-block mt-5 bg-primary text-white text-sm font-black px-5 py-3 rounded-2xl">{t('reportOpen.goPortal')}</a>
+          <div className="mt-5 flex flex-col gap-2">
+            <a href={loginOf('cliente')} className="bg-primary text-white text-sm font-black px-5 py-3 rounded-2xl">{t('reportOpen.asClient')}</a>
+            <a href={loginOf('agencias')} className="border-2 border-primary text-primary text-sm font-black px-5 py-3 rounded-2xl">{t('reportOpen.asAgency')}</a>
+          </div>
         )}
       </div>
     </div>
