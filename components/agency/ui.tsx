@@ -4,6 +4,8 @@ import React from 'react';
 export const card = 'bg-white rounded-2xl p-5 shadow-sm border border-primary/5';
 export const btnPrimary = 'inline-flex items-center justify-center gap-1.5 whitespace-nowrap bg-primary text-white px-3 sm:px-4 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider hover:bg-black transition disabled:opacity-50';
 export const btnGhost = 'inline-flex items-center justify-center gap-1.5 whitespace-nowrap bg-white border border-primary/15 text-primary px-3 sm:px-4 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider hover:bg-gray-50 transition';
+/** Botón marrón de marca, una línea; al pasar/pulsar invierte colores (Andreas 1-dic). */
+export const btnSolid = 'inline-flex items-center justify-center gap-1.5 min-w-0 whitespace-nowrap bg-primary text-white border border-primary px-2.5 py-2 rounded-lg text-xs font-bold transition-colors duration-200 [@media(hover:hover)]:hover:bg-white [@media(hover:hover)]:hover:text-primary active:bg-white active:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 focus-visible:ring-offset-2';
 export const input = 'w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm bg-white text-primary focus:outline-none focus:border-primary/40';
 
 export const SectionTitle: React.FC<{ title: string; sub?: string; action?: React.ReactNode }> = ({ title, sub, action }) => (

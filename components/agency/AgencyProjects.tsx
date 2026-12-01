@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { projectSeoSlug } from '../../lib/projectUrl';
 import { useCurrency } from '../../App';
 import { AgencyData, ProjectInfo, PropertyRow, UnitRow, shortProjectName, groupUnits, copyText, isUnitAvailable, partnerParam, unitPct, renderLinks, useShortLink, downloadClientTemplate } from './useAgencyData';
-import { card, btnGhost, Empty, ListRow, SectionTitle } from './ui';
+import { card, btnSolid, Empty, ListRow, SectionTitle } from './ui';
 
 const RENTAL_RESULTS_URL = 'https://drive.google.com/drive/folders/1w5H28T0Ie3AZWKjECDSmjwe43FRWOPlI'
 
@@ -28,6 +28,20 @@ export default function AgencyProjects({ data }: { data: AgencyData }) {
     </div>
   );
 }
+
+const ActLabel = ({ icon, label }: { icon: string; label: string }) => (
+  <><span className="material-symbols-outlined text-base">{icon}</span><span className="truncate">{label}</span></>
+);
+const Ext = ({ href, icon, label, ...rest }: { href: string; icon: string; label: string; [k: string]: unknown }) => (
+  <a href={href} target="_blank" rel="noopener noreferrer" data-act className={btnSolid} {...rest}><ActLabel icon={icon} label={label} /></a>
+);
+/** Subtítulo pequeño + rejilla compacta de 2 columnas (4 en escritorio). */
+const ActGroup = ({ title, children }: { title: string; children: React.ReactNode }) => (
+  <div>
+    <p className="mb-1.5 text-[10px] font-black uppercase tracking-widest text-primary/40">{title}</p>
+    <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">{children}</div>
+  </div>
+);
 
 interface CardProps { p: PropertyRow; info?: ProjectInfo; units: UnitRow[]; partnerId: string; partnerRef: string }
 
@@ -71,45 +85,38 @@ const ProjectCard: React.FC<CardProps> = ({ p, info, units: all, partnerId, part
             {p.delivery_date && <span>{t('agenciasDashboard.estimatedDelivery')} <strong className="text-primary">{p.delivery_date}</strong></span>}
             {soldN > 0 && <span>{t('agencyPortal.projects.soldN', { count: soldN })}</span>}
           </div>
-          <div className="grid grid-cols-2 sm:flex sm:flex-wrap gap-2 mt-4">
+          {/* Andreas 1-dic: botones marrones de una línea, agrupados: enlace · material · Drive · contrato. */}
+          <div className="mt-4 space-y-3">
             {publicUrl && (
-              <button onClick={share} className={`col-span-2 !whitespace-normal text-center ${copied ? `${btnGhost} !bg-green-600 !text-white !border-green-600` : btnGhost}`}>
-                <span className="material-symbols-outlined text-base">{copied ? 'check' : 'share'}</span>{copied ? t('agencyPortal.copiedShort') : t('agencyPortal.projects.copyLink')}
+              <button type="button" onClick={share} data-act className={`${btnSolid} w-full ${copied ? '!bg-green-600 !border-green-600 !text-white' : ''}`}>
+                <span className="material-symbols-outlined text-base">{copied ? 'check' : 'share'}</span><span className="truncate">{copied ? t('agencyPortal.copiedShort') : t('agencyPortal.projects.copyLink')}</span>
               </button>
             )}
-            {p.slug && (
-              <Link to={`/agencias/${p.slug}`} target="_blank" className={btnGhost}>
-                <span className="material-symbols-outlined text-base">folder_open</span>{t('agencyPortal.projects.pack')}
-              </Link>
-            )}
-            {p.brand_pdf_url && (
-              <a href={p.brand_pdf_url} target="_blank" rel="noopener noreferrer" className={btnGhost}>
-                <span className="material-symbols-outlined text-base">picture_as_pdf</span>{t('agencyPortal.projects.dossier')}
-              </a>
-            )}
+            <ActGroup title={t('agencyPortal.projects.groupMaterial')}>
+              {p.slug && <Link to={`/agencias/${p.slug}`} target="_blank" data-act className={btnSolid}><ActLabel icon="folder_open" label={t('agencyPortal.projects.pack')} /></Link>}
+              {p.brand_pdf_url && <Ext href={p.brand_pdf_url} icon="picture_as_pdf" label={t('agencyPortal.projects.dossier')} />}
+              {p.walkthrough_url && <Ext href={p.walkthrough_url} icon="videocam" label={t('agencyPortal.projects.tour')} />}
+            </ActGroup>
             {/* Fotos y planos: carpetas públicas de Drive del proyecto (la agencia descarga todo de ahí). */}
-            {[...(renderLinks(info)?.map((l) => [`photos-${l.label}`, 'photo_library', l.url, t('agencyPortal.projects.photosType', { label: l.label })])
-                ?? [['photos', 'photo_library', info?.drive_renders_url, t('agencyPortal.projects.photos')]]),
-              ['plans', 'architecture', info?.drive_2d_plans_url, t('agencyPortal.projects.plans')],
-              ['permits', 'verified', info?.drive_permits_url, t('agencyPortal.projects.permits')],
-              ['legal', 'gavel', info?.drive_legal_url, t('agencyPortal.projects.legal')]].map(([k, icon, url, label]) => url && (
-              <a key={k} href={url} target="_blank" rel="noopener noreferrer" className={`${btnGhost} !whitespace-normal text-center`}>
-                <span className="material-symbols-outlined text-base">{icon}</span>{label}
-              </a>
-            ))}
-            {/* Andreas 1-dic: resultados reales de alquiler de casas de 1 hab., vale para todos los proyectos */}
-            <a href={RENTAL_RESULTS_URL} target="_blank" rel="noopener noreferrer" className={`${btnGhost} col-span-2 !whitespace-normal text-center`} data-rental-results>
-              <span className="material-symbols-outlined text-base">trending_up</span>{t('agencyPortal.projects.rentalResults')}
-            </a>
-            {info?.client_contract_template_path && (['docx', 'pdf'] as const).map((ext) => (
-              <button key={ext} type="button" onClick={() => void downloadClientTemplate(info.client_contract_template_path!, ext)} className={`${btnGhost} col-span-2 !whitespace-normal text-center`} data-client-template={ext}>
-                <span className="material-symbols-outlined text-base">{ext === 'pdf' ? 'picture_as_pdf' : 'description'}</span>{t('agencyPortal.projects.clientTemplate')} ({ext === 'pdf' ? 'PDF' : 'Word'})
-              </button>
-            ))}
-            {p.walkthrough_url && (
-              <a href={p.walkthrough_url} target="_blank" rel="noopener noreferrer" className={btnGhost}>
-                <span className="material-symbols-outlined text-base">videocam</span>{t('agencyPortal.projects.tour')}
-              </a>
+            <ActGroup title="Drive">
+              {[...(renderLinks(info)?.map((l) => [`photos-${l.label}`, 'photo_library', l.url, t('agencyPortal.projects.photosType', { label: l.label })])
+                  ?? [['photos', 'photo_library', info?.drive_renders_url, t('agencyPortal.projects.photos')]]),
+                ['plans', 'architecture', info?.drive_2d_plans_url, t('agencyPortal.projects.plans')],
+                ['permits', 'verified', info?.drive_permits_url, t('agencyPortal.projects.permits')],
+                ['legal', 'gavel', info?.drive_legal_url, t('agencyPortal.projects.legal')]].map(([k, icon, url, label]) => url && (
+                <Ext key={k} href={url} icon={icon!} label={label!} />
+              ))}
+              {/* Andreas 1-dic: resultados reales de alquiler de casas de 1 hab., vale para todos los proyectos */}
+              <Ext href={RENTAL_RESULTS_URL} icon="trending_up" label={t('agencyPortal.projects.rentalResults')} data-rental-results />
+            </ActGroup>
+            {info?.client_contract_template_path && (
+              <ActGroup title={t('agencyPortal.projects.clientTemplate')}>
+                {(['docx', 'pdf'] as const).map((ext) => (
+                  <button key={ext} type="button" onClick={() => void downloadClientTemplate(info.client_contract_template_path!, ext)} data-act className={btnSolid} data-client-template={ext}>
+                    <ActLabel icon={ext === 'pdf' ? 'picture_as_pdf' : 'description'} label={ext === 'pdf' ? 'PDF' : 'Word'} />
+                  </button>
+                ))}
+              </ActGroup>
             )}
           </div>
         </div>

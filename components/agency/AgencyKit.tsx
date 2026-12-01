@@ -11,7 +11,7 @@ void preloadAllLocales(); // getFixedT(idioma del cliente) necesita los 4 JSON
 import { projectSeoSlug } from '../../lib/projectUrl';
 import { useCurrency } from '../../App';
 import { AgencyData, PropertyRow, availableUnits, copyText, partnerParam, shortProjectName, renderLinks, downloadClientTemplate } from './useAgencyData';
-import { card, btnGhost, Empty, SectionTitle } from './ui';
+import { card, btnSolid, Empty, SectionTitle } from './ui';
 import { reportHref } from '../../lib/reportFiles';
 
 const LANGS = ['es', 'en', 'ro', 'id'] as const;
@@ -112,12 +112,12 @@ export default function AgencyKit({ data }: { data: AgencyData }) {
             </ul>
             <div className="grid grid-cols-1 sm:flex sm:flex-wrap gap-2 mt-4">
               {link && (
-                <button onClick={() => copy('link', link)} className={copied === 'link' ? `${btnGhost} !bg-green-600 !text-white !border-green-600` : btnGhost}>
+                <button onClick={() => copy('link', link)} className={`${btnSolid} ${copied === 'link' ? "!bg-green-600 !border-green-600 !text-white" : ""}`}>
                   <span className="material-symbols-outlined text-base">{copied === 'link' ? 'check' : 'link'}</span>{copied === 'link' ? t('agencyPortal.copiedShort') : t('agencyPortal.kit.listing')}
                 </button>
               )}
               {p.slug && (
-                <Link to={`/agencias/${p.slug}`} target="_blank" className={btnGhost}>
+                <Link to={`/agencias/${p.slug}`} target="_blank" className={btnSolid}>
                   <span className="material-symbols-outlined text-base">folder_open</span>{t('agencyPortal.kit.pack')}
                 </Link>
               )}
