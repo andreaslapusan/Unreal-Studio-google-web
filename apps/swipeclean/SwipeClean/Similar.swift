@@ -314,8 +314,11 @@ final class SimilarScanner: ObservableObject {
     }
 
     /// Dos fotos con texto (≥8 palabras cada una) solo cuentan como la misma si comparten la mayoría de palabras.
+    /// Si una parece documento y de la otra no hay texto (sin leer o vacío), no se agrupan a ciegas.
     nonisolated static func samePage(_ x: [String]?, _ y: [String]?) -> Bool {
-        guard let x, let y, x.count >= docWords, y.count >= docWords else { return true }
+        let dx = (x?.count ?? 0) >= docWords, dy = (y?.count ?? 0) >= docWords
+        if dx != dy { return (dx ? y : x).map { !$0.isEmpty } ?? false }
+        guard dx, let x, let y else { return true }
         let sx = Set(x), inter = sx.intersection(y).count
         return Float(inter) / Float(max(sx.count + y.count - inter, 1)) >= samePageMin
     }
@@ -330,6 +333,13 @@ final class SimilarScanner: ObservableObject {
         o.isNetworkAccessAllowed = false
         o.deliveryMode = .highQualityFormat
         o.resizeMode = .fast
+        // Fotos en iCloud (almacenamiento optimizado): sin imagen local útil se pide a iCloud vía PhotoKit, solo estos candidatos.
+        let net = PHImageRequestOptions()
+        net.isSynchronous = true
+        net.isNetworkAccessAllowed = true
+        net.deliveryMode = .highQualityFormat
+        net.resizeMode = .fast
+        let side = CGSize(width: textSide, height: textSide)
         let lock = NSLock(), start = Date()
         var next = 0, fresh: [String: [String]] = [:]
         DispatchQueue.concurrentPerform(iterations: workers) { _ in
@@ -342,9 +352,13 @@ final class SimilarScanner: ObservableObject {
                 var w: [String]?
                 autoreleasepool {
                     let box = ImageBox()
-                    PHImageManager.default().requestImage(for: todo[k], targetSize: CGSize(width: textSide, height: textSide),
-                                                          contentMode: .aspectFit, options: o) { img, _ in box.cg = img?.cgImage }
-                    w = box.cg.map(words) // sin imagen local no se guarda: se reintenta en el próximo análisis
+                    PHImageManager.default().requestImage(for: todo[k], targetSize: side, contentMode: .aspectFit, options: o) { img, _ in box.cg = img?.cgImage }
+                    if box.cg.map({ max($0.width, $0.height) < 500 }) ?? true { // nada local o miniatura degradada
+                        PHImageManager.default().requestImage(for: todo[k], targetSize: side, contentMode: .aspectFit, options: net) { img, _ in
+                            if let c = img?.cgImage { box.cg = c }
+                        }
+                    }
+                    w = box.cg.map(words) // sin imagen ni en iCloud no se guarda: se reintenta en el próximo análisis
                 }
                 lock.lock()
                 if let w { fresh[todo[k].localIdentifier] = w; texts[todo[k].localIdentifier] = w }

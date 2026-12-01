@@ -20,6 +20,10 @@ final class SwipeCleanUITests: XCTestCase {
         app.descendants(matching: .any).matching(NSPredicate(format: "identifier BEGINSWITH %@", "similar.photo.\(g).")).count
     }
 
+    private func waitLabel(_ text: String, timeout: TimeInterval = 30) {
+        XCTAssertTrue(app.staticTexts[text].waitForExistence(timeout: timeout), "expected \(text): \(el("similar.count").value as? String ?? "-")")
+    }
+
     private func tap(_ id: String, timeout: TimeInterval = 10) {
         let e = el(id)
         XCTAssertTrue(e.waitForExistence(timeout: timeout), "missing \(id)")
@@ -125,10 +129,25 @@ final class SwipeCleanUITests: XCTestCase {
         tap("filters.reset")
         tap("filters.apply")
 
-        // Fotos similares
+        // Fotos similares: pestaña (no hoja), con la barra de pestañas visible
         tap("similar.open")
+        XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 5), "tab bar visible in Similares")
+        XCTAssertFalse(el("similar.close").exists, "Similares is not a sheet")
+        // Filtro de fecha en Similares: «Este mes» excluye las fotos de prueba (2025) → 0 grupos
+        tap("similar.filters.open")
+        XCTAssertTrue(el("filters.from").waitForExistence(timeout: 5), "date from row in Similares")
+        let period = el("filters.period").waitForExistence(timeout: 3) ? el("filters.period") : app.buttons["Periodo"].firstMatch
+        period.tap()
+        let month = app.buttons["Este mes"].firstMatch
+        XCTAssertTrue(month.waitForExistence(timeout: 5), "period menu")
+        month.tap()
+        tap("filters.apply")
+        XCTAssertTrue(el("similar.chip.date").waitForExistence(timeout: 5), "date chip in Similares")
         tap("similar.scan")
-        let found = el("similar.group.0").waitForExistence(timeout: 240)
+        XCTAssertTrue(el("similar.empty").waitForExistence(timeout: 240), "date filter should leave no groups")
+        shot("06a-similares-filtro-fecha")
+        tap("similar.chip.date") // quitar el filtro recalcula los grupos
+        let found = el("similar.group.0").waitForExistence(timeout: 240) && app.tabBars.firstMatch.exists
         shot("06-similares")
         XCTAssertTrue(found, "no similar groups found: \(el("similar.empty").value as? String ?? "-")")
         if !app.staticTexts["10 grupos"].exists { // diagnóstico: ver qué grupo sobra
@@ -175,7 +194,25 @@ final class SwipeCleanUITests: XCTestCase {
         shot("06e-grupo-sin-la-foto")
 
         tap("similar.queue.0")
-        tap("similar.close")
+        waitLabel("9 grupos")
+
+        // Todas ✓ → «Guardar todas»: se conservan, el grupo desaparece y no vuelve al buscar otra vez
+        tap("similar.mark.0.1")
+        tap("similar.mark.0.2")
+        let keepAll = el("similar.queue.0")
+        XCTAssertEqual(keepAll.label, "Guardar todas", "all marked keep → Guardar todas")
+        XCTAssertTrue(keepAll.isEnabled, "Guardar todas enabled")
+        shot("06f-guardar-todas")
+        keepAll.tap()
+        waitLabel("8 grupos")
+        tap("similar.scan")
+        RunLoop.current.run(until: Date().addingTimeInterval(1))
+        XCTAssertTrue(el("similar.group.0").waitForExistence(timeout: 240), "groups after rescan")
+        waitLabel("8 grupos")
+        shot("06g-tras-guardar-todas")
+
+        app.tabBars.buttons["Deslizar"].tap()
+        waitCount("count.kept", "Guardar todas keeps the 3 photos") { $0 >= 4 } // 1 mejor de queue.0 + 3
         waitCount("count.trash", "group should be queued") { $0 >= 1 }
         shot("07-cola")
 

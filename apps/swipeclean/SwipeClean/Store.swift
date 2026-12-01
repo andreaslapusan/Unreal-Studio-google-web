@@ -20,6 +20,8 @@ final class Store: ObservableObject {
     @Published private(set) var group: [String]?         // deslizar dentro de un grupo de similares
     @Published var filter: FilterState { didSet { if filter != oldValue { save(); reload() } } }
     @Published var newestFirst: Bool { didSet { if newestFirst != oldValue { save(); reload() } } }
+    @Published var tab = 0                               // 0 deslizar · 1 similares · 2 estadísticas
+    private(set) var similarKept: Set<String>            // «Guardar todas» en Similares: no vuelven a agruparse
 
     let images = PHCachingImageManager()
     private var kept: Set<String>
@@ -42,6 +44,7 @@ final class Store: ObservableObject {
         trash = t
         trashSet = Set(t)
         keptCount = k.count
+        similarKept = Set(d.stringArray(forKey: "similarKept") ?? [])
         history = Self.decode([Step].self, d.data(forKey: "history")) ?? []
         stats = Self.decode(Stats.self, d.data(forKey: "stats")) ?? Stats()
         filter = Self.decode(FilterState.self, d.data(forKey: "filterState")) ?? FilterState()
@@ -154,7 +157,13 @@ final class Store: ObservableObject {
         reload()
     }
 
-    func startGroup(_ ids: [String]) { group = ids; reload() }
+    /// «Guardar todas»: conservadas, sin borrar nada, y fuera de los próximos análisis de similares.
+    func keepGroup(_ ids: [String]) {
+        similarKept.formUnion(ids)
+        queue(delete: [], keep: ids)
+    }
+
+    func startGroup(_ ids: [String]) { group = ids; tab = 0; reload() }
     func endGroup() { group = nil; reload() }
 
     func unqueue(_ id: String) {
@@ -185,6 +194,7 @@ final class Store: ObservableObject {
     func resetProgress() {
         kept = []
         keptCount = 0
+        similarKept = []
         history.removeAll { $0.action != .delete }
         save()
         reload()
@@ -268,6 +278,7 @@ final class Store: ObservableObject {
     private func save() {
         d.set(Array(kept), forKey: "kept")
         d.set(trash, forKey: "trash")
+        d.set(Array(similarKept), forKey: "similarKept")
         d.set(try? JSONEncoder().encode(history), forKey: "history")
         d.set(try? JSONEncoder().encode(stats), forKey: "stats")
         d.set(try? JSONEncoder().encode(filter), forKey: "filterState")

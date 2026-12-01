@@ -95,3 +95,5 @@
 "SALTAR" = "SKIP";
 "Volver" = "Back";
 "Izquierda: borrar. Derecha: guardar. Abajo: saltar. Toca para verla entera." = "Left: delete. Right: keep. Down: skip. Tap to view full screen.";
+"Guardar todas" = "Keep all";
+"Similares" = "Similar";

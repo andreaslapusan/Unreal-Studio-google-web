@@ -31,7 +31,7 @@ struct RootView: View {
         ZStack {
             Color.paper.ignoresSafeArea()
             switch store.auth {
-            case .authorized, .limited: SwipeScreen()
+            case .authorized, .limited: MainTabs()
             case .notDetermined: PermissionView()
             default: DeniedView()
             }
@@ -65,6 +65,18 @@ struct DeniedView: View {
     }
 }
 
+/// Secciones con la barra de pestañas siempre visible (Similares ya no es una hoja).
+struct MainTabs: View {
+    @EnvironmentObject var store: Store
+    var body: some View {
+        TabView(selection: $store.tab) {
+            SwipeScreen().tabItem { Label("Deslizar", systemImage: "hand.draw") }.tag(0)
+            SimilarView().tabItem { Label("Similares", systemImage: "square.on.square") }.tag(1)
+            StatsView().tabItem { Label("Estadísticas", systemImage: "chart.bar.fill") }.tag(2)
+        }
+    }
+}
+
 struct Chip: Identifiable {
     let id: String
     let label: String
@@ -72,7 +84,7 @@ struct Chip: Identifiable {
 }
 
 struct SwipeScreen: View {
-    enum Sheet: String, Identifiable { case review, filters, similar, stats; var id: String { rawValue } }
+    enum Sheet: String, Identifiable { case review, filters; var id: String { rawValue } }
     @EnvironmentObject var store: Store
     @AppStorage("hqICloud") private var hq = true
     @State private var sheet: Sheet?
@@ -96,8 +108,6 @@ struct SwipeScreen: View {
                 switch s {
                 case .review: ReviewView()
                 case .filters: FilterSheet(start: store.filter)
-                case .similar: SimilarView()
-                case .stats: StatsView()
                 }
             }
             .fullScreenCover(isPresented: Binding(get: { full != nil }, set: { if !$0 { full = nil } })) {
@@ -108,10 +118,6 @@ struct SwipeScreen: View {
 
     @ToolbarContentBuilder private var toolbar: some ToolbarContent {
         ToolbarItem(placement: .principal) { Text("Swipe Clean").font(.headline).foregroundStyle(Color.cocoa) }
-        ToolbarItem(placement: .navigationBarLeading) {
-            Button { sheet = .stats } label: { Image(systemName: "chart.bar.fill") }
-                .accessibilityLabel(Text("Estadísticas")).accessibilityIdentifier("stats.open")
-        }
         ToolbarItem(placement: .navigationBarTrailing) {
             Menu {
                 Picker("Orden", selection: $store.newestFirst) {
@@ -133,51 +139,10 @@ struct SwipeScreen: View {
     }
 
     private var header: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            HStack(spacing: 8) {
-                Button { sheet = .filters } label: { Label("Filtros", systemImage: "line.3.horizontal.decrease") }
-                    .buttonStyle(PillStyle(on: !store.filter.isDefault)).accessibilityIdentifier("filters.open")
-                Button { sheet = .similar } label: { Label("Fotos similares", systemImage: "square.on.square") }
-                    .buttonStyle(PillStyle(on: false)).accessibilityIdentifier("similar.open")
-                Spacer(minLength: 0)
-            }
-            if !chips.isEmpty {
-                ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: 6) { ForEach(chips) { chip($0) } }
-                }
-            }
+        FilterBar(prefix: "", open: { sheet = .filters }) {
+            Button { store.tab = 1 } label: { Label("Fotos similares", systemImage: "square.on.square") }
+                .buttonStyle(PillStyle(on: false)).accessibilityIdentifier("similar.open")
         }
-    }
-
-    private var chips: [Chip] {
-        var out: [Chip] = []
-        let f = store.filter
-        if store.group != nil { out.append(Chip(id: "group", label: String(localized: "Grupo similar")) { store.endGroup() }) }
-        if f.kind != .all { out.append(Chip(id: "kind", label: f.kind.title) { store.filter.kind = .all }) }
-        if f.date != .any { out.append(Chip(id: "date", label: f.dateLabel) { store.filter.date = .any }) }
-        if f.albumID != nil {
-            out.append(Chip(id: "album", label: f.albumTitle ?? String(localized: "Álbum")) {
-                var x = store.filter
-                x.albumID = nil
-                x.albumTitle = nil
-                store.filter = x
-            })
-        }
-        return out
-    }
-
-    private func chip(_ c: Chip) -> some View {
-        Button(action: c.clear) {
-            HStack(spacing: 4) {
-                Text(verbatim: c.label)
-                Image(systemName: "xmark").font(.caption2.bold())
-            }
-            .font(.footnote.weight(.semibold)).foregroundStyle(Color.cocoa)
-            .padding(.horizontal, 10).padding(.vertical, 5)
-            .background(Color.rose.opacity(0.28), in: Capsule())
-        }
-        .buttonStyle(.plain)
-        .accessibilityIdentifier("chip.\(c.id)")
     }
 
     private var counters: some View {
@@ -236,6 +201,62 @@ struct SwipeScreen: View {
             .accessibilityLabel(Text(label))
             .accessibilityIdentifier(id)
     }
+}
+
+/// Botón «Filtros» + chips del filtro activo; compartido por Deslizar y Similares (mismo filtro).
+struct FilterBar<Extra: View>: View {
+    @EnvironmentObject var store: Store
+    let prefix: String // ids distintos por pestaña
+    let open: () -> Void
+    @ViewBuilder var extra: Extra
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(spacing: 8) {
+                Button(action: open) { Label("Filtros", systemImage: "line.3.horizontal.decrease") }
+                    .buttonStyle(PillStyle(on: !store.filter.isDefault)).accessibilityIdentifier(prefix + "filters.open")
+                extra
+                Spacer(minLength: 0)
+            }
+            if !chips.isEmpty {
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 6) { ForEach(chips) { chip($0) } }
+                }
+            }
+        }
+    }
+
+    private var chips: [Chip] {
+        var out: [Chip] = []
+        let f = store.filter
+        if prefix.isEmpty, store.group != nil { out.append(Chip(id: "group", label: String(localized: "Grupo similar")) { store.endGroup() }) }
+        if f.kind != .all { out.append(Chip(id: "kind", label: f.kind.title) { store.filter.kind = .all }) }
+        if f.date != .any { out.append(Chip(id: "date", label: f.dateLabel) { store.filter.date = .any }) }
+        if f.albumID != nil {
+            out.append(Chip(id: "album", label: f.albumTitle ?? String(localized: "Álbum")) {
+                var x = store.filter
+                x.albumID = nil
+                x.albumTitle = nil
+                store.filter = x
+            })
+        }
+        return out
+    }
+
+    private func chip(_ c: Chip) -> some View {
+        Button(action: c.clear) {
+            HStack(spacing: 4) {
+                Text(verbatim: c.label)
+                Image(systemName: "xmark").font(.caption2.bold())
+            }
+            .font(.footnote.weight(.semibold)).foregroundStyle(Color.cocoa)
+            .padding(.horizontal, 10).padding(.vertical, 5)
+            .background(Color.rose.opacity(0.28), in: Capsule())
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier(prefix + "chip.\(c.id)")
+    }
+
 }
 
 struct CardView: View {

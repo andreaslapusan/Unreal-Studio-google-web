@@ -36,7 +36,7 @@ struct FilterSheet: View {
                         ForEach(DatePreset.allCases.filter { $0 != .month || f.date == .month }) { p in
                             Text(verbatim: p == .month ? f.dateLabel : p.title).tag(p)
                         }
-                    }
+                    }.accessibilityIdentifier("filters.period")
                     // Elegir «Desde» o «Hasta» pasa a un rango propio; con un periodo se muestran sus fechas.
                     DatePicker("Desde", selection: day(\.from, 0), in: ...Date(), displayedComponents: .date)
                         .accessibilityIdentifier("filters.from")
@@ -164,14 +164,17 @@ struct MonthsView: View {
 struct SimilarView: View {
     @EnvironmentObject var store: Store
     @EnvironmentObject var scanner: SimilarScanner
-    @Environment(\.dismiss) private var dismiss
     @State private var marks: [String: Bool] = [:] // id -> borrar
     @State private var full: PHAsset?
+    @State private var filters = false
 
     var body: some View {
         NavigationStack {
             ScrollView {
-                LazyVStack(spacing: 14) { content }.padding(12)
+                LazyVStack(spacing: 14) {
+                    FilterBar(prefix: "similar.", open: { filters = true }) { EmptyView() }
+                    content
+                }.padding(12)
             }
             .background(Color.paper.ignoresSafeArea())
             .navigationTitle("Fotos similares").navigationBarTitleDisplayMode(.inline)
@@ -182,8 +185,12 @@ struct SimilarView: View {
             .fullScreenCover(isPresented: Binding(get: { full != nil }, set: { if !$0 { full = nil } })) {
                 if let a = full { FullScreenView(asset: a) { full = nil } }
             }
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Cerrar") { dismiss() }.accessibilityIdentifier("similar.close") }
+            .sheet(isPresented: $filters) { FilterSheet(start: store.filter) }
+            // Mismo filtro que Deslizar: si cambia, los grupos se recalculan (las huellas ya están en caché).
+            .onChange(of: store.filter) { _ in
+                guard scanner.scanned || scanner.running else { return }
+                scanner.cancel()
+                scan()
             }
         }
     }
@@ -215,7 +222,7 @@ struct SimilarView: View {
                 Text(verbatim: String(localized: "\(scanner.groups.count) grupos")).font(.headline).foregroundStyle(Color.cocoa)
                     .accessibilityIdentifier("similar.count").accessibilityValue(scanner.debug)
                 Spacer()
-                Button("Volver a buscar") { scan() }.buttonStyle(PillStyle(on: false))
+                Button("Volver a buscar") { scan() }.buttonStyle(PillStyle(on: false)).accessibilityIdentifier("similar.scan")
             }
             Text("La mejor de cada grupo queda marcada para guardar. Toca ✓/✕ para cambiarla y la foto para verla en grande. Nada se borra hasta «Revisar y borrar».")
                 .font(.footnote).foregroundStyle(Color.cocoa.opacity(0.75))
@@ -256,11 +263,14 @@ struct SimilarView: View {
                 }
             }
             HStack {
-                Button { store.startGroup(g.ids); dismiss() } label: { Label("Deslizar", systemImage: "hand.draw") }
+                Button { store.startGroup(g.ids) } label: { Label("Deslizar", systemImage: "hand.draw") }
                     .buttonStyle(PillStyle(on: false)).accessibilityIdentifier("similar.swipe.\(i)")
                 Spacer()
-                Button { queue(g) } label: { Text(verbatim: String(localized: "Poner \(dels.count) en cola")) }
-                    .buttonStyle(PillStyle(on: true)).disabled(dels.isEmpty).accessibilityIdentifier("similar.queue.\(i)")
+                // Todas marcadas ✓: «Guardar todas» las conserva y el grupo no vuelve a salir.
+                Button { queue(g) } label: {
+                    Text(verbatim: dels.isEmpty ? String(localized: "Guardar todas") : String(localized: "Poner \(dels.count) en cola"))
+                }
+                .buttonStyle(PillStyle(on: true)).accessibilityIdentifier("similar.queue.\(i)")
             }
         }
         .padding(10)
@@ -279,19 +289,18 @@ struct SimilarView: View {
 
     private func queue(_ g: SimilarGroup) {
         let dels = g.ids.filter { isDelete($0, in: g) }
-        store.queue(delete: dels, keep: g.ids.filter { !dels.contains($0) })
+        if dels.isEmpty { store.keepGroup(g.ids) } else { store.queue(delete: dels, keep: g.ids.filter { !dels.contains($0) }) }
         scanner.remove(g.id)
     }
 
     private func scan() {
         marks = [:]
-        scanner.scan(store.filter, skip: Set(store.trash))
+        scanner.scan(store.filter, skip: Set(store.trash).union(store.similarKept))
     }
 }
 
 struct StatsView: View {
     @EnvironmentObject var store: Store
-    @Environment(\.dismiss) private var dismiss
 
     var body: some View {
         NavigationStack {
@@ -311,7 +320,6 @@ struct StatsView: View {
             .scrollContentBackground(.hidden)
             .background(Color.paper.ignoresSafeArea())
             .navigationTitle("Estadísticas").navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Cerrar") { dismiss() } } }
         }
     }
 
