@@ -32,6 +32,7 @@ final class SimilarScanner: ObservableObject {
     @Published private(set) var eta: TimeInterval?   // segundos restantes estimados (nil hasta tener ritmo)
     @Published private(set) var running = false
     @Published private(set) var scanned = false
+    private(set) var debug = "" // solo para los UI tests (accessibilityValue), no se muestra
     private var task: Task<Void, Never>?
     private var flag = CancelFlag()
     private var bgTask: UIBackgroundTaskIdentifier = .invalid
@@ -59,7 +60,7 @@ final class SimilarScanner: ObservableObject {
         let f = CancelFlag()
         flag = f
         task = Task.detached(priority: .utility) {
-            let found = SimilarScanner.findGroups(filter, skip: skip, cancelled: f) { p, e in
+            let found = SimilarScanner.findGroups(filter, skip: skip, cancelled: f, debug: { d in Task { @MainActor in self.debug = d } }) { p, e in
                 Task { @MainActor in self.progress = p; self.eta = e }
             }
             await self.finish(found, f)
@@ -115,7 +116,7 @@ final class SimilarScanner: ObservableObject {
     nonisolated static let workers = 4
     nonisolated static let thumbSide: CGFloat = 160
 
-    nonisolated static func findGroups(_ filter: FilterState, skip: Set<String>, cancelled: CancelFlag,
+    nonisolated static func findGroups(_ filter: FilterState, skip: Set<String>, cancelled: CancelFlag, debug: @Sendable (String) -> Void = { _ in },
                                        progress: @escaping @Sendable (Double, TimeInterval?) -> Void) -> [SimilarGroup]? {
         var assets: [PHAsset] = []
         filter.fetch(newestFirst: false).enumerateObjects { a, _, _ in
@@ -147,6 +148,12 @@ final class SimilarScanner: ObservableObject {
         o.deliveryMode = .fastFormat // miniatura local: no descodifica el original ni espera a iCloud
         o.resizeMode = .fast
         let size = CGSize(width: thumbSide, height: thumbSide)
+        let hq = PHImageRequestOptions() // respaldo si no hay miniatura local útil
+        hq.isSynchronous = true
+        hq.isNetworkAccessAllowed = false
+        hq.deliveryMode = .highQualityFormat
+        hq.resizeMode = .fast
+        var minSide = Int.max, fallbacks = 0
 
         let lock = NSLock()
         var next = 0, done = 0, computed = 0
@@ -170,7 +177,14 @@ final class SimilarScanner: ObservableObject {
                     } else if cached == nil {
                         let box = ImageBox()
                         manager.requestImage(for: a, targetSize: size, contentMode: .aspectFit, options: o) { img, _ in box.cg = img?.cgImage }
-                        if let cg = box.cg { (entry, fp) = makeEntry(cg) }
+                        if (box.cg.map { max($0.width, $0.height) } ?? 0) < 100 {
+                            lock.lock(); fallbacks += 1; lock.unlock()
+                            manager.requestImage(for: a, targetSize: size, contentMode: .aspectFit, options: hq) { img, _ in if let c = img?.cgImage { box.cg = c } }
+                        }
+                        if let cg = box.cg {
+                            lock.lock(); minSide = min(minSide, max(cg.width, cg.height)); lock.unlock()
+                            (entry, fp) = makeEntry(cg)
+                        }
                     }
                 }
                 lock.lock()
@@ -194,6 +208,7 @@ final class SimilarScanner: ObservableObject {
         cache.merge(added) { _, b in b }
         progress(1, 0)
 
+        var minV = Float.infinity, minH = Float.infinity
         var parent = Array(assets.indices)
         func root(_ x: Int) -> Int {
             var x = x
@@ -204,11 +219,13 @@ final class SimilarScanner: ObservableObject {
             let ia = assets[a].localIdentifier, ib = assets[b].localIdentifier
             guard let ea = cache[ia], let eb = cache[ib] else { continue }
             let hd = hashDistance(ea.h, eb.h)
+            minH = min(minH, hd)
             var close = hd < exactLimit
             if !close {
                 if let pa = prints[ia], let pb = prints[ib] {
                     var dist: Float = 0
                     if (try? pa.computeDistance(&dist, to: pb)) != nil {
+                        minV = min(minV, dist)
                         close = dist < (pa.requestRevision == 1 ? visionLimitV1 : visionLimitV2)
                     }
                 } else {
@@ -221,6 +238,7 @@ final class SimilarScanner: ObservableObject {
             }
         }
 
+        debug("a\(assets.count) p\(pairs.count) n\(need.count) c\(added.count) f\(prints.count) fb\(fallbacks) s\(minSide) v\(minV) h\(minH)")
         var buckets: [Int: [Int]] = [:]
         for i in assets.indices { buckets[root(i), default: []].append(i) }
         // shortcut: best = sharpness + favorite + resolution; face-quality and iOS 18 aesthetics scores not used yet
