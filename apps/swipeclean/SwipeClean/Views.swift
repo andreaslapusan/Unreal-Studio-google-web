@@ -380,8 +380,8 @@ struct MainButtonStyle: ButtonStyle {
     @Environment(\.isEnabled) private var enabled
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(.headline).lineLimit(1).minimumScaleFactor(0.8)
-            .frame(maxWidth: .infinity).padding(.vertical, 14)
+            .font(.headline).lineLimit(1).minimumScaleFactor(0.7)
+            .padding(.horizontal, 16).frame(maxWidth: .infinity).padding(.vertical, 14)
             .foregroundStyle(enabled ? Color.white : Color.cocoa.opacity(0.6))
             .background(enabled ? Color.roseDeep : Color.sand, in: RoundedRectangle(cornerRadius: 16))
             .opacity(configuration.isPressed ? 0.85 : 1)

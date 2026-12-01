@@ -1,5 +1,5 @@
 // Genera 30 JPEG de prueba: 10 escenas distintas × 3 variantes casi iguales (desplazadas y algo más oscuras).
-// Fecha EXIF: escenas separadas 1 h, variantes 2 s, para que solo las variantes sean vecinas (<60 s).
+// Fecha EXIF: cada escena un día distinto (a media tarde), variantes con 2 s; la app solo compara fotos con ±3 h.
 import CoreGraphics
 import Foundation
 import ImageIO
@@ -48,7 +48,7 @@ for s in 0..<10 {
         }
         let url = out.appendingPathComponent(String(format: "s%02d_v%d.jpg", s, v))
         let dest = CGImageDestinationCreateWithURL(url as CFURL, "public.jpeg" as CFString, 1, nil)!
-        let date = fmt.string(from: base.addingTimeInterval(Double(s) * 3600 + Double(v) * 2))
+        let date = fmt.string(from: base.addingTimeInterval(Double(s) * 86400 + Double(v) * 2))
         let props: [CFString: Any] = [
             kCGImageDestinationLossyCompressionQuality: 0.9,
             kCGImagePropertyExifDictionary: [kCGImagePropertyExifDateTimeOriginal: date, kCGImagePropertyExifDateTimeDigitized: date],

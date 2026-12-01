@@ -16,40 +16,93 @@ struct PrintEntry: Codable {
 
 private final class ImageBox { var cg: CGImage? }
 
+/// Marca de cancelación legible desde los hilos de trabajo (Task.isCancelled no llega a ellos).
+final class CancelFlag: @unchecked Sendable {
+    private let lock = NSLock()
+    private var value = false
+    var isSet: Bool { lock.lock(); defer { lock.unlock() }; return value }
+    func set() { lock.lock(); value = true; lock.unlock() }
+}
+
 /// Grupos de fotos parecidas, calculados en el iPhone con Vision. Nada sale del dispositivo.
 @MainActor
 final class SimilarScanner: ObservableObject {
     @Published private(set) var groups: [SimilarGroup] = []
     @Published private(set) var progress = 0.0
+    @Published private(set) var eta: TimeInterval?   // segundos restantes estimados (nil hasta tener ritmo)
     @Published private(set) var running = false
     @Published private(set) var scanned = false
-    @Published private(set) var summary = ""   // recuentos y distancias mínimas del último análisis (calibración)
     private var task: Task<Void, Never>?
+    private var flag = CancelFlag()
+    private var bgTask: UIBackgroundTaskIdentifier = .invalid
+    private static let pendingKey = "similar.pending" // análisis empezado y no terminado: se reanuda al volver
+
+    var interrupted: Bool { UserDefaults.standard.bool(forKey: Self.pendingKey) }
+
+    init() {
+        let nc = NotificationCenter.default
+        nc.addObserver(forName: UIApplication.didEnterBackgroundNotification, object: nil, queue: .main) { [weak self] _ in
+            MainActor.assumeIsolated { self?.enteredBackground() }
+        }
+        nc.addObserver(forName: UIApplication.willEnterForegroundNotification, object: nil, queue: .main) { [weak self] _ in
+            MainActor.assumeIsolated { self?.endBackground() }
+        }
+    }
 
     func scan(_ filter: FilterState, skip: Set<String>) {
         guard !running else { return }
         running = true
         progress = 0
+        eta = nil
+        UserDefaults.standard.set(true, forKey: Self.pendingKey)
+        UIApplication.shared.isIdleTimerDisabled = true // pantalla encendida solo mientras analiza
+        let f = CancelFlag()
+        flag = f
         task = Task.detached(priority: .utility) {
-            let found = SimilarScanner.findGroups(filter, skip: skip, summary: { s in Task { @MainActor in self.summary = s } }) { p in
-                Task { @MainActor in self.progress = p }
+            let found = SimilarScanner.findGroups(filter, skip: skip, cancelled: f) { p, e in
+                Task { @MainActor in self.progress = p; self.eta = e }
             }
-            await self.finish(found)
+            await self.finish(found, f)
         }
     }
 
     func cancel() {
-        task?.cancel()
+        flag.set()
         task = nil
-        running = false
+        UserDefaults.standard.set(false, forKey: Self.pendingKey)
+        stop()
     }
 
     func remove(_ id: String) { groups.removeAll { $0.id == id } }
 
-    private func finish(_ g: [SimilarGroup]?) {
-        guard running else { return }
-        if let g { groups = g; scanned = true }
+    private func finish(_ g: [SimilarGroup]?, _ f: CancelFlag) {
+        guard running, f === flag else { return } // un análisis cancelado no cierra el siguiente
+        if let g {
+            groups = g
+            scanned = true
+            UserDefaults.standard.set(false, forKey: Self.pendingKey)
+        }
+        stop()
+    }
+
+    private func stop() {
         running = false
+        UIApplication.shared.isIdleTimerDisabled = false
+        endBackground()
+    }
+
+    // En segundo plano iOS da unos segundos/minutos más; lo hecho ya está guardado y se reanuda al volver.
+    private func enteredBackground() {
+        guard running, bgTask == .invalid else { return }
+        bgTask = UIApplication.shared.beginBackgroundTask(withName: "similar") { [weak self] in
+            MainActor.assumeIsolated { self?.endBackground() }
+        }
+    }
+
+    private func endBackground() {
+        guard bgTask != .invalid else { return }
+        UIApplication.shared.endBackgroundTask(bgTask)
+        bgTask = .invalid
     }
 
     // Distancias de partida, sin calibrar con una biblioteca real (revisión 2 de la huella, iOS 17+).
@@ -57,54 +110,89 @@ final class SimilarScanner: ObservableObject {
     nonisolated static let visionLimitV1: Float = 18
     nonisolated static let exactLimit: Float = 0.04
     nonisolated static let fallbackLimit: Float = 0.09
+    nonisolated static let window: TimeInterval = 3 * 3600 // solo se comparan fotos hechas con ±3 h de diferencia…
+    nonisolated static let maxNeighbors = 8                // …y como mucho con las 8 anteriores
+    nonisolated static let workers = 4
+    nonisolated static let thumbSide: CGFloat = 160
 
-    nonisolated static func findGroups(_ filter: FilterState, skip: Set<String>, summary: @Sendable (String) -> Void = { _ in },
-                                  progress: @escaping @Sendable (Double) -> Void) -> [SimilarGroup]? {
+    nonisolated static func findGroups(_ filter: FilterState, skip: Set<String>, cancelled: CancelFlag,
+                                       progress: @escaping @Sendable (Double, TimeInterval?) -> Void) -> [SimilarGroup]? {
         var assets: [PHAsset] = []
         filter.fetch(newestFirst: false).enumerateObjects { a, _, _ in
             if a.mediaType == .image, a.creationDate != nil, !skip.contains(a.localIdentifier) { assets.append(a) }
         }
         assets.sort { $0.creationDate! < $1.creationDate! }
 
-        // Solo vecinas hechas con menos de 60 s de diferencia.
-        // shortcut: burst members are only matched through this 60 s window, not by burstIdentifier
+        // shortcut: only time-adjacent photos are compared (±3 h, max 8 back); similar shots days apart are missed
         var pairs: [(Int, Int)] = []
         for i in assets.indices {
             var j = i - 1
-            while j >= 0, i - j <= 30, assets[i].creationDate!.timeIntervalSince(assets[j].creationDate!) <= 60 {
+            while j >= 0, i - j <= maxNeighbors, assets[i].creationDate!.timeIntervalSince(assets[j].creationDate!) <= window {
                 pairs.append((j, i))
                 j -= 1
             }
         }
-        let need = Array(Set(pairs.flatMap { [$0.0, $0.1] })).sorted()
+        var needSet = Set<Int>()
+        for (a, b) in pairs { needSet.insert(a); needSet.insert(b) }
 
         var cache = loadCache()
-        var prints: [String: VNFeaturePrintObservation] = [:]
+        // Primero las que faltan (lentas), luego las ya guardadas (rápidas): la estimación de tiempo no se queda corta.
+        let need = needSet.sorted { (cache[assets[$0].localIdentifier] == nil ? 0 : 1, $0) < (cache[assets[$1].localIdentifier] == nil ? 0 : 1, $1) }
+        let missing = need.filter { cache[assets[$0].localIdentifier] == nil }.count
+
         let manager = PHImageManager.default()
         let o = PHImageRequestOptions()
         o.isSynchronous = true
         o.isNetworkAccessAllowed = false
-        o.deliveryMode = .highQualityFormat
+        o.deliveryMode = .fastFormat // miniatura local: no descodifica el original ni espera a iCloud
         o.resizeMode = .fast
-        for (k, i) in need.enumerated() {
-            if Task.isCancelled { return nil }
-            let id = assets[i].localIdentifier
-            autoreleasepool {
-                if cache[id] == nil {
-                    let box = ImageBox()
-                    manager.requestImage(for: assets[i], targetSize: CGSize(width: 256, height: 256), contentMode: .aspectFit, options: o) { img, _ in
-                        box.cg = img?.cgImage
+        let size = CGSize(width: thumbSide, height: thumbSide)
+
+        let lock = NSLock()
+        var next = 0, done = 0, computed = 0
+        var fresh: [String: PrintEntry] = [:]   // aún sin escribir a disco
+        var added: [String: PrintEntry] = [:]
+        var prints: [String: VNFeaturePrintObservation] = [:]
+        let start = Date()
+        DispatchQueue.concurrentPerform(iterations: workers) { _ in
+            while true {
+                lock.lock()
+                let k = next
+                next += 1
+                let cached = k < need.count ? cache[assets[need[k]].localIdentifier] : nil
+                lock.unlock()
+                if k >= need.count || cancelled.isSet { return }
+                let a = assets[need[k]]
+                var entry = cached, fp: VNFeaturePrintObservation?
+                autoreleasepool {
+                    if let v = cached?.v {
+                        fp = try? NSKeyedUnarchiver.unarchivedObject(ofClass: VNFeaturePrintObservation.self, from: v)
+                    } else if cached == nil {
+                        let box = ImageBox()
+                        manager.requestImage(for: a, targetSize: size, contentMode: .aspectFit, options: o) { img, _ in box.cg = img?.cgImage }
+                        if let cg = box.cg { (entry, fp) = makeEntry(cg) }
                     }
-                    if let cg = box.cg { cache[id] = makeEntry(cg) }
                 }
-                if let v = cache[id]?.v, let p = try? NSKeyedUnarchiver.unarchivedObject(ofClass: VNFeaturePrintObservation.self, from: v) {
-                    prints[id] = p
+                lock.lock()
+                done += 1
+                if cached == nil {
+                    computed += 1
+                    if let entry { fresh[a.localIdentifier] = entry; added[a.localIdentifier] = entry }
+                    if fresh.count >= 100 { appendCache(fresh); fresh = [:] } // guardado incremental: se reanuda aquí
                 }
+                if let fp { prints[a.localIdentifier] = fp }
+                if done % 10 == 0 {
+                    let t = Date().timeIntervalSince(start)
+                    let left = Double(max(missing - computed, 0)) * t / Double(max(computed, 1)) + Double(need.count - done) * 0.0005
+                    progress(Double(done) / Double(max(need.count, 1)), computed >= 20 || missing == 0 ? left : nil)
+                }
+                lock.unlock()
             }
-            if k % 10 == 0 { progress(Double(k) / Double(max(need.count, 1))) }
         }
-        saveCache(cache)
-        progress(1)
+        appendCache(fresh)
+        if cancelled.isSet { return nil }
+        cache.merge(added) { _, b in b }
+        progress(1, 0)
 
         var parent = Array(assets.indices)
         func root(_ x: Int) -> Int {
@@ -112,18 +200,15 @@ final class SimilarScanner: ObservableObject {
             while parent[x] != x { parent[x] = parent[parent[x]]; x = parent[x] }
             return x
         }
-        var minV = Float.infinity, minH = Float.infinity
         for (a, b) in pairs {
             let ia = assets[a].localIdentifier, ib = assets[b].localIdentifier
             guard let ea = cache[ia], let eb = cache[ib] else { continue }
             let hd = hashDistance(ea.h, eb.h)
-            minH = min(minH, hd)
             var close = hd < exactLimit
             if !close {
                 if let pa = prints[ia], let pb = prints[ib] {
                     var dist: Float = 0
                     if (try? pa.computeDistance(&dist, to: pb)) != nil {
-                        minV = min(minV, dist)
                         close = dist < (pa.requestRevision == 1 ? visionLimitV1 : visionLimitV2)
                     }
                 } else {
@@ -136,8 +221,6 @@ final class SimilarScanner: ObservableObject {
             }
         }
 
-        let entries = need.filter { cache[assets[$0].localIdentifier] != nil }.count
-        summary("\(assets.count) · \(pairs.count) · \(entries)/\(need.count) · \(prints.count) · v\(minV) · h\(minH)")
         var buckets: [Int: [Int]] = [:]
         for i in assets.indices { buckets[root(i), default: []].append(i) }
         // shortcut: best = sharpness + favorite + resolution; face-quality and iOS 18 aesthetics scores not used yet
@@ -153,16 +236,17 @@ final class SimilarScanner: ObservableObject {
             }
     }
 
-    nonisolated static func makeEntry(_ cg: CGImage) -> PrintEntry {
+    nonisolated static func makeEntry(_ cg: CGImage) -> (PrintEntry, VNFeaturePrintObservation?) {
         let req = VNGenerateImageFeaturePrintRequest()
         #if targetEnvironment(simulator)
         req.usesCPUOnly = true // el simulador no tiene Neural Engine
         #endif
         try? VNImageRequestHandler(cgImage: cg, options: [:]).perform([req])
-        let v = req.results?.first.flatMap { try? NSKeyedArchiver.archivedData(withRootObject: $0, requiringSecureCoding: true) }
+        let obs = req.results?.first
+        let v = obs.flatMap { try? NSKeyedArchiver.archivedData(withRootObject: $0, requiringSecureCoding: true) }
         let g16 = gray(cg, 16)
         let mean = g16.reduce(0, +) / Float(max(g16.count, 1))
-        return PrintEntry(v: v, h: g16.map { $0 - mean }, s: sharpness(gray(cg, 64), 64))
+        return (PrintEntry(v: v, h: g16.map { $0 - mean }, s: sharpness(gray(cg, 64), 64)), obs)
     }
 
     nonisolated static func gray(_ cg: CGImage, _ n: Int) -> [Float] {
@@ -199,17 +283,44 @@ final class SimilarScanner: ObservableObject {
         return (s / Float(a.count)).squareRoot()
     }
 
+    // Caché en bloques añadidos al final: [UInt32 longitud][plist binario con un lote de huellas]…
     nonisolated static var cacheURL: URL {
-        FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0].appendingPathComponent("similar-v1.plist")
+        FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0].appendingPathComponent("similar-v2.bin")
     }
 
     nonisolated static func loadCache() -> [String: PrintEntry] {
-        (try? Data(contentsOf: cacheURL)).flatMap { try? PropertyListDecoder().decode([String: PrintEntry].self, from: $0) } ?? [:]
+        let caches = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
+        try? FileManager.default.removeItem(at: caches.appendingPathComponent("similar-v1.plist")) // huellas antiguas a 256 px
+        guard let d = try? Data(contentsOf: cacheURL) else { return [:] }
+        let dec = PropertyListDecoder()
+        var out: [String: PrintEntry] = [:], i = 0
+        while i + 4 <= d.count {
+            let n = (0..<4).reduce(0) { $0 | Int(d[d.startIndex + i + $1]) << (8 * $1) }
+            guard i + 4 + n <= d.count,
+                  let chunk = try? dec.decode([String: PrintEntry].self, from: d.subdata(in: (d.startIndex + i + 4)..<(d.startIndex + i + 4 + n)))
+            else { break }
+            out.merge(chunk) { _, b in b }
+            i += 4 + n
+        }
+        if i < d.count, let h = try? FileHandle(forWritingTo: cacheURL) { // cola a medias (app cerrada al escribir)
+            try? h.truncate(atOffset: UInt64(i))
+            try? h.close()
+        }
+        return out
     }
 
-    nonisolated static func saveCache(_ c: [String: PrintEntry]) {
+    nonisolated static func appendCache(_ c: [String: PrintEntry]) {
         let e = PropertyListEncoder()
         e.outputFormat = .binary
-        try? e.encode(c).write(to: cacheURL, options: .atomic)
+        guard !c.isEmpty, let body = try? e.encode(c) else { return }
+        var rec = Data((0..<4).map { UInt8((body.count >> (8 * $0)) & 0xff) })
+        rec.append(body)
+        if let h = try? FileHandle(forWritingTo: cacheURL) {
+            _ = try? h.seekToEnd()
+            try? h.write(contentsOf: rec)
+            try? h.close()
+        } else {
+            try? rec.write(to: cacheURL, options: .atomic)
+        }
     }
 }

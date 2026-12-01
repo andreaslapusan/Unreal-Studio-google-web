@@ -120,6 +120,7 @@ final class SwipeCleanUITests: XCTestCase {
         let found = el("similar.group.0").waitForExistence(timeout: 240)
         shot("06-similares")
         XCTAssertTrue(found, "no similar groups found")
+        XCTAssertTrue(app.staticTexts["10 grupos"].exists, "expected exactly 10 similar groups")
         tap("similar.queue.0")
         tap("similar.close")
         waitCount("count.trash", "group should be queued") { $0 >= 1 }

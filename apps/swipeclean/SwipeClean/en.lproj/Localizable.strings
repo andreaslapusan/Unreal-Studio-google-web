@@ -87,3 +87,7 @@
 "A borrar" = "To delete";
 "Borrando…" = "Deleting…";
 "Borrar %lld elementos" = "Delete %lld items";
+"Deja la app abierta; se reanuda donde se quedó." = "Keep the app open; it resumes where it left off.";
+"Calculando tiempo…" = "Estimating time…";
+"Queda menos de 1 min." = "Less than 1 min left.";
+"Quedan unos %lld min." = "About %lld min left.";

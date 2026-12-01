@@ -157,6 +157,7 @@ struct SimilarView: View {
             }
             .background(Color.paper.ignoresSafeArea())
             .navigationTitle("Fotos similares").navigationBarTitleDisplayMode(.inline)
+            .onAppear { if scanner.interrupted && !scanner.running { scan() } } // reanuda un análisis que iOS cortó
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Cerrar") { dismiss() }.accessibilityIdentifier("similar.close") }
             }
@@ -168,6 +169,8 @@ struct SimilarView: View {
             VStack(spacing: 10) {
                 ProgressView(value: scanner.progress).tint(.roseDeep)
                 Text(verbatim: "\(String(localized: "Analizando en tu iPhone…")) \(Int(scanner.progress * 100)) %").foregroundStyle(Color.cocoa)
+                Text(verbatim: "\(String(localized: "Deja la app abierta; se reanuda donde se quedó.")) \(etaText)")
+                    .font(.footnote).multilineTextAlignment(.center).foregroundStyle(Color.cocoa.opacity(0.75))
                 Button("Cancelar") { scanner.cancel() }.buttonStyle(PillStyle(on: false))
             }.padding(.top, 40)
         } else if !scanner.scanned {
@@ -180,7 +183,6 @@ struct SimilarView: View {
         } else if scanner.groups.isEmpty {
             VStack(spacing: 16) {
                 Text("No hay fotos similares pendientes.").foregroundStyle(Color.cocoa)
-                Text(verbatim: scanner.summary).font(.caption2.monospaced()).foregroundStyle(Color.cocoa.opacity(0.5))
                 Button("Volver a buscar") { scan() }.buttonStyle(PillStyle(on: false)).accessibilityIdentifier("similar.scan")
             }.padding(.top, 40)
         } else {
@@ -234,6 +236,12 @@ struct SimilarView: View {
         .background(.white, in: RoundedRectangle(cornerRadius: 18))
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("similar.group.\(i)")
+    }
+
+    private var etaText: String {
+        guard let e = scanner.eta else { return String(localized: "Calculando tiempo…") }
+        let m = Int((e / 60).rounded(.up))
+        return m <= 1 ? String(localized: "Queda menos de 1 min.") : String(localized: "Quedan unos \(m) min.")
     }
 
     private func isDelete(_ id: String, in g: SimilarGroup) -> Bool { marks[id] ?? (id != g.ids.first) }
