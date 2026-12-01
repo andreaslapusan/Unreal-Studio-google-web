@@ -7,6 +7,8 @@ import { useCurrency } from '../../App';
 import { AgencyData, ProjectInfo, PropertyRow, UnitRow, shortProjectName, groupUnits, copyText, isUnitAvailable, partnerParam, unitPct, renderLinks, useShortLink, downloadClientTemplate } from './useAgencyData';
 import { card, btnGhost, Empty, ListRow, SectionTitle } from './ui';
 
+const RENTAL_RESULTS_URL = 'https://drive.google.com/drive/folders/1w5H28T0Ie3AZWKjECDSmjwe43FRWOPlI'
+
 export default function AgencyProjects({ data }: { data: AgencyData }) {
   const { t } = useTranslation();
   const { partner, projects, units, projectInfo } = data;
@@ -95,6 +97,10 @@ const ProjectCard: React.FC<CardProps> = ({ p, info, units: all, partnerId, part
                 <span className="material-symbols-outlined text-base">{icon}</span>{label}
               </a>
             ))}
+            {/* Andreas 1-dic: resultados reales de alquiler de casas de 1 hab., vale para todos los proyectos */}
+            <a href={RENTAL_RESULTS_URL} target="_blank" rel="noopener noreferrer" className={`${btnGhost} col-span-2 !whitespace-normal text-center`} data-rental-results>
+              <span className="material-symbols-outlined text-base">trending_up</span>{t('agencyPortal.projects.rentalResults')}
+            </a>
             {info?.client_contract_template_path && (['docx', 'pdf'] as const).map((ext) => (
               <button key={ext} type="button" onClick={() => void downloadClientTemplate(info.client_contract_template_path!, ext)} className={`${btnGhost} col-span-2 !whitespace-normal text-center`} data-client-template={ext}>
                 <span className="material-symbols-outlined text-base">{ext === 'pdf' ? 'picture_as_pdf' : 'description'}</span>{t('agencyPortal.projects.clientTemplate')} ({ext === 'pdf' ? 'PDF' : 'Word'})
