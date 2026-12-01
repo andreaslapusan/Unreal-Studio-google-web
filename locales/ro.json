@@ -3769,7 +3769,10 @@
         "same": "Este emailul pe care îl folosești deja.",
         "rate": "Tocmai ți-am trimis un link; așteaptă câteva minute.",
         "generic": "Nu s-a putut salva. Încearcă din nou."
-      }
+      },
+      "notifTitle": "Notificări",
+      "notifReports": "Rapoarte de construcție pe email",
+      "notifReportsHint": "Vă trimitem raportul de construcție al fiecărui proiect din portal imediat ce este publicat."
     },
     "help": {
       "sub": "Cum să lucrezi cu Unreal Studio ca agenție parteneră.",

@@ -189,3 +189,11 @@ export const T = {
 
 export const L = (lang) => (["es", "en", "ro", "id"].includes(String(lang || "").slice(0, 2)) ? String(lang).slice(0, 2) : "en");
 export const fill = (s, v) => String(s).replace(/\{(\w+)\}/g, (_, k) => (v[k] ?? ""));
+
+// Aviso de reporte de obra nuevo (Andreas 1-dic). {project} {agency} {date}
+export const REPORT = {
+  es: { subject: "Nuevo reporte de obra · {project}", heading: "Nuevo reporte de obra: {project}", p1: "Hola {agency}, ya está disponible el reporte de obra de {project} ({date}). Podéis verlo y descargarlo en el portal para compartir el avance con vuestros clientes.", button: "Ver el reporte", off: "¿No queréis recibir estos avisos? Desactivadlos en el portal, en «Mi agencia» → Notificaciones:", sign: "El equipo de Unreal Studio" },
+  en: { subject: "New construction report · {project}", heading: "New construction report: {project}", p1: "Hi {agency}, the construction report for {project} ({date}) is now available. You can view and download it in the portal to share the progress with your clients.", button: "View the report", off: "Don't want these updates? Turn them off in the portal under ‘My agency’ → Notifications:", sign: "The Unreal Studio team" },
+  ro: { subject: "Raport nou de construcție · {project}", heading: "Raport nou de construcție: {project}", p1: "Bună, {agency}, raportul de construcție pentru {project} ({date}) este disponibil. Îl puteți vedea și descărca în portal pentru a arăta progresul clienților voștri.", button: "Vezi raportul", off: "Nu doriți aceste notificări? Dezactivați-le în portal, la „Agenția mea” → Notificări:", sign: "Echipa Unreal Studio" },
+  id: { subject: "Laporan konstruksi baru · {project}", heading: "Laporan konstruksi baru: {project}", p1: "Halo {agency}, laporan konstruksi {project} ({date}) sudah tersedia. Anda dapat melihat dan mengunduhnya di portal untuk membagikan progresnya kepada klien Anda.", button: "Lihat laporan", off: "Tidak ingin menerima pemberitahuan ini? Nonaktifkan di portal, di ‘Agensi saya’ → Notifikasi:", sign: "Tim Unreal Studio" },
+};

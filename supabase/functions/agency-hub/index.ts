@@ -8,7 +8,7 @@
  */
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.107.0";
 import { SMTPClient } from "https://deno.land/x/denomailer@1.6.0/mod.ts";
-import { T, L, fill } from "./texts.ts";
+import { T, L, fill, REPORT } from "./texts.ts";
 
 const SITE = "https://unrealstudiobali.com";
 const SEG = { es: "portal-agencias", en: "agencies", ro: "agentii", id: "agensi" };
@@ -300,6 +300,31 @@ async function reminders() {
   return { ok: true, done };
 }
 
+// ───────── new construction report → agencies that see that project (Andreas 1-dic) ─────────
+// Claims (report_path, partner) in agency_report_sends before sending, so a re-fired trigger never duplicates.
+async function report(projectId) {
+  const { data: pj } = await db.from("projects").select("name, construction_update_url, construction_update_date").eq("id", projectId).single();
+  const path = pj?.construction_update_url;
+  if (!path) return { ok: true, skipped: "no_report" };
+  const { data: rows, error } = await db.rpc("agency_report_recipients", { p_project: projectId });
+  if (error) return { ok: false, error: error.message };
+  const project = String(pj.name).replace(/\s*-\s*\d+bd$/i, "");
+  const done = [];
+  for (const r of rows ?? []) {
+    if (isTest(r.agency_name)) continue;
+    const { data: claim } = await db.from("agency_report_sends").upsert({ report_path: path, partner_id: r.partner_id, project_id: projectId }, { onConflict: "report_path,partner_id", ignoreDuplicates: true }).select("partner_id");
+    if (!claim?.length) continue;
+    const t = REPORT[L(r.lang)], v = { project, agency: r.agency_name, date: pj.construction_update_date ? new Date(pj.construction_update_date).toLocaleDateString(LOCALE[L(r.lang)], { dateStyle: "long", timeZone: "UTC" }) : "" };
+    const settings = `${SITE}/agencias/dashboard?view=profile`;
+    const inner = H1(esc(fill(t.heading, v))) + P(esc(fill(t.p1, v))) + BTN(`${SITE}/report/${path}`, t.button) + P(esc(t.sign))
+      + `<p style="font-size:12px;line-height:1.6;margin:18px 0 0;color:rgba(63,35,5,.55);">${esc(t.off)} <a href="${settings}" style="color:${BROWN};">${settings}</a></p>`;
+    const m = await sendMail(r.email, fill(t.subject, v), inner, [], r.market);
+    if (!m.ok) await db.from("agency_report_sends").delete().eq("report_path", path).eq("partner_id", r.partner_id);
+    done.push([r.email, m.ok ? "sent" : m.error]);
+  }
+  return { ok: true, project, path, done };
+}
+
 // ───────── email change (item 17) ─────────
 async function updateEmail(partnerId, email) {
   const e = String(email ?? "").trim().toLowerCase();
@@ -368,6 +393,7 @@ Deno.serve(async (req) => {
   const cron = !!env("CRON_SECRET") && req.headers.get("x-cron-secret") === env("CRON_SECRET");
   try {
     if (b.action === "event") return hook ? json(await event(b.table, b.event, b.id)) : json({ ok: false, error: "unauthorized" }, 401);
+    if (b.action === "report") return hook ? json(await report(b.project_id)) : json({ ok: false, error: "unauthorized" }, 401);
     if (b.action === "reminders") return cron || hook ? json(await reminders()) : json({ ok: false, error: "unauthorized" }, 401);
     if (b.action === "approve" && hook && b.mode === "auto") return json(await approve(b.application_id, "auto", {}, "auto"));
     if (b.action === "confirm_email_change") return json(await confirmEmailChange(b.token));

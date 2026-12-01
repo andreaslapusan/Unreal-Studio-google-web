@@ -3743,7 +3743,10 @@
         "same": "That is the email you already use.",
         "rate": "We just sent you a link; please wait a few minutes.",
         "generic": "Could not save. Please try again."
-      }
+      },
+      "notifTitle": "Notifications",
+      "notifReports": "Construction reports by email",
+      "notifReportsHint": "We email you the construction report of every project you see in the portal as soon as it is published."
     },
     "help": {
       "sub": "How to work with Unreal Studio as a partner agency.",

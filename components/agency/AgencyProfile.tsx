@@ -1,5 +1,5 @@
 /** Mi agencia: logo, link personal (atribución) y datos de la agencia. */
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { supabase } from '../../lib/supabase';
 import { AgencyData, catalogLink, copyText, fmtDate, useShortLink } from './useAgencyData';
@@ -24,6 +24,21 @@ export default function AgencyProfile({ data, email }: { data: AgencyData; email
   const [newEmail, setNewEmail] = useState('');
   const [emailMsg, setEmailMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const shortMine = useShortLink(partner ? catalogLink(partner) : null);
+  // Aviso de reportes de obra (Andreas 1-dic): ON por defecto; se guarda al momento.
+  const [notify, setNotify] = useState<boolean | null>(null);
+  const partnerId = partner?.id;
+  useEffect(() => {
+    if (!partnerId) return;
+    supabase.from('listing_partners').select('notify_reports').eq('id', partnerId).single()
+      .then(({ data: r }) => setNotify(r?.notify_reports ?? true));
+  }, [partnerId]);
+  const toggleNotify = async () => {
+    if (notify === null || !partnerId) return;
+    const next = !notify;
+    setNotify(next);
+    const { error } = await supabase.from('listing_partners').update({ notify_reports: next }).eq('id', partnerId);
+    if (error) setNotify(!next);
+  };
   if (!partner) return null;
 
   const startEdit = () => { setSaveError(''); setEmailMsg(null); setNewEmail(partner.email ?? ''); setForm(Object.fromEntries(EDITABLE.map((k) => [k, partner[k] ?? ''])) as Record<Editable, string>); };
@@ -154,6 +169,20 @@ export default function AgencyProfile({ data, email }: { data: AgencyData; email
           {emailMsg && <p className={`text-sm rounded-xl px-4 py-3 mt-4 ${emailMsg.ok ? 'bg-green-50 text-green-800' : 'bg-red-50 text-red-700'}`}>{emailMsg.text}</p>}
           {partner.pending_email && !emailMsg && <p className="text-xs text-amber-800 bg-amber-50 rounded-xl px-4 py-3 mt-4">{t('agencyPortal.profile.emailPending', { email: partner.pending_email })}</p>}
           <p className="text-xs text-primary/40 mt-4">{t('agencyPortal.profile.editHint')}</p>
+        </section>
+
+        <section className={`${card} lg:col-span-2`} data-notify-section>
+          <h3 className="text-sm font-black uppercase tracking-widest text-primary/40 mb-4">{t('agencyPortal.profile.notifTitle')}</h3>
+          <div className="flex items-center justify-between gap-4">
+            <div className="min-w-0">
+              <p className="text-sm font-bold text-primary">{t('agencyPortal.profile.notifReports')}</p>
+              <p className="text-xs text-primary/60 mt-1">{t('agencyPortal.profile.notifReportsHint')}</p>
+            </div>
+            <button type="button" role="switch" aria-checked={!!notify} aria-label={t('agencyPortal.profile.notifReports')} disabled={notify === null} onClick={toggleNotify}
+              className={`relative shrink-0 w-12 h-7 rounded-full transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 disabled:opacity-40 ${notify ? 'bg-primary' : 'bg-gray-300'}`}>
+              <span className={`absolute top-1 left-1 w-5 h-5 rounded-full bg-white shadow transition-transform ${notify ? 'translate-x-5' : ''}`} />
+            </button>
+          </div>
         </section>
       </div>
     </div>

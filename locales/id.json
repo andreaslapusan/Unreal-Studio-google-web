@@ -3744,7 +3744,10 @@
         "same": "Itu email yang sudah Anda gunakan.",
         "rate": "Kami baru saja mengirim tautan; tunggu beberapa menit.",
         "generic": "Tidak dapat menyimpan. Coba lagi."
-      }
+      },
+      "notifTitle": "Notifikasi",
+      "notifReports": "Laporan konstruksi via email",
+      "notifReportsHint": "Kami mengirimkan laporan konstruksi setiap proyek yang Anda lihat di portal segera setelah diterbitkan."
     },
     "help": {
       "sub": "Cara bekerja sama dengan Unreal Studio sebagai agensi mitra.",

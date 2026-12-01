@@ -3745,7 +3745,10 @@
         "same": "Es el mismo email que ya usas.",
         "rate": "Acabamos de enviarte un enlace; espera unos minutos.",
         "generic": "No se pudo guardar. Inténtalo de nuevo."
-      }
+      },
+      "notifTitle": "Notificaciones",
+      "notifReports": "Reportes de obra por email",
+      "notifReportsHint": "Os enviamos el reporte de obra de cada proyecto que veis en el portal en cuanto se publica."
     },
     "help": {
       "sub": "Cómo trabajar con Unreal Studio como agencia colaboradora.",
