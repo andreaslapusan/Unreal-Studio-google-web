@@ -217,6 +217,7 @@ const AMENITIES_LIST = [
   const [projVisFilter, setProjVisFilter] = useState<'' | 'available' | 'hidden' | 'sold_out'>('');
   const visOf = (p: any) => p.visibility_status || (p.is_hidden ? 'hidden' : 'available');
   const [reportsProject, setReportsProject] = useState<{ id: string; name: string } | null>(null);
+  const [demoViewProject, setDemoViewProject] = useState<Project | null>(null); // demo App Review: ficha solo lectura
   const [blogs, setBlogs] = useState<BlogPost[]>([]);
   const [config, setConfig] = useState<AppConfig>(DEFAULT_CONFIG);
   // Firma PERSONAL del admin logueado (cada admin tiene la suya; no es de empresa).
@@ -261,6 +262,7 @@ const AMENITIES_LIST = [
   const [booted, setBooted] = useState(false);
   // Cerrar con Escape los modales (accesibilidad — auditoría).
   useEscapeKey(() => setEmailPreview(null), !!emailPreview);
+  useEscapeKey(() => setDemoViewProject(null), !!demoViewProject);
   useEscapeKey(() => setIsEditingClient(false), isEditingClient);
   useEscapeKey(() => setEditingAssignment(null), !!editingAssignment);
   useEscapeKey(() => setAssigningProject(null), !!assigningProject);
@@ -2250,7 +2252,7 @@ const openWhatsAppTemplate = (client: Client, message: string) => {
             </ListControls>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
               {projectsList.result.filter(p => !projVisFilter || visOf(p) === projVisFilter).map(proj => (
-                <div key={proj.id} className="bg-white rounded-3xl overflow-hidden shadow-sm border border-gray-100 flex flex-col group">
+                <div key={proj.id} onClick={isDemo ? () => setDemoViewProject(proj) : undefined} role={isDemo ? 'button' : undefined} tabIndex={isDemo ? 0 : undefined} onKeyDown={isDemo ? (e) => { if (e.key === 'Enter') setDemoViewProject(proj); } : undefined} className={`bg-white rounded-3xl overflow-hidden shadow-sm border border-gray-100 flex flex-col group${isDemo ? ' cursor-pointer active:scale-[0.99] transition' : ''}`}>
                   <div className="h-48 relative overflow-hidden bg-gray-100">
                     {proj.image ? <img src={getImageUrl(proj.image)} className="w-full h-full object-cover" /> : <div className="w-full h-full flex items-center justify-center text-gray-300"><span className="material-symbols-outlined text-4xl">image</span></div>}
                     <div className="absolute top-4 left-4 flex gap-2">
@@ -2266,7 +2268,7 @@ const openWhatsAppTemplate = (client: Client, message: string) => {
                     <div className="mt-auto pt-4 border-t border-gray-50 flex justify-between items-center">
                       <div>
                         <p className="font-bold text-primary">{formatPrice(proj.investor_price, proj.price_currency)}</p>
-                        {projectCosts[proj.id] != null && proj.investor_price ? (
+                        {!isDemo && projectCosts[proj.id] != null && proj.investor_price ? (
                           <p className="text-[10px] font-black uppercase tracking-wide text-amber-700 mt-0.5 flex items-center gap-1" title={t('admin.props.profitPrivate', { defaultValue: 'Beneficio (privado, solo admin)' })}>
                             <span className="material-symbols-outlined text-[12px]">savings</span>{t('admin.props.profitShort', { defaultValue: 'Benef.' })} {formatPrice((proj.investor_price as number) - convertMoney(projectCosts[proj.id], projectCostCurrencies[proj.id] || proj.price_currency || 'EUR', proj.price_currency || 'EUR'), proj.price_currency)}
                           </p>
@@ -3601,6 +3603,58 @@ const openWhatsAppTemplate = (client: Client, message: string) => {
     </div>
   </div>
 )}
+
+{/* Demo App Review: ficha de proyecto SOLO LECTURA (sin editar, sin clientes/pagos/beneficio) */}
+{demoViewProject && (() => {
+  const p = demoViewProject as Project & Record<string, any>;
+  const lg = i18n.language.slice(0, 2);
+  const desc = (lg !== 'es' && p[`description_${lg}`]) || p.description || '';
+  const facts: [string, React.ReactNode][] = ([
+    [t('projectDetail.labelBedrooms'), p.bedrooms || null],
+    [t('projectDetail.labelBathrooms'), p.bathrooms || null],
+    [t('projectDetail.labelArea'), p.area_m2_label || (p.area_m2 ? `${p.area_m2} m²` : null)],
+    [t('projectDetail.labelLandArea'), p.land_m2_label || null],
+    [t('projectDetail.labelPool'), p.has_pool ? '✓' : null],
+    [t('projectDetail.labelDistanceBeach'), p.distance_beach || null],
+    [t('projectDetail.labelYearsContract'), p.years_contract ? `${p.years_contract}` : null],
+    [t('projectDetail.labelAvailableUnits'), p.available_units || null],
+    [t('projectDetail.labelCompletion'), p.completion_date || null],
+    [t('projectDetail.labelConstructionProgress'), p.completion_percent != null ? `${p.completion_percent}%` : null],
+  ] as [string, React.ReactNode][]).filter(([, v]) => v != null && v !== '');
+  return (
+    <div className="fixed inset-0 z-[160] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4" onMouseDown={(e) => { if (e.target === e.currentTarget) setDemoViewProject(null); }}>
+      <div role="dialog" aria-modal="true" aria-label={p.name} className="bg-white rounded-3xl w-full max-w-2xl shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100 shrink-0">
+          <div className="min-w-0">
+            <h3 className="font-black text-primary text-base truncate">{p.name}</h3>
+            <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest truncate">{p.location}</p>
+          </div>
+          <button onClick={() => setDemoViewProject(null)} aria-label={t('common.close')} className="p-2 text-gray-400 hover:text-primary shrink-0"><span className="material-symbols-outlined">close</span></button>
+        </div>
+        <div className="overflow-y-auto">
+          {p.image && <img src={getImageUrl(p.image)} alt={p.name} className="w-full h-56 object-cover" />}
+          <div className="p-6 space-y-5">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="bg-primary text-white text-[9px] font-black px-3 py-1.5 uppercase rounded-lg">{translateStatus(p.status, t)}</span>
+              {p.investor_price ? <span className="font-bold text-primary">{formatPrice(p.investor_price, p.price_currency)}</span> : null}
+            </div>
+            {desc && <p className="text-sm text-gray-600 leading-relaxed whitespace-pre-line">{String(desc).replace(/<[^>]*>/g, ' ').replace(/[ \t]+/g, ' ').trim()}</p>}
+            {facts.length > 0 && (
+              <div className="grid grid-cols-2 gap-x-6">
+                {facts.map(([k, v]) => <div key={k} className="flex justify-between gap-2 py-2 border-b border-gray-100"><span className="text-xs text-primary/50">{k}</span><span className="text-sm font-bold text-primary text-right">{v}</span></div>)}
+              </div>
+            )}
+            {Array.isArray(p.gallery) && p.gallery.length > 0 && (
+              <div className="grid grid-cols-3 gap-2">
+                {p.gallery.slice(0, 9).map((g: string) => <img key={g} src={getImageUrl(g)} alt="" loading="lazy" className="w-full h-24 object-cover rounded-xl bg-gray-100" />)}
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+})()}
 
 {/* Visor de reportes de obra subidos a un proyecto (botón "Reportes" en la tarjeta) */}
 {reportsProject && (
