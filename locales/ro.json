@@ -293,18 +293,6 @@
     "reportMailSubject": "Solicitare raport de șantier – {{project}}",
     "reportMailBody": "Bună ziua, echipa Unreal Studio,\n\nSunt interesat/ă de proiectul {{project}} și aș dori să văd ultimul raport de șantier.\n\nMulțumesc,\n",
     "labelTotalUnits": "Unități în complex",
-    "faq": {
-      "faqTitle": "Întrebări frecvente despre {{name}}",
-      "tenureQ": "Ce cumpăr exact la {{name}}?",
-      "tenureLeaseholdA": "Un leasehold de {{years}} de ani înregistrat la notar.",
-      "tenureBothA": "Poți alege între un leasehold de {{years}} de ani înregistrat la notar sau freehold.",
-      "payQ": "Cum se plătește?",
-      "payBuildA": "Cu o rezervare și apoi pe etape de construcție, conform contractului, pe măsură ce se construiește. Nu oferim finanțare.",
-      "payDoneA": "Conform calendarului de plăți din contractul de vânzare-cumpărare.",
-      "remoteQ": "Trebuie să călătoresc în Bali?",
-      "remoteA": "Nu. Poți semna de la distanță prin procură notarială și primești rapoarte de șantier cu fotografii.",
-      "remoteDoneA": "Nu. Poți semna de la distanță prin procură notarială. Construcția este deja finalizată."
-    },
     "rendersType": "Randări · {{label}}"
   },
   "faq": {

@@ -34,18 +34,6 @@ const floorPlanLabel = (url: string, idx: number, t: (k: string, o?: any) => str
   return auto ? t('projectDetail.planN', { n: idx + 1 }) : raw;
 };
 
-// 3 preguntas de la ficha. Réplica en scripts/prerender-og.mjs (projectFaq): mantener sincronizado.
-const projectFaq = (p: Project, t: (k: string, o?: any) => string): [string, string][] => {
-  const name = p.name;
-  const years = Number((p as any).years_contract) || 0;
-  const tenure = String((p as any).tenure || '');
-  const out: [string, string][] = [];
-  if (years > 0) out.push([t('projectDetail.faq.tenureQ', { name }), t(/freehold/i.test(tenure) && /leasehold/i.test(tenure) ? 'projectDetail.faq.tenureBothA' : 'projectDetail.faq.tenureLeaseholdA', { years })]);
-  out.push([t('projectDetail.faq.payQ'), t(isFinished(p.status) ? 'projectDetail.faq.payDoneA' : 'projectDetail.faq.payBuildA')]);
-  out.push([t('projectDetail.faq.remoteQ'), t(isFinished(p.status) ? 'projectDetail.faq.remoteDoneA' : 'projectDetail.faq.remoteA')]);
-  return out;
-};
-
 const ProjectDetail: React.FC = () => {
   const { t, i18n } = useTranslation();
   // Descripción localizada: usa la traducción del idioma activo (auto-traducida
@@ -878,21 +866,6 @@ const ProjectDetail: React.FC = () => {
           </div>
         </section>
       </main>
-
-      {/* FAQ visible = mismo texto que el FAQPage del prerender (scripts/prerender-og.mjs). */}
-      <section className="max-w-7xl mx-auto px-6 md:px-12 pb-16">
-        <h2 className="text-3xl text-primary mb-8">{t('projectDetail.faq.faqTitle', { name: project.name })}</h2>
-        <div className="space-y-3 max-w-4xl">
-          {projectFaq(project, t).map(([q, a]) => (
-            <details key={q} className="group bg-white rounded-2xl border border-primary/5 shadow-sm p-5">
-              <summary className="cursor-pointer list-none flex justify-between items-center gap-4 font-bold text-primary">
-                {q}<span className="material-symbols-outlined text-primary/40 group-open:rotate-180 transition">expand_more</span>
-              </summary>
-              <p className="mt-3 text-primary/70 font-light">{a}</p>
-            </details>
-          ))}
-        </div>
-      </section>
 
       <section className="max-w-7xl mx-auto px-6 md:px-12 py-20 border-t border-primary/10">
         <h3 className="text-3xl text-primary mb-12 text-center">{t('projectDetail.similarTitle')}</h3>

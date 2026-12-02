@@ -293,18 +293,6 @@
     "reportMailSubject": "Construction report request – {{project}}",
     "reportMailBody": "Hello Unreal Studio team,\n\nI am interested in the {{project}} project and would like to see the latest construction report.\n\nThank you,\n",
     "labelTotalUnits": "Units in the complex",
-    "faq": {
-      "faqTitle": "Frequently asked questions about {{name}}",
-      "tenureQ": "What exactly am I buying at {{name}}?",
-      "tenureLeaseholdA": "A {{years}}-year leasehold registered before a notary.",
-      "tenureBothA": "You can choose between a {{years}}-year leasehold registered before a notary or freehold.",
-      "payQ": "How do I pay?",
-      "payBuildA": "With a reservation and then in construction milestones set out in the contract, while it is being built. We do not offer financing.",
-      "payDoneA": "According to the payment schedule in the purchase contract.",
-      "remoteQ": "Do I need to travel to Bali?",
-      "remoteA": "No. You can sign remotely with a power of attorney and receive construction reports with photos.",
-      "remoteDoneA": "No. You can sign remotely with a power of attorney. Construction is already finished."
-    },
     "rendersType": "Renders · {{label}}"
   },
   "faq": {

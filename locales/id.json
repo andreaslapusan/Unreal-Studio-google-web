@@ -293,18 +293,6 @@
     "reportMailSubject": "Permintaan laporan konstruksi – {{project}}",
     "reportMailBody": "Halo tim Unreal Studio,\n\nSaya tertarik dengan proyek {{project}} dan ingin melihat laporan konstruksi terbaru.\n\nTerima kasih,\n",
     "labelTotalUnits": "Unit dalam kompleks",
-    "faq": {
-      "faqTitle": "Pertanyaan umum tentang {{name}}",
-      "tenureQ": "Apa yang sebenarnya saya beli di {{name}}?",
-      "tenureLeaseholdA": "Leasehold {{years}} tahun yang dicatatkan di hadapan notaris.",
-      "tenureBothA": "Anda dapat memilih leasehold {{years}} tahun yang dicatatkan di hadapan notaris atau freehold.",
-      "payQ": "Bagaimana cara pembayarannya?",
-      "payBuildA": "Dengan reservasi, lalu bertahap sesuai tahapan pembangunan dalam kontrak selama proses konstruksi. Kami tidak menawarkan pembiayaan.",
-      "payDoneA": "Sesuai jadwal pembayaran dalam kontrak jual beli.",
-      "remoteQ": "Apakah saya harus datang ke Bali?",
-      "remoteA": "Tidak. Anda dapat menandatangani dari jauh dengan surat kuasa notaris dan menerima laporan pembangunan beserta foto.",
-      "remoteDoneA": "Tidak. Anda dapat menandatangani dari jauh dengan surat kuasa notaris. Pembangunan sudah selesai."
-    },
     "rendersType": "Render · {{label}}"
   },
   "faq": {

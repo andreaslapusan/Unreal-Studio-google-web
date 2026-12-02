@@ -293,18 +293,6 @@
     "reportMailSubject": "Solicitud de reporte de obra – {{project}}",
     "reportMailBody": "Hola equipo de Unreal Studio,\n\nEstoy interesado/a en el proyecto {{project}} y me gustaría ver el último reporte de obra.\n\nGracias,\n",
     "labelTotalUnits": "Unidades en el complejo",
-    "faq": {
-      "faqTitle": "Preguntas frecuentes sobre {{name}}",
-      "tenureQ": "¿Qué compro exactamente en {{name}}?",
-      "tenureLeaseholdA": "Un leasehold de {{years}} años inscrito ante notario.",
-      "tenureBothA": "Puedes elegir entre un leasehold de {{years}} años inscrito ante notario o freehold.",
-      "payQ": "¿Cómo se paga?",
-      "payBuildA": "Con una reserva y después por hitos de obra según el contrato, mientras se construye. No ofrecemos financiación.",
-      "payDoneA": "Según el calendario de pagos del contrato de compraventa.",
-      "remoteQ": "¿Tengo que viajar a Bali?",
-      "remoteA": "No. Puedes firmar a distancia con poder notarial y recibir reportes de obra con fotos.",
-      "remoteDoneA": "No. Puedes firmar a distancia con poder notarial. La obra ya está terminada."
-    },
     "rendersType": "Renders · {{label}}"
   },
   "faq": {

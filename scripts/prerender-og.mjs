@@ -325,20 +325,6 @@ function guidesHtml(code) {
 const REDIRECTED_POSTS = { "financiar-una-propiedad-en-bali-opciones-para-inversores": "comprar-sobre-plano-bali" };
 const isRedirectedPost = (slug) => !!(REDIRECTED_POSTS[slug] && LANDINGS.some((l) => l.id === REDIRECTED_POSTS[slug]));
 
-// Réplica de FINISHED de lib/deliveryDate.ts — mantener sincronizado.
-const FINISHED = ["obra finalizada", "finalizado", "entregado", "listo para entrar", "terminad"];
-const isFinished = (status) => FINISHED.some((f) => String(status || "").toLowerCase().includes(f));
-// Réplica de projectFaq() de pages/ProjectDetail.tsx — mantener sincronizado.
-function projectFaq(p, code) {
-  const T = (k, v = {}) => tr(code, `projectDetail.faq.${k}`).replace(/\{\{(\w+)\}\}/g, (_, x) => v[x] ?? "");
-  const years = Number(p.years_contract) || 0;
-  const tenure = String(p.tenure || "");
-  const out = [];
-  if (years > 0) out.push([T("tenureQ", { name: p.name }), T(/freehold/i.test(tenure) && /leasehold/i.test(tenure) ? "tenureBothA" : "tenureLeaseholdA", { years })]);
-  out.push([T("payQ"), T(isFinished(p.status) ? "payDoneA" : "payBuildA")]);
-  out.push([T("remoteQ"), T(isFinished(p.status) ? "remoteDoneA" : "remoteA")]);
-  return out;
-}
 const faqLd = (pairs) => (pairs.length ? { "@type": "FAQPage", mainEntity: pairs.map(([q, a]) => ({ "@type": "Question", name: plain(q), acceptedAnswer: { "@type": "Answer", text: plain(a) } })) } : null);
 const SEO_PROJECTS = JSON.parse(readFileSync(resolve(__dirname, "..", "content", "seo", "projects.json"), "utf8"));
 // Solo el idioma exacto (ro/id sin entrada → título/descr. por defecto, sin texto EN).
@@ -600,7 +586,6 @@ ${blogs.map((b) => `- [${b.title}](${ORIGIN}/es/blog/${b.slug})`).join("\n")}
       const desc = seo?.description ?? localizedDescription(p, code, 155);
       const zone = String(p.location || "").split(",")[0].trim();
       const title = seo?.title ?? withBrand(zone && !p.name.includes(zone) ? `${p.name}, ${zone}` : p.name);
-      const faq = projectFaq(p, code);
       // Zona en el breadcrumb solo si hay landing publicada de esa zona en este idioma.
       const zoneLanding = LANDINGS.find((l) => l.zone && landingLangs(l).includes(code) && String(p.location || "").toLowerCase().includes(l.zone.toLowerCase()));
       const canonical = `${ORIGIN}/${code}${tail}`; // sin prefijo → canónica /es
@@ -612,7 +597,6 @@ ${blogs.map((b) => `- [${b.title}](${ORIGIN}/es/blog/${b.slug})`).join("\n")}
         (p.area_m2 > 0 || p.area_m2_label) && `${esc(tr(code, "projectDetail.labelArea"))}: ${esc(p.area_m2_label || p.area_m2)} m²`,
       ].filter(Boolean).join(" · ");
       const main = `<article><h1>${esc(p.name)}${seo?.h1sub ? `<span> ${esc(seo.h1sub)}</span>` : ""}</h1><p>${facts}</p><p>${esc(plain(loc(p, "description", code)))}</p>
-<section><h2>${esc(tr(code, "projectDetail.faq.faqTitle").replace("{{name}}", p.name))}</h2>${faq.map(([q, a]) => `<h3>${esc(q)}</h3><p>${esc(a)}</p>`).join("")}</section>
 <p><a href="/${code}/agendar">${esc(tr(code, "nav.scheduleCall"))}</a> · <a href="/${code}/proyectos">${esc(tr(code, "nav.projects"))}</a>${zoneLanding ? ` · <a href="/${code}/${zoneLanding.slugs[code]}">${esc(zoneLanding.meta[code].crumb)}</a>` : ""}</p></article>`;
       const ld = [
         breadcrumb([home(code), [tr(code, "nav.projects"), `${ORIGIN}/${code}/proyectos`],
@@ -641,7 +625,6 @@ ${blogs.map((b) => `- [${b.title}](${ORIGIN}/es/blog/${b.slug})`).join("\n")}
             url: canonical,
           } : undefined,
         },
-        faqLd(faq),
       ];
       let html = renderPage(template, { code, tail, title, desc, main, ld, ogType: "article", image: img, canonical });
       html = setMeta(html, "og:locale", L.ogLocale);
