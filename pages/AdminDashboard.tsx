@@ -323,12 +323,18 @@ const AMENITIES_LIST = [
     name: (e: any) => e.full_name || e.email || '',
     search: (e: any) => `${e.full_name || ''} ${e.email || ''} ${e.phone || ''}`,
   }, 'az');
+  // employees.password está cifrada en BD (2-dic-2026): el admin la ve descifrada vía RPC.
+  const withEmpPasswords = async <T extends { id: string; password?: string | null }>(rows: T[]): Promise<T[]> => {
+    const { data } = await supabase.rpc('admin_employee_passwords');
+    const pw = new Map(((data as Array<{ id: string; password: string | null }>) || []).map((r) => [r.id, r.password]));
+    return rows.map((r) => ({ ...r, password: pw.get(r.id) ?? null }));
+  };
   const loadEmployees = useCallback(async () => {
     const { data } = await supabase
       .from('employees')
       .select('id, email, full_name, password, active, can_upload_reports, permissions, work_start_time, work_end_time, work_days, late_margin_min, preferred_language, welcomed_at, phone')
       .order('full_name');
-    setEmployees((data as typeof employees) ?? []);
+    setEmployees(await withEmpPasswords((data as typeof employees) ?? []));
   }, []);
   // Modal de alta/edición de empleado: null = cerrado, {emp:null} = nuevo, {emp:row} = editar.
   const [empModal, setEmpModal] = useState<{ emp: EmployeeRow | null } | null>(null);
@@ -2898,7 +2904,7 @@ const openWhatsAppTemplate = (client: Client, message: string) => {
               )}
             </div>
             {empModal && (
-              <EmployeeEditModal emp={empModal.emp} onClose={() => setEmpModal(null)} onSaved={async (info) => { await loadEmployees(); if (info?.active && info.email) { const { data: emp } = await supabase.from('employees').select('id, email, full_name, password, active, preferred_language, welcomed_at').ilike('email', info.email).maybeSingle(); await maybeSendEmployeeWelcome(emp as any); } }} />
+              <EmployeeEditModal emp={empModal.emp} onClose={() => setEmpModal(null)} onSaved={async (info) => { await loadEmployees(); if (info?.active && info.email) { const { data: emp } = await supabase.from('employees').select('id, email, full_name, password, active, preferred_language, welcomed_at').ilike('email', info.email).maybeSingle(); await maybeSendEmployeeWelcome(emp ? (await withEmpPasswords([emp]))[0] as any : null); } }} />
             )}
             {/* Mail center de empleado — MISMO componente/flujo que clientes (lista de plantillas → previsualización con marca) */}
             {mailEmployee && (

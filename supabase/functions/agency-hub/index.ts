@@ -147,7 +147,11 @@ const genPw = () => Array.from(crypto.getRandomValues(new Uint32Array(10)), (n) 
 async function tempPassword(p, uid, create) {
   const { data: row, error } = await db.from("listing_partner_passwords").select("temp_password").eq("partner_id", p.id).maybeSingle();
   if (error) throw new Error(`password_row: ${error.message}`);
-  if (row?.temp_password) return row.temp_password;
+  if (row?.temp_password) { // cifrada en BD (2-dic-2026) → descifrar
+    const { data: pw, error: de } = await db.rpc("pw_dec", { p: row.temp_password });
+    if (de) throw new Error(`password_dec: ${de.message}`);
+    return pw;
+  }
   if (row || p.welcomed_at || !create) return null;
   const pw = genPw();
   const { error: ue } = await db.auth.admin.updateUserById(uid, { password: pw });
