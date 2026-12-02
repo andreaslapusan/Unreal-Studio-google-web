@@ -17,6 +17,11 @@ Deno.serve(async (req) => {
   // Solo redirecciones a nuestro dominio (evita redirectTo arbitrario).
   const redirectTo = typeof p.redirectTo === "string" && p.redirectTo.startsWith("https://unrealstudiobali.com/") ? p.redirectTo : "https://unrealstudiobali.com/auth/reset";
   const supabase = createClient(Deno.env.get("SUPABASE_URL"), Deno.env.get("SUPABASE_SERVICE_ROLE_KEY"));
+  // Anti-flood (audit 2-dic): 3/h per email, 10/h per IP, checked before any lookup or send.
+  const ip=(req.headers.get("x-forwarded-for")||"").split(",")[0].trim()||"?";
+  const { data: allowed, error: rlErr } = await supabase.rpc("auth_mail_rate_hit", { p_email: email, p_ip: ip });
+  if (rlErr) console.error("rate limit check failed", rlErr.message); // fail open: never lock real users out of login
+  else if (allowed === false) return json({ success:false, error:"rate_limited" }, 429);
   const portal = String(p.portal||"").toLowerCase();
   let linkEmail = email;
   const member = await (async () => { try {
