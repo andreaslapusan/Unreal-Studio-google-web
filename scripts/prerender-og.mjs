@@ -336,7 +336,7 @@ function projectFaq(p, code) {
   const out = [];
   if (years > 0) out.push([T("tenureQ", { name: p.name }), T(/freehold/i.test(tenure) && /leasehold/i.test(tenure) ? "tenureBothA" : "tenureLeaseholdA", { years })]);
   out.push([T("payQ"), T(isFinished(p.status) ? "payDoneA" : "payBuildA")]);
-  out.push([T("remoteQ"), T("remoteA")]);
+  out.push([T("remoteQ"), T(isFinished(p.status) ? "remoteDoneA" : "remoteA")]);
   return out;
 }
 const faqLd = (pairs) => (pairs.length ? { "@type": "FAQPage", mainEntity: pairs.map(([q, a]) => ({ "@type": "Question", name: plain(q), acceptedAnswer: { "@type": "Answer", text: plain(a) } })) } : null);

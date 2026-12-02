@@ -302,7 +302,8 @@
       "payBuildA": "Con una reserva y después por hitos de obra según el contrato, mientras se construye. No ofrecemos financiación.",
       "payDoneA": "Según el calendario de pagos del contrato de compraventa.",
       "remoteQ": "¿Tengo que viajar a Bali?",
-      "remoteA": "No. Puedes firmar a distancia con poder notarial y recibir reportes de obra con fotos."
+      "remoteA": "No. Puedes firmar a distancia con poder notarial y recibir reportes de obra con fotos.",
+      "remoteDoneA": "No. Puedes firmar a distancia con poder notarial. La obra ya está terminada."
     },
     "rendersType": "Renders · {{label}}"
   },

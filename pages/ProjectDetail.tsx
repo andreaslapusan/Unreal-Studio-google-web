@@ -42,7 +42,7 @@ const projectFaq = (p: Project, t: (k: string, o?: any) => string): [string, str
   const out: [string, string][] = [];
   if (years > 0) out.push([t('projectDetail.faq.tenureQ', { name }), t(/freehold/i.test(tenure) && /leasehold/i.test(tenure) ? 'projectDetail.faq.tenureBothA' : 'projectDetail.faq.tenureLeaseholdA', { years })]);
   out.push([t('projectDetail.faq.payQ'), t(isFinished(p.status) ? 'projectDetail.faq.payDoneA' : 'projectDetail.faq.payBuildA')]);
-  out.push([t('projectDetail.faq.remoteQ'), t('projectDetail.faq.remoteA')]);
+  out.push([t('projectDetail.faq.remoteQ'), t(isFinished(p.status) ? 'projectDetail.faq.remoteDoneA' : 'projectDetail.faq.remoteA')]);
   return out;
 };
 

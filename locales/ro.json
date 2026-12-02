@@ -302,7 +302,8 @@
       "payBuildA": "Cu o rezervare și apoi pe etape de construcție, conform contractului, pe măsură ce se construiește. Nu oferim finanțare.",
       "payDoneA": "Conform calendarului de plăți din contractul de vânzare-cumpărare.",
       "remoteQ": "Trebuie să călătoresc în Bali?",
-      "remoteA": "Nu. Poți semna de la distanță prin procură notarială și primești rapoarte de șantier cu fotografii."
+      "remoteA": "Nu. Poți semna de la distanță prin procură notarială și primești rapoarte de șantier cu fotografii.",
+      "remoteDoneA": "Nu. Poți semna de la distanță prin procură notarială. Construcția este deja finalizată."
     },
     "rendersType": "Randări · {{label}}"
   },

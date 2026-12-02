@@ -302,7 +302,8 @@
       "payBuildA": "With a reservation and then in construction milestones set out in the contract, while it is being built. We do not offer financing.",
       "payDoneA": "According to the payment schedule in the purchase contract.",
       "remoteQ": "Do I need to travel to Bali?",
-      "remoteA": "No. You can sign remotely with a power of attorney and receive construction reports with photos."
+      "remoteA": "No. You can sign remotely with a power of attorney and receive construction reports with photos.",
+      "remoteDoneA": "No. You can sign remotely with a power of attorney. Construction is already finished."
     },
     "rendersType": "Renders · {{label}}"
   },

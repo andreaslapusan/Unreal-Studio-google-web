@@ -302,7 +302,8 @@
       "payBuildA": "Dengan reservasi, lalu bertahap sesuai tahapan pembangunan dalam kontrak selama proses konstruksi. Kami tidak menawarkan pembiayaan.",
       "payDoneA": "Sesuai jadwal pembayaran dalam kontrak jual beli.",
       "remoteQ": "Apakah saya harus datang ke Bali?",
-      "remoteA": "Tidak. Anda dapat menandatangani dari jauh dengan surat kuasa notaris dan menerima laporan pembangunan beserta foto."
+      "remoteA": "Tidak. Anda dapat menandatangani dari jauh dengan surat kuasa notaris dan menerima laporan pembangunan beserta foto.",
+      "remoteDoneA": "Tidak. Anda dapat menandatangani dari jauh dengan surat kuasa notaris. Pembangunan sudah selesai."
     },
     "rendersType": "Render · {{label}}"
   },
