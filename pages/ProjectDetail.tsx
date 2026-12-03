@@ -21,7 +21,7 @@ import { trackViewContent, trackLead } from '../lib/fbPixel';
 import { gtmViewItem, gtmWhatsappClick } from '../lib/gtm';
 import { translateStatus } from '../lib/statusI18n';
 import { useAuth } from '../lib/auth-context';
-import { usePageMeta } from '../components/PageMeta';
+import { usePageMeta, NoIndex } from '../components/PageMeta';
 import seoMap from '../content/seo/projects.json';
 
 // Nombre visible de un plano: el del fichero si es legible; si es un id autogenerado
@@ -317,6 +317,7 @@ const ProjectDetail: React.FC = () => {
   if (!project) {
       return (
           <div className="min-h-screen bg-almond flex flex-col items-center justify-center p-6 text-center">
+              <NoIndex />
               <h1 className="text-4xl font-serif text-primary mb-4">{t('projectDetail.notFound')}</h1>
               <Link to={langPath("/proyectos")} className="text-primary font-bold uppercase tracking-widest border-b border-primary text-xs">{t('projectDetail.backToProjects')}</Link>
           </div>

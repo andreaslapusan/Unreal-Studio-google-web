@@ -62,3 +62,14 @@ export default function PageMeta(props: PageMetaOpts) {
   usePageMeta(props);
   return null;
 }
+
+/** Ficha/post inexistente (la SPA responde 200): noindex para que Google no lo marque soft-404. */
+export function NoIndex() {
+  useEffect(() => {
+    const el = document.createElement('meta');
+    el.name = 'robots'; el.content = 'noindex'; el.setAttribute(MARK, '1');
+    document.head.appendChild(el);
+    return () => el.remove();
+  }, []);
+  return null;
+}

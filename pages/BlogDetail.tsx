@@ -7,7 +7,7 @@ import { useTranslation } from 'react-i18next';
 import { BlogPost } from '../types';
 import { supabase, getImageUrl } from '../lib/supabase';
 import { localizeFields, blogTagLabel } from '../lib/projectTerms';
-import { usePageMeta } from '../components/PageMeta';
+import { usePageMeta, NoIndex } from '../components/PageMeta';
 import ArticleView from '../components/ArticleView';
 
 const BlogDetail: React.FC = () => {
@@ -77,6 +77,7 @@ const BlogDetail: React.FC = () => {
   if (!post) {
       return (
           <div className="h-screen flex flex-col items-center justify-center bg-almond text-primary gap-4">
+              <NoIndex />
               <h1 className="font-serif text-3xl">{t('blog.articleNotFound')}</h1>
               <Link to={langPath("/blog")} className="text-xs font-bold uppercase tracking-widest border-b border-primary">{t('blog.backToBlog')}</Link>
           </div>
