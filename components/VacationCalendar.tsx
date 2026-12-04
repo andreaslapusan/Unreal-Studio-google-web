@@ -295,7 +295,7 @@ const VacationCalendar: React.FC<VacationCalendarProps> = ({ employeeId, employe
             onClick={() => { setShowForm((s) => { const next = !s; if (!next) resetForm(); return next; }); setError(null); }}
             className="text-xs font-bold text-primary flex items-center gap-1 hover:underline"
           >
-            <span className="material-symbols-outlined text-base">{showForm ? 'close' : 'add'}</span>
+            <span translate="no" className="material-symbols-outlined text-base">{showForm ? 'close' : 'add'}</span>
             {showForm ? t('vacaciones.close') : t('vacaciones.request')}
           </button>
         )}
@@ -374,7 +374,7 @@ const VacationCalendar: React.FC<VacationCalendarProps> = ({ employeeId, employe
               disabled={saving}
               className="flex-1 bg-primary text-white rounded-xl py-2.5 font-bold text-sm uppercase tracking-wide hover:bg-black transition disabled:opacity-60 flex items-center justify-center gap-2"
             >
-              {saving && <span className="material-symbols-outlined animate-spin text-base">refresh</span>}
+              {saving && <span translate="no" className="material-symbols-outlined animate-spin text-base">refresh</span>}
               {editingId ? t('vacaciones.form.saveChanges') : t('vacaciones.form.submit')}
             </button>
             {editingId && (
@@ -416,14 +416,14 @@ const VacationCalendar: React.FC<VacationCalendarProps> = ({ employeeId, employe
                       onClick={() => startEdit(v)}
                       className="text-[11px] font-bold text-primary/70 hover:text-primary hover:underline flex items-center gap-0.5"
                     >
-                      <span className="material-symbols-outlined text-sm">edit</span>{t('vacaciones.mine.edit')}
+                      <span translate="no" className="material-symbols-outlined text-sm">edit</span>{t('vacaciones.mine.edit')}
                     </button>
                     <button
                       onClick={() => cancelVacation(v)}
                       disabled={cancelingId === v.id}
                       className="text-[11px] font-bold text-red-600 hover:underline disabled:opacity-50 flex items-center gap-0.5"
                     >
-                      <span className="material-symbols-outlined text-sm">{cancelingId === v.id ? 'refresh' : 'delete'}</span>{t('vacaciones.mine.cancel')}
+                      <span translate="no" className="material-symbols-outlined text-sm">{cancelingId === v.id ? 'refresh' : 'delete'}</span>{t('vacaciones.mine.cancel')}
                     </button>
                   </div>
                 </li>
@@ -441,16 +441,16 @@ const VacationCalendar: React.FC<VacationCalendarProps> = ({ employeeId, employe
           ))}
         </div>
         <div className="flex items-center gap-2">
-          <button onClick={() => step(-1)} className="w-8 h-8 rounded-full bg-white border border-primary/10 text-primary flex items-center justify-center hover:bg-primary hover:text-white transition"><span className="material-symbols-outlined text-[18px]">chevron_left</span></button>
+          <button onClick={() => step(-1)} className="w-8 h-8 rounded-full bg-white border border-primary/10 text-primary flex items-center justify-center hover:bg-primary hover:text-white transition"><span translate="no" className="material-symbols-outlined text-[18px]">chevron_left</span></button>
           <span className="text-sm font-bold text-primary min-w-[120px] text-center">{view === 'anio' ? cursor.y : `${MONTHS[cursor.m]} ${cursor.y}`}</span>
-          <button onClick={() => step(1)} className="w-8 h-8 rounded-full bg-white border border-primary/10 text-primary flex items-center justify-center hover:bg-primary hover:text-white transition"><span className="material-symbols-outlined text-[18px]">chevron_right</span></button>
-          <button onClick={printCalendar} title={t('fix.vac.print')} className="w-8 h-8 rounded-full bg-white border border-primary/10 text-primary flex items-center justify-center hover:bg-primary hover:text-white transition"><span className="material-symbols-outlined text-[18px]">print</span></button>
+          <button onClick={() => step(1)} className="w-8 h-8 rounded-full bg-white border border-primary/10 text-primary flex items-center justify-center hover:bg-primary hover:text-white transition"><span translate="no" className="material-symbols-outlined text-[18px]">chevron_right</span></button>
+          <button onClick={printCalendar} title={t('fix.vac.print')} className="w-8 h-8 rounded-full bg-white border border-primary/10 text-primary flex items-center justify-center hover:bg-primary hover:text-white transition"><span translate="no" className="material-symbols-outlined text-[18px]">print</span></button>
         </div>
       </div>
 
       {loading ? (
         <div className="flex justify-center py-6">
-          <span className="material-symbols-outlined animate-spin text-2xl text-primary/40">refresh</span>
+          <span translate="no" className="material-symbols-outlined animate-spin text-2xl text-primary/40">refresh</span>
         </div>
       ) : (
         <div ref={calRef}>

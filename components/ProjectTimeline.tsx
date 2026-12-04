@@ -139,7 +139,7 @@ function PhaseRow({ index, phase, lang, paymentLabel, doneLabel, inProgressLabel
           : "bg-primary/80 text-white"
       } ${revealed ? "scale-100 opacity-100" : "scale-50 opacity-0"}`}
     >
-      <span className="material-symbols-outlined text-lg md:text-xl">
+      <span translate="no" className="material-symbols-outlined text-lg md:text-xl">
         {phase.status === "done" ? "check_circle" : "construction"}
       </span>
     </div>

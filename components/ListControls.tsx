@@ -109,7 +109,7 @@ const ListControls: React.FC<ListControlsProps> = ({
   return (
     <div className={`flex flex-col sm:flex-row gap-3 mb-6 ${className}`}>
       <div className="flex items-center gap-2 bg-white rounded-xl px-4 py-2.5 flex-1 border border-gray-100 focus-within:border-primary/40 transition">
-        <span className="material-symbols-outlined text-gray-400 text-base">search</span>
+        <span translate="no" className="material-symbols-outlined text-gray-400 text-base">search</span>
         <input
           type="text"
           value={query}
@@ -120,12 +120,12 @@ const ListControls: React.FC<ListControlsProps> = ({
         {query && (
           <button type="button" onClick={() => setQuery('')} aria-label={t('listControls.clear')}
             className="text-gray-300 hover:text-primary transition shrink-0">
-            <span className="material-symbols-outlined text-base">close</span>
+            <span translate="no" className="material-symbols-outlined text-base">close</span>
           </button>
         )}
       </div>
       <div className="flex items-center gap-2 bg-white rounded-xl px-4 py-2.5 border border-gray-100 focus-within:border-primary/40 transition">
-        <span className="material-symbols-outlined text-gray-400 text-base">swap_vert</span>
+        <span translate="no" className="material-symbols-outlined text-gray-400 text-base">swap_vert</span>
         <select
           value={sort}
           onChange={(e) => setSort(e.target.value as SortKey)}

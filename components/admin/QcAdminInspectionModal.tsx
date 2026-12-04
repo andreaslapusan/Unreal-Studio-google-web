@@ -41,19 +41,19 @@ export default function QcAdminInspectionModal({ id, projectName, onClose }: Pro
         <div className="flex-1 flex flex-wrap items-center gap-2">
           <AsyncButton className={`${qcBtnText} order-last sm:order-none`} data-testid="qc-print"
             onClick={() => printHtml(report('client'), qcPdfName(insp, 'client', t))}>
-            <span className="material-symbols-outlined text-lg">print</span>{t('admin.qc.print')}
+            <span translate="no" className="material-symbols-outlined text-lg">print</span>{t('admin.qc.print')}
           </AsyncButton>
           <QcSheetActions className="order-last sm:order-none" inspection={insp} defects={bundle.defects} urls={urls} num={num} projectName={projectName} />
           <span className="hidden sm:block flex-1" />
           <AsyncButton className={`${qcBtnLight} flex-1 basis-44 whitespace-nowrap sm:flex-none`} onClick={() => pdf('contractor')} data-testid="qc-pdf-contractor">
-            <span className="material-symbols-outlined text-lg">engineering</span>{t('admin.qc.pdfContractor')}
+            <span translate="no" className="material-symbols-outlined text-lg">engineering</span>{t('admin.qc.pdfContractor')}
           </AsyncButton>
           <AsyncButton className={`${qcBtn} flex-1 basis-44 whitespace-nowrap order-first sm:order-none sm:flex-none`} onClick={() => pdf('client')} data-testid="qc-pdf-client">
-            <span className="material-symbols-outlined text-lg">picture_as_pdf</span>{t('admin.qc.pdfClient')}
+            <span translate="no" className="material-symbols-outlined text-lg">picture_as_pdf</span>{t('admin.qc.pdfClient')}
           </AsyncButton>
         </div>
       ) : undefined}>
-      {loading && <span className="material-symbols-outlined animate-spin text-2xl text-primary">refresh</span>}
+      {loading && <span translate="no" className="material-symbols-outlined animate-spin text-2xl text-primary">refresh</span>}
       {!loading && !bundle && <p className="text-[15px] text-gray-700">{error ? t('empleados.qc.err.load', { msg: error }) : t('empleados.qc.notFound')}</p>}
       {bundle && insp && (
         <div className="space-y-4">
@@ -62,7 +62,7 @@ export default function QcAdminInspectionModal({ id, projectName, onClose }: Pro
               {[projectName, t(`empleados.qc.type.${insp.type}`), qcDate(insp.inspection_date, i18n.language), t(`empleados.qc.inspStatus.${insp.status}`)].filter(Boolean).join(' · ')}
             </p>
             {insp.signed_at && (
-              <p className="inline-flex items-center gap-1.5 text-[15px] text-green-800"><span className="material-symbols-outlined text-lg">verified</span>
+              <p className="inline-flex items-center gap-1.5 text-[15px] text-green-800"><span translate="no" className="material-symbols-outlined text-lg">verified</span>
                 {t('empleados.qc.signedBy', { name: insp.client_name || '', date: qcDate(insp.signed_at, i18n.language) })}</p>
             )}
             {insp.contractor_name && <p className="text-[15px] text-gray-700">{t('empleados.qc.contractor')}: <b className="text-primary">{insp.contractor_name}</b></p>}

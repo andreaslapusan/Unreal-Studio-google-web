@@ -93,9 +93,9 @@ export default function AgencyKit({ data }: { data: AgencyData }) {
               {files.map((f) => (
                 <li key={f.key}>
                   <a href={f.url as string} target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 py-2.5 text-sm font-bold text-primary hover:text-primary/70">
-                    <span className="material-symbols-outlined text-xl text-primary/40">{f.icon}</span>
+                    <span translate="no" className="material-symbols-outlined text-xl text-primary/40">{f.icon}</span>
                     <span className="flex-1 truncate">{f.label}</span>
-                    <span className="material-symbols-outlined text-base text-primary/30">open_in_new</span>
+                    <span translate="no" className="material-symbols-outlined text-base text-primary/30">open_in_new</span>
                   </a>
                 </li>
               ))}
@@ -103,9 +103,9 @@ export default function AgencyKit({ data }: { data: AgencyData }) {
                 <li key={`tpl-${ext}`}>
                   <button type="button" onClick={() => void downloadClientTemplate(info.client_contract_template_path!, ext)} data-client-template={ext}
                     className="w-full flex items-center gap-3 py-2.5 text-sm font-bold text-primary hover:text-primary/70 text-left">
-                    <span className="material-symbols-outlined text-xl text-primary/40">{ext === 'pdf' ? 'picture_as_pdf' : 'description'}</span>
+                    <span translate="no" className="material-symbols-outlined text-xl text-primary/40">{ext === 'pdf' ? 'picture_as_pdf' : 'description'}</span>
                     <span className="flex-1 truncate">{t('agencyPortal.kit.clientTemplate')} ({ext === 'pdf' ? 'PDF' : 'Word'})</span>
-                    <span className="material-symbols-outlined text-base text-primary/30">download</span>
+                    <span translate="no" className="material-symbols-outlined text-base text-primary/30">download</span>
                   </button>
                 </li>
               ))}
@@ -113,12 +113,12 @@ export default function AgencyKit({ data }: { data: AgencyData }) {
             <div className="grid grid-cols-1 sm:flex sm:flex-wrap gap-2 mt-4">
               {link && (
                 <button onClick={() => copy('link', link)} className={`${btnSolid} ${copied === 'link' ? "!bg-green-600 !border-green-600 !text-white" : ""}`}>
-                  <span className="material-symbols-outlined text-base">{copied === 'link' ? 'check' : 'link'}</span>{copied === 'link' ? t('agencyPortal.copiedShort') : t('agencyPortal.kit.listing')}
+                  <span translate="no" className="material-symbols-outlined text-base">{copied === 'link' ? 'check' : 'link'}</span>{copied === 'link' ? t('agencyPortal.copiedShort') : t('agencyPortal.kit.listing')}
                 </button>
               )}
               {p.slug && (
                 <Link to={`/agencias/${p.slug}`} target="_blank" className={btnSolid}>
-                  <span className="material-symbols-outlined text-base">folder_open</span>{t('agencyPortal.kit.pack')}
+                  <span translate="no" className="material-symbols-outlined text-base">folder_open</span>{t('agencyPortal.kit.pack')}
                 </Link>
               )}
             </div>
@@ -140,7 +140,7 @@ export default function AgencyKit({ data }: { data: AgencyData }) {
                 <div className="flex items-center justify-between px-4 py-2.5 border-b border-gray-100">
                   <span className="text-xs font-black uppercase tracking-widest text-primary/60">{t(`agencyPortal.kit.ch${c[0].toUpperCase()}${c.slice(1)}`)}</span>
                   <button onClick={() => copy(c, texts[c])} className={`inline-flex items-center gap-1 text-xs font-bold px-3 py-1.5 rounded-lg transition ${copied === c ? 'bg-green-600 text-white' : 'bg-gray-100 text-primary hover:bg-gray-200'}`}>
-                    <span className="material-symbols-outlined text-sm">{copied === c ? 'check' : 'content_copy'}</span>{copied === c ? t('agencyPortal.copiedShort') : t('agencyPortal.kit.copy')}
+                    <span translate="no" className="material-symbols-outlined text-sm">{copied === c ? 'check' : 'content_copy'}</span>{copied === c ? t('agencyPortal.copiedShort') : t('agencyPortal.kit.copy')}
                   </button>
                 </div>
                 <p className="px-4 py-3 text-sm text-primary/80 whitespace-pre-line break-words leading-relaxed">{texts[c]}</p>

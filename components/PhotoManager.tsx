@@ -88,18 +88,18 @@ const SortablePhoto: React.FC<ItemProps> = ({ id, img, idx, main, onOpen, onSetM
           <button type="button" title={t('photoManager.setMain')} aria-label={t('photoManager.setMain')}
             onClick={(e) => { e.stopPropagation(); onSetMain(img); }}
             className="w-7 h-7 rounded-lg bg-white text-primary/70 hover:text-primary hover:bg-white shadow flex items-center justify-center">
-            <span className="material-symbols-outlined text-[16px]">star</span>
+            <span translate="no" className="material-symbols-outlined text-[16px]">star</span>
           </button>
         )}
         <button type="button" title={t('photoManager.enlarge')} aria-label={t('photoManager.enlarge')}
           onClick={(e) => { e.stopPropagation(); onOpen(idx); }}
           className="w-7 h-7 rounded-lg bg-white text-primary/70 hover:text-primary hover:bg-white shadow flex items-center justify-center">
-          <span className="material-symbols-outlined text-[16px]">zoom_in</span>
+          <span translate="no" className="material-symbols-outlined text-[16px]">zoom_in</span>
         </button>
         <button type="button" title={t('photoManager.remove')} aria-label={t('photoManager.remove')}
           onClick={(e) => { e.stopPropagation(); onRemove(img, idx); }}
           className="w-7 h-7 rounded-lg bg-white text-red-500/80 hover:text-white hover:bg-red-500 shadow flex items-center justify-center">
-          <span className="material-symbols-outlined text-[16px]">delete</span>
+          <span translate="no" className="material-symbols-outlined text-[16px]">delete</span>
         </button>
       </div>
     </div>
@@ -150,7 +150,7 @@ const PhotoManager: React.FC<PhotoManagerProps> = ({ photos, onReorder, onRemove
     <div>
       <div className="flex items-center justify-between gap-3 mb-2">
         <p className="text-[11px] text-primary/45 font-semibold flex items-center gap-1.5">
-          <span className="material-symbols-outlined text-sm text-primary/35">drag_indicator</span>
+          <span translate="no" className="material-symbols-outlined text-sm text-primary/35">drag_indicator</span>
           {t('photoManager.dragHint')}
         </p>
         {onRemoveAll && (
@@ -159,7 +159,7 @@ const PhotoManager: React.FC<PhotoManagerProps> = ({ photos, onReorder, onRemove
             onClick={() => { if (window.confirm(t('photoManager.removeAllConfirm', { count: photos.length, defaultValue: `¿Borrar las ${photos.length} fotos de la galería? No se puede deshacer.` }))) onRemoveAll(); }}
             className="shrink-0 inline-flex items-center gap-1.5 text-[11px] font-black uppercase tracking-wider text-red-500/90 hover:text-white hover:bg-red-500 border border-red-200 hover:border-red-500 rounded-lg px-2.5 py-1 transition outline-none focus-visible:ring-2 focus-visible:ring-red-300"
           >
-            <span className="material-symbols-outlined text-[15px]">delete_sweep</span>
+            <span translate="no" className="material-symbols-outlined text-[15px]">delete_sweep</span>
             {t('photoManager.removeAll', { count: photos.length, defaultValue: `Borrar todas (${photos.length})` })}
           </button>
         )}
@@ -188,17 +188,17 @@ const PhotoManager: React.FC<PhotoManagerProps> = ({ photos, onReorder, onRemove
           onClick={() => setLightbox(null)}>
           <button type="button" aria-label="×" className="absolute top-6 right-6 z-[310] text-white/80 hover:text-white hover:scale-110 transition"
             onClick={(e) => { e.stopPropagation(); setLightbox(null); }}>
-            <span className="material-symbols-outlined text-4xl">close</span>
+            <span translate="no" className="material-symbols-outlined text-4xl">close</span>
           </button>
           {photos.length > 1 && (
             <>
               <button type="button" aria-label="‹" className="absolute left-2 md:left-6 z-[310] p-2 rounded-full bg-black/25 hover:bg-black/45 text-white/80 hover:text-white hover:scale-110 transition"
                 onClick={(e) => { e.stopPropagation(); setLightbox((lightbox - 1 + photos.length) % photos.length); }}>
-                <span className="material-symbols-outlined text-4xl md:text-5xl">chevron_left</span>
+                <span translate="no" className="material-symbols-outlined text-4xl md:text-5xl">chevron_left</span>
               </button>
               <button type="button" aria-label="›" className="absolute right-2 md:right-6 z-[310] p-2 rounded-full bg-black/25 hover:bg-black/45 text-white/80 hover:text-white hover:scale-110 transition"
                 onClick={(e) => { e.stopPropagation(); setLightbox((lightbox + 1) % photos.length); }}>
-                <span className="material-symbols-outlined text-4xl md:text-5xl">chevron_right</span>
+                <span translate="no" className="material-symbols-outlined text-4xl md:text-5xl">chevron_right</span>
               </button>
             </>
           )}

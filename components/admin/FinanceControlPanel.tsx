@@ -63,7 +63,7 @@ const Section: React.FC<{
   return (
     <section className="bg-white rounded-2xl border border-gray-100 shadow-sm mb-5">
       <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 border-b border-gray-100">
-        <h2 className={`flex items-center gap-2 font-black text-sm uppercase tracking-widest ${tone}`}><span className="material-symbols-outlined text-base">{icon}</span>{title} <span className="text-primary/30">({rows.length})</span></h2>
+        <h2 className={`flex items-center gap-2 font-black text-sm uppercase tracking-widest ${tone}`}><span translate="no" className="material-symbols-outlined text-base">{icon}</span>{title} <span className="text-primary/30">({rows.length})</span></h2>
         <div className="flex flex-wrap gap-2">
           {Object.entries(totals).map(([c, v]) => <span key={c} className={`text-xs font-black px-2 py-1 rounded-lg bg-gray-50 ${tone}`}>{money(v, c)}</span>)}
         </div>
@@ -123,7 +123,7 @@ const FinanceControlPanel: React.FC<{ adminUserId: string | null; onOpenPayments
   const upcoming = scoped.filter((r) => !r.received && (!r.due_date || r.due_date.slice(0, 10) >= today));
 
   const openBtn = (r: FinPay) => (
-    <button onClick={() => onOpenPayments?.(r)} title={t('cobros.openPayments')} className="p-1.5 text-primary bg-almond rounded-lg hover:brightness-95"><span className="material-symbols-outlined text-sm">payments</span></button>
+    <button onClick={() => onOpenPayments?.(r)} title={t('cobros.openPayments')} className="p-1.5 text-primary bg-almond rounded-lg hover:brightness-95"><span translate="no" className="material-symbols-outlined text-sm">payments</span></button>
   );
 
   return (
@@ -143,7 +143,7 @@ const FinanceControlPanel: React.FC<{ adminUserId: string | null; onOpenPayments
             extra={(r) => `${t('fin.ctl.received', { amount: money(Number(r.received_amount ?? r.amount), r.currency) })}${Number(r.bank_fee || 0) > 0 ? ' · ' + t('fin.fee.short', { amount: money(Number(r.bank_fee), r.currency) }) : ''}`}
             actions={(r) => (
               <span className="inline-flex gap-1">
-                <button onClick={() => onShortfallEmail?.(r.client_id)} title={t('fin.short.mailTitle')} className="p-1.5 text-primary bg-gray-50 rounded-lg hover:bg-gray-100"><span className="material-symbols-outlined text-sm">mail</span></button>
+                <button onClick={() => onShortfallEmail?.(r.client_id)} title={t('fin.short.mailTitle')} className="p-1.5 text-primary bg-gray-50 rounded-lg hover:bg-gray-100"><span translate="no" className="material-symbols-outlined text-sm">mail</span></button>
                 {openBtn(r)}
               </span>
             )} emptyText={t('fin.ctl.emptyShort')} />

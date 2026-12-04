@@ -120,7 +120,7 @@ const Navbar: React.FC = () => {
               title={t('fix.nav.languageAndCurrency')}
               aria-label={t('fix.nav.languageAndCurrency')}
             >
-              <span className="material-symbols-outlined text-[20px]">language</span>
+              <span translate="no" className="material-symbols-outlined text-[20px]">language</span>
             </button>
             {settingsOpen && (
               <div className="absolute right-0 mt-2 w-56 bg-white border border-primary/10 rounded-xl shadow-2xl py-3 px-3 z-50 space-y-3">
@@ -153,7 +153,7 @@ const Navbar: React.FC = () => {
             onClick={() => setIsMenuOpen(!isMenuOpen)}
             className="lg:hidden flex items-center justify-center p-2 text-primary"
           >
-            <span className="material-symbols-outlined text-3xl">menu</span>
+            <span translate="no" className="material-symbols-outlined text-3xl">menu</span>
           </button>
         </div>
       </nav>
@@ -167,7 +167,7 @@ const Navbar: React.FC = () => {
                 <BrandLogo imgClassName="h-9 md:h-11 w-auto object-contain" textClassName="font-serif text-2xl md:text-3xl font-bold text-primary tracking-tighter" />
               </Link>
               <button onClick={() => setIsMenuOpen(false)} className="text-primary p-2 flex items-center justify-center bg-primary/5 rounded-full">
-                <span className="material-symbols-outlined text-3xl">close</span>
+                <span translate="no" className="material-symbols-outlined text-3xl">close</span>
               </button>
           </div>
           
@@ -211,7 +211,7 @@ const Navbar: React.FC = () => {
               className="bg-primary text-white px-8 py-3.5 rounded-full font-bold text-sm uppercase tracking-widest shadow-xl flex items-center gap-2.5 mt-6 whitespace-nowrap w-full justify-center max-w-xs"
             >
               <span>{t('nav.scheduleCall')}</span>
-              <span className="material-symbols-outlined text-base">arrow_forward</span>
+              <span translate="no" className="material-symbols-outlined text-base">arrow_forward</span>
             </a>
           </div>
         </div>

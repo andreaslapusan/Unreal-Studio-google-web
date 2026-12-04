@@ -168,11 +168,11 @@ export default function AgencyApplicationsList({ toast, onChanged }: { toast: To
                   ) : null}
                 </div>
                 <div className="flex gap-1.5 shrink-0 flex-wrap justify-end">
-                  {a.status !== 'approved' && <button type="button" onClick={() => open('edit', a)} className="p-2.5 text-primary bg-almond rounded-xl hover:brightness-95 transition" title={t('admin.agencyCard.editApp')} aria-label={t('admin.agencyCard.editApp')}><span className="material-symbols-outlined text-sm">edit</span></button>}
+                  {a.status !== 'approved' && <button type="button" onClick={() => open('edit', a)} className="p-2.5 text-primary bg-almond rounded-xl hover:brightness-95 transition" title={t('admin.agencyCard.editApp')} aria-label={t('admin.agencyCard.editApp')}><span translate="no" className="material-symbols-outlined text-sm">edit</span></button>}
                   {wa
-                    ? <a href={`https://wa.me/${wa}`} target="_blank" rel="noopener noreferrer" className="p-2.5 bg-green-50 text-green-600 rounded-xl hover:bg-green-100 transition" title={t('admin.dash.sendWhatsapp')} aria-label={t('admin.dash.sendWhatsapp')}><span className="material-symbols-outlined text-sm">chat</span></a>
-                    : <span className="p-2.5 bg-green-50 text-green-600 rounded-xl opacity-30" aria-hidden><span className="material-symbols-outlined text-sm">chat</span></span>}
-                  {a.status !== 'approved' && <button type="button" onClick={() => open('delete', a)} className="p-2.5 text-red-500 bg-red-50 rounded-xl hover:bg-red-100 transition" title={t('agencyFunnel.admin.delete')} aria-label={t('agencyFunnel.admin.delete')}><span className="material-symbols-outlined text-sm">delete</span></button>}
+                    ? <a href={`https://wa.me/${wa}`} target="_blank" rel="noopener noreferrer" className="p-2.5 bg-green-50 text-green-600 rounded-xl hover:bg-green-100 transition" title={t('admin.dash.sendWhatsapp')} aria-label={t('admin.dash.sendWhatsapp')}><span translate="no" className="material-symbols-outlined text-sm">chat</span></a>
+                    : <span className="p-2.5 bg-green-50 text-green-600 rounded-xl opacity-30" aria-hidden><span translate="no" className="material-symbols-outlined text-sm">chat</span></span>}
+                  {a.status !== 'approved' && <button type="button" onClick={() => open('delete', a)} className="p-2.5 text-red-500 bg-red-50 rounded-xl hover:bg-red-100 transition" title={t('agencyFunnel.admin.delete')} aria-label={t('agencyFunnel.admin.delete')}><span translate="no" className="material-symbols-outlined text-sm">delete</span></button>}
                 </div>
               </div>
               <div className="border-t border-gray-50 bg-gray-50/50 px-6 py-4">
@@ -188,7 +188,7 @@ export default function AgencyApplicationsList({ toast, onChanged }: { toast: To
                   {a.status !== 'approved' && (
                     <div className="flex gap-1.5 shrink-0">
                       {a.status === 'pending' && <button type="button" onClick={() => open('reject', a)} className="bg-red-50 text-red-600 text-[10px] font-black uppercase tracking-widest px-4 py-2 rounded-lg hover:bg-red-100 transition">{t('fix.apm.reject')}</button>}
-                      <button type="button" onClick={() => open('approve', a)} className="bg-green-600 text-white text-[10px] font-black uppercase tracking-widest px-4 py-2 rounded-lg hover:bg-green-700 transition flex items-center gap-1"><span className="material-symbols-outlined text-xs">check</span>{a.status === 'rejected' ? t('agencyFunnel.admin.approveAnyway') : t('fix.apm.approve')}</button>
+                      <button type="button" onClick={() => open('approve', a)} className="bg-green-600 text-white text-[10px] font-black uppercase tracking-widest px-4 py-2 rounded-lg hover:bg-green-700 transition flex items-center gap-1"><span translate="no" className="material-symbols-outlined text-xs">check</span>{a.status === 'rejected' ? t('agencyFunnel.admin.approveAnyway') : t('fix.apm.approve')}</button>
                     </div>
                   )}
                 </div>

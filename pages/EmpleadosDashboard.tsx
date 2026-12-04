@@ -403,7 +403,7 @@ const EmpleadosDashboard: React.FC = () => {
   if (loading || !user) {
     return (
       <div className="min-h-screen bg-almond flex items-center justify-center">
-        <span className="material-symbols-outlined animate-spin text-3xl text-primary">refresh</span>
+        <span translate="no" className="material-symbols-outlined animate-spin text-3xl text-primary">refresh</span>
       </div>
     );
   }
@@ -422,13 +422,13 @@ const EmpleadosDashboard: React.FC = () => {
               aria-label={t('empleados.header.instructions')}
               className="w-9 h-9 rounded-full bg-white border border-primary/10 text-primary flex items-center justify-center shadow-sm hover:bg-primary hover:text-white transition"
             >
-              <span className="material-symbols-outlined text-[20px]">info</span>
+              <span translate="no" className="material-symbols-outlined text-[20px]">info</span>
             </button>
             <button
               onClick={() => setShowChangePassword(true)}
               className="text-[10px] font-black uppercase tracking-widest text-primary/40 hover:text-primary transition flex items-center gap-1"
             >
-              <span className="material-symbols-outlined text-xs">lock</span> {t('fix.empd.passwordBtn')}
+              <span translate="no" className="material-symbols-outlined text-xs">lock</span> {t('fix.empd.passwordBtn')}
             </button>
           </>
         }
@@ -437,7 +437,7 @@ const EmpleadosDashboard: React.FC = () => {
       {showChangePassword && (
         <div className="fixed inset-0 z-[200] flex items-center justify-center bg-black/50 backdrop-blur-sm p-4" onClick={(e) => { if (e.target === e.currentTarget) setShowChangePassword(false); }}>
           <div className="relative bg-white w-full max-w-md rounded-3xl p-7 shadow-2xl max-h-[90vh] overflow-y-auto overscroll-contain">
-            <button type="button" onClick={() => setShowChangePassword(false)} aria-label={t('admin.common.close')} className="absolute top-4 right-4 z-10 p-2 rounded-full hover:bg-gray-100 text-gray-400 hover:text-primary transition"><span className="material-symbols-outlined">close</span></button>
+            <button type="button" onClick={() => setShowChangePassword(false)} aria-label={t('admin.common.close')} className="absolute top-4 right-4 z-10 p-2 rounded-full hover:bg-gray-100 text-gray-400 hover:text-primary transition"><span translate="no" className="material-symbols-outlined">close</span></button>
             <h2 className="pr-10 text-xl font-serif text-primary mb-6">{t('fix.empd.changePasswordTitle')}</h2>
             <form onSubmit={handleChangePassword} className="space-y-4">
               <input type="password" autoComplete="new-password" required placeholder={t('fix.empd.newPasswordPlaceholder')} value={pw.newPass}
@@ -449,7 +449,7 @@ const EmpleadosDashboard: React.FC = () => {
               <div className="flex gap-3 pt-2">
                 <button type="button" onClick={() => setShowChangePassword(false)} className="flex-1 py-3 rounded-xl border border-gray-200 text-gray-400 text-xs font-black uppercase tracking-widest hover:bg-gray-50">{t('fix.empd.cancel')}</button>
                 <button type="submit" disabled={pwBusy} className="flex-1 py-3 rounded-xl bg-primary text-white text-xs font-black uppercase tracking-widest hover:bg-black transition disabled:opacity-50 inline-flex items-center justify-center gap-1.5">
-                  {pwBusy && <span className="material-symbols-outlined text-sm animate-spin">progress_activity</span>}{pwBusy ? t('fix.empd.saving') : t('fix.empd.save')}
+                  {pwBusy && <span translate="no" className="material-symbols-outlined text-sm animate-spin">progress_activity</span>}{pwBusy ? t('fix.empd.saving') : t('fix.empd.save')}
                 </button>
               </div>
             </form>
@@ -463,7 +463,7 @@ const EmpleadosDashboard: React.FC = () => {
           const phrase = q[quoteLang(i18n.language)];
           return (
             <div className="bg-primary text-almond rounded-3xl px-5 py-4 mb-6 flex items-start gap-3 shadow-sm">
-              <span className="material-symbols-outlined text-[20px] shrink-0 opacity-80">emoji_objects</span>
+              <span translate="no" className="material-symbols-outlined text-[20px] shrink-0 opacity-80">emoji_objects</span>
               <p className="text-sm leading-relaxed font-medium italic">{phrase}</p>
             </div>
           );
@@ -477,7 +477,7 @@ const EmpleadosDashboard: React.FC = () => {
           </div>
           {employee?.work_start_time && (
             <div className="mb-3 flex items-center gap-2 text-[11px] text-primary/50">
-              <span className="material-symbols-outlined text-[14px]">schedule</span>
+              <span translate="no" className="material-symbols-outlined text-[14px]">schedule</span>
               <span>
                 {t('empleados.yourSchedule', 'Tu horario')}: <b className="text-primary/70">{(employee.work_start_time || '').slice(0,5)}{employee.work_end_time ? `–${(employee.work_end_time||'').slice(0,5)}` : ''}</b>
                 {employee.work_days && employee.work_days.length > 0 && (
@@ -513,7 +513,7 @@ const EmpleadosDashboard: React.FC = () => {
             onClick={() => startCapture('check_in')}
             className="bg-green-600 text-white rounded-3xl py-6 font-bold uppercase tracking-widest text-sm shadow-lg hover:bg-green-700 transition flex items-center justify-center gap-3"
           >
-            <span className="material-symbols-outlined text-2xl">login</span>
+            <span translate="no" className="material-symbols-outlined text-2xl">login</span>
             {t('empleados.buttons.checkIn')}
           </button>
           <div className="grid grid-cols-2 gap-3">
@@ -521,14 +521,14 @@ const EmpleadosDashboard: React.FC = () => {
               onClick={() => startCapture('break_start')}
               className="bg-amber-500 text-white rounded-2xl py-4 font-bold uppercase tracking-widest text-xs shadow hover:bg-amber-600 transition flex items-center justify-center gap-2"
             >
-              <span className="material-symbols-outlined text-[20px]">lunch_dining</span>
+              <span translate="no" className="material-symbols-outlined text-[20px]">lunch_dining</span>
               {t('empleados.buttons.breakStart')}
             </button>
             <button
               onClick={() => startCapture('break_end')}
               className="bg-amber-600 text-white rounded-2xl py-4 font-bold uppercase tracking-widest text-xs shadow hover:bg-amber-700 transition flex items-center justify-center gap-2"
             >
-              <span className="material-symbols-outlined text-[20px]">play_arrow</span>
+              <span translate="no" className="material-symbols-outlined text-[20px]">play_arrow</span>
               {t('empleados.buttons.breakEnd')}
             </button>
           </div>
@@ -536,7 +536,7 @@ const EmpleadosDashboard: React.FC = () => {
             onClick={() => startCapture('check_out')}
             className="bg-primary text-white rounded-3xl py-6 font-bold uppercase tracking-widest text-sm shadow-lg hover:bg-black transition flex items-center justify-center gap-3"
           >
-            <span className="material-symbols-outlined text-2xl">logout</span>
+            <span translate="no" className="material-symbols-outlined text-2xl">logout</span>
             {t('empleados.buttons.checkOut')}
           </button>
         </div>
@@ -566,12 +566,12 @@ const EmpleadosDashboard: React.FC = () => {
                 onClick={() => setShowReportModal(true)}
                 className="bg-white rounded-2xl p-4 shadow-sm border border-primary/5 flex items-center gap-3 text-left hover:border-primary/20 transition"
               >
-                <span className="material-symbols-outlined text-primary">construction</span>
+                <span translate="no" className="material-symbols-outlined text-primary">construction</span>
                 <span className="flex-1">
                   <span className="block font-bold text-primary text-sm">{t('empleados.reports.title')}</span>
                   <span className="block text-xs text-primary/50">{t('empleados.reports.subtitle')}</span>
                 </span>
-                <span className="material-symbols-outlined text-primary/30">chevron_right</span>
+                <span translate="no" className="material-symbols-outlined text-primary/30">chevron_right</span>
               </button>
             )}
             {canEditProperties && (
@@ -579,12 +579,12 @@ const EmpleadosDashboard: React.FC = () => {
                 onClick={() => navigate('/empleados/propiedades')}
                 className="bg-white rounded-2xl p-4 shadow-sm border border-primary/5 flex items-center gap-3 text-left hover:border-primary/20 transition"
               >
-                <span className="material-symbols-outlined text-primary">home_work</span>
+                <span translate="no" className="material-symbols-outlined text-primary">home_work</span>
                 <span className="flex-1">
                   <span className="block font-bold text-primary text-sm">{t('empleados.props.title', { defaultValue: 'Editar propiedades' })}</span>
                   <span className="block text-xs text-primary/50">{t('empleados.props.subtitle', { defaultValue: 'Actualiza fichas, fotos y datos de los proyectos.' })}</span>
                 </span>
-                <span className="material-symbols-outlined text-primary/30">chevron_right</span>
+                <span translate="no" className="material-symbols-outlined text-primary/30">chevron_right</span>
               </button>
             )}
           </div>
@@ -599,7 +599,7 @@ const EmpleadosDashboard: React.FC = () => {
               {fichajeLabel(capture)}
             </span>
             <button onClick={cancelCapture} aria-label={t('empleados.camera.close')} disabled={busy} className="w-9 h-9 rounded-full bg-white/15 backdrop-blur text-almond flex items-center justify-center hover:bg-white/25 transition disabled:opacity-50">
-              <span className="material-symbols-outlined">close</span>
+              <span translate="no" className="material-symbols-outlined">close</span>
             </button>
           </div>
           <div className="flex-1 flex items-center justify-center overflow-hidden px-4 pb-2 min-h-0">
@@ -624,7 +624,7 @@ const EmpleadosDashboard: React.FC = () => {
               className="w-[72px] h-[72px] rounded-full bg-almond ring-4 ring-almond/30 shadow-xl active:scale-95 transition disabled:opacity-60 flex items-center justify-center"
               aria-label={t('empleados.camera.takePhotoAria')}
             >
-              {busy ? <span className="material-symbols-outlined animate-spin text-2xl text-primary">progress_activity</span> : <span className="w-14 h-14 rounded-full border-2 border-primary/30" />}
+              {busy ? <span translate="no" className="material-symbols-outlined animate-spin text-2xl text-primary">progress_activity</span> : <span className="w-14 h-14 rounded-full border-2 border-primary/30" />}
             </button>
           </div>
         </div>
@@ -637,15 +637,15 @@ const EmpleadosDashboard: React.FC = () => {
             <div className="flex items-center justify-between mb-4">
               <h2 className="text-xl font-serif text-primary">{t('empleados.instructions.title')}</h2>
               <button onClick={() => setShowInstructions(false)} aria-label={t('empleados.instructions.close')}>
-                <span className="material-symbols-outlined text-primary/50">close</span>
+                <span translate="no" className="material-symbols-outlined text-primary/50">close</span>
               </button>
             </div>
             <ul className="space-y-3 text-sm text-primary/70">
               {(t('empleados.instructions.items', { returnObjects: true }) as string[]).map((item, i) => {
                 const icons = [
-                  <span key="i" className="material-symbols-outlined text-green-600 text-base">login</span>,
-                  <span key="i" className="material-symbols-outlined text-primary text-base">logout</span>,
-                  <span key="i" className="material-symbols-outlined text-base">bolt</span>,
+                  <span translate="no" key="i" className="material-symbols-outlined text-green-600 text-base">login</span>,
+                  <span translate="no" key="i" className="material-symbols-outlined text-primary text-base">logout</span>,
+                  <span translate="no" key="i" className="material-symbols-outlined text-base">bolt</span>,
                   <span key="i" className="text-base">⏰</span>,
                 ];
                 return (
@@ -674,7 +674,7 @@ const EmpleadosDashboard: React.FC = () => {
       {cameraError && (
         <div className="modal-keep fixed inset-0 z-[70] bg-black/60 flex items-center justify-center px-6" onClick={() => setCameraError(null)}>
           <div className="relative bg-white rounded-3xl p-7 max-w-sm w-full shadow-2xl text-center" onClick={(e) => e.stopPropagation()}>
-            <button type="button" onClick={() => setCameraError(null)} aria-label={t('admin.common.close')} className="absolute top-4 right-4 z-10 p-2 rounded-full hover:bg-gray-100 text-gray-400 hover:text-primary transition"><span className="material-symbols-outlined">close</span></button>
+            <button type="button" onClick={() => setCameraError(null)} aria-label={t('admin.common.close')} className="absolute top-4 right-4 z-10 p-2 rounded-full hover:bg-gray-100 text-gray-400 hover:text-primary transition"><span translate="no" className="material-symbols-outlined">close</span></button>
             <div className="text-5xl mb-3">📷</div>
             <h3 className="text-xl font-serif text-primary mb-2">{cameraError.title}</h3>
             <p className="text-sm text-primary/70 leading-relaxed mb-6">{cameraError.body}</p>

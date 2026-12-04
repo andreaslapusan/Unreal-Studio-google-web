@@ -99,9 +99,9 @@ const ConstructionReportModal: React.FC<{ postedBy: string; onClose: () => void 
       <div className="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl p-6 shadow-2xl max-h-[90vh] overflow-y-auto overscroll-contain">
         <div className="flex items-center justify-between mb-5">
           <h2 className="text-xl font-serif text-primary flex items-center gap-2">
-            <span className="material-symbols-outlined">description</span> {t('empleados.reportModal.title')}
+            <span translate="no" className="material-symbols-outlined">description</span> {t('empleados.reportModal.title')}
           </h2>
-          <button onClick={onClose} aria-label={t('empleados.reportModal.close')} className="text-primary/40 hover:text-primary"><span className="material-symbols-outlined">close</span></button>
+          <button onClick={onClose} aria-label={t('empleados.reportModal.close')} className="text-primary/40 hover:text-primary"><span translate="no" className="material-symbols-outlined">close</span></button>
         </div>
 
         <label className="block mb-4">
@@ -121,10 +121,10 @@ const ConstructionReportModal: React.FC<{ postedBy: string; onClose: () => void 
             ) : last?.url ? (
               <div className="flex items-center justify-between gap-3 flex-wrap">
                 <div className="min-w-0">
-                  <p className="text-sm font-bold text-primary flex items-center gap-1"><span className="material-symbols-outlined text-green-600 text-base leading-none">check_circle</span>{(() => { try { return last.date ? new Date(last.date + 'T00:00:00').toLocaleDateString(uiLocale(), { day: '2-digit', month: 'short', year: 'numeric' }) : '—'; } catch { return last.date || '—'; } })()}</p>
+                  <p className="text-sm font-bold text-primary flex items-center gap-1"><span translate="no" className="material-symbols-outlined text-green-600 text-base leading-none">check_circle</span>{(() => { try { return last.date ? new Date(last.date + 'T00:00:00').toLocaleDateString(uiLocale(), { day: '2-digit', month: 'short', year: 'numeric' }) : '—'; } catch { return last.date || '—'; } })()}</p>
                 </div>
                 <a href={reportHref(last.url)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-xs font-black bg-primary text-white px-3 py-2 rounded-xl">
-                  <span className="material-symbols-outlined text-base leading-none">picture_as_pdf</span> {t('empleados.reportModal.viewPdf', { defaultValue: 'Ver PDF' })}
+                  <span translate="no" className="material-symbols-outlined text-base leading-none">picture_as_pdf</span> {t('empleados.reportModal.viewPdf', { defaultValue: 'Ver PDF' })}
                 </a>
               </div>
             ) : (
@@ -143,7 +143,7 @@ const ConstructionReportModal: React.FC<{ postedBy: string; onClose: () => void 
         <div className="block mb-2">
           <span className="block text-[11px] font-black uppercase tracking-widest text-primary/40 mb-2">{t('empleados.reportModal.pdf')}</span>
           <label htmlFor="cr-file" className="block border-2 border-dashed border-primary/25 rounded-2xl p-6 text-center cursor-pointer hover:bg-primary/5 transition">
-            <span className="material-symbols-outlined text-3xl text-primary/40">upload_file</span>
+            <span translate="no" className="material-symbols-outlined text-3xl text-primary/40">upload_file</span>
             <p className="text-sm text-primary/70 mt-1">{file ? file.name : t('empleados.reportModal.pickPdf')}</p>
             {file && <p className="text-[11px] text-primary/40">{(file.size / 1024 / 1024).toFixed(1)} MB</p>}
           </label>
@@ -155,7 +155,7 @@ const ConstructionReportModal: React.FC<{ postedBy: string; onClose: () => void 
 
         <button onClick={() => void submit()} disabled={state === 'sending' || !file || !projectId}
           className="w-full mt-5 bg-primary text-white py-4 rounded-2xl font-black uppercase tracking-widest text-xs disabled:opacity-50 flex items-center justify-center gap-2">
-          {state === 'sending' && <span className="material-symbols-outlined animate-spin text-base">refresh</span>}
+          {state === 'sending' && <span translate="no" className="material-symbols-outlined animate-spin text-base">refresh</span>}
           {state === 'sending' ? t('empleados.reportModal.uploading') : t('empleados.reportModal.submit')}
         </button>
       </div>

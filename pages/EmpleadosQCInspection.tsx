@@ -49,7 +49,7 @@ export default function EmpleadosQCInspection() {
   }, [pid]);
 
   if (!gate.ready || loading) {
-    return <div className="min-h-screen bg-almond flex items-center justify-center"><span className="material-symbols-outlined animate-spin text-3xl text-primary">refresh</span></div>;
+    return <div className="min-h-screen bg-almond flex items-center justify-center"><span translate="no" className="material-symbols-outlined animate-spin text-3xl text-primary">refresh</span></div>;
   }
 
   const header = (
@@ -124,12 +124,12 @@ export default function EmpleadosQCInspection() {
       <div className="flex flex-wrap items-center gap-x-4 mt-1">
         <label htmlFor="qc-plan-upload" aria-busy={planBusy} className={`${qcBtnText} cursor-pointer ${planBusy ? 'pointer-events-none opacity-50' : ''}`}
           onClick={() => setNewFloor('')}>
-          <span className={`material-symbols-outlined text-lg ${planBusy ? 'animate-spin' : ''}`}>{planBusy ? 'progress_activity' : 'upload'}</span>
+          <span translate="no" className={`material-symbols-outlined text-lg ${planBusy ? 'animate-spin' : ''}`}>{planBusy ? 'progress_activity' : 'upload'}</span>
           {planBusy ? t('empleados.qc.uploading') : planUrl ? t('empleados.qc.replacePlan') : t('empleados.qc.uploadPlan')}
         </label>
         {plans.length > 0 && missingFloors.length > 0 && !planBusy && (
           <label className="inline-flex items-center gap-1.5 text-[15px] font-semibold text-primary/75">
-            <span className="material-symbols-outlined text-lg">add</span>
+            <span translate="no" className="material-symbols-outlined text-lg">add</span>
             <select className="bg-transparent border-0 p-0 pr-6 font-semibold text-primary/75 focus:ring-0" value="" data-testid="qc-add-floor"
               aria-label={t('empleados.qc.addFloor')}
               onChange={(e) => { setNewFloor(e.target.value); document.getElementById('qc-plan-upload')?.click(); }}>
@@ -149,14 +149,14 @@ export default function EmpleadosQCInspection() {
       {header}
       <main className={`${tab === 'plan' ? 'max-w-6xl' : 'max-w-3xl'} mx-auto px-4 pt-4 pb-32`}>
         <button type="button" onClick={() => navigate('/empleados/qc')} className={`${qcBtnText} -ml-1`}>
-          <span className="material-symbols-outlined text-lg">arrow_back</span>{t('empleados.qc.back')}
+          <span translate="no" className="material-symbols-outlined text-lg">arrow_back</span>{t('empleados.qc.back')}
         </button>
         <div className="mt-1 mb-4 space-y-2">
           <h1 className="text-[28px] leading-tight font-serif text-primary break-words" data-testid="qc-insp-title">{insp.unit_label}</h1>
           <p className="text-[15px] text-gray-700">{[projectName, t(`empleados.qc.type.${insp.type}`), qcDate(insp.inspection_date, i18n.language)].filter(Boolean).join(' · ')}</p>
           <QcCountChips defects={defects} />
           <QcCheckBar done={cp.done} total={cp.total} />
-          {insp.contractor_name && <p className="text-[15px] text-gray-700"><span className="material-symbols-outlined text-lg align-[-4px] mr-1">engineering</span>{insp.contractor_name}</p>}
+          {insp.contractor_name && <p className="text-[15px] text-gray-700"><span translate="no" className="material-symbols-outlined text-lg align-[-4px] mr-1">engineering</span>{insp.contractor_name}</p>}
           <QcSheetActions inspection={insp} defects={defects} urls={urls} num={num} projectName={projectName} />
         </div>
 
@@ -189,17 +189,17 @@ export default function EmpleadosQCInspection() {
           </p>
           {insp.signed_at ? (
             <p className="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-green-50 text-green-800 text-[15px] font-medium" data-testid="qc-signed-badge">
-              <span className="material-symbols-outlined">verified</span>
+              <span translate="no" className="material-symbols-outlined">verified</span>
               {t('empleados.qc.signedBy', { name: insp.client_name || '', date: qcDate(insp.signed_at, i18n.language) })}
             </p>
           ) : (
             <button type="button" className={`${allChecked ? qcBtnLight : qcBtnText} w-full sm:w-auto`} onClick={() => setSignOpen(true)} data-testid="qc-sign-btn">
-              <span className="material-symbols-outlined">draw</span>{t('empleados.qc.sign')}
+              <span translate="no" className="material-symbols-outlined">draw</span>{t('empleados.qc.sign')}
             </button>
           )}
           {!done
             ? <AsyncButton className={`${allChecked ? qcBtn : qcBtnLight} w-full sm:w-auto`} onClick={() => setInspStatus('completed')} data-testid="qc-complete">
-                <span className="material-symbols-outlined">task_alt</span>{t('empleados.qc.complete')}</AsyncButton>
+                <span translate="no" className="material-symbols-outlined">task_alt</span>{t('empleados.qc.complete')}</AsyncButton>
             : insp.status === 'completed' && <AsyncButton className={`${qcBtnText}`} onClick={() => setInspStatus('in_progress')}>{t('empleados.qc.reopenInspection')}</AsyncButton>}
         </section>
       </main>
@@ -208,7 +208,7 @@ export default function EmpleadosQCInspection() {
         <div className="fixed inset-x-0 bottom-0 z-[150] bg-white/95 backdrop-blur border-t border-gray-200 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
           <div className="max-w-3xl mx-auto">
             <button type="button" className={`${qcBtn} w-full text-base`} onClick={() => setForm({})} data-testid="qc-add-defect">
-              <span className="material-symbols-outlined">add_a_photo</span>{t('empleados.qc.newDefect')}
+              <span translate="no" className="material-symbols-outlined">add_a_photo</span>{t('empleados.qc.newDefect')}
             </button>
           </div>
         </div>

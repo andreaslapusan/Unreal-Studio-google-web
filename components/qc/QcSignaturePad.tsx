@@ -75,7 +75,7 @@ export default function QcSignaturePad({ inspection, projectName, openCount, onC
     <QcModal title={t('empleados.qc.signature')} onClose={onClose} testId="qc-sign-modal" full
       footer={<>
         <button type="button" className={qcBtnLight} onClick={clear} disabled={!dirty}>
-          <span className="material-symbols-outlined">restart_alt</span>{t('empleados.qc.clear')}</button>
+          <span translate="no" className="material-symbols-outlined">restart_alt</span>{t('empleados.qc.clear')}</button>
         <AsyncButton className={`flex-1 ${qcBtn}`} onClick={save} data-testid="qc-sign-save">{t('empleados.qc.saveSignature')}</AsyncButton>
       </>}>
       <div className="flex flex-col gap-4 h-full min-h-[420px]">

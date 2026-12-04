@@ -296,7 +296,7 @@ const CobrosPanel: React.FC<{ adminUserId: string | null; onOpenPayments?: (row:
         <div className="relative">
           <button type="button" onClick={() => setProjOpen((o) => !o)} className="flex items-center gap-2 px-3 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm font-bold text-primary max-w-[240px]">
             <span className="truncate">{projBtnLabel}</span>
-            <span className="material-symbols-outlined text-base shrink-0">{projOpen ? 'expand_less' : 'expand_more'}</span>
+            <span translate="no" className="material-symbols-outlined text-base shrink-0">{projOpen ? 'expand_less' : 'expand_more'}</span>
           </button>
           {projOpen && (
             <>
@@ -348,7 +348,7 @@ const CobrosPanel: React.FC<{ adminUserId: string | null; onOpenPayments?: (row:
                   <td className="px-4 py-3"><span className={`text-[10px] font-black uppercase px-2 py-0.5 rounded-full ${STATE_CLS[st]}`}>{t('cobros.st' + st.charAt(0).toUpperCase() + st.slice(1))}</span></td>
                   <td className={`px-4 py-3 text-right font-bold whitespace-nowrap ${bal > 0 && !r.received ? 'text-red-500' : 'text-primary/40'}`}>{fmt(bal, r.currency)}</td>
                   <td className="px-4 py-3 text-right">
-                    <button onClick={() => onOpenPayments?.(r)} title={t('cobros.openPayments')} className="p-1.5 text-primary bg-almond rounded-lg hover:brightness-95"><span className="material-symbols-outlined text-sm">payments</span></button>
+                    <button onClick={() => onOpenPayments?.(r)} title={t('cobros.openPayments')} className="p-1.5 text-primary bg-almond rounded-lg hover:brightness-95"><span translate="no" className="material-symbols-outlined text-sm">payments</span></button>
                   </td>
                 </tr>
               );

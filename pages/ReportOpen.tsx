@@ -35,7 +35,7 @@ export default function ReportOpen() {
   return (
     <div className="min-h-screen flex items-center justify-center bg-almond/30 px-4">
       <div className="bg-white rounded-3xl shadow-xl p-8 max-w-sm w-full text-center">
-        <span className="material-symbols-outlined text-4xl text-primary/60">{state === 'loading' ? 'hourglass_top' : 'lock'}</span>
+        <span translate="no" className="material-symbols-outlined text-4xl text-primary/60">{state === 'loading' ? 'hourglass_top' : 'lock'}</span>
         <p className="mt-3 text-primary font-bold">
           {state === 'loading' ? t('reportOpen.opening') : state === 'login' ? t('reportOpen.login') : t('reportOpen.denied')}
         </p>

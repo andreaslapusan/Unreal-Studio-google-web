@@ -184,23 +184,23 @@ const Projects: React.FC = () => {
                 <div className={`flex-1 flex flex-col text-left ${sold ? 'p-4 md:p-5' : 'p-4 md:p-8'}`}>
                   <h3 title={proj.name} className={`${sold ? 'text-[13px] md:text-base xl:text-lg line-clamp-2 md:line-clamp-none md:truncate' : 'text-[15px] md:text-lg lg:text-base xl:text-xl truncate'} font-serif text-primary mb-1 md:mb-2 leading-tight`}>{proj.name}</h3>
                   <p className={`flex items-center gap-1 text-[10px] md:text-xs text-primary/50 font-semibold mb-2 ${proj.location ? '' : 'invisible'}`}>
-                    <span className="material-symbols-outlined text-[13px] md:text-base">location_on</span>
+                    <span translate="no" className="material-symbols-outlined text-[13px] md:text-base">location_on</span>
                     <span className={sold ? 'leading-tight md:truncate' : 'truncate'}>{proj.location || '—'}</span>
                   </p>
                   {/* Key specs row — beds / baths / area / tenure, like the top Bali agencies */}
                   {/* specs + pill en UNA línea; solo en la tarjeta compacta sold-out de móvil (~130px) puede bajar la pill */}
                   <div className={`flex ${sold ? 'flex-wrap gap-y-1 md:flex-nowrap' : 'flex-nowrap'} items-center gap-x-2 xl:gap-x-3 whitespace-nowrap text-[10px] md:text-[11px] font-bold text-primary/70 mb-2`}>
                     {Number(proj.bedrooms) > 0 && (
-                      <span className="flex items-center gap-1"><span className="material-symbols-outlined text-[14px] md:text-base text-primary/40">bed</span>{proj.bedrooms}</span>
+                      <span className="flex items-center gap-1"><span translate="no" className="material-symbols-outlined text-[14px] md:text-base text-primary/40">bed</span>{proj.bedrooms}</span>
                     )}
                     {Number(proj.bathrooms) > 0 && (
-                      <span className="flex items-center gap-1"><span className="material-symbols-outlined text-[14px] md:text-base text-primary/40">bathtub</span>{proj.bathrooms}</span>
+                      <span className="flex items-center gap-1"><span translate="no" className="material-symbols-outlined text-[14px] md:text-base text-primary/40">bathtub</span>{proj.bathrooms}</span>
                     )}
                     {(Number(proj.area_m2) > 0 || proj.area_m2_label) && (
-                      <span className="flex items-center gap-1"><span className="material-symbols-outlined text-[14px] md:text-base text-primary/40">square_foot</span>{m2Text(proj.area_m2_label, proj.area_m2)} m²</span>
+                      <span className="flex items-center gap-1"><span translate="no" className="material-symbols-outlined text-[14px] md:text-base text-primary/40">square_foot</span>{m2Text(proj.area_m2_label, proj.area_m2)} m²</span>
                     )}
                     {proj.tenure && (
-                      <span className={`inline-flex items-center gap-1 font-black uppercase px-2 py-0.5 rounded-full shrink-0 ${(proj.tenure||'').toLowerCase()==='freehold' ? 'bg-emerald-50 text-emerald-700' : 'bg-blue-50 text-blue-700'}`}><span className="material-symbols-outlined text-[14px] md:text-base">key</span>{t(`projects.card.tenure.${(proj.tenure||'').toLowerCase()}`, proj.tenure)}</span>
+                      <span className={`inline-flex items-center gap-1 font-black uppercase px-2 py-0.5 rounded-full shrink-0 ${(proj.tenure||'').toLowerCase()==='freehold' ? 'bg-emerald-50 text-emerald-700' : 'bg-blue-50 text-blue-700'}`}><span translate="no" className="material-symbols-outlined text-[14px] md:text-base">key</span>{t(`projects.card.tenure.${(proj.tenure||'').toLowerCase()}`, proj.tenure)}</span>
                     )}
                   </div>
                   {/* Mismas 2 filas en TODAS las tarjetas (alineadas por fila de grid):
@@ -208,18 +208,18 @@ const Projects: React.FC = () => {
                   {isFinished(proj.status) ? (
                     <>
                       <p className={`flex items-center gap-1 text-[10px] md:text-xs text-primary/50 font-semibold mb-1 ${sold ? 'leading-tight md:truncate' : 'truncate'}`}>
-                        <span className="material-symbols-outlined text-[13px] md:text-base">event_available</span>
+                        <span translate="no" className="material-symbols-outlined text-[13px] md:text-base">event_available</span>
                         {t('projects.card.delivered')}
                       </p>
                       <div className={`flex items-center gap-1.5 mt-2 min-w-0 ${sold ? 'md:h-[15px]' : 'h-[15px]'}`}>
-                        <span className="material-symbols-outlined text-[14px] text-emerald-600">trending_up</span>
+                        <span translate="no" className="material-symbols-outlined text-[14px] text-emerald-600">trending_up</span>
                         <span className={`text-[9px] font-black uppercase text-emerald-700/80 ${sold ? 'leading-tight md:truncate' : 'truncate'}`}>{t('projects.card.incomeGenerating')}</span>
                       </div>
                     </>
                   ) : (
                     <>
                       <p className={`flex items-center gap-1 text-[10px] md:text-xs text-primary/50 font-semibold mb-1 ${sold ? 'leading-tight md:truncate' : 'truncate'} ${localizedCompletion(proj, i18n.language) ? '' : 'invisible'}`}>
-                        <span className="material-symbols-outlined text-[13px] md:text-base">event_available</span>
+                        <span translate="no" className="material-symbols-outlined text-[13px] md:text-base">event_available</span>
                         {t('projects.card.delivery')}: {deliveryText(localizedCompletion(proj, i18n.language), t('projects.card.deliveryFrom')) || '—'}
                       </p>
                       <div className="flex items-center gap-2 mt-2 h-[15px]">
@@ -251,7 +251,7 @@ const Projects: React.FC = () => {
                       )}
                       <span className="flex items-center gap-1 text-xs md:text-xs font-black uppercase tracking-widest text-white md:text-primary group-hover:gap-2 transition-all whitespace-nowrap bg-primary rounded-full px-3 py-1.5 md:px-0 md:py-0 md:bg-transparent">
                         <span className={sold ? 'hidden md:inline' : ''}>{t('projects.card.viewDetails', 'Ver detalles')}</span>
-                        <span className="material-symbols-outlined text-sm md:text-xl">arrow_forward</span>
+                        <span translate="no" className="material-symbols-outlined text-sm md:text-xl">arrow_forward</span>
                       </span>
                     </div>
                   </div>
@@ -311,7 +311,7 @@ const Projects: React.FC = () => {
 
             {/* Sort Filter */}
             <div className="flex items-center gap-2 xl:gap-3 px-2.5 sm:px-3 md:px-5 xl:px-4 py-3 md:py-4 xl:flex-auto border-b xl:border-b-0 xl:border-r border-gray-100 group">
-              <span className="!hidden md:!inline-block material-symbols-outlined text-primary/30 group-hover:text-primary transition-colors">sort</span>
+              <span translate="no" className="!hidden md:!inline-block material-symbols-outlined text-primary/30 group-hover:text-primary transition-colors">sort</span>
               <div className="flex-1 text-left">
                 <label className="block text-[9px] uppercase text-gray-400 font-black tracking-widest mb-1">{t('projects.filters.sortBy')}</label>
                 <div className="relative">
@@ -332,7 +332,7 @@ const Projects: React.FC = () => {
 
             {/* Price Filter */}
             <div className="flex items-center gap-2 xl:gap-3 px-2.5 sm:px-3 md:px-5 xl:px-4 py-3 md:py-4 xl:flex-auto border-b xl:border-b-0 xl:border-r border-gray-100 group">
-              <span className="!hidden md:!inline-block material-symbols-outlined text-primary/30 group-hover:text-primary transition-colors">payments</span>
+              <span translate="no" className="!hidden md:!inline-block material-symbols-outlined text-primary/30 group-hover:text-primary transition-colors">payments</span>
               <div className="flex-1 text-left">
                 <label className="block text-[9px] uppercase text-gray-400 font-black tracking-widest mb-1">{t('projects.filters.budget')}</label>
                 <div className="flex items-center gap-2 bg-primary/5 rounded-full px-3 py-1.5 border border-primary/10 hover:border-primary/30 transition-all">
@@ -357,7 +357,7 @@ const Projects: React.FC = () => {
 
             {/* Zone Filter */}
             <div className="flex items-center gap-2 xl:gap-3 px-2.5 sm:px-3 md:px-5 xl:px-4 py-3 md:py-4 xl:flex-auto border-b xl:border-b-0 xl:border-r border-gray-100 group">
-              <span className="!hidden md:!inline-block material-symbols-outlined text-primary/30 group-hover:text-primary transition-colors">location_on</span>
+              <span translate="no" className="!hidden md:!inline-block material-symbols-outlined text-primary/30 group-hover:text-primary transition-colors">location_on</span>
               <div className="flex-1 text-left">
                 <label className="block text-[9px] uppercase text-gray-400 font-black tracking-widest mb-1">{t('projects.filters.zone')}</label>
                 <div className="relative">
@@ -371,7 +371,7 @@ const Projects: React.FC = () => {
 
             {/* Type Filter */}
             <div className="flex items-center gap-2 xl:gap-3 px-2.5 sm:px-3 md:px-5 xl:px-4 py-3 md:py-4 xl:flex-auto border-b xl:border-b-0 xl:border-r border-gray-100 group">
-              <span className="!hidden md:!inline-block material-symbols-outlined text-primary/30 group-hover:text-primary transition-colors">home_work</span>
+              <span translate="no" className="!hidden md:!inline-block material-symbols-outlined text-primary/30 group-hover:text-primary transition-colors">home_work</span>
               <div className="flex-1 text-left">
                 <label className="block text-[9px] uppercase text-gray-400 font-black tracking-widest mb-1">{t('projects.filters.type')}</label>
                 <div className="relative">
@@ -385,7 +385,7 @@ const Projects: React.FC = () => {
 
             {/* Status Filter */}
             <div className="flex items-center gap-2 xl:gap-3 px-2.5 sm:px-3 md:px-5 xl:px-4 py-3 md:py-4 xl:flex-auto xl:border-r border-gray-100 group">
-              <span className="!hidden md:!inline-block material-symbols-outlined text-primary/30 group-hover:text-primary transition-colors">verified</span>
+              <span translate="no" className="!hidden md:!inline-block material-symbols-outlined text-primary/30 group-hover:text-primary transition-colors">verified</span>
               <div className="flex-1 text-left">
                 <label className="block text-[9px] uppercase text-gray-400 font-black tracking-widest mb-1">{t('projects.filters.status')}</label>
                 <div className="relative">
@@ -401,7 +401,7 @@ const Projects: React.FC = () => {
 
             {/* Bedrooms Filter */}
             <div className="flex items-center gap-2 xl:gap-3 px-2.5 sm:px-3 md:px-5 xl:px-4 py-3 md:py-4 xl:flex-auto border-gray-100 group">
-              <span className="!hidden md:!inline-block material-symbols-outlined text-primary/30 group-hover:text-primary transition-colors">bed</span>
+              <span translate="no" className="!hidden md:!inline-block material-symbols-outlined text-primary/30 group-hover:text-primary transition-colors">bed</span>
               <div className="flex-1 text-left">
                 <label className="block text-[9px] uppercase text-gray-400 font-black tracking-widest mb-1">{t('projects.filters.bedrooms')}</label>
                 <div className="relative">

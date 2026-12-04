@@ -17,7 +17,7 @@ export default function AgencyEmailConfirm() {
   return (
     <div className="min-h-screen flex items-center justify-center bg-almond p-6">
       <div className="bg-white rounded-3xl p-8 shadow-sm border border-primary/5 text-center max-w-md w-full" data-email-confirm={state}>
-        <span className="material-symbols-outlined text-4xl text-primary/30">{state === 'ok' ? 'check_circle' : state === 'error' ? 'error' : 'hourglass_top'}</span>
+        <span translate="no" className="material-symbols-outlined text-4xl text-primary/30">{state === 'ok' ? 'check_circle' : state === 'error' ? 'error' : 'hourglass_top'}</span>
         <p className="text-primary/80 mt-3 leading-relaxed break-words">
           {state === 'busy' ? t('agencyPortal.profile.emailConfirming') : state === 'ok' ? t('agencyPortal.profile.emailConfirmed', { email }) : t('agencyPortal.profile.emailConfirmError')}
         </p>

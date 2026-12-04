@@ -137,9 +137,9 @@ export default function EventsCalendar({ adminUserId, onOpenPayments, onOpenClie
           <p className="text-sm text-gray-400">{t('admin.agenda.hint', { defaultValue: 'Todos los eventos: cobros y vacaciones del equipo.' })}</p>
         </div>
         <div className="flex items-center justify-center gap-2 shrink-0">
-          <button onClick={() => step(-1)} className="p-2 bg-gray-100 rounded-xl hover:bg-gray-200 transition shrink-0"><span className="material-symbols-outlined">chevron_left</span></button>
+          <button onClick={() => step(-1)} className="p-2 bg-gray-100 rounded-xl hover:bg-gray-200 transition shrink-0"><span translate="no" className="material-symbols-outlined">chevron_left</span></button>
           <span className="text-base font-bold text-primary capitalize min-w-[130px] text-center">{monthLabel}</span>
-          <button onClick={() => step(1)} className="p-2 bg-gray-100 rounded-xl hover:bg-gray-200 transition shrink-0"><span className="material-symbols-outlined">chevron_right</span></button>
+          <button onClick={() => step(1)} className="p-2 bg-gray-100 rounded-xl hover:bg-gray-200 transition shrink-0"><span translate="no" className="material-symbols-outlined">chevron_right</span></button>
         </div>
       </div>
 
@@ -148,7 +148,7 @@ export default function EventsCalendar({ adminUserId, onOpenPayments, onOpenClie
         {(Object.keys(TYPE_META) as EvType[]).map((k) => (
           <span key={k} className="inline-flex items-center gap-1.5 text-xs font-bold text-gray-500"><span className={`w-2.5 h-2.5 rounded-full ${TYPE_META[k].dot}`} />{typeLabel(k)}</span>
         ))}
-        <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-primary/50 ml-auto self-center"><span className="material-symbols-outlined leading-none" style={{ fontSize: '14px' }}>touch_app</span>{t('admin.agenda.tapHint', { defaultValue: 'Pulsa los días marcados' })}</span>
+        <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-primary/50 ml-auto self-center"><span translate="no" className="material-symbols-outlined leading-none" style={{ fontSize: '14px' }}>touch_app</span>{t('admin.agenda.tapHint', { defaultValue: 'Pulsa los días marcados' })}</span>
       </div>
 
       {/* Rejilla del mes */}
@@ -188,7 +188,7 @@ export default function EventsCalendar({ adminUserId, onOpenPayments, onOpenClie
                     {ev.cobro > 0 && <span className={`w-1.5 h-1.5 rounded-full ${TYPE_META.cobro.dot}`} title={`${ev.cobro} cobro(s)`} />}
                     {ev.vacacion > 0 && <span className={`w-1.5 h-1.5 rounded-full ${TYPE_META.vacacion.dot}`} title={`${ev.vacacion} vacacion(es)`} />}
                   </span>
-                  <span className="material-symbols-outlined text-primary/50 leading-none" style={{ fontSize: '13px' }}>chevron_right</span>
+                  <span translate="no" className="material-symbols-outlined text-primary/50 leading-none" style={{ fontSize: '13px' }}>chevron_right</span>
                 </span>
               </button>
             );
@@ -201,7 +201,7 @@ export default function EventsCalendar({ adminUserId, onOpenPayments, onOpenClie
         <div className="bg-white rounded-2xl border border-primary/20 shadow-sm p-4 sm:p-5 mb-6 animate-in fade-in slide-in-from-top-2 duration-300">
           <div className="flex items-start justify-between gap-3 mb-3">
             <h3 className="text-base font-bold text-primary capitalize">{selectedLabel}</h3>
-            <button onClick={() => setSelectedDay(null)} className="p-1.5 -m-1 text-gray-400 hover:text-primary hover:bg-gray-100 rounded-lg transition shrink-0" aria-label={t('admin.common.close', { defaultValue: 'Cerrar' })}><span className="material-symbols-outlined text-xl leading-none">close</span></button>
+            <button onClick={() => setSelectedDay(null)} className="p-1.5 -m-1 text-gray-400 hover:text-primary hover:bg-gray-100 rounded-lg transition shrink-0" aria-label={t('admin.common.close', { defaultValue: 'Cerrar' })}><span translate="no" className="material-symbols-outlined text-xl leading-none">close</span></button>
           </div>
           {selectedEvents.length === 0 ? (
             <div className="py-6 text-center text-gray-400 text-sm">{t('admin.agenda.dayEmpty', { defaultValue: 'No hay eventos este día.' })}</div>
@@ -232,7 +232,7 @@ export default function EventsCalendar({ adminUserId, onOpenPayments, onOpenClie
                       <button
                         onClick={() => onOpenPayments({ client_id: e.clientId!, client_name: e.clientName || '', client_email: e.clientEmail || '', project_name: e.projectName || '', unit_number: e.unitNumber ?? null })}
                         className="inline-flex items-center gap-1.5 text-xs font-bold text-primary bg-primary/5 hover:bg-primary/15 transition px-3 py-2 rounded-lg">
-                        <span className="material-symbols-outlined text-base leading-none">event</span>
+                        <span translate="no" className="material-symbols-outlined text-base leading-none">event</span>
                         {t('admin.agenda.openPayments', { defaultValue: 'Calendario de pagos' })}
                       </button>
                     )}
@@ -240,7 +240,7 @@ export default function EventsCalendar({ adminUserId, onOpenPayments, onOpenClie
                       <button
                         onClick={() => onOpenClient(e.clientName!)}
                         className="inline-flex items-center gap-1.5 text-xs font-bold text-primary bg-gray-50 hover:bg-gray-100 transition px-3 py-2 rounded-lg">
-                        <span className="material-symbols-outlined text-base leading-none">person</span>
+                        <span translate="no" className="material-symbols-outlined text-base leading-none">person</span>
                         {t('admin.agenda.openClient', { defaultValue: 'Ficha cliente' })}
                       </button>
                     )}
@@ -248,7 +248,7 @@ export default function EventsCalendar({ adminUserId, onOpenPayments, onOpenClie
                       <button
                         onClick={onOpenVacations}
                         className="inline-flex items-center gap-1.5 text-xs font-bold text-primary bg-primary/5 hover:bg-primary/15 transition px-3 py-2 rounded-lg">
-                        <span className="material-symbols-outlined text-base leading-none">beach_access</span>
+                        <span translate="no" className="material-symbols-outlined text-base leading-none">beach_access</span>
                         {t('admin.agenda.openVacations', { defaultValue: 'Ver menú de vacaciones' })}
                       </button>
                     )}
@@ -308,7 +308,7 @@ export default function EventsCalendar({ adminUserId, onOpenPayments, onOpenClie
                   <div className="flex justify-end mt-1.5">
                     <button type="button" onClick={openDay} className="inline-flex items-center gap-1 text-xs font-bold text-primary bg-primary/5 hover:bg-primary/15 transition px-3 py-1.5 rounded-lg">
                       {t('admin.agenda.viewDetail', { defaultValue: 'Ver detalle' })}
-                      <span className="material-symbols-outlined text-sm leading-none">chevron_right</span>
+                      <span translate="no" className="material-symbols-outlined text-sm leading-none">chevron_right</span>
                     </button>
                   </div>
                 </div>

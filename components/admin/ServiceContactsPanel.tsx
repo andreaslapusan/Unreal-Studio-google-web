@@ -101,7 +101,7 @@ const ServiceContactsPanel: React.FC = () => {
           <p className="text-sm text-gray-400">{t("admin.contacts.subtitle", { defaultValue: "Agenda de oficios de Bali: fontaneros, electricistas, carpinteros, tukangs…" })}</p>
         </div>
         <button onClick={openNew} className="bg-primary text-white px-5 py-3 rounded-2xl font-bold text-sm flex items-center gap-2 hover:bg-black transition">
-          <span className="material-symbols-outlined text-base">add</span>{t("admin.contacts.add", { defaultValue: "Nuevo contacto" })}
+          <span translate="no" className="material-symbols-outlined text-base">add</span>{t("admin.contacts.add", { defaultValue: "Nuevo contacto" })}
         </button>
       </div>
 
@@ -121,7 +121,7 @@ const ServiceContactsPanel: React.FC = () => {
         <p className="text-gray-400 text-sm">{t("admin.contacts.loading", { defaultValue: "Cargando…" })}</p>
       ) : list.result.length === 0 ? (
         <div className="bg-white rounded-3xl border border-gray-100 p-10 text-center text-gray-400">
-          <span className="material-symbols-outlined text-4xl mb-2">contacts</span>
+          <span translate="no" className="material-symbols-outlined text-4xl mb-2">contacts</span>
           <p className="font-bold">{t("admin.contacts.empty", { defaultValue: "Aún no hay contactos. Añade el primero." })}</p>
         </div>
       ) : (
@@ -142,17 +142,17 @@ const ServiceContactsPanel: React.FC = () => {
                   {c.tags.map((tg, i) => <span key={i} className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-gray-100 text-gray-600">{tg}</span>)}
                 </div>
               )}
-              {c.area && <p className="text-xs text-gray-500 flex items-center gap-1"><span className="material-symbols-outlined text-[13px]">location_on</span>{c.area}</p>}
+              {c.area && <p className="text-xs text-gray-500 flex items-center gap-1"><span translate="no" className="material-symbols-outlined text-[13px]">location_on</span>{c.area}</p>}
               {c.phone && <p className="text-xs text-gray-600 font-mono">{c.phone}</p>}
               {c.notes && <p className="text-xs text-gray-500 line-clamp-2">{c.notes}</p>}
               <div className="flex gap-2 pt-2 mt-auto">
                 {waLink(c) && (
                   <a href={waLink(c)!} target="_blank" rel="noopener noreferrer" className="flex-1 bg-[#25D366] text-white py-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1 hover:bg-[#20bd5a] transition">
-                    <span className="material-symbols-outlined text-sm">chat</span>WhatsApp
+                    <span translate="no" className="material-symbols-outlined text-sm">chat</span>WhatsApp
                   </a>
                 )}
-                <button onClick={() => openEdit(c)} className="p-2 text-primary bg-almond rounded-lg hover:bg-primary hover:text-white transition"><span className="material-symbols-outlined text-sm">edit</span></button>
-                <button onClick={() => del(c)} className="p-2 text-red-600 bg-red-50 rounded-lg hover:bg-red-600 hover:text-white transition"><span className="material-symbols-outlined text-sm">delete</span></button>
+                <button onClick={() => openEdit(c)} className="p-2 text-primary bg-almond rounded-lg hover:bg-primary hover:text-white transition"><span translate="no" className="material-symbols-outlined text-sm">edit</span></button>
+                <button onClick={() => del(c)} className="p-2 text-red-600 bg-red-50 rounded-lg hover:bg-red-600 hover:text-white transition"><span translate="no" className="material-symbols-outlined text-sm">delete</span></button>
               </div>
             </div>
           ))}
@@ -162,7 +162,7 @@ const ServiceContactsPanel: React.FC = () => {
       {editing && (
         <div className="fixed inset-0 bg-black/40 z-[70] flex items-center justify-center p-4" onClick={() => setEditing(null)}>
           <div className="relative bg-white rounded-3xl p-6 md:p-8 w-full max-w-lg max-h-[90vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
-            <button type="button" onClick={() => setEditing(null)} aria-label={t('admin.common.close')} className="absolute top-4 right-4 z-10 p-2 rounded-full hover:bg-gray-100 text-gray-400 hover:text-primary transition"><span className="material-symbols-outlined">close</span></button>
+            <button type="button" onClick={() => setEditing(null)} aria-label={t('admin.common.close')} className="absolute top-4 right-4 z-10 p-2 rounded-full hover:bg-gray-100 text-gray-400 hover:text-primary transition"><span translate="no" className="material-symbols-outlined">close</span></button>
             <h3 className="pr-10 text-xl font-serif text-primary mb-5">{editing.id ? t("admin.contacts.edit", { defaultValue: "Editar contacto" }) : t("admin.contacts.add", { defaultValue: "Nuevo contacto" })}</h3>
             <div className="space-y-4">
               <div><label className="block text-[10px] font-black uppercase text-gray-400 mb-1">{t("admin.contacts.name", { defaultValue: "Nombre" })}</label>

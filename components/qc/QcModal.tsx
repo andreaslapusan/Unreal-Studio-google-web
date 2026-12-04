@@ -43,7 +43,7 @@ export default function QcModal({ title, onClose, children, footer, headerAction
           {headerAction}
           <button type="button" onClick={onClose} aria-label={t('admin.common.close')} data-testid="qc-modal-close"
             className="-mr-2 -mt-1 w-11 h-11 shrink-0 rounded-full hover:bg-gray-100 text-gray-500 hover:text-primary transition flex items-center justify-center">
-            <span className="material-symbols-outlined">close</span>
+            <span translate="no" className="material-symbols-outlined">close</span>
           </button>
         </div>
         <div className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden overscroll-contain px-5 sm:px-7 pb-5">{children}</div>

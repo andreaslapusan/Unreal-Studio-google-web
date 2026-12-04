@@ -18,7 +18,7 @@ export default function AgencyTraining() {
         <ul className="grid md:grid-cols-2 gap-4">
           {N(4).map((i) => (
             <li key={i} className="flex gap-3">
-              <span className="material-symbols-outlined text-xl text-green-700 shrink-0">check_circle</span>
+              <span translate="no" className="material-symbols-outlined text-xl text-green-700 shrink-0">check_circle</span>
               <p className="text-sm text-primary/80 leading-relaxed">{t(`agencyPortal.training.pitch${i}`)}</p>
             </li>
           ))}
@@ -32,7 +32,7 @@ export default function AgencyTraining() {
             <li key={i}>
               <button onClick={() => setOpen(open === i ? null : i)} aria-expanded={open === i} className="w-full flex items-center gap-3 px-5 py-4 text-left hover:bg-gray-50 transition">
                 <span className="flex-1 text-sm font-bold text-primary">{t(`agencyPortal.training.q${i}`)}</span>
-                <span className="material-symbols-outlined text-primary/40">{open === i ? 'expand_less' : 'expand_more'}</span>
+                <span translate="no" className="material-symbols-outlined text-primary/40">{open === i ? 'expand_less' : 'expand_more'}</span>
               </button>
               {open === i && <p className="px-5 pb-4 -mt-1 text-sm text-primary/70 leading-relaxed">{t(`agencyPortal.training.a${i}`)}</p>}
             </li>
@@ -57,7 +57,7 @@ export default function AgencyTraining() {
           <ul className="space-y-4">
             {N(4).map((i) => (
               <li key={i} className="flex gap-3">
-                <span className="material-symbols-outlined text-xl text-amber-600 shrink-0">priority_high</span>
+                <span translate="no" className="material-symbols-outlined text-xl text-amber-600 shrink-0">priority_high</span>
                 <p className="text-sm text-primary/80 leading-relaxed">{t(`agencyPortal.training.r${i}`)}</p>
               </li>
             ))}

@@ -43,7 +43,7 @@ export default function QcDefectList({ defects, num, urls = {}, onOpen }: Props)
         ))}
         <button type="button" aria-expanded={showFilters} onClick={() => setShowFilters((v) => !v)} data-testid="qc-filter-toggle"
           className={`${qcChip(active > 0)} inline-flex items-center gap-1`}>
-          <span className="material-symbols-outlined text-lg">tune</span>{t('empleados.qc.filter')}{active > 0 && ` (${active})`}
+          <span translate="no" className="material-symbols-outlined text-lg">tune</span>{t('empleados.qc.filter')}{active > 0 && ` (${active})`}
         </button>
       </div>
       {showFilters && (
@@ -74,7 +74,7 @@ export default function QcDefectList({ defects, num, urls = {}, onOpen }: Props)
                   className="w-full text-left bg-white rounded-2xl p-2.5 pr-3 border border-gray-200 shadow-sm hover:border-primary/40 active:bg-almond/40 transition flex items-center gap-3">
                   <span className="relative w-16 h-16 shrink-0 rounded-xl overflow-hidden bg-gray-100 flex items-center justify-center">
                     {photo ? <img src={urls[photo.path]} alt="" className="w-full h-full object-cover" loading="lazy" />
-                      : <span className="material-symbols-outlined text-gray-400">image</span>}
+                      : <span translate="no" className="material-symbols-outlined text-gray-400">image</span>}
                     <span className="absolute top-1 left-1 min-w-[24px] h-6 px-1 rounded-full text-white text-xs font-bold flex items-center justify-center border border-white"
                       style={{ background: QC_STATUS_COLOR[d.status].pin }}>{num.get(d.id)}</span>
                   </span>
@@ -94,7 +94,7 @@ export default function QcDefectList({ defects, num, urls = {}, onOpen }: Props)
                       {d.reopen_count > 0 && <span className="text-[13px] px-2 py-0.5 rounded-full font-semibold bg-red-100 text-red-800">{t('empleados.qc.reopenCount', { count: d.reopen_count })}</span>}
                     </span>
                   </span>
-                  <span className="material-symbols-outlined text-gray-400 shrink-0">chevron_right</span>
+                  <span translate="no" className="material-symbols-outlined text-gray-400 shrink-0">chevron_right</span>
                 </button>
               </li>
             );

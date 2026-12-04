@@ -122,9 +122,9 @@ const DocRow: React.FC<{ href: string | null | undefined; icon: string; children
   !href ? null : (
     <a href={href} target="_blank" rel="noopener noreferrer"
       className="flex items-center gap-3 px-4 py-3.5 rounded-2xl border border-primary/10 bg-white hover:border-primary/30 hover:shadow-sm transition text-sm font-bold text-primary">
-      <span className={`material-symbols-outlined text-[22px] ${ACCENT}`}>{icon}</span>
+      <span translate="no" className={`material-symbols-outlined text-[22px] ${ACCENT}`}>{icon}</span>
       <span className="flex-1 min-w-0 truncate">{children}</span>
-      <span className="material-symbols-outlined text-[18px] text-primary/30">open_in_new</span>
+      <span translate="no" className="material-symbols-outlined text-[18px] text-primary/30">open_in_new</span>
     </a>
   );
 
@@ -174,7 +174,7 @@ const AgencyPack: React.FC = () => {
     return (
       <div className="min-h-screen flex items-center justify-center bg-almond p-6">
         <div className="bg-white rounded-3xl p-8 shadow-sm border border-primary/5 text-center max-w-md">
-          <span className="material-symbols-outlined text-4xl text-primary/20">lock</span>
+          <span translate="no" className="material-symbols-outlined text-4xl text-primary/20">lock</span>
           <p className="text-primary/70 mt-2 leading-relaxed">{error || t('agencyPack.notFound')}</p>
           <Link to="/agencias/login" className="inline-flex mt-5 bg-primary text-white px-5 py-3 rounded-xl text-xs font-bold uppercase tracking-widest hover:bg-black transition">{t('agencyPack.goLogin')}</Link>
         </div>
@@ -204,7 +204,7 @@ const AgencyPack: React.FC = () => {
         <div className="max-w-6xl mx-auto px-4 md:px-8 h-14 flex items-center justify-between gap-3">
           <Link to="/" className="shrink-0"><BrandLogo imgClassName="h-7 w-auto object-contain" textClassName="font-serif text-primary text-xl tracking-tight" /></Link>
           <Link to="/agencias/dashboard?view=projects" className="inline-flex items-center gap-1 text-xs font-bold uppercase tracking-widest text-primary/60 hover:text-primary transition">
-            <span className="material-symbols-outlined text-[18px]">arrow_back</span>{t('agencyPack.backToPortal')}
+            <span translate="no" className="material-symbols-outlined text-[18px]">arrow_back</span>{t('agencyPack.backToPortal')}
           </Link>
         </div>
       </div>

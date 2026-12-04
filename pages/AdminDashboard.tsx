@@ -2079,7 +2079,7 @@ const openWhatsAppTemplate = (client: Client, message: string) => {
               className="absolute top-4 right-4 text-gray-400 hover:text-primary transition"
               title={t('admin.dash.closeGuide')}
             >
-              <span className="material-symbols-outlined">close</span>
+              <span translate="no" className="material-symbols-outlined">close</span>
             </button>
 
             <div className="mb-6">
@@ -2140,12 +2140,12 @@ const openWhatsAppTemplate = (client: Client, message: string) => {
           </select>
           <div className="hidden lg:block"><LanguageSwitcher /></div>
           <button onClick={() => setWalkthroughStep(0)} className="hidden lg:flex text-[10px] font-black uppercase tracking-widest text-primary/40 hover:text-primary transition items-center gap-1">
-             <span className="material-symbols-outlined text-xs">help</span> {t('admin.common.viewGuide')}
+             <span translate="no" className="material-symbols-outlined text-xs">help</span> {t('admin.common.viewGuide')}
           </button>
           <button onClick={handleLogout} className="hidden lg:block bg-red-50 text-red-600 px-3 py-2 rounded-lg text-[10px] font-black uppercase tracking-widest hover:bg-red-600 hover:text-white transition">{t('admin.common.logout')}</button>
           {/* Bocadillo (tres rayitas) en móvil y horizontal: todos los menús + idioma/divisa/guía/salir */}
           <button onClick={() => setAdminMenuOpen((o) => !o)} aria-label={t('fix.adm.menuAria')} className="lg:hidden w-10 h-10 rounded-full bg-gray-100 text-primary flex items-center justify-center active:scale-95 transition">
-            <span className="material-symbols-outlined text-[22px]">{adminMenuOpen ? 'close' : 'menu'}</span>
+            <span translate="no" className="material-symbols-outlined text-[22px]">{adminMenuOpen ? 'close' : 'menu'}</span>
           </button>
         </div>
       </header>
@@ -2169,7 +2169,7 @@ const openWhatsAppTemplate = (client: Client, message: string) => {
                 <LanguageSwitcher />
               </div>
               <button onClick={() => { setWalkthroughStep(0); setAdminMenuOpen(false); }} className="text-left px-3 py-2 rounded-xl text-xs font-bold text-primary/60 hover:bg-gray-100 inline-flex items-center gap-1">
-                <span className="material-symbols-outlined text-sm">help</span> {t('admin.common.viewGuide')}
+                <span translate="no" className="material-symbols-outlined text-sm">help</span> {t('admin.common.viewGuide')}
               </button>
               <button onClick={handleLogout} className="text-left px-3 py-2 rounded-xl text-xs font-black uppercase tracking-widest bg-red-50 text-red-600 hover:bg-red-600 hover:text-white transition">{t('admin.common.logout')}</button>
             </div>
@@ -2180,7 +2180,7 @@ const openWhatsAppTemplate = (client: Client, message: string) => {
       <main className="p-4 md:p-8 max-w-7xl mx-auto w-full flex-grow">
         {isDemo && (
           <div className="mb-6 rounded-2xl bg-amber-50 border border-amber-200 text-amber-800 text-sm font-bold px-5 py-4 flex items-start gap-2">
-            <span className="material-symbols-outlined text-base">info</span>{t('admin.demoBanner')}
+            <span translate="no" className="material-symbols-outlined text-base">info</span>{t('admin.demoBanner')}
           </div>
         )}
         {activeView === 'dashboard' && <DashboardOverview />}
@@ -2230,7 +2230,7 @@ const openWhatsAppTemplate = (client: Client, message: string) => {
             <div className="flex flex-col sm:flex-row sm:justify-between sm:items-end mb-8 gap-3">
               <h1 className="text-2xl font-black uppercase tracking-widest text-primary/20">{t('admin.props.mgmtTitle')}</h1>
               {!isDemo && <button onClick={() => openEditProject()} className="bg-primary text-white px-6 py-3 rounded-xl font-black text-xs uppercase tracking-widest shadow-lg flex items-center gap-2 hover:bg-black transition">
-                <span className="material-symbols-outlined text-base">add</span> {t('admin.props.newBtn')}
+                <span translate="no" className="material-symbols-outlined text-base">add</span> {t('admin.props.newBtn')}
               </button>}
             </div>
             <ListControls
@@ -2240,7 +2240,7 @@ const openWhatsAppTemplate = (client: Client, message: string) => {
               options={['recent', 'profitDesc', 'profitAsc', 'priceDesc', 'priceAsc', 'az', 'za']}
             >
               <div className="flex items-center gap-2 bg-white rounded-xl px-4 py-2.5 border border-gray-100 focus-within:border-primary/40 transition">
-                <span className="material-symbols-outlined text-gray-400 text-base">filter_list</span>
+                <span translate="no" className="material-symbols-outlined text-gray-400 text-base">filter_list</span>
                 <select value={projVisFilter} onChange={(e) => setProjVisFilter(e.target.value as any)} aria-label={t('admin.props.visibility')}
                   className="bg-transparent border-none outline-none text-sm font-bold text-primary cursor-pointer pr-1">
                   <option value="">{t('admin.props.visAll')}</option>
@@ -2254,7 +2254,7 @@ const openWhatsAppTemplate = (client: Client, message: string) => {
               {projectsList.result.filter(p => !projVisFilter || visOf(p) === projVisFilter).map(proj => (
                 <div key={proj.id} onClick={isDemo ? () => setDemoViewProject(proj) : undefined} role={isDemo ? 'button' : undefined} tabIndex={isDemo ? 0 : undefined} onKeyDown={isDemo ? (e) => { if (e.key === 'Enter') setDemoViewProject(proj); } : undefined} className={`bg-white rounded-3xl overflow-hidden shadow-sm border border-gray-100 flex flex-col group${isDemo ? ' cursor-pointer active:scale-[0.99] transition' : ''}`}>
                   <div className="h-48 relative overflow-hidden bg-gray-100">
-                    {proj.image ? <img src={getImageUrl(proj.image)} className="w-full h-full object-cover" /> : <div className="w-full h-full flex items-center justify-center text-gray-300"><span className="material-symbols-outlined text-4xl">image</span></div>}
+                    {proj.image ? <img src={getImageUrl(proj.image)} className="w-full h-full object-cover" /> : <div className="w-full h-full flex items-center justify-center text-gray-300"><span translate="no" className="material-symbols-outlined text-4xl">image</span></div>}
                     <div className="absolute top-4 left-4 flex gap-2">
                       <div className="bg-primary text-white text-[8px] font-black px-3 py-1.5 uppercase rounded-lg shadow-lg">{translateStatus(proj.status, t)}</div>
                       {visOf(proj) === 'hidden' && <div className="bg-red-500 text-white text-[8px] font-black px-3 py-1.5 uppercase rounded-lg shadow-lg">{t('admin.props.hidden')}</div>}
@@ -2270,14 +2270,14 @@ const openWhatsAppTemplate = (client: Client, message: string) => {
                         <p className="font-bold text-primary">{formatPrice(proj.investor_price, proj.price_currency)}</p>
                         {!isDemo && projectCosts[proj.id] != null && proj.investor_price ? (
                           <p className="text-[10px] font-black uppercase tracking-wide text-amber-700 mt-0.5 flex items-center gap-1" title={t('admin.props.profitPrivate', { defaultValue: 'Beneficio (privado, solo admin)' })}>
-                            <span className="material-symbols-outlined text-[12px]">savings</span>{t('admin.props.profitShort', { defaultValue: 'Benef.' })} {formatPrice((proj.investor_price as number) - convertMoney(projectCosts[proj.id], projectCostCurrencies[proj.id] || proj.price_currency || 'EUR', proj.price_currency || 'EUR'), proj.price_currency)}
+                            <span translate="no" className="material-symbols-outlined text-[12px]">savings</span>{t('admin.props.profitShort', { defaultValue: 'Benef.' })} {formatPrice((proj.investor_price as number) - convertMoney(projectCosts[proj.id], projectCostCurrencies[proj.id] || proj.price_currency || 'EUR', proj.price_currency || 'EUR'), proj.price_currency)}
                           </p>
                         ) : null}
                       </div>
                       {!isDemo && <div className="flex gap-2">
-                        <button onClick={() => setReportsProject({ id: proj.id, name: proj.name })} className="p-2 text-primary bg-almond rounded-xl hover:brightness-95" title={t('empleados.reports.title')} aria-label={t('empleados.reports.title')}><span className="material-symbols-outlined text-sm">description</span></button>
-                        <button onClick={() => openEditProject(proj)} className="p-2 text-primary bg-almond rounded-xl hover:brightness-95" title={t('fix.apm.edit')}><span className="material-symbols-outlined text-sm">edit</span></button>
-                        <button onClick={() => handleDeleteProject(proj.id)} className="p-2 text-red-600 bg-red-50 rounded-xl hover:bg-red-600 hover:text-white" title={t('fix.apm.delete')}><span className="material-symbols-outlined text-sm">delete</span></button>
+                        <button onClick={() => setReportsProject({ id: proj.id, name: proj.name })} className="p-2 text-primary bg-almond rounded-xl hover:brightness-95" title={t('empleados.reports.title')} aria-label={t('empleados.reports.title')}><span translate="no" className="material-symbols-outlined text-sm">description</span></button>
+                        <button onClick={() => openEditProject(proj)} className="p-2 text-primary bg-almond rounded-xl hover:brightness-95" title={t('fix.apm.edit')}><span translate="no" className="material-symbols-outlined text-sm">edit</span></button>
+                        <button onClick={() => handleDeleteProject(proj.id)} className="p-2 text-red-600 bg-red-50 rounded-xl hover:bg-red-600 hover:text-white" title={t('fix.apm.delete')}><span translate="no" className="material-symbols-outlined text-sm">delete</span></button>
                       </div>}
                     </div>
                   </div>
@@ -2295,13 +2295,13 @@ const openWhatsAppTemplate = (client: Client, message: string) => {
             <div className="flex flex-col sm:flex-row sm:justify-between sm:items-end mb-8 gap-3">
               <h1 className="text-2xl font-black uppercase tracking-widest text-primary/20">{t('admin.blogTab.title')}</h1>
               {!isDemo && <button onClick={() => openEditBlog()} className="bg-primary text-white px-6 py-3 rounded-xl font-black text-xs uppercase tracking-widest shadow-lg flex items-center gap-2 hover:bg-black transition">
-                <span className="material-symbols-outlined text-base">post_add</span> {t('admin.blogTab.newBtn')}
+                <span translate="no" className="material-symbols-outlined text-base">post_add</span> {t('admin.blogTab.newBtn')}
               </button>}
             </div>
 
             <div className="flex flex-col md:flex-row gap-3 mb-6">
               <div className="flex items-center gap-2 bg-white rounded-xl px-4 py-2 flex-1 border border-gray-100">
-                <span className="material-symbols-outlined text-gray-400 text-sm">search</span>
+                <span translate="no" className="material-symbols-outlined text-gray-400 text-sm">search</span>
                 <input type="text" placeholder={t('admin.blogTab.search')} value={blogSearch} onChange={(e) => setBlogSearch(e.target.value)} className="bg-transparent border-none outline-none text-sm w-full font-bold text-primary" />
               </div>
               <select value={blogTagFilter} onChange={(e) => setBlogTagFilter(e.target.value)} className="bg-white rounded-xl px-4 py-2 text-sm border border-gray-100 outline-none font-bold text-primary cursor-pointer">
@@ -2328,8 +2328,8 @@ const openWhatsAppTemplate = (client: Client, message: string) => {
                         <p className="text-[10px] text-gray-400 font-bold mt-1">{formatDate(post.published_date)}</p>
                       </div>
                       {!isDemo && <div className="flex gap-2">
-                        <button onClick={() => openEditBlog(post)} className="p-2 text-primary bg-almond rounded-xl"><span className="material-symbols-outlined text-sm">edit</span></button>
-                        <button onClick={() => handleDeleteBlog(post.id)} className="p-2 text-red-600 bg-red-50 rounded-xl"><span className="material-symbols-outlined text-sm">delete</span></button>
+                        <button onClick={() => openEditBlog(post)} className="p-2 text-primary bg-almond rounded-xl"><span translate="no" className="material-symbols-outlined text-sm">edit</span></button>
+                        <button onClick={() => handleDeleteBlog(post.id)} className="p-2 text-red-600 bg-red-50 rounded-xl"><span translate="no" className="material-symbols-outlined text-sm">delete</span></button>
                       </div>}
                     </div>
                   </div>
@@ -2344,20 +2344,20 @@ const openWhatsAppTemplate = (client: Client, message: string) => {
     <div className="flex flex-col sm:flex-row sm:justify-between sm:items-end mb-8 gap-3">
       <h1 className="text-lg sm:text-2xl font-black uppercase tracking-wide sm:tracking-widest text-primary/20 break-words">{t('admin.clientsTab.title')}</h1>
       <button onClick={() => openEditClient()} className="w-full sm:w-auto justify-center bg-primary text-white px-6 py-3 rounded-xl font-black text-xs uppercase tracking-widest shadow-lg flex items-center gap-2 hover:bg-black transition shrink-0">
-        <span className="material-symbols-outlined text-base">person_add</span> {t('admin.clientsTab.newClient')}
+        <span translate="no" className="material-symbols-outlined text-base">person_add</span> {t('admin.clientsTab.newClient')}
       </button>
     </div>
 
     <div className="flex flex-wrap items-center gap-2 mb-6">
       <div className="flex items-center gap-2 bg-white rounded-xl px-4 py-2 border border-gray-100 flex-grow min-w-[220px] max-w-md">
-        <span className="material-symbols-outlined text-gray-400 text-sm">search</span>
+        <span translate="no" className="material-symbols-outlined text-gray-400 text-sm">search</span>
         <input type="text" placeholder={t('admin.adminDash.searchClients')} value={clientSearch} onChange={(e) => setClientSearch(e.target.value)} className="bg-transparent border-none outline-none text-sm w-full font-bold text-primary" />
       </div>
       {/* Filtro por proyecto: multi-selección con checkboxes */}
       <div className="relative">
         <button type="button" onClick={() => setProjectFilterOpen(o => !o)} className="bg-white border border-gray-100 rounded-xl pl-3 pr-8 py-2 text-xs font-bold text-primary flex items-center gap-2 relative">
           {clientFilterProjects.length ? `${clientFilterProjects.length} ${t('admin.nav.projects')}` : t('admin.clientsTab.allProjects')}
-          <span className="material-symbols-outlined text-sm absolute right-2 top-1/2 -translate-y-1/2 text-primary/40">{projectFilterOpen ? 'expand_less' : 'expand_more'}</span>
+          <span translate="no" className="material-symbols-outlined text-sm absolute right-2 top-1/2 -translate-y-1/2 text-primary/40">{projectFilterOpen ? 'expand_less' : 'expand_more'}</span>
         </button>
         {projectFilterOpen && (
           <>
@@ -2417,7 +2417,7 @@ const openWhatsAppTemplate = (client: Client, message: string) => {
             <AsyncButton disabled={bulkBusy} onClick={() => bulkClients('status', 'active')} className="text-[10px] font-black uppercase px-2 py-1 rounded bg-green-600 text-white disabled:opacity-50">{t('admin.clientsTab.active')}</AsyncButton>
             <AsyncButton disabled={bulkBusy} onClick={() => bulkClients('status', 'inactive')} className="text-[10px] font-black uppercase px-2 py-1 rounded bg-gray-400 text-white disabled:opacity-50">{t('admin.clientsTab.inactive')}</AsyncButton>
             <AsyncButton disabled={bulkBusy} onClick={() => bulkClients('status', 'draft')} className="text-[10px] font-black uppercase px-2 py-1 rounded bg-amber-500 text-white disabled:opacity-50">{t('admin.clientsTab.draft', { defaultValue: 'Draft' })}</AsyncButton>
-            <AsyncButton disabled={bulkBusy} onClick={() => bulkClients('delete')} className="text-[10px] font-black uppercase px-2 py-1 rounded bg-red-600 text-white disabled:opacity-50 inline-flex items-center gap-1"><span className="material-symbols-outlined text-xs">delete</span>{t('admin.clientsTab.deleteSel', { defaultValue: 'Borrar' })}</AsyncButton>
+            <AsyncButton disabled={bulkBusy} onClick={() => bulkClients('delete')} className="text-[10px] font-black uppercase px-2 py-1 rounded bg-red-600 text-white disabled:opacity-50 inline-flex items-center gap-1"><span translate="no" className="material-symbols-outlined text-xs">delete</span>{t('admin.clientsTab.deleteSel', { defaultValue: 'Borrar' })}</AsyncButton>
           </div>
         )}
       </div>
@@ -2438,13 +2438,13 @@ const openWhatsAppTemplate = (client: Client, message: string) => {
                   ); })()}
                   {client.auto_emails_enabled === false && (
                     <span title={t('admin.dash.autoEmailsHint')} className="text-[9px] font-black uppercase px-2 py-0.5 rounded-full inline-flex items-center gap-1 bg-red-50 text-red-600">
-                      <span className="material-symbols-outlined text-[11px]">mail</span>{t('admin.dash.autoEmailsOff')}
+                      <span translate="no" className="material-symbols-outlined text-[11px]">mail</span>{t('admin.dash.autoEmailsOff')}
                     </span>
                   )}
                 </div>
                 <p className="text-sm text-gray-500 break-words">{(client.holders && client.holders.length ? client.holders.map((h: any) => h.email).filter(Boolean).join(', ') : client.email)}{client.phone && ` · ${client.phone}`}</p>
                 {(client as any).last_login && (
-                  <p className="text-[11px] text-green-700 font-medium mt-0.5"><span className="material-symbols-outlined text-xs align-middle">login</span> {t('admin.clientsTab.lastLogin', { defaultValue: 'Último acceso' })}: {new Date((client as any).last_login).toLocaleString(uiLocale(), { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })} · {t('admin.dash.portalLogins', { d7: client.logins_7d ?? 0, d30: client.logins_30d ?? 0 })}</p>
+                  <p className="text-[11px] text-green-700 font-medium mt-0.5"><span translate="no" className="material-symbols-outlined text-xs align-middle">login</span> {t('admin.clientsTab.lastLogin', { defaultValue: 'Último acceso' })}: {new Date((client as any).last_login).toLocaleString(uiLocale(), { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })} · {t('admin.dash.portalLogins', { d7: client.logins_7d ?? 0, d30: client.logins_30d ?? 0 })}</p>
                 )}
                 <div className="mt-1 space-y-0.5">
                   {(() => {
@@ -2456,7 +2456,7 @@ const openWhatsAppTemplate = (client: Client, message: string) => {
                         const pw = h.password_plain || h.temp_password;
                         return (
                           <p key={i} className="text-[10px] text-orange-500 font-mono cursor-pointer hover:bg-orange-50 rounded px-1 inline-block break-all" onClick={() => { navigator.clipboard.writeText(pw); alert(t('admin.dash.passwordCopied')); }} title={t('admin.dash.clickToCopy')}>
-                            <span className="material-symbols-outlined text-xs align-middle">key</span> <span className="text-gray-400">{h.email}:</span> {pw}
+                            <span translate="no" className="material-symbols-outlined text-xs align-middle">key</span> <span className="text-gray-400">{h.email}:</span> {pw}
                             {h.must_change_password && <span className="text-red-400 ml-2">{t('admin.dash.temporary')}</span>}
                           </p>
                         );
@@ -2465,7 +2465,7 @@ const openWhatsAppTemplate = (client: Client, message: string) => {
                     const pw = (client as any).password_plain || client.temp_password;
                     return pw ? (
                       <p className="text-[10px] text-orange-500 font-mono cursor-pointer hover:bg-orange-50 rounded px-1 inline-block break-all" onClick={() => { navigator.clipboard.writeText(pw); alert(t('admin.dash.passwordCopied')); }} title={t('admin.dash.clickToCopy')}>
-                        <span className="material-symbols-outlined text-xs align-middle">key</span> {pw}
+                        <span translate="no" className="material-symbols-outlined text-xs align-middle">key</span> {pw}
                         {client.must_change_password && <span className="text-red-400 ml-2">{t('admin.dash.temporary')}</span>}
                       </p>
                     ) : null;
@@ -2480,10 +2480,10 @@ const openWhatsAppTemplate = (client: Client, message: string) => {
               </div>
             </div>
             <div className="flex gap-1.5 shrink-0 flex-wrap justify-end">
-              <button onClick={() => openEditClient(client)} className="p-2.5 text-primary bg-almond rounded-xl hover:brightness-95 transition" title={t('admin.dash.editData')}><span className="material-symbols-outlined text-sm">edit</span></button>
-              <button onClick={() => setMailClient(client)} className="p-2.5 bg-almond text-primary rounded-xl hover:brightness-95 transition" title={t('admin.dash.mailCenter')}><span className="material-symbols-outlined text-sm">mail</span></button>
-              <button onClick={() => setWhatsappClient(client)} className="p-2.5 bg-green-50 text-green-600 rounded-xl hover:bg-green-100 transition" title={t('admin.dash.sendWhatsapp')}><span className="material-symbols-outlined text-sm">chat</span></button>
-              <button onClick={() => handleDeleteClient(client.id)} className="p-2.5 text-red-500 bg-red-50 rounded-xl hover:bg-red-100 transition" title={t('admin.dash.deleteClientTitle')}><span className="material-symbols-outlined text-sm">delete</span></button>
+              <button onClick={() => openEditClient(client)} className="p-2.5 text-primary bg-almond rounded-xl hover:brightness-95 transition" title={t('admin.dash.editData')}><span translate="no" className="material-symbols-outlined text-sm">edit</span></button>
+              <button onClick={() => setMailClient(client)} className="p-2.5 bg-almond text-primary rounded-xl hover:brightness-95 transition" title={t('admin.dash.mailCenter')}><span translate="no" className="material-symbols-outlined text-sm">mail</span></button>
+              <button onClick={() => setWhatsappClient(client)} className="p-2.5 bg-green-50 text-green-600 rounded-xl hover:bg-green-100 transition" title={t('admin.dash.sendWhatsapp')}><span translate="no" className="material-symbols-outlined text-sm">chat</span></button>
+              <button onClick={() => handleDeleteClient(client.id)} className="p-2.5 text-red-500 bg-red-50 rounded-xl hover:bg-red-100 transition" title={t('admin.dash.deleteClientTitle')}><span translate="no" className="material-symbols-outlined text-sm">delete</span></button>
             </div>
           </div>
 
@@ -2504,7 +2504,7 @@ const openWhatsAppTemplate = (client: Client, message: string) => {
                 })()}
               </div>
               <button onClick={() => { setAssigningProject({ clientId: client.id, clientName: client.name }); setAssignForm({ project_id: projects[0]?.id || '', unit_number: '', investment_amount: 0, currency: 'EUR', purchase_date: '', status: 'Reserva', investment_type: 'compra', pool_total: 0, participants: [] }); }} className="bg-primary text-white text-[10px] font-black uppercase tracking-widest px-4 py-2 rounded-lg flex items-center gap-1 hover:bg-black transition">
-                <span className="material-symbols-outlined text-xs">add</span> {t('admin.clientsTab.assign')}
+                <span translate="no" className="material-symbols-outlined text-xs">add</span> {t('admin.clientsTab.assign')}
               </button>
             </div>
             {client.projects && client.projects.length > 0 ? (
@@ -2522,10 +2522,10 @@ const openWhatsAppTemplate = (client: Client, message: string) => {
                       <span className={`text-[9px] font-black uppercase px-2 py-0.5 rounded-full ${cp.status === 'Completado' ? 'bg-green-100 text-green-700' : cp.status === 'Pagado' ? 'bg-green-50 text-green-600' : 'bg-yellow-50 text-yellow-600'}`}>{translateStatus(cp.status, t)}</span>
                     </div>
                     <div className="flex gap-1.5 shrink-0 items-center self-end sm:self-auto">
-                        {cp.drive_folder_url && <a href={cp.drive_folder_url} target="_blank" rel="noopener noreferrer" className="text-amber-700 bg-amber-50 hover:bg-amber-100 transition p-2 rounded-lg" title={t('admin.dash.driveFolder', { defaultValue: 'Carpeta de documentación (Drive)' })}><span className="material-symbols-outlined text-xl leading-none">folder</span></a>}
-                        <button onClick={() => { setPaymentsFilter({ name: cp.project_name, unit: cp.unit_number ?? null }); setPaymentsClient(client); }} className="text-primary bg-primary/5 hover:bg-primary/15 transition p-2 rounded-lg" title={t('fix.adm.paymentsCalendar')}><span className="material-symbols-outlined text-xl leading-none">event</span></button>
-                        <button onClick={() => setEditingAssignment({ clientId: client.id, clientName: client.name, assignment: { ...cp } })} className="text-primary bg-primary/5 hover:bg-primary/15 transition p-2 rounded-lg" title={t('admin.dash.editAssignmentTitle')}><span className="material-symbols-outlined text-xl leading-none">edit</span></button>
-                        <AsyncButton onClick={() => handleUnassignProject(client.id, cp.id)} className="text-red-500 bg-red-50 hover:bg-red-100 transition p-2 rounded-lg" title={t('admin.dash.unassignTitle')}><span className="material-symbols-outlined text-xl leading-none">close</span></AsyncButton>
+                        {cp.drive_folder_url && <a href={cp.drive_folder_url} target="_blank" rel="noopener noreferrer" className="text-amber-700 bg-amber-50 hover:bg-amber-100 transition p-2 rounded-lg" title={t('admin.dash.driveFolder', { defaultValue: 'Carpeta de documentación (Drive)' })}><span translate="no" className="material-symbols-outlined text-xl leading-none">folder</span></a>}
+                        <button onClick={() => { setPaymentsFilter({ name: cp.project_name, unit: cp.unit_number ?? null }); setPaymentsClient(client); }} className="text-primary bg-primary/5 hover:bg-primary/15 transition p-2 rounded-lg" title={t('fix.adm.paymentsCalendar')}><span translate="no" className="material-symbols-outlined text-xl leading-none">event</span></button>
+                        <button onClick={() => setEditingAssignment({ clientId: client.id, clientName: client.name, assignment: { ...cp } })} className="text-primary bg-primary/5 hover:bg-primary/15 transition p-2 rounded-lg" title={t('admin.dash.editAssignmentTitle')}><span translate="no" className="material-symbols-outlined text-xl leading-none">edit</span></button>
+                        <AsyncButton onClick={() => handleUnassignProject(client.id, cp.id)} className="text-red-500 bg-red-50 hover:bg-red-100 transition p-2 rounded-lg" title={t('admin.dash.unassignTitle')}><span translate="no" className="material-symbols-outlined text-xl leading-none">close</span></AsyncButton>
                     </div>
                   </div>
                 ))}
@@ -2556,12 +2556,12 @@ const openWhatsAppTemplate = (client: Client, message: string) => {
                   <p className="text-xs text-gray-400 mt-1">{t('admin.arch.subtitle', { defaultValue: 'Proyectos de arquitectura: documentación (Drive) y plan de pagos por cliente.' })}</p>
                 </div>
                 <button onClick={() => navigate('/admin?view=clients')} className="bg-primary text-white px-5 py-3 rounded-xl font-black text-[10px] uppercase tracking-widest shadow-lg flex items-center gap-2 hover:bg-black transition">
-                  <span className="material-symbols-outlined text-base">person_add</span> {t('admin.arch.associate', { defaultValue: 'Asociar cliente' })}
+                  <span translate="no" className="material-symbols-outlined text-base">person_add</span> {t('admin.arch.associate', { defaultValue: 'Asociar cliente' })}
                 </button>
               </div>
               {archItems.length === 0 ? (
                 <div className="bg-[#f7f1ea] border border-[#e4d8c9] rounded-2xl p-8 text-center">
-                  <span className="material-symbols-outlined text-4xl text-amber-700/40">architecture</span>
+                  <span translate="no" className="material-symbols-outlined text-4xl text-amber-700/40">architecture</span>
                   <p className="text-sm font-bold text-primary mt-2">{t('admin.arch.emptyTitle', { defaultValue: 'Aún no hay clientes de arquitectura' })}</p>
                   <p className="text-xs text-gray-400 mt-1 max-w-md mx-auto">{t('admin.arch.emptyHint', { defaultValue: 'Para asociar un cliente: Clientes → su ficha → en la propiedad asignada, cambia el tipo de inversión a "Arquitectura". Aparecerá aquí para gestionar su carpeta de Drive y su plan de pagos.' })}</p>
                 </div>
@@ -2570,7 +2570,7 @@ const openWhatsAppTemplate = (client: Client, message: string) => {
                   {groupKeys.map((gk) => (
                     <div key={gk}>
                       <div className="flex items-center gap-2 mb-3">
-                        <span className="material-symbols-outlined text-amber-700">architecture</span>
+                        <span translate="no" className="material-symbols-outlined text-amber-700">architecture</span>
                         <h2 className="text-lg font-bold text-primary break-words">{gk}</h2>
                         <span className="text-[10px] font-black uppercase text-primary/30">{groups[gk].length}</span>
                       </div>
@@ -2588,10 +2588,10 @@ const openWhatsAppTemplate = (client: Client, message: string) => {
                             </div>
                             <div className="flex gap-1.5 shrink-0 flex-wrap items-center justify-end">
                               {cp.drive_folder_url
-                                ? <a href={cp.drive_folder_url} target="_blank" rel="noopener noreferrer" className="text-amber-700 bg-amber-50 hover:bg-amber-100 transition px-3 py-2 rounded-lg text-xs font-bold flex items-center gap-1"><span className="material-symbols-outlined text-base leading-none">folder</span>{t('admin.arch.driveOpen', { defaultValue: 'Drive' })}</a>
+                                ? <a href={cp.drive_folder_url} target="_blank" rel="noopener noreferrer" className="text-amber-700 bg-amber-50 hover:bg-amber-100 transition px-3 py-2 rounded-lg text-xs font-bold flex items-center gap-1"><span translate="no" className="material-symbols-outlined text-base leading-none">folder</span>{t('admin.arch.driveOpen', { defaultValue: 'Drive' })}</a>
                                 : <span className="text-[10px] text-gray-400 italic px-2">{t('admin.arch.noDrive', { defaultValue: 'Sin carpeta Drive' })}</span>}
-                              <button onClick={() => { setPaymentsFilter({ name: cp.project_name, unit: cp.unit_number ?? null }); setPaymentsClient(client); }} className="text-primary bg-white hover:bg-primary/10 transition px-3 py-2 rounded-lg text-xs font-bold flex items-center gap-1"><span className="material-symbols-outlined text-base leading-none">payments</span>{t('admin.arch.payments', { defaultValue: 'Pagos' })}</button>
-                              <button onClick={() => setEditingAssignment({ clientId: client.id, clientName: client.name, assignment: { ...cp } })} className="text-primary bg-white hover:bg-primary/10 transition px-3 py-2 rounded-lg text-xs font-bold flex items-center gap-1"><span className="material-symbols-outlined text-base leading-none">edit</span>{t('admin.arch.editFolder', { defaultValue: 'Drive / Editar' })}</button>
+                              <button onClick={() => { setPaymentsFilter({ name: cp.project_name, unit: cp.unit_number ?? null }); setPaymentsClient(client); }} className="text-primary bg-white hover:bg-primary/10 transition px-3 py-2 rounded-lg text-xs font-bold flex items-center gap-1"><span translate="no" className="material-symbols-outlined text-base leading-none">payments</span>{t('admin.arch.payments', { defaultValue: 'Pagos' })}</button>
+                              <button onClick={() => setEditingAssignment({ clientId: client.id, clientName: client.name, assignment: { ...cp } })} className="text-primary bg-white hover:bg-primary/10 transition px-3 py-2 rounded-lg text-xs font-bold flex items-center gap-1"><span translate="no" className="material-symbols-outlined text-base leading-none">edit</span>{t('admin.arch.editFolder', { defaultValue: 'Drive / Editar' })}</button>
                             </div>
                           </div>
                         ))}
@@ -2611,7 +2611,7 @@ const openWhatsAppTemplate = (client: Client, message: string) => {
              <div className="flex flex-col sm:flex-row sm:justify-between sm:items-end mb-8 gap-3">
               <h1 className="text-2xl font-black uppercase tracking-widest text-primary/20">{t('admin.usersTab.title')}</h1>
               <button onClick={() => openEditUser()} className="bg-primary text-white px-6 py-3 rounded-xl font-black text-xs uppercase tracking-widest shadow-lg flex items-center gap-2 hover:bg-black transition">
-                <span className="material-symbols-outlined text-base">person_add</span> {t('admin.dash.new')}
+                <span translate="no" className="material-symbols-outlined text-base">person_add</span> {t('admin.dash.new')}
               </button>
             </div>
              <ListControls
@@ -2647,10 +2647,10 @@ const openWhatsAppTemplate = (client: Client, message: string) => {
                             </td>
                           )}
                           <td className="px-6 py-4 text-right flex justify-end gap-2">
-                            <button onClick={() => sendAdminWelcome(u)} className="p-2 text-primary bg-almond rounded-lg hover:bg-primary hover:text-white transition" title={t('admin.dash.adminWelcomeBtn', { defaultValue: 'Enviar email de bienvenida (+ contraseña temporal)' })} aria-label={t('admin.dash.adminWelcomeBtn', { defaultValue: 'Enviar bienvenida' })}><span className="material-symbols-outlined text-sm">mail</span></button>
-                            <button onClick={() => sendAdminReset(u)} className="p-2 text-primary bg-almond rounded-lg hover:bg-primary hover:text-white transition" title={t('admin.dash.adminResetBtn', { defaultValue: 'Enviar email para restablecer contraseña' })} aria-label={t('admin.dash.adminResetBtn', { defaultValue: 'Restablecer contraseña' })}><span className="material-symbols-outlined text-sm">lock_reset</span></button>
-                            <button onClick={() => openEditUser(u)} className="p-2 text-primary bg-almond rounded-lg"><span className="material-symbols-outlined text-sm">edit</span></button>
-                            <button onClick={() => handleDeleteUser(u.id)} className="p-2 text-red-600 bg-red-50 rounded-lg hover:bg-red-600 hover:text-white"><span className="material-symbols-outlined text-sm">delete</span></button>
+                            <button onClick={() => sendAdminWelcome(u)} className="p-2 text-primary bg-almond rounded-lg hover:bg-primary hover:text-white transition" title={t('admin.dash.adminWelcomeBtn', { defaultValue: 'Enviar email de bienvenida (+ contraseña temporal)' })} aria-label={t('admin.dash.adminWelcomeBtn', { defaultValue: 'Enviar bienvenida' })}><span translate="no" className="material-symbols-outlined text-sm">mail</span></button>
+                            <button onClick={() => sendAdminReset(u)} className="p-2 text-primary bg-almond rounded-lg hover:bg-primary hover:text-white transition" title={t('admin.dash.adminResetBtn', { defaultValue: 'Enviar email para restablecer contraseña' })} aria-label={t('admin.dash.adminResetBtn', { defaultValue: 'Restablecer contraseña' })}><span translate="no" className="material-symbols-outlined text-sm">lock_reset</span></button>
+                            <button onClick={() => openEditUser(u)} className="p-2 text-primary bg-almond rounded-lg"><span translate="no" className="material-symbols-outlined text-sm">edit</span></button>
+                            <button onClick={() => handleDeleteUser(u.id)} className="p-2 text-red-600 bg-red-50 rounded-lg hover:bg-red-600 hover:text-white"><span translate="no" className="material-symbols-outlined text-sm">delete</span></button>
                           </td>
                         </tr>
                       ))}
@@ -2668,7 +2668,7 @@ const openWhatsAppTemplate = (client: Client, message: string) => {
                {([['etiquetas',t('fix.adm.cfgTabLabels'),'sell'],['permisos',t('fix.adm.cfgTabPermissions'),'tune'],['marca',t('fix.adm.cfgTabBrand'),'storefront']] as [typeof configTab,string,string][]).map(([k,label,icon]) => (
                  <button key={k} onClick={() => setConfigTab(k)}
                    className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold whitespace-nowrap transition ${configTab === k ? 'bg-primary text-white shadow-sm' : 'text-primary/60 hover:bg-gray-100'}`}>
-                   <span className="material-symbols-outlined text-[18px]">{icon}</span>{label}
+                   <span translate="no" className="material-symbols-outlined text-[18px]">{icon}</span>{label}
                  </button>
                ))}
              </nav>
@@ -2699,7 +2699,7 @@ const openWhatsAppTemplate = (client: Client, message: string) => {
                        <h3 className="text-lg font-serif text-primary capitalize">{field.replace('custom', '')}</h3>
                        <p className="text-[10px] text-gray-400 font-bold uppercase">{t('admin.dash.optionsAvailable', { n: (config as any)[field].length })}</p>
                      </div>
-                     <button onClick={() => setOptionManager({ field: field as any, title: t('admin.dash.editField', { field: field.replace('custom', '') }) })} className="p-3 bg-primary text-white rounded-xl"><span className="material-symbols-outlined">edit</span></button>
+                     <button onClick={() => setOptionManager({ field: field as any, title: t('admin.dash.editField', { field: field.replace('custom', '') }) })} className="p-3 bg-primary text-white rounded-xl"><span translate="no" className="material-symbols-outlined">edit</span></button>
                    </div>
                  ))}
                </div>
@@ -2745,7 +2745,7 @@ const openWhatsAppTemplate = (client: Client, message: string) => {
                        )}
                        {(config as any).brand?.[k]
                          ? <img src={(config as any).brand[k]} alt={label} className="h-16 mx-auto object-contain mb-1" />
-                         : <span className="material-symbols-outlined text-gray-300 text-3xl">image</span>}
+                         : <span translate="no" className="material-symbols-outlined text-gray-300 text-3xl">image</span>}
                        <label className="block mt-2 cursor-pointer text-[10px] font-black uppercase text-primary tracking-widest">
                          {(config as any).brand?.[k] ? t('admin.dash.change') : t('admin.dash.uploadPng')}
                          <input type="file" accept="image/png,image/*" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) void handleBrandUpload(k, f); }} />
@@ -2859,7 +2859,7 @@ const openWhatsAppTemplate = (client: Client, message: string) => {
               </div>
               <div className="flex items-stretch gap-2 flex-wrap w-full sm:w-auto shrink-0">
                 <button onClick={() => setEmpModal({ emp: null })} className="flex-1 sm:flex-none justify-center bg-primary text-white text-[10px] font-black uppercase tracking-widest px-4 py-2.5 rounded-xl inline-flex items-center gap-1 hover:bg-black transition">
-                  <span className="material-symbols-outlined text-sm">person_add</span> {t('fix.adm.createEmployee')}
+                  <span translate="no" className="material-symbols-outlined text-sm">person_add</span> {t('fix.adm.createEmployee')}
                 </button>
               </div>
             </div>
@@ -2887,16 +2887,16 @@ const openWhatsAppTemplate = (client: Client, message: string) => {
                       <p className="text-sm text-gray-500 break-words">{e.email}</p>
                       <div className="flex items-center gap-2 mt-2 flex-wrap">
                         <span className="text-[10px] font-black uppercase tracking-widest text-primary/50 bg-primary/5 px-2 py-0.5 rounded">{t('fix.adm.thPermissions')}: {nPerms}/{EMPLOYEE_PERMISSIONS.length}</span>
-                        <span className="text-[10px] font-black uppercase tracking-widest text-primary/50 bg-primary/5 px-2 py-0.5 rounded inline-flex items-center gap-1"><span className="material-symbols-outlined text-xs align-middle">schedule</span>{sched}</span>
+                        <span className="text-[10px] font-black uppercase tracking-widest text-primary/50 bg-primary/5 px-2 py-0.5 rounded inline-flex items-center gap-1"><span translate="no" className="material-symbols-outlined text-xs align-middle">schedule</span>{sched}</span>
                       </div>
                     </div>
                     <div className="flex gap-1.5 shrink-0 flex-wrap justify-end">
-                      <button onClick={() => setEmpModal({ emp: e as EmployeeRow })} className="p-2.5 text-primary bg-almond rounded-xl hover:brightness-95 transition" title={t('admin.dash.editData', { defaultValue: 'Editar' })}><span className="material-symbols-outlined text-sm">edit</span></button>
+                      <button onClick={() => setEmpModal({ emp: e as EmployeeRow })} className="p-2.5 text-primary bg-almond rounded-xl hover:brightness-95 transition" title={t('admin.dash.editData', { defaultValue: 'Editar' })}><span translate="no" className="material-symbols-outlined text-sm">edit</span></button>
                       {(e.email || '').includes('@') && (
-                        <button onClick={() => setMailEmployee(e)} className="p-2.5 bg-almond text-primary rounded-xl hover:brightness-95 transition" title={t('admin.dash.mailCenter')}><span className="material-symbols-outlined text-sm">mail</span></button>
+                        <button onClick={() => setMailEmployee(e)} className="p-2.5 bg-almond text-primary rounded-xl hover:brightness-95 transition" title={t('admin.dash.mailCenter')}><span translate="no" className="material-symbols-outlined text-sm">mail</span></button>
                       )}
-                      <button onClick={() => { const ph = ((e as any).phone || '').replace(/[^0-9]/g, ''); if (ph) window.open('https://wa.me/' + ph, '_blank'); else setEmpModal({ emp: e as EmployeeRow }); }} className="p-2.5 bg-green-50 text-green-600 rounded-xl hover:bg-green-100 transition" title={t('admin.dash.sendWhatsapp', { defaultValue: 'WhatsApp' })}><span className="material-symbols-outlined text-sm">chat</span></button>
-                      <button onClick={() => deleteEmployee(e)} className="p-2.5 text-red-500 bg-red-50 rounded-xl hover:bg-red-100 transition" title={t('fix.emp.delete', { defaultValue: 'Borrar' })}><span className="material-symbols-outlined text-sm">delete</span></button>
+                      <button onClick={() => { const ph = ((e as any).phone || '').replace(/[^0-9]/g, ''); if (ph) window.open('https://wa.me/' + ph, '_blank'); else setEmpModal({ emp: e as EmployeeRow }); }} className="p-2.5 bg-green-50 text-green-600 rounded-xl hover:bg-green-100 transition" title={t('admin.dash.sendWhatsapp', { defaultValue: 'WhatsApp' })}><span translate="no" className="material-symbols-outlined text-sm">chat</span></button>
+                      <button onClick={() => deleteEmployee(e)} className="p-2.5 text-red-500 bg-red-50 rounded-xl hover:bg-red-100 transition" title={t('fix.emp.delete', { defaultValue: 'Borrar' })}><span translate="no" className="material-symbols-outlined text-sm">delete</span></button>
                     </div>
                   </div>
                 );
@@ -2923,7 +2923,7 @@ const openWhatsAppTemplate = (client: Client, message: string) => {
                       <h2 className="text-xl sm:text-2xl font-serif text-primary">{t('admin.dash.mailCenter')}</h2>
                       <p className="text-sm text-gray-400 mt-1 truncate">{t('admin.dash.sendTo')} <strong className="text-primary">{mailEmployee.full_name || mailEmployee.email}</strong> <span className="text-gray-300">· {mailEmployee.email || '—'}</span></p>
                     </div>
-                    <button onClick={() => setMailEmployee(null)} className="p-2 text-red-500 bg-red-50 rounded-xl hover:bg-red-100 transition shrink-0"><span className="material-symbols-outlined">close</span></button>
+                    <button onClick={() => setMailEmployee(null)} className="p-2 text-red-500 bg-red-50 rounded-xl hover:bg-red-100 transition shrink-0"><span translate="no" className="material-symbols-outlined">close</span></button>
                   </div>
                   <div className="space-y-3">
                     {[
@@ -2932,7 +2932,7 @@ const openWhatsAppTemplate = (client: Client, message: string) => {
                       { icon: 'lock_reset', title: t('admin.dash.mailReset', { defaultValue: 'Recuperar contraseña' }), desc: t('admin.dash.mailResetEmp', { defaultValue: 'Enlace para crear una nueva contraseña' }), run: () => sendEmployeeReset(mailEmployee) },
                     ].map((m, idx) => (
                       <button key={idx} disabled={mailBusy} onClick={() => { void (async () => { setMailBusy(true); try { await m.run(); } finally { setMailBusy(false); } })(); }} className="w-full text-left bg-gray-50 hover:bg-almond rounded-xl px-4 sm:px-6 py-4 sm:py-5 transition border border-gray-100 hover:border-primary/20 flex items-center gap-3 sm:gap-4 disabled:opacity-60">
-                        <span className="material-symbols-outlined text-primary shrink-0">{m.icon}</span>
+                        <span translate="no" className="material-symbols-outlined text-primary shrink-0">{m.icon}</span>
                         <span className="min-w-0">
                           <span className="block font-bold text-primary text-sm mb-0.5">{m.title}</span>
                           <span className="block text-xs text-gray-400">{m.desc}</span>
@@ -2970,7 +2970,7 @@ const openWhatsAppTemplate = (client: Client, message: string) => {
           <div className="bg-white w-full md:max-w-[96vw] h-[100dvh] md:h-[92vh] shadow-2xl rounded-none md:rounded-3xl flex flex-col overflow-hidden">
             <div className="flex justify-between items-center gap-3 px-4 md:px-10 py-4 md:py-5 border-b shrink-0">
               <h2 className="text-xl md:text-2xl font-serif text-primary truncate">{t('admin.props.editorTitle')}{currentProject.name ? <span className="text-primary/40 text-lg"> · {currentProject.name}</span> : null}</h2>
-              <button type="button" onClick={() => setIsEditing(false)} className="p-2 text-gray-400 hover:text-primary"><span className="material-symbols-outlined">close</span></button>
+              <button type="button" onClick={() => setIsEditing(false)} className="p-2 text-gray-400 hover:text-primary"><span translate="no" className="material-symbols-outlined">close</span></button>
             </div>
             <div className="flex flex-col md:flex-row flex-1 min-h-0">
             {/* Menú fijo de secciones (Andreas 28-oct): se pincha una y a la derecha se ve solo esa. */}
@@ -2984,7 +2984,7 @@ const openWhatsAppTemplate = (client: Client, message: string) => {
                <details open className={`group rounded-2xl bg-gray-50 border border-gray-100 [&>summary]:hidden ${propSec === 0 ? '' : 'hidden'}`}>
                 <summary className="flex items-center justify-between px-4 py-3 cursor-pointer list-none">
                   <span className="text-lg font-serif text-primary">{t('admin.props.secBasics')}</span>
-                  <span className="material-symbols-outlined text-gray-400 transition-transform group-open:rotate-180">expand_more</span>
+                  <span translate="no" className="material-symbols-outlined text-gray-400 transition-transform group-open:rotate-180">expand_more</span>
                 </summary>
                 <div className="px-4 pb-4 pt-1 space-y-4">
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -3032,11 +3032,11 @@ const openWhatsAppTemplate = (client: Client, message: string) => {
                           <div key={i} className="flex items-center gap-2">
                             <NumberInput value={ext?.years ?? ''} onChangeValue={(v) => { const arr = [...(((currentProject as any).extensions) || [])]; arr[i] = {...arr[i], years: v === '' ? null : (parseInt(v) || 0)}; setCurrentProject({...currentProject, extensions: arr} as any); }} placeholder={t('listingIntake.extensionYears')} className="w-full px-4 py-3 bg-gray-50 rounded-2xl font-bold" />
                             <NumberInput decimal value={ext?.price ?? ''} onChangeValue={(v) => { const arr = [...(((currentProject as any).extensions) || [])]; arr[i] = {...arr[i], price: v === '' ? null : (parseFloat(v) || 0)}; setCurrentProject({...currentProject, extensions: arr} as any); }} placeholder={t('listingIntake.extensionPrice')} className="w-full px-4 py-3 bg-gray-50 rounded-2xl font-bold" />
-                            <button type="button" onClick={() => { const arr = (((currentProject as any).extensions) || []).filter((_: any, idx: number) => idx !== i); setCurrentProject({...currentProject, extensions: arr} as any); }} className="shrink-0 w-11 h-11 rounded-2xl border border-primary/10 bg-white text-primary/50 hover:text-red-600 flex items-center justify-center"><span className="material-symbols-outlined">close</span></button>
+                            <button type="button" onClick={() => { const arr = (((currentProject as any).extensions) || []).filter((_: any, idx: number) => idx !== i); setCurrentProject({...currentProject, extensions: arr} as any); }} className="shrink-0 w-11 h-11 rounded-2xl border border-primary/10 bg-white text-primary/50 hover:text-red-600 flex items-center justify-center"><span translate="no" className="material-symbols-outlined">close</span></button>
                           </div>
                         ))}
                       </div>
-                      <button type="button" onClick={() => setCurrentProject({...currentProject, extensions: [...(((currentProject as any).extensions) || []), { years: null, price: null }]} as any)} className="mt-2 inline-flex items-center gap-1.5 text-sm font-bold text-primary/70 hover:text-primary"><span className="material-symbols-outlined text-[18px]">add</span>{t('listingIntake.addExtension')}</button>
+                      <button type="button" onClick={() => setCurrentProject({...currentProject, extensions: [...(((currentProject as any).extensions) || []), { years: null, price: null }]} as any)} className="mt-2 inline-flex items-center gap-1.5 text-sm font-bold text-primary/70 hover:text-primary"><span translate="no" className="material-symbols-outlined text-[18px]">add</span>{t('listingIntake.addExtension')}</button>
                     </div>
                   </div>
                   {/* Coste (precio privado) + Beneficio — PRIVADO (solo admin, nunca en la web pública).
@@ -3044,7 +3044,7 @@ const openWhatsAppTemplate = (client: Client, message: string) => {
                       se muestra en la divisa global seleccionada arriba. */}
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-amber-50/60 border border-amber-200 rounded-2xl p-3">
                     <div>
-                      <label className="block text-[10px] font-black uppercase text-amber-700 mb-2 flex items-center gap-1"><span className="material-symbols-outlined text-[13px]">lock</span>{t('admin.props.cost', { defaultValue: 'Coste del proyecto' })}</label>
+                      <label className="block text-[10px] font-black uppercase text-amber-700 mb-2 flex items-center gap-1"><span translate="no" className="material-symbols-outlined text-[13px]">lock</span>{t('admin.props.cost', { defaultValue: 'Coste del proyecto' })}</label>
                       <div className="flex gap-2">
                         <NumberInput decimal value={editCost} onChangeValue={(v) => setEditCost(v)} className="flex-1 min-w-0 px-4 py-3 bg-white rounded-2xl font-bold border border-amber-200" />
                         <select value={editCostCurrency} onChange={(e) => setEditCostCurrency(e.target.value)} className="px-3 py-3 bg-amber-600 text-white rounded-2xl font-bold border border-amber-700" title={t('admin.props.costCurrency', { defaultValue: 'Divisa del coste' })}>
@@ -3055,7 +3055,7 @@ const openWhatsAppTemplate = (client: Client, message: string) => {
                     <div className="sm:col-span-2">
                       <label className="block text-[10px] font-black uppercase text-amber-700 mb-2 flex items-center justify-between gap-1">
                         <span>{t('admin.props.profit', { defaultValue: 'Beneficio (precio listado − coste)' })}</span>
-                        <span className="normal-case font-bold text-amber-500 flex items-center gap-1" title={liveRatesAt ? `Forex: ${liveRatesAt}` : ''}><span className="material-symbols-outlined text-[12px]">sync_alt</span>{t('admin.props.profitLive', { defaultValue: 'en vivo' })}</span>
+                        <span className="normal-case font-bold text-amber-500 flex items-center gap-1" title={liveRatesAt ? `Forex: ${liveRatesAt}` : ''}><span translate="no" className="material-symbols-outlined text-[12px]">sync_alt</span>{t('admin.props.profitLive', { defaultValue: 'en vivo' })}</span>
                       </label>
                       <div className="flex gap-2">
                         <div className="flex-1 min-w-0 px-4 py-3 bg-white rounded-2xl font-bold text-amber-800 border border-amber-200 flex items-center justify-between">
@@ -3078,7 +3078,7 @@ const openWhatsAppTemplate = (client: Client, message: string) => {
                         </select>
                       </div>
                     </div>
-                    <p className="sm:col-span-3 text-[10px] text-amber-700/80 flex items-center gap-1 -mt-1"><span className="material-symbols-outlined text-[12px]">visibility_off</span>{t('admin.props.costNote', { defaultValue: 'Solo visible aquí en el admin. Nunca se muestra en la web pública.' })} {t('admin.props.costForexNote', { defaultValue: 'El margen usa forex en vivo y se muestra en la divisa global de arriba.' })}</p>
+                    <p className="sm:col-span-3 text-[10px] text-amber-700/80 flex items-center gap-1 -mt-1"><span translate="no" className="material-symbols-outlined text-[12px]">visibility_off</span>{t('admin.props.costNote', { defaultValue: 'Solo visible aquí en el admin. Nunca se muestra en la web pública.' })} {t('admin.props.costForexNote', { defaultValue: 'El margen usa forex en vivo y se muestra en la divisa global de arriba.' })}</p>
                   </div>
                   <div className="md:col-span-2">
                     <label className="block text-[10px] font-black uppercase text-gray-400 mb-2">{t('admin.props.investmentTiers')}</label>
@@ -3091,7 +3091,7 @@ const openWhatsAppTemplate = (client: Client, message: string) => {
                <details open className={`group rounded-2xl bg-gray-50 border border-gray-100 [&>summary]:hidden ${propSec === 1 ? '' : 'hidden'}`}>
                 <summary className="flex items-center justify-between px-4 py-3 cursor-pointer list-none">
                   <span className="text-lg font-serif text-primary">{t('admin.props.secMedia')}</span>
-                  <span className="material-symbols-outlined text-gray-400 transition-transform group-open:rotate-180">expand_more</span>
+                  <span translate="no" className="material-symbols-outlined text-gray-400 transition-transform group-open:rotate-180">expand_more</span>
                 </summary>
                 <div className="px-4 pb-4 pt-1 space-y-4">
                 <div>
@@ -3099,22 +3099,22 @@ const openWhatsAppTemplate = (client: Client, message: string) => {
                    <div className="flex gap-2 mb-4">
                        <input type="text" value={galleryInput} onChange={(e) => setGalleryInput(e.target.value)} placeholder={t('admin.props.extraUrl')} className="flex-grow px-4 py-3 bg-white rounded-2xl font-medium border border-transparent focus:border-primary/20" />
                        <label className={`cursor-pointer bg-primary text-white px-4 py-3 rounded-2xl hover:bg-black transition flex items-center justify-center ${uploading ? 'opacity-50 pointer-events-none' : ''}`}>
-                           {uploading ? <span className="material-symbols-outlined animate-spin">refresh</span> : <span className="material-symbols-outlined">add_photo_alternate</span>}
+                           {uploading ? <span translate="no" className="material-symbols-outlined animate-spin">refresh</span> : <span translate="no" className="material-symbols-outlined">add_photo_alternate</span>}
                            <input type="file" className="hidden" accept="image/*,.heic" onChange={(e) => handleFileUpload(e, 'project_gallery')} disabled={uploading} />
                        </label>
                    </div>
                    {/* Importar galería desde una carpeta de Google Drive */}
                    <div className="mb-4 bg-almond/50 p-3 rounded-2xl border border-primary/5">
-                       <p className="text-[11px] text-primary/50 font-semibold mb-2 flex items-start gap-1.5"><span className="material-symbols-outlined text-sm text-primary/40">info</span>{t('admin.props.driveHint')}</p>
+                       <p className="text-[11px] text-primary/50 font-semibold mb-2 flex items-start gap-1.5"><span translate="no" className="material-symbols-outlined text-sm text-primary/40">info</span>{t('admin.props.driveHint')}</p>
                        <div className="flex flex-col sm:flex-row gap-2">
                            <input type="text" value={driveUrlAdmin} onChange={(e) => { setDriveUrlAdmin(e.target.value); if (driveError) setDriveError(''); }} placeholder={t('admin.props.driveUrlPh', { defaultValue: 'Pega el link de una carpeta de Google Drive…' })} disabled={driveBusyAdmin} className={`flex-grow px-4 py-3 bg-white rounded-2xl font-medium border focus:border-primary/20 disabled:opacity-60 ${driveError ? 'border-red-300' : 'border-transparent'}`} />
                            <button type="button" onClick={importGalleryFromDrive} disabled={driveBusyAdmin || !driveUrlAdmin.trim()} className="flex items-center justify-center gap-2 bg-primary text-white px-5 py-3 rounded-2xl font-black text-xs uppercase tracking-widest hover:bg-black transition disabled:opacity-40 whitespace-nowrap">
-                               <span className="material-symbols-outlined text-base">{driveBusyAdmin ? 'hourglass_top' : 'cloud_download'}</span>
+                               <span translate="no" className="material-symbols-outlined text-base">{driveBusyAdmin ? 'hourglass_top' : 'cloud_download'}</span>
                                {driveBusyAdmin ? t('admin.props.driveImporting', { defaultValue: 'Importando…' }) : t('admin.props.driveImport', { defaultValue: 'Importar de Drive' })}
                            </button>
                        </div>
                        {driveError && (
-                         <p className="mt-2.5 text-xs font-bold text-red-600 flex items-start gap-1.5"><span className="material-symbols-outlined text-sm mt-px">error</span><span>{driveError}</span></p>
+                         <p className="mt-2.5 text-xs font-bold text-red-600 flex items-start gap-1.5"><span translate="no" className="material-symbols-outlined text-sm mt-px">error</span><span>{driveError}</span></p>
                        )}
                    </div>
 
@@ -3123,7 +3123,7 @@ const openWhatsAppTemplate = (client: Client, message: string) => {
                      <div className="modal-keep fixed inset-0 z-[400] bg-black/50 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in duration-200">
                        <div className="bg-white rounded-3xl shadow-2xl w-full max-w-md p-7 text-center">
                          <div className="w-14 h-14 mx-auto mb-4 rounded-2xl bg-primary/10 text-primary flex items-center justify-center">
-                           <span className="material-symbols-outlined text-3xl animate-pulse">cloud_download</span>
+                           <span translate="no" className="material-symbols-outlined text-3xl animate-pulse">cloud_download</span>
                          </div>
                          <h3 className="text-lg font-serif text-primary mb-1">{t('admin.props.driveModalTitle', { defaultValue: 'Importando fotos de Drive' })}</h3>
                          <p className="text-sm font-bold text-primary/70 mb-4">
@@ -3141,7 +3141,7 @@ const openWhatsAppTemplate = (client: Client, message: string) => {
                          </div>
                          <button type="button" onClick={() => { driveCancelRef.current = true; }}
                            className="inline-flex items-center gap-2 bg-gray-100 hover:bg-red-500 hover:text-white text-primary/70 font-black text-xs uppercase tracking-widest px-6 py-3 rounded-xl transition outline-none focus-visible:ring-2 focus-visible:ring-red-300">
-                           <span className="material-symbols-outlined text-base">close</span>{t('admin.props.driveCancel', { defaultValue: 'Cancelar importación' })}
+                           <span translate="no" className="material-symbols-outlined text-base">close</span>{t('admin.props.driveCancel', { defaultValue: 'Cancelar importación' })}
                          </button>
                        </div>
                      </div>
@@ -3160,7 +3160,7 @@ const openWhatsAppTemplate = (client: Client, message: string) => {
                    <label className="block text-[10px] font-black uppercase text-gray-400 mb-2">{t('admin.props.constructionPhotos')}</label>
                    <div className="flex gap-2 mb-4">
                        <label className={`cursor-pointer bg-primary text-white px-4 py-3 rounded-2xl hover:bg-black transition flex items-center justify-center ${uploading ? 'opacity-50 pointer-events-none' : ''}`}>
-                           {uploading ? <span className="material-symbols-outlined animate-spin">refresh</span> : <span className="material-symbols-outlined">add_photo_alternate</span>}
+                           {uploading ? <span translate="no" className="material-symbols-outlined animate-spin">refresh</span> : <span translate="no" className="material-symbols-outlined">add_photo_alternate</span>}
                            <input type="file" className="hidden" accept="image/*,.heic" onChange={(e) => handleFileUpload(e, 'project_construction_gallery')} disabled={uploading} />
                        </label>
                    </div>
@@ -3176,7 +3176,7 @@ const openWhatsAppTemplate = (client: Client, message: string) => {
                    <label className="block text-[10px] font-black uppercase text-gray-400 mb-2">{t('admin.props.projectPlans')}</label>
                    <div className="flex gap-2 mb-2">
                        <label className={`cursor-pointer bg-primary text-white px-4 py-3 rounded-2xl hover:bg-black transition flex items-center justify-center ${uploading ? 'opacity-50 pointer-events-none' : ''}`} title={t('admin.props.uploadPdf', { defaultValue: 'Subir PDF' })}>
-                           {uploading ? <span className="material-symbols-outlined animate-spin">refresh</span> : <span className="material-symbols-outlined">upload_file</span>}
+                           {uploading ? <span translate="no" className="material-symbols-outlined animate-spin">refresh</span> : <span translate="no" className="material-symbols-outlined">upload_file</span>}
                            <input type="file" className="hidden" accept=".pdf" onChange={(e) => handleFileUpload(e, 'project_floor_plans')} disabled={uploading} />
                        </label>
                    </div>
@@ -3189,10 +3189,10 @@ const openWhatsAppTemplate = (client: Client, message: string) => {
                        {(currentProject.floor_plans || []).map((pdf, idx) => (
                            <div key={idx} className="flex items-center justify-between bg-white p-4 rounded-2xl border border-gray-100">
                                <div className="flex items-center gap-3 overflow-hidden">
-                                   <span className="material-symbols-outlined text-gray-400">picture_as_pdf</span>
+                                   <span translate="no" className="material-symbols-outlined text-gray-400">picture_as_pdf</span>
                                    <span className="text-sm font-medium truncate">{pdf.includes('drive.google.com') ? t('admin.props.planDrive', { defaultValue: 'Plano (Google Drive)' }) : (pdf.split('/').pop() || 'Plano')}</span>
                                </div>
-                               <button type="button" onClick={() => { if (window.confirm(t('admin.common.confirmDeletePlan', { defaultValue: '¿Borrar este plano (PDF)?' }))) removePhoto(pdf, 'floor_plans'); }} className="p-2 hover:bg-red-50 text-red-500 rounded-xl transition"><span className="material-symbols-outlined">delete</span></button>
+                               <button type="button" onClick={() => { if (window.confirm(t('admin.common.confirmDeletePlan', { defaultValue: '¿Borrar este plano (PDF)?' }))) removePhoto(pdf, 'floor_plans'); }} className="p-2 hover:bg-red-50 text-red-500 rounded-xl transition"><span translate="no" className="material-symbols-outlined">delete</span></button>
                            </div>
                        ))}
                    </div>
@@ -3205,7 +3205,7 @@ const openWhatsAppTemplate = (client: Client, message: string) => {
                <details open className={`group rounded-2xl bg-gray-50 border border-gray-100 [&>summary]:hidden ${propSec === 2 ? '' : 'hidden'}`}>
                 <summary className="flex items-center justify-between px-4 py-3 cursor-pointer list-none">
                   <span className="text-lg font-serif text-primary">{t('admin.props.secSpecs')}</span>
-                  <span className="material-symbols-outlined text-gray-400 transition-transform group-open:rotate-180">expand_more</span>
+                  <span translate="no" className="material-symbols-outlined text-gray-400 transition-transform group-open:rotate-180">expand_more</span>
                 </summary>
                 <div className="px-4 pb-4 pt-1 space-y-4">
   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -3256,7 +3256,7 @@ const openWhatsAppTemplate = (client: Client, message: string) => {
   <details className="group/eq rounded-xl bg-white border border-gray-100">
     <summary className="flex items-center justify-between px-4 py-3 cursor-pointer list-none">
       <span className="text-[10px] font-black uppercase text-gray-400">{t('admin.props.equipment')}</span>
-      <span className="material-symbols-outlined text-gray-400 transition-transform group-open/eq:rotate-180">expand_more</span>
+      <span translate="no" className="material-symbols-outlined text-gray-400 transition-transform group-open/eq:rotate-180">expand_more</span>
     </summary>
     <div className="px-4 pb-4 pt-1">
     {[
@@ -3296,7 +3296,7 @@ const openWhatsAppTemplate = (client: Client, message: string) => {
   <details className="group/am rounded-xl bg-white border border-gray-100">
     <summary className="flex items-center justify-between px-4 py-3 cursor-pointer list-none">
       <span className="text-[10px] font-black uppercase text-gray-400">{t('admin.props.amenities')}</span>
-      <span className="material-symbols-outlined text-gray-400 transition-transform group-open/am:rotate-180">expand_more</span>
+      <span translate="no" className="material-symbols-outlined text-gray-400 transition-transform group-open/am:rotate-180">expand_more</span>
     </summary>
     <div className="px-4 pb-4 pt-1 flex flex-wrap gap-2">
       {AMENITIES_LIST.map(a => (
@@ -3317,7 +3317,7 @@ const openWhatsAppTemplate = (client: Client, message: string) => {
                <details open className={`group rounded-2xl bg-gray-50 border border-gray-100 [&>summary]:hidden ${propSec === 3 ? '' : 'hidden'}`}>
                 <summary className="flex items-center justify-between px-4 py-3 cursor-pointer list-none">
                   <span className="text-lg font-serif text-primary">{t('admin.props.secCommercial')}</span>
-                  <span className="material-symbols-outlined text-gray-400 transition-transform group-open:rotate-180">expand_more</span>
+                  <span translate="no" className="material-symbols-outlined text-gray-400 transition-transform group-open:rotate-180">expand_more</span>
                 </summary>
                 <div className="px-4 pb-4 pt-1 space-y-4">
   <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
@@ -3377,7 +3377,7 @@ const openWhatsAppTemplate = (client: Client, message: string) => {
                <details open className={`group rounded-2xl bg-gray-50 border border-gray-100 [&>summary]:hidden ${propSec === 4 ? '' : 'hidden'}`}>
                 <summary className="flex items-center justify-between px-4 py-3 cursor-pointer list-none">
                   <span className="text-lg font-serif text-primary">{t('admin.props.secUnits', { defaultValue: 'Plano / Unidades' })}</span>
-                  <span className="material-symbols-outlined text-gray-400 transition-transform group-open:rotate-180">expand_more</span>
+                  <span translate="no" className="material-symbols-outlined text-gray-400 transition-transform group-open:rotate-180">expand_more</span>
                 </summary>
                 <div className="px-4 pb-4 pt-1">
                   <SitePlanEditor projectId={currentProject.id} projectName={currentProject.name} />
@@ -3388,7 +3388,7 @@ const openWhatsAppTemplate = (client: Client, message: string) => {
                <details open className={`group rounded-2xl bg-gray-50 border border-gray-100 [&>summary]:hidden ${propSec === 5 ? '' : 'hidden'}`}>
                 <summary className="flex items-center justify-between px-4 py-3 cursor-pointer list-none">
                   <span className="text-lg font-serif text-primary">{t('admin.props.secConstruction')}</span>
-                  <span className="material-symbols-outlined text-gray-400 transition-transform group-open:rotate-180">expand_more</span>
+                  <span translate="no" className="material-symbols-outlined text-gray-400 transition-transform group-open:rotate-180">expand_more</span>
                 </summary>
                 <div className="px-4 pb-4 pt-1 space-y-4">
     <div>
@@ -3402,7 +3402,7 @@ const openWhatsAppTemplate = (client: Client, message: string) => {
                 <span className="w-10 text-[10px] font-black uppercase text-primary/50 shrink-0">{lng}</span>
                 <input type="text" value={val} onChange={(e) => setCurrentProject({...currentProject, brochures: {...(((currentProject as any).brochures) || {}), [lng]: e.target.value}} as any)} placeholder={label} className="flex-grow px-4 py-3 bg-gray-50 rounded-xl font-medium text-sm" />
                 <label className={`cursor-pointer bg-primary text-white px-4 py-3 rounded-xl hover:bg-black transition flex items-center justify-center ${uploading ? 'opacity-50 pointer-events-none' : ''}`}>
-                  <span className="material-symbols-outlined text-base">{uploading ? 'refresh' : 'upload_file'}</span>
+                  <span translate="no" className="material-symbols-outlined text-base">{uploading ? 'refresh' : 'upload_file'}</span>
                   <input type="file" className="hidden" accept=".pdf,.doc,.docx,.xls,.xlsx,image/*" onChange={(e) => handleBrochureLangUpload(e, lng)} disabled={uploading} />
                 </label>
               </div>
@@ -3416,7 +3416,7 @@ const openWhatsAppTemplate = (client: Client, message: string) => {
          <div className="flex gap-2">
              <input type="text" value={currentProject.construction_update_url || ''} onChange={(e) => setCurrentProject({...currentProject, construction_update_url: e.target.value})} placeholder="https://..." className="flex-grow px-4 py-3 bg-white rounded-2xl font-medium" />
              <label className={`cursor-pointer bg-primary text-white px-4 py-3 rounded-2xl hover:bg-black transition flex items-center justify-center ${uploading ? 'opacity-50 pointer-events-none' : ''}`}>
-                 {uploading ? <span className="material-symbols-outlined animate-spin">refresh</span> : <span className="material-symbols-outlined">upload_file</span>}
+                 {uploading ? <span translate="no" className="material-symbols-outlined animate-spin">refresh</span> : <span translate="no" className="material-symbols-outlined">upload_file</span>}
                  <input type="file" className="hidden" accept=".pdf,image/*" onChange={(e) => handleFileUpload(e, 'project_construction_update')} disabled={uploading} />
              </label>
          </div>
@@ -3435,7 +3435,7 @@ const openWhatsAppTemplate = (client: Client, message: string) => {
                <details open className={`group rounded-2xl bg-gray-50 border border-gray-100 [&>summary]:hidden ${propSec === 6 ? '' : 'hidden'}`}>
                 <summary className="flex items-center justify-between px-4 py-3 cursor-pointer list-none">
                   <span className="text-lg font-serif text-primary">{t('admin.props.secVisibility')}</span>
-                  <span className="material-symbols-outlined text-gray-400 transition-transform group-open:rotate-180">expand_more</span>
+                  <span translate="no" className="material-symbols-outlined text-gray-400 transition-transform group-open:rotate-180">expand_more</span>
                 </summary>
                 <div className="px-4 pb-4 pt-1">
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -3462,7 +3462,7 @@ const openWhatsAppTemplate = (client: Client, message: string) => {
 
               {/* Ficha extendida: datos de agencia / legal / drive / vídeo (los usan los packs de agencia). */}
               <details open className={`group rounded-2xl bg-gray-50 border border-gray-100 [&>summary]:hidden ${propSec === 7 ? '' : 'hidden'}`}>
-                <summary className="flex items-center justify-between px-4 py-3 cursor-pointer list-none"><span><span className="text-lg font-serif text-primary">{t('admin.dash.agencyLegalExtra')}</span><span className="block text-xs text-gray-400">{t('admin.dash.agencyLegalHint')}</span></span><span className="material-symbols-outlined text-gray-400 transition-transform group-open:rotate-180 shrink-0">expand_more</span></summary>
+                <summary className="flex items-center justify-between px-4 py-3 cursor-pointer list-none"><span><span className="text-lg font-serif text-primary">{t('admin.dash.agencyLegalExtra')}</span><span className="block text-xs text-gray-400">{t('admin.dash.agencyLegalHint')}</span></span><span translate="no" className="material-symbols-outlined text-gray-400 transition-transform group-open:rotate-180 shrink-0">expand_more</span></summary>
                 <div className="px-4 pb-4 pt-1">
                 <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
                   {([
@@ -3496,7 +3496,7 @@ const openWhatsAppTemplate = (client: Client, message: string) => {
               </details>
               {/* Traducciones (EN/ID) de los campos que aparecen en los packs de agencia. */}
               <details open className={`group rounded-2xl bg-gray-50 border border-gray-100 [&>summary]:hidden ${propSec === 8 ? '' : 'hidden'}`}>
-                <summary className="flex items-center justify-between px-4 py-3 cursor-pointer list-none"><span><span className="text-lg font-serif text-primary">{t('admin.dash.packTranslations')}</span><span className="block text-xs text-gray-400">{t('admin.dash.packTranslationsHint')}</span></span><span className="material-symbols-outlined text-gray-400 transition-transform group-open:rotate-180 shrink-0">expand_more</span></summary>
+                <summary className="flex items-center justify-between px-4 py-3 cursor-pointer list-none"><span><span className="text-lg font-serif text-primary">{t('admin.dash.packTranslations')}</span><span className="block text-xs text-gray-400">{t('admin.dash.packTranslationsHint')}</span></span><span translate="no" className="material-symbols-outlined text-gray-400 transition-transform group-open:rotate-180 shrink-0">expand_more</span></summary>
                 <div className="px-4 pb-4 pt-1 space-y-3">
                   {([
                     ['description',t('admin.dash.trDescription')],['status',t('admin.dash.trStatus')],['completion_date',t('admin.dash.trCompletionDate')],
@@ -3532,7 +3532,7 @@ const openWhatsAppTemplate = (client: Client, message: string) => {
 {isEditingBlog && (
   <div className="fixed inset-0 z-[150] flex items-start justify-center bg-black/50 backdrop-blur-sm p-4 overflow-y-auto" onClick={(e) => { if (e.target === e.currentTarget) setIsEditingBlog(false); }}>
     <div className="relative bg-white w-full max-w-3xl rounded-3xl p-6 md:p-10 shadow-2xl my-8">
-      <button type="button" onClick={() => setIsEditingBlog(false)} aria-label={t('admin.common.close')} className="absolute top-4 right-4 z-10 p-2 rounded-full hover:bg-gray-100 text-gray-400 hover:text-primary transition"><span className="material-symbols-outlined">close</span></button>
+      <button type="button" onClick={() => setIsEditingBlog(false)} aria-label={t('admin.common.close')} className="absolute top-4 right-4 z-10 p-2 rounded-full hover:bg-gray-100 text-gray-400 hover:text-primary transition"><span translate="no" className="material-symbols-outlined">close</span></button>
       <h2 className="pr-10 text-2xl font-serif text-primary mb-6">{currentBlog.id && !String(currentBlog.id).startsWith('blog-') ? t('admin.dash.editArticle') : t('admin.dash.newArticle')}</h2>
       <form onSubmit={handleSaveBlog} className="space-y-5">
         <div className="grid grid-cols-2 gap-5">
@@ -3566,7 +3566,7 @@ const openWhatsAppTemplate = (client: Client, message: string) => {
 {isEditingUser && (
   <div className="fixed inset-0 z-[150] flex items-center justify-center bg-black/50 backdrop-blur-sm p-4" onClick={(e) => { if (e.target === e.currentTarget) setIsEditingUser(false); }}>
     <div className="relative bg-white w-full max-w-md rounded-3xl p-8 shadow-2xl">
-      <button type="button" onClick={() => setIsEditingUser(false)} aria-label={t('admin.common.close')} className="absolute top-4 right-4 z-10 p-2 rounded-full hover:bg-gray-100 text-gray-400 hover:text-primary transition"><span className="material-symbols-outlined">close</span></button>
+      <button type="button" onClick={() => setIsEditingUser(false)} aria-label={t('admin.common.close')} className="absolute top-4 right-4 z-10 p-2 rounded-full hover:bg-gray-100 text-gray-400 hover:text-primary transition"><span translate="no" className="material-symbols-outlined">close</span></button>
       <h2 className="pr-10 text-2xl font-serif text-primary mb-6">{currentUser.id && !String(currentUser.id).startsWith('user-') ? t('admin.dash.editAdmin') : t('admin.dash.newAdmin')}</h2>
       <form onSubmit={handleSaveUser} className="space-y-5">
         <div><label className="block text-[10px] font-black uppercase text-gray-400 mb-2">{t('admin.dash.nameLabel')}</label><input required value={currentUser.name || ''} onChange={(e) => setCurrentUser({...currentUser, name: e.target.value})} className="w-full px-5 py-4 bg-gray-50 rounded-2xl font-bold" /></div>
@@ -3574,7 +3574,7 @@ const openWhatsAppTemplate = (client: Client, message: string) => {
         <div><label className="block text-[10px] font-black uppercase text-gray-400 mb-2">{t('admin.dash.passwordLabel')} {currentUser.id && !String(currentUser.id).startsWith('user-') ? t('admin.dash.emptyNoChange') : ''}</label>
           <div className="relative">
             <input type={showUserPw ? 'text' : 'password'} required={!(currentUser.id && !String(currentUser.id).startsWith('user-'))} value={currentUser.password_hash || ''} onChange={(e) => setCurrentUser({...currentUser, password_hash: e.target.value})} autoComplete="new-password" className="w-full px-5 py-4 pr-14 bg-gray-50 rounded-2xl font-bold" />
-            <button type="button" onClick={() => setShowUserPw(s => !s)} aria-label={showUserPw ? t('auth.hidePassword', { defaultValue: 'Ocultar' }) : t('auth.showPassword', { defaultValue: 'Ver' })} className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 hover:text-primary transition p-1"><span className="material-symbols-outlined">{showUserPw ? 'visibility_off' : 'visibility'}</span></button>
+            <button type="button" onClick={() => setShowUserPw(s => !s)} aria-label={showUserPw ? t('auth.hidePassword', { defaultValue: 'Ocultar' }) : t('auth.showPassword', { defaultValue: 'Ver' })} className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 hover:text-primary transition p-1"><span translate="no" className="material-symbols-outlined">{showUserPw ? 'visibility_off' : 'visibility'}</span></button>
           </div>
         </div>
         <div><label className="block text-[10px] font-black uppercase text-gray-400 mb-2">{t('admin.dash.roleLabel')}</label><select value={(currentUser as any).role || 'admin'} onChange={(e) => setCurrentUser({...currentUser, role: e.target.value} as any)} className="w-full px-5 py-4 bg-gray-50 rounded-2xl font-bold"><option value="admin">admin</option><option value="superadmin">superadmin</option><option value="team">team</option></select></div>
@@ -3591,7 +3591,7 @@ const openWhatsAppTemplate = (client: Client, message: string) => {
           <p className="text-[11px] text-gray-400 mb-2">{t('admin.dash.signatureOnlySigner', { defaultValue: 'Solo para quien firma kwitansis. Déjalo vacío si esta persona no va a firmar.' })}</p>
           <div className="relative inline-block border-2 border-dashed border-gray-200 rounded-2xl p-3 w-52 text-center">
             {(currentUser as any).signature_url && <button type="button" title={t('admin.dash.deleteSignature')} onClick={() => setCurrentUser({ ...currentUser, signature_url: '' } as any)} className="absolute -top-2 -right-2 w-6 h-6 bg-red-500 text-white rounded-full flex items-center justify-center text-base leading-none shadow hover:bg-red-600">×</button>}
-            {(currentUser as any).signature_url ? <img src={(currentUser as any).signature_url} alt={t('admin.dash.signatureLabel')} className="h-12 mx-auto object-contain" /> : <span className="material-symbols-outlined text-gray-300 text-2xl">edit</span>}
+            {(currentUser as any).signature_url ? <img src={(currentUser as any).signature_url} alt={t('admin.dash.signatureLabel')} className="h-12 mx-auto object-contain" /> : <span translate="no" className="material-symbols-outlined text-gray-300 text-2xl">edit</span>}
             <label className="block mt-1 cursor-pointer text-[10px] font-black uppercase text-primary tracking-widest">{(currentUser as any).signature_url ? t('admin.dash.change') : t('admin.dash.uploadPng')}<input type="file" accept="image/png,image/*" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) void handleUserSignatureUpload(f); }} /></label>
           </div>
         </div>
@@ -3629,7 +3629,7 @@ const openWhatsAppTemplate = (client: Client, message: string) => {
             <h3 className="font-black text-primary text-base truncate">{p.name}</h3>
             <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest truncate">{p.location}</p>
           </div>
-          <button onClick={() => setDemoViewProject(null)} aria-label={t('common.close')} className="p-2 text-gray-400 hover:text-primary shrink-0"><span className="material-symbols-outlined">close</span></button>
+          <button onClick={() => setDemoViewProject(null)} aria-label={t('common.close')} className="p-2 text-gray-400 hover:text-primary shrink-0"><span translate="no" className="material-symbols-outlined">close</span></button>
         </div>
         <div className="overflow-y-auto">
           {p.image && <img src={getImageUrl(p.image)} alt={p.name} className="w-full h-56 object-cover" />}
@@ -3670,7 +3670,7 @@ const openWhatsAppTemplate = (client: Client, message: string) => {
           <h3 className="font-black text-primary text-sm uppercase tracking-widest">{t('admin.dash.reportPickTitle', { defaultValue: 'Aviso de obra — proyectos y destinatarios' })}</h3>
           <p className="text-xs text-gray-400 mt-0.5 truncate">{reportPicker.client.name}</p>
         </div>
-        <button onClick={() => setReportPicker(null)} className="p-2 text-gray-400 hover:text-primary shrink-0"><span className="material-symbols-outlined">close</span></button>
+        <button onClick={() => setReportPicker(null)} className="p-2 text-gray-400 hover:text-primary shrink-0"><span translate="no" className="material-symbols-outlined">close</span></button>
       </div>
       <div className="p-4 space-y-2 overflow-y-auto">
         <label className="flex items-center gap-2 px-2 pb-1 cursor-pointer select-none">
@@ -3682,7 +3682,7 @@ const openWhatsAppTemplate = (client: Client, message: string) => {
           return (
             <label key={cp.id || i} className={`w-full text-left px-4 py-3 rounded-xl border transition flex items-center gap-2 cursor-pointer ${on ? 'border-primary bg-primary/5' : 'border-gray-200 hover:border-primary/40'}`}>
               <input type="checkbox" className="rounded" checked={on} onChange={() => setReportPicker((p) => p ? { ...p, selected: p.selected.includes(cp.id) ? p.selected.filter((x) => x !== cp.id) : [...p.selected, cp.id] } : p)} />
-              <span className="material-symbols-outlined text-primary/60 text-base">apartment</span>
+              <span translate="no" className="material-symbols-outlined text-primary/60 text-base">apartment</span>
               <span className="font-bold text-primary text-sm break-words">{cp.project_name}{cp.unit_number ? <span className="text-gray-400 font-normal"> · {cp.unit_number}</span> : null}</span>
             </label>
           );
@@ -3709,7 +3709,7 @@ const openWhatsAppTemplate = (client: Client, message: string) => {
                   );
                 })}
               </div>
-              <button type="button" disabled={reportPicker.selected.length === 0 || checked.length === 0} onClick={() => { const c = reportPicker.client; setReportPicker(null); void sendReportForProjects(c, selCps, checked); }} className="w-full mt-2 bg-primary text-white py-3 rounded-xl font-black uppercase text-[10px] tracking-widest disabled:opacity-50 flex items-center justify-center gap-2"><span className="material-symbols-outlined text-sm">arrow_forward</span> {t('admin.dash.reportPickContinue', { defaultValue: 'Continuar' })} ({reportPicker.selected.length})</button>
+              <button type="button" disabled={reportPicker.selected.length === 0 || checked.length === 0} onClick={() => { const c = reportPicker.client; setReportPicker(null); void sendReportForProjects(c, selCps, checked); }} className="w-full mt-2 bg-primary text-white py-3 rounded-xl font-black uppercase text-[10px] tracking-widest disabled:opacity-50 flex items-center justify-center gap-2"><span translate="no" className="material-symbols-outlined text-sm">arrow_forward</span> {t('admin.dash.reportPickContinue', { defaultValue: 'Continuar' })} ({reportPicker.selected.length})</button>
             </>
           );
         })()}
@@ -3760,7 +3760,7 @@ const openWhatsAppTemplate = (client: Client, message: string) => {
             </div>
           )}
         </div>
-        <button onClick={() => setEmailPreview(null)} disabled={emailPreview.sending} aria-label={t('admin.common.close')} className="p-2 text-gray-400 hover:text-primary disabled:opacity-50 shrink-0"><span className="material-symbols-outlined">close</span></button>
+        <button onClick={() => setEmailPreview(null)} disabled={emailPreview.sending} aria-label={t('admin.common.close')} className="p-2 text-gray-400 hover:text-primary disabled:opacity-50 shrink-0"><span translate="no" className="material-symbols-outlined">close</span></button>
       </div>
       <div className="overflow-auto p-5 bg-[#F3E5D8]">
         <div className="max-w-3xl mx-auto min-w-0">
@@ -3772,7 +3772,7 @@ const openWhatsAppTemplate = (client: Client, message: string) => {
       </div>
       <div className="px-6 py-4 border-t border-gray-100 flex gap-3 shrink-0">
         <button onClick={() => setEmailPreview(null)} disabled={emailPreview.sending} className="flex-1 py-3 rounded-xl border border-gray-200 text-gray-500 font-bold text-xs uppercase tracking-widest disabled:opacity-50">{t('admin.common.cancel')}</button>
-        <button onClick={() => void sendPreviewedEmail()} disabled={emailPreview.sending || emailPreview.selected.length === 0 || (!!emailPreview.options && !emailPreview.optSel?.length)} className="flex-1 py-3 rounded-xl bg-primary text-white font-bold text-xs uppercase tracking-widest hover:bg-black transition disabled:opacity-50 flex items-center justify-center gap-2">{emailPreview.sending ? <><span className="w-4 h-4 border-2 border-white/40 border-t-white rounded-full animate-spin" /> {t('admin.adminDash.savingEllipsis')}</> : <><span className="material-symbols-outlined text-sm">send</span> {t('admin.dash.sendEmailBtn', { defaultValue: 'Enviar' })} ({emailPreview.selected.length})</>}</button>
+        <button onClick={() => void sendPreviewedEmail()} disabled={emailPreview.sending || emailPreview.selected.length === 0 || (!!emailPreview.options && !emailPreview.optSel?.length)} className="flex-1 py-3 rounded-xl bg-primary text-white font-bold text-xs uppercase tracking-widest hover:bg-black transition disabled:opacity-50 flex items-center justify-center gap-2">{emailPreview.sending ? <><span className="w-4 h-4 border-2 border-white/40 border-t-white rounded-full animate-spin" /> {t('admin.adminDash.savingEllipsis')}</> : <><span translate="no" className="material-symbols-outlined text-sm">send</span> {t('admin.dash.sendEmailBtn', { defaultValue: 'Enviar' })} ({emailPreview.selected.length})</>}</button>
       </div>
     </div>
   </div>
@@ -3782,7 +3782,7 @@ const openWhatsAppTemplate = (client: Client, message: string) => {
 {isEditingClient && (
   <div className="fixed inset-0 z-[150] flex items-end sm:items-center justify-center bg-black/50 backdrop-blur-sm p-0 sm:p-4" onMouseDown={(e) => { if (e.target === e.currentTarget) setIsEditingClient(false); }}>
     <div className="relative bg-white w-full sm:max-w-2xl rounded-t-3xl sm:rounded-3xl p-5 sm:p-10 shadow-2xl max-h-[92vh] overflow-y-auto overscroll-contain">
-      <button type="button" onClick={() => setIsEditingClient(false)} className="absolute top-4 right-4 z-10 p-2 rounded-full bg-gray-100 text-gray-500 hover:bg-gray-200 hover:text-primary transition"><span className="material-symbols-outlined">close</span></button>
+      <button type="button" onClick={() => setIsEditingClient(false)} className="absolute top-4 right-4 z-10 p-2 rounded-full bg-gray-100 text-gray-500 hover:bg-gray-200 hover:text-primary transition"><span translate="no" className="material-symbols-outlined">close</span></button>
       <h2 className="text-2xl font-serif text-primary mb-2 pr-10">{currentClient.id?.startsWith('client-') ? t('admin.adminDash.newClient') : t('admin.adminDash.editClient')}</h2>
       <p className="text-sm text-gray-400 mb-8">{t('admin.dash.fillClientData')}</p>
       <form onSubmit={handleSaveClient} onKeyDown={(e) => { if (e.key === 'Enter' && (e.target as HTMLElement).tagName !== 'TEXTAREA') e.preventDefault(); }} className="space-y-5">
@@ -3796,7 +3796,7 @@ const openWhatsAppTemplate = (client: Client, message: string) => {
             : t('admin.dash.portalNever');
           return (
             <div className="bg-gray-50 p-4 rounded-2xl border border-gray-100 text-xs text-primary">
-              <p className="font-bold"><span className="material-symbols-outlined text-sm align-middle text-green-700">login</span> {t('admin.dash.portalLastLogin', { when })}</p>
+              <p className="font-bold"><span translate="no" className="material-symbols-outlined text-sm align-middle text-green-700">login</span> {t('admin.dash.portalLastLogin', { when })}</p>
               <p className="mt-1 font-medium">{t('admin.dash.portalLogins', { d7: currentClient.logins_7d ?? 0, d30: currentClient.logins_30d ?? 0 })}</p>
               <p className="text-[10px] text-gray-400 mt-2">{t('admin.dash.portalLoginsHint')}</p>
             </div>
@@ -3826,16 +3826,16 @@ const openWhatsAppTemplate = (client: Client, message: string) => {
                       </div>
                       {hs.length > 1 && (
                         <div className="flex flex-col items-center shrink-0">
-                          <button type="button" disabled={i === 0} onClick={() => { const n = [...hs]; const tmp = n[i - 1]; n[i - 1] = n[i]; n[i] = tmp; setH(n); }} className="p-1 text-gray-400 hover:text-primary disabled:opacity-20 disabled:cursor-not-allowed" aria-label={t('admin.dash.holderMoveUp', { defaultValue: 'Subir' })}><span className="material-symbols-outlined text-lg">keyboard_arrow_up</span></button>
-                          <button type="button" disabled={i === hs.length - 1} onClick={() => { const n = [...hs]; const tmp = n[i + 1]; n[i + 1] = n[i]; n[i] = tmp; setH(n); }} className="p-1 text-gray-400 hover:text-primary disabled:opacity-20 disabled:cursor-not-allowed" aria-label={t('admin.dash.holderMoveDown', { defaultValue: 'Bajar' })}><span className="material-symbols-outlined text-lg">keyboard_arrow_down</span></button>
-                          <button type="button" onClick={() => { if (window.confirm(t('admin.common.confirmDeleteHolder', { defaultValue: '¿Quitar este titular?' }))) setH(hs.filter((_, j) => j !== i)); }} className="p-1 text-red-400 hover:text-red-600" aria-label={t('admin.common.delete', { defaultValue: 'Eliminar' })}><span className="material-symbols-outlined text-lg">close</span></button>
+                          <button type="button" disabled={i === 0} onClick={() => { const n = [...hs]; const tmp = n[i - 1]; n[i - 1] = n[i]; n[i] = tmp; setH(n); }} className="p-1 text-gray-400 hover:text-primary disabled:opacity-20 disabled:cursor-not-allowed" aria-label={t('admin.dash.holderMoveUp', { defaultValue: 'Subir' })}><span translate="no" className="material-symbols-outlined text-lg">keyboard_arrow_up</span></button>
+                          <button type="button" disabled={i === hs.length - 1} onClick={() => { const n = [...hs]; const tmp = n[i + 1]; n[i + 1] = n[i]; n[i] = tmp; setH(n); }} className="p-1 text-gray-400 hover:text-primary disabled:opacity-20 disabled:cursor-not-allowed" aria-label={t('admin.dash.holderMoveDown', { defaultValue: 'Bajar' })}><span translate="no" className="material-symbols-outlined text-lg">keyboard_arrow_down</span></button>
+                          <button type="button" onClick={() => { if (window.confirm(t('admin.common.confirmDeleteHolder', { defaultValue: '¿Quitar este titular?' }))) setH(hs.filter((_, j) => j !== i)); }} className="p-1 text-red-400 hover:text-red-600" aria-label={t('admin.common.delete', { defaultValue: 'Eliminar' })}><span translate="no" className="material-symbols-outlined text-lg">close</span></button>
                         </div>
                       )}
                     </div>
                   </div>
                 ))}
               </div>
-              <button type="button" onClick={() => setH([...hs, { name: '', email: '', phone: '', lang: (currentClient as any).preferred_language || 'es' }])} className="mt-2 text-xs font-bold text-primary hover:text-black inline-flex items-center gap-1"><span className="material-symbols-outlined text-sm">add</span> {t('admin.dash.addHolder', { defaultValue: 'Añadir titular' })}</button>
+              <button type="button" onClick={() => setH([...hs, { name: '', email: '', phone: '', lang: (currentClient as any).preferred_language || 'es' }])} className="mt-2 text-xs font-bold text-primary hover:text-black inline-flex items-center gap-1"><span translate="no" className="material-symbols-outlined text-sm">add</span> {t('admin.dash.addHolder', { defaultValue: 'Añadir titular' })}</button>
               {hs.filter((h) => (h.name || '').trim()).length > 1 && <p className="text-xs text-primary/50 mt-1">{t('admin.dash.titlePreview', { defaultValue: 'Título' })}: <b>{hs.map((h) => (h.name || '').trim()).filter(Boolean).join(' & ')}</b></p>}
             </div>
           );
@@ -3899,7 +3899,7 @@ const openWhatsAppTemplate = (client: Client, message: string) => {
           <div role="alert" className="bg-amber-50 border border-amber-200 text-amber-900 p-4 rounded-2xl text-xs">
             <p className="font-medium">{t('admin.dash.clientConflict')}</p>
             {clientConflict.length > 0 && <p className="mt-1 font-bold">{[...new Set(clientConflict.map((f) => t(`admin.dash.${CLIENT_FIELD_LABEL[f] || 'holders'}`)))].join(' · ')}</p>}
-            <button type="button" onClick={() => void reloadClientKeepingEdits()} disabled={uploading} className="mt-3 inline-flex items-center gap-1 px-4 py-2 rounded-xl bg-primary text-white font-black text-[10px] uppercase tracking-widest hover:bg-black transition disabled:opacity-50"><span className="material-symbols-outlined text-sm">refresh</span> {t('admin.dash.clientConflictReload')}</button>
+            <button type="button" onClick={() => void reloadClientKeepingEdits()} disabled={uploading} className="mt-3 inline-flex items-center gap-1 px-4 py-2 rounded-xl bg-primary text-white font-black text-[10px] uppercase tracking-widest hover:bg-black transition disabled:opacity-50"><span translate="no" className="material-symbols-outlined text-sm">refresh</span> {t('admin.dash.clientConflictReload')}</button>
           </div>
         )}
         <div className="flex gap-4 pt-4">
@@ -3914,7 +3914,7 @@ const openWhatsAppTemplate = (client: Client, message: string) => {
 {editingAssignment && (
     <div className="fixed inset-0 z-[150] flex items-center justify-center bg-black/50 backdrop-blur-sm p-4" onClick={(e) => { if (e.target === e.currentTarget) setEditingAssignment(null); }}>
         <div className="relative bg-white w-full max-w-2xl rounded-3xl p-6 md:p-10 shadow-2xl max-h-[92vh] overflow-y-auto">
-            <button type="button" onClick={() => setEditingAssignment(null)} aria-label={t('admin.common.close')} className="absolute top-4 right-4 p-2 rounded-full hover:bg-gray-100 text-gray-400 hover:text-primary transition"><span className="material-symbols-outlined">close</span></button>
+            <button type="button" onClick={() => setEditingAssignment(null)} aria-label={t('admin.common.close')} className="absolute top-4 right-4 p-2 rounded-full hover:bg-gray-100 text-gray-400 hover:text-primary transition"><span translate="no" className="material-symbols-outlined">close</span></button>
             <h2 className="text-2xl font-serif text-primary mb-2 pr-10">{t('admin.adminDash.editAssignment')}</h2>
             <p className="text-sm text-gray-400 mb-2">{t('admin.dash.clientLabel')}: <strong className="text-primary">{editingAssignment.clientName}</strong></p>
             <p className="text-sm text-gray-400 mb-8">{t('admin.dash.projectLabel')}: <strong className="text-primary">{editingAssignment.assignment.project_name}</strong></p>
@@ -4005,7 +4005,7 @@ const openWhatsAppTemplate = (client: Client, message: string) => {
                     </div>
                 )}
                 <div className="flex gap-4 pt-4">
-                    <button type="submit" disabled={uploading} className="flex-1 bg-primary text-white py-4 rounded-xl font-bold uppercase tracking-widest text-xs disabled:opacity-50 flex items-center justify-center gap-2">{uploading ? <><span className="material-symbols-outlined animate-spin text-sm">refresh</span> {t('admin.adminDash.savingEllipsis')}</> : t('admin.adminDash.saveChanges')}</button>
+                    <button type="submit" disabled={uploading} className="flex-1 bg-primary text-white py-4 rounded-xl font-bold uppercase tracking-widest text-xs disabled:opacity-50 flex items-center justify-center gap-2">{uploading ? <><span translate="no" className="material-symbols-outlined animate-spin text-sm">refresh</span> {t('admin.adminDash.savingEllipsis')}</> : t('admin.adminDash.saveChanges')}</button>
                     <button type="button" onClick={() => setEditingAssignment(null)} className="flex-1 bg-red-50 text-red-600 py-4 rounded-xl font-bold uppercase tracking-widest text-xs hover:bg-red-100 transition">{t('admin.dash.close')}</button>
                 </div>
             </form>
@@ -4017,7 +4017,7 @@ const openWhatsAppTemplate = (client: Client, message: string) => {
 {assigningProject && (
     <div className="fixed inset-0 z-[150] flex items-center justify-center bg-black/50 backdrop-blur-sm p-4" onClick={(e) => { if (e.target === e.currentTarget) setAssigningProject(null); }}>
         <div className="relative bg-white w-full max-w-2xl rounded-3xl p-6 md:p-10 shadow-2xl max-h-[92vh] overflow-y-auto">
-            <button type="button" onClick={() => setAssigningProject(null)} aria-label={t('admin.common.close')} className="absolute top-4 right-4 z-10 p-2 rounded-full hover:bg-gray-100 text-gray-400 hover:text-primary transition"><span className="material-symbols-outlined">close</span></button>
+            <button type="button" onClick={() => setAssigningProject(null)} aria-label={t('admin.common.close')} className="absolute top-4 right-4 z-10 p-2 rounded-full hover:bg-gray-100 text-gray-400 hover:text-primary transition"><span translate="no" className="material-symbols-outlined">close</span></button>
             <h2 className="pr-10 text-2xl font-serif text-primary mb-2">{t('admin.dash.assignProjectTitle')}</h2>
             <p className="text-sm text-gray-400 mb-8">{t('admin.dash.clientLabel')}: <strong className="text-primary">{assigningProject.clientName}</strong></p>
             <form onSubmit={handleAssignProject} className="space-y-6">
@@ -4073,7 +4073,7 @@ const openWhatsAppTemplate = (client: Client, message: string) => {
                 </div>
                 <ParticipantsPicker holders={(clients.find((c) => c.id === assigningProject.clientId)?.holders) || []} value={(assignForm as any).participants} onChange={(v) => setAssignForm({...assignForm, participants: v} as any)} t={t} />
                 <div className="flex gap-4 pt-4">
-                    <button type="submit" disabled={uploading || !assignForm.project_id} className="flex-1 bg-primary text-white py-4 rounded-xl font-bold uppercase tracking-widest text-xs disabled:opacity-50 flex items-center justify-center gap-2">{uploading ? <><span className="material-symbols-outlined animate-spin text-sm">refresh</span> {t('admin.adminDash.savingEllipsis')}</> : t('admin.dash.assignBtn')}</button>
+                    <button type="submit" disabled={uploading || !assignForm.project_id} className="flex-1 bg-primary text-white py-4 rounded-xl font-bold uppercase tracking-widest text-xs disabled:opacity-50 flex items-center justify-center gap-2">{uploading ? <><span translate="no" className="material-symbols-outlined animate-spin text-sm">refresh</span> {t('admin.adminDash.savingEllipsis')}</> : t('admin.dash.assignBtn')}</button>
                     <button type="button" onClick={() => setAssigningProject(null)} className="flex-1 bg-red-50 text-red-600 py-4 rounded-xl font-bold uppercase tracking-widest text-xs hover:bg-red-100 transition">{t('admin.common.cancel')}</button>
                 </div>
             </form>
@@ -4087,13 +4087,13 @@ const openWhatsAppTemplate = (client: Client, message: string) => {
     <div className="bg-white w-full max-w-md rounded-3xl p-8 shadow-2xl">
       <div className="flex justify-between items-center mb-6">
         <h2 className="text-xl font-serif text-primary">{optionManager.title}</h2>
-        <button onClick={() => setOptionManager(null)} className="text-gray-400 hover:text-primary"><span className="material-symbols-outlined">close</span></button>
+        <button onClick={() => setOptionManager(null)} className="text-gray-400 hover:text-primary"><span translate="no" className="material-symbols-outlined">close</span></button>
       </div>
       <div className="space-y-2 mb-6 max-h-60 overflow-y-auto">
         {((config as any)[optionManager.field] || []).map((item: string, idx: number) => (
           <div key={idx} className="flex items-center justify-between bg-gray-50 rounded-xl px-4 py-3">
             <span className="text-sm font-medium text-primary">{item}</span>
-            <button onClick={() => handleDeleteOption(idx)} className="text-red-400 hover:text-red-600 transition"><span className="material-symbols-outlined text-sm">delete</span></button>
+            <button onClick={() => handleDeleteOption(idx)} className="text-red-400 hover:text-red-600 transition"><span translate="no" className="material-symbols-outlined text-sm">delete</span></button>
           </div>
         ))}
       </div>
@@ -4131,7 +4131,7 @@ const openWhatsAppTemplate = (client: Client, message: string) => {
           <h2 className="text-2xl font-serif text-primary">{t('admin.dash.whatsappTemplates')}</h2>
           <p className="text-sm text-gray-400 mt-1">{t('admin.dash.sendTo')} <strong className="text-primary">{whatsappClient.name}</strong></p>
         </div>
-        <button onClick={() => setWhatsappClient(null)} className="p-2 text-red-500 bg-red-50 rounded-xl hover:bg-red-100 transition"><span className="material-symbols-outlined">close</span></button>
+        <button onClick={() => setWhatsappClient(null)} className="p-2 text-red-500 bg-red-50 rounded-xl hover:bg-red-100 transition"><span translate="no" className="material-symbols-outlined">close</span></button>
       </div>
       <div className="space-y-3">
         {WHATSAPP_TEMPLATES.map((tpl, idx) => (
@@ -4159,7 +4159,7 @@ const openWhatsAppTemplate = (client: Client, message: string) => {
           <h2 className="text-xl sm:text-2xl font-serif text-primary">{t('admin.dash.mailCenter')}</h2>
           <p className="text-sm text-gray-400 mt-1 truncate">{t('admin.dash.sendTo')} <strong className="text-primary">{mailClient.name}</strong> <span className="text-gray-300">· {mailClient.email || '—'}</span></p>
         </div>
-        <button onClick={() => setMailClient(null)} className="p-2 text-red-500 bg-red-50 rounded-xl hover:bg-red-100 transition shrink-0"><span className="material-symbols-outlined">close</span></button>
+        <button onClick={() => setMailClient(null)} className="p-2 text-red-500 bg-red-50 rounded-xl hover:bg-red-100 transition shrink-0"><span translate="no" className="material-symbols-outlined">close</span></button>
       </div>
       <div className="space-y-3">
         {[
@@ -4171,7 +4171,7 @@ const openWhatsAppTemplate = (client: Client, message: string) => {
           { icon: 'rule', titleKey: 'fin.short.mailTitle', descKey: 'fin.short.mailDesc', run: () => sendCalendarEmail(mailClient, 'shortfall') },
         ].map((m, idx) => (
           <button key={idx} disabled={mailBusy} onClick={() => { void (async () => { setMailBusy(true); try { await m.run(); } finally { setMailBusy(false); } })(); }} className="w-full text-left bg-gray-50 hover:bg-almond rounded-xl px-4 sm:px-6 py-4 sm:py-5 transition border border-gray-100 hover:border-primary/20 flex items-center gap-3 sm:gap-4 disabled:opacity-60">
-            <span className="material-symbols-outlined text-primary shrink-0">{m.icon}</span>
+            <span translate="no" className="material-symbols-outlined text-primary shrink-0">{m.icon}</span>
             <span className="min-w-0">
               <span className="block font-bold text-primary text-sm mb-0.5">{t(m.titleKey)}</span>
               <span className="block text-xs text-gray-400">{t(m.descKey)}</span>
@@ -4184,14 +4184,14 @@ const openWhatsAppTemplate = (client: Client, message: string) => {
           const unitLbl = `${unitLabel(cp.unit_number, cp.project_name)}${cp.unit_type ? ` · ${t('admin.unitType.badge', { type: cp.unit_type })}` : ''}`;
           return [
             deseo && <button key={`furn-${cp.id}`} disabled={mailBusy || !okFurn} onClick={() => { void (async () => { setMailBusy(true); try { await sendDeseoTemplate(mailClient, cp, 'furnishing'); } finally { setMailBusy(false); } })(); }} className="w-full text-left bg-gray-50 hover:bg-almond rounded-xl px-4 sm:px-6 py-4 sm:py-5 transition border border-gray-100 hover:border-primary/20 flex items-center gap-3 sm:gap-4 disabled:opacity-50 disabled:cursor-not-allowed">
-              <span className="material-symbols-outlined text-primary shrink-0">chair</span>
+              <span translate="no" className="material-symbols-outlined text-primary shrink-0">chair</span>
               <span className="min-w-0">
                 <span className="block font-bold text-primary text-sm mb-0.5">{t('admin.deseoPromo.title')} · {unitLbl}</span>
                 <span className="block text-xs text-gray-400">{okFurn ? t('admin.deseoPromo.optionDesc', { type: cp.unit_type }) : t('admin.deseoPromo.noTemplate')}</span>
               </span>
             </button>,
             <button key={`notary-${cp.id}`} disabled={mailBusy} onClick={() => { void (async () => { setMailBusy(true); try { await sendDeseoTemplate(mailClient, cp, 'notarization'); } finally { setMailBusy(false); } })(); }} className="w-full text-left bg-gray-50 hover:bg-almond rounded-xl px-4 sm:px-6 py-4 sm:py-5 transition border border-gray-100 hover:border-primary/20 flex items-center gap-3 sm:gap-4 disabled:opacity-50 disabled:cursor-not-allowed">
-              <span className="material-symbols-outlined text-primary shrink-0">gavel</span>
+              <span translate="no" className="material-symbols-outlined text-primary shrink-0">gavel</span>
               <span className="min-w-0">
                 <span className="block font-bold text-primary text-sm mb-0.5">{t('admin.deseoPromo.notaryTitle')} · {cp.project_name || ''} · {unitLbl}</span>
                 <span className="block text-xs text-gray-400">{t('admin.deseoPromo.notaryDesc')}</span>

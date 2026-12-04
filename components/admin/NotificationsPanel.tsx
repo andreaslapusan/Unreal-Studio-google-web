@@ -213,20 +213,20 @@ const NotificationsPanel: React.FC = () => {
   const Chip: React.FC<{ n: number }> = ({ n }) => n > 0 ? <span className="text-[10px] font-black bg-primary/10 text-primary rounded-full px-2 py-0.5">{n}</span> : null;
   const groupTitle = (icon: string, title: string, n: number) => (
     <div className="flex items-center gap-2 mb-3 mt-1">
-      <span className="material-symbols-outlined text-primary/60 text-base">{icon}</span>
+      <span translate="no" className="material-symbols-outlined text-primary/60 text-base">{icon}</span>
       <h3 className="text-xs font-black uppercase tracking-widest text-primary/60">{title}</h3>
       <Chip n={n} />
     </div>
   );
   const Row: React.FC<{ icon: string; color: string; children: React.ReactNode; actions: React.ReactNode }> = ({ icon, color, children, actions }) => (
     <li className="flex items-start gap-3 rounded-2xl border border-gray-100 bg-white p-4">
-      <span className={`w-9 h-9 rounded-full flex items-center justify-center shrink-0 ${color}`}><span className="material-symbols-outlined text-[20px]">{icon}</span></span>
+      <span className={`w-9 h-9 rounded-full flex items-center justify-center shrink-0 ${color}`}><span translate="no" className="material-symbols-outlined text-[20px]">{icon}</span></span>
       <div className="min-w-0 flex-1">{children}</div>
       <div className="flex flex-col items-end gap-2 shrink-0">{actions}</div>
     </li>
   );
   const PrimaryBtn: React.FC<{ onClick: () => void; label: string }> = ({ onClick, label }) => (
-    <button onClick={onClick} className="inline-flex items-center gap-1 text-[11px] font-bold text-white bg-primary rounded-full px-3 py-1.5 hover:bg-black transition whitespace-nowrap">{label} <span className="material-symbols-outlined text-sm">arrow_forward</span></button>
+    <button onClick={onClick} className="inline-flex items-center gap-1 text-[11px] font-bold text-white bg-primary rounded-full px-3 py-1.5 hover:bg-black transition whitespace-nowrap">{label} <span translate="no" className="material-symbols-outlined text-sm">arrow_forward</span></button>
   );
 
   return (
@@ -252,11 +252,11 @@ const NotificationsPanel: React.FC = () => {
       </div>
 
       {loading ? (
-        <div className="flex justify-center py-12"><span className="material-symbols-outlined animate-spin text-3xl text-primary/30">refresh</span></div>
+        <div className="flex justify-center py-12"><span translate="no" className="material-symbols-outlined animate-spin text-3xl text-primary/30">refresh</span></div>
       ) : tab === 'tasks' ? (
         taskCount === 0 ? (
           <div className="text-center py-16">
-            <span className="material-symbols-outlined text-5xl text-green-500/50">check_circle</span>
+            <span translate="no" className="material-symbols-outlined text-5xl text-green-500/50">check_circle</span>
             <p className="text-sm font-bold text-primary mt-3">{t('admin.notif.allClear', { defaultValue: 'Todo al día. No tienes tareas pendientes.' })}</p>
           </div>
         ) : (
@@ -417,7 +417,7 @@ const NotificationsPanel: React.FC = () => {
                 const who = n.actor_name || n.title;
                 return (
                   <li key={n.id} className="flex items-start gap-3 rounded-2xl border border-gray-100 bg-white/60 p-3.5">
-                    <span className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 ${m.color}`}><span className="material-symbols-outlined text-[18px]">{m.icon}</span></span>
+                    <span className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 ${m.color}`}><span translate="no" className="material-symbols-outlined text-[18px]">{m.icon}</span></span>
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-2 flex-wrap">
                         <span className="font-semibold text-primary text-sm">{who}</span>

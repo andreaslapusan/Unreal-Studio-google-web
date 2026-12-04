@@ -83,7 +83,7 @@ export default function PullToRefresh() {
       style={{ transform: `translateY(${Math.max(0, pull - 16)}px)`, transition: active.current ? 'none' : 'transform .2s ease' }}
     >
       <div className="mt-2 w-9 h-9 rounded-full bg-white shadow-md border border-primary/10 flex items-center justify-center">
-        <span
+        <span translate="no"
           className={`material-symbols-outlined text-[20px] text-primary ${refreshing ? 'animate-spin' : ''}`}
           style={{ transform: refreshing ? undefined : `rotate(${Math.min(180, pull * 2)}deg)`, opacity: ready ? 1 : 0.5 }}
         >

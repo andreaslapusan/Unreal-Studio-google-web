@@ -40,10 +40,10 @@ export default function AgencyOverview({ data, go }: Props) {
         </div>
         <div className="grid grid-cols-1 min-[420px]:grid-cols-2 sm:flex sm:flex-wrap gap-2">
           <button onClick={() => go('clients', { new: '1' })} className={btnPrimary}>
-            <span className="material-symbols-outlined text-base">person_add</span>{t('agenciasDashboard.leads.register')}
+            <span translate="no" className="material-symbols-outlined text-base">person_add</span>{t('agenciasDashboard.leads.register')}
           </button>
           <button onClick={copyLink} className={copied ? `${btnGhost} !bg-green-600 !text-white !border-green-600` : btnGhost}>
-            <span className="material-symbols-outlined text-base">{copied ? 'check' : 'link'}</span>{copied ? t('agencyPortal.copiedShort') : t('agencyPortal.copyMyLink')}
+            <span translate="no" className="material-symbols-outlined text-base">{copied ? 'check' : 'link'}</span>{copied ? t('agencyPortal.copiedShort') : t('agencyPortal.copyMyLink')}
           </button>
         </div>
       </div>
@@ -83,12 +83,12 @@ export default function AgencyOverview({ data, go }: Props) {
             { v: 'training', icon: 'school', label: t('agencyPortal.nav.training'), sub: t('agencyPortal.overview.trainingSub') },
           ].map((s) => (
             <button key={s.v} onClick={() => go(s.v)} className="w-full flex items-center gap-3 p-3 rounded-xl border border-gray-100 hover:border-primary/20 hover:bg-gray-50 transition text-left">
-              <span className="material-symbols-outlined text-xl text-primary/50">{s.icon}</span>
+              <span translate="no" className="material-symbols-outlined text-xl text-primary/50">{s.icon}</span>
               <span className="min-w-0 flex-1">
                 <span className="block text-sm font-bold text-primary">{s.label}</span>
                 <span className="block text-xs text-primary/50 leading-snug line-clamp-2">{s.sub}</span>
               </span>
-              <span className="material-symbols-outlined text-primary/30">chevron_right</span>
+              <span translate="no" className="material-symbols-outlined text-primary/30">chevron_right</span>
             </button>
           ))}
         </section>

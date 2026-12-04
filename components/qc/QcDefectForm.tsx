@@ -121,7 +121,7 @@ export default function QcDefectForm({ inspection, defect, preset, defects = [],
           {previews.length === 0 ? (
             <label htmlFor="qc-before-input"
               className="flex flex-col items-center justify-center gap-1 h-32 rounded-2xl border-2 border-dashed border-primary/30 bg-almond/40 text-primary cursor-pointer active:bg-almond">
-              <span className="material-symbols-outlined text-4xl">photo_camera</span>
+              <span translate="no" className="material-symbols-outlined text-4xl">photo_camera</span>
               <span className="text-[15px] font-semibold">{t('empleados.qc.takePhoto')}</span>
             </label>
           ) : (
@@ -131,12 +131,12 @@ export default function QcDefectForm({ inspection, defect, preset, defects = [],
                   <img src={u} alt="" className="w-20 h-20 object-cover rounded-xl border border-gray-200" />
                   <button type="button" aria-label={t('empleados.qc.removePhoto')} onClick={() => setFiles((fs) => fs.filter((_, j) => j !== k))}
                     className="absolute -top-2 -right-2 w-7 h-7 rounded-full bg-white border border-gray-300 shadow flex items-center justify-center">
-                    <span className="material-symbols-outlined text-base">close</span></button>
+                    <span translate="no" className="material-symbols-outlined text-base">close</span></button>
                 </span>
               ))}
               <label htmlFor="qc-before-input" aria-label={t('empleados.qc.takePhoto')}
                 className="w-20 h-20 rounded-xl border-2 border-dashed border-primary/30 text-primary flex items-center justify-center cursor-pointer">
-                <span className="material-symbols-outlined text-3xl">add_a_photo</span>
+                <span translate="no" className="material-symbols-outlined text-3xl">add_a_photo</span>
               </label>
             </div>
           )}
@@ -192,7 +192,7 @@ export default function QcDefectForm({ inspection, defect, preset, defects = [],
                   <button key={tp.key} type="button" aria-pressed={f.title === txt}
                     className={`min-h-[40px] px-3 rounded-xl text-sm font-medium border transition ${f.title === txt ? 'bg-almond border-primary text-primary' : 'bg-almond/40 border-transparent text-primary/80 hover:border-primary/30'}`}
                     onClick={() => set('title', f.title === txt ? '' : txt)}>
-                    {f.title === txt && <span className="material-symbols-outlined text-base align-[-3px] mr-1">check</span>}{txt}
+                    {f.title === txt && <span translate="no" className="material-symbols-outlined text-base align-[-3px] mr-1">check</span>}{txt}
                   </button>
                 );
               })}
@@ -217,7 +217,7 @@ export default function QcDefectForm({ inspection, defect, preset, defects = [],
         <details className="group rounded-2xl border border-gray-200 open:bg-gray-50/60" open={!!defect?.description}>
           <summary className="flex items-center justify-between min-h-[48px] px-4 cursor-pointer list-none text-[15px] font-semibold text-primary">
             {t('empleados.qc.moreDetails')}
-            <span className="material-symbols-outlined transition group-open:rotate-180">expand_more</span>
+            <span translate="no" className="material-symbols-outlined transition group-open:rotate-180">expand_more</span>
           </summary>
           <div className="px-4 pb-4 space-y-4">
             <label className="block"><span className={qcLabel}>{t('empleados.qc.description')}</span>

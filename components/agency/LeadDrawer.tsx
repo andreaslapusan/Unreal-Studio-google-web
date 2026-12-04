@@ -67,7 +67,7 @@ export default function LeadDrawer({ lead, agencyId, projectName, onClose, onReq
             </div>
           </div>
           <button onClick={onClose} aria-label={t('agenciasDashboard.leads.close')} className="w-9 h-9 rounded-full bg-gray-100 text-primary flex items-center justify-center shrink-0 hover:bg-gray-200">
-            <span className="material-symbols-outlined text-[20px]">close</span>
+            <span translate="no" className="material-symbols-outlined text-[20px]">close</span>
           </button>
         </div>
 
@@ -85,7 +85,7 @@ export default function LeadDrawer({ lead, agencyId, projectName, onClose, onReq
             {lead.notes && <p className="text-sm text-primary/70 mt-3 pt-3 border-t border-gray-100 whitespace-pre-wrap">{lead.notes}</p>}
             {onRequestCall && (
               <div className="flex flex-wrap gap-2 mt-4">
-                <button onClick={onRequestCall} className={btnGhost}><span className="material-symbols-outlined text-base">call</span>{t('agencyPortal.lead.requestCall')}</button>
+                <button onClick={onRequestCall} className={btnGhost}><span translate="no" className="material-symbols-outlined text-base">call</span>{t('agencyPortal.lead.requestCall')}</button>
               </div>
             )}
           </section>
@@ -105,7 +105,7 @@ export default function LeadDrawer({ lead, agencyId, projectName, onClose, onReq
                     <p className="text-xs font-black uppercase tracking-widest text-primary/40">{n.author === 'unreal' ? t('agencyPortal.lead.unreal') : team ? team.agencyName : t('agencyPortal.lead.you')} · {fmtDateTime(n.created_at)}</p>
                     {team && n.author === 'unreal' && (
                       <button type="button" onClick={() => void del(n.id)} aria-label={t('admin.common.delete')} title={t('admin.common.delete')} className="shrink-0 -mt-1 p-2 text-red-600 bg-red-50 rounded-lg hover:bg-red-600 hover:text-white transition">
-                        <span className="material-symbols-outlined text-sm">delete</span>
+                        <span translate="no" className="material-symbols-outlined text-sm">delete</span>
                       </button>
                     )}
                   </div>
@@ -118,7 +118,7 @@ export default function LeadDrawer({ lead, agencyId, projectName, onClose, onReq
               <textarea className={input} rows={3} maxLength={2000} placeholder={t(team ? 'admin.agencyLeads.notePh' : 'agencyPortal.lead.notePh')} value={body} onChange={(e) => setBody(e.target.value)} aria-label={t('agencyPortal.lead.addNote')} />
               {err && <p className="text-xs text-red-600">{err}</p>}
               <button type="submit" disabled={saving || !body.trim()} className={`${btnPrimary} w-full`}>
-                <span className="material-symbols-outlined text-base">add</span>{t('agencyPortal.lead.save')}
+                <span translate="no" className="material-symbols-outlined text-base">add</span>{t('agencyPortal.lead.save')}
               </button>
             </form>
           </section>

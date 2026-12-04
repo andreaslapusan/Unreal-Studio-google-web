@@ -21,7 +21,7 @@ export const SectionTitle: React.FC<{ title: string; sub?: string; action?: Reac
 export const Stat: React.FC<{ icon: string; label: string; value: React.ReactNode; onClick?: () => void; accent?: boolean }> = ({ icon, label, value, onClick, accent }) => (
   <button type="button" onClick={onClick} disabled={!onClick} className={`${card} !p-4 md:!p-5 h-full text-left w-full flex flex-col gap-2.5 enabled:hover:border-primary/20 enabled:hover:shadow-md transition disabled:cursor-default`}>
     <span className={`w-8 h-8 rounded-lg flex items-center justify-center ${accent ? 'bg-green-50 text-green-700' : 'bg-almond/60 text-primary/60'}`}>
-      <span className="material-symbols-outlined text-[18px]">{icon}</span>
+      <span translate="no" className="material-symbols-outlined text-[18px]">{icon}</span>
     </span>
     <span className={`text-2xl md:text-3xl font-black leading-none tabular-nums whitespace-nowrap ${accent ? 'text-green-700' : 'text-primary'}`}>{value}</span>
     <span className="text-[10px] md:text-[11px] font-black uppercase tracking-widest text-primary/45 leading-snug">{label}</span>
@@ -30,7 +30,7 @@ export const Stat: React.FC<{ icon: string; label: string; value: React.ReactNod
 
 export const Empty: React.FC<{ icon: string; text: string; action?: React.ReactNode }> = ({ icon, text, action }) => (
   <div className={`${card} text-center py-10`}>
-    <span className="material-symbols-outlined text-4xl text-primary/20">{icon}</span>
+    <span translate="no" className="material-symbols-outlined text-4xl text-primary/20">{icon}</span>
     <p className="text-sm text-primary/60 mt-2 max-w-md mx-auto">{text}</p>
     {action && <div className="mt-4">{action}</div>}
   </div>
@@ -54,7 +54,7 @@ export const StatusPill: React.FC<{ status: string; label: string }> = ({ status
 export const ListRow: React.FC<{ title: React.ReactNode; sub?: React.ReactNode; extra?: React.ReactNode; right: React.ReactNode; icon?: string; onClick?: () => void; wrap?: boolean }> = ({ title, sub, extra, right, icon, onClick, wrap }) => (
   <li className={`px-5 py-3.5 flex items-center gap-3 ${onClick ? 'cursor-pointer hover:bg-gray-50 transition focus:outline-none focus-visible:bg-gray-50' : ''}`}
     {...(onClick ? { onClick, role: 'button', tabIndex: 0, onKeyDown: (e: React.KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onClick(); } } } : {})}>
-    {icon && <span className="material-symbols-outlined text-xl text-primary/30 shrink-0">{icon}</span>}
+    {icon && <span translate="no" className="material-symbols-outlined text-xl text-primary/30 shrink-0">{icon}</span>}
     <div className="min-w-0 flex-1">
       <p className="font-bold text-sm text-primary truncate">{title}</p>
       {sub && <p className="text-sm text-primary/60 truncate">{sub}</p>}

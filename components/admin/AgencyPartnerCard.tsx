@@ -141,20 +141,20 @@ const AgencyPartnerCard: React.FC<Props> = ({ partner: p, stats: s, projects, ac
             </p>
             <p className="text-xs font-bold text-primary mt-0.5">{t('agencyFunnel.admin.closePct')}: {p.commission_close_pct ?? '—'}% · {t('agencyFunnel.admin.referralPct')}: {p.commission_referral_pct ?? '—'}%</p>
             <p className="text-[11px] text-primary/60 mt-0.5 break-all" title={t('admin.agencyCard.refHint')}>
-              <span className="material-symbols-outlined text-xs align-middle">tag</span> {t('admin.agencyCard.ref')}: <span className="font-mono font-bold text-primary cursor-pointer" onClick={() => copy(String(p.personal_link_slug ?? p.id).toUpperCase(), 'admin.agencyCard.refCopied')} data-agency-ref>{String(p.personal_link_slug ?? p.id).toUpperCase()}</span>
+              <span translate="no" className="material-symbols-outlined text-xs align-middle">tag</span> {t('admin.agencyCard.ref')}: <span className="font-mono font-bold text-primary cursor-pointer" onClick={() => copy(String(p.personal_link_slug ?? p.id).toUpperCase(), 'admin.agencyCard.refCopied')} data-agency-ref>{String(p.personal_link_slug ?? p.id).toUpperCase()}</span>
             </p>
             {lastLogin && (
-              <p className="text-[11px] text-green-700 font-medium mt-0.5"><span className="material-symbols-outlined text-xs align-middle">login</span> {t('admin.clientsTab.lastLogin')}: {new Date(lastLogin).toLocaleString(uiLocale(), { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })} · {t('admin.dash.portalLogins', { d7: account?.logins_7d ?? 0, d30: account?.logins_30d ?? 0 })}</p>
+              <p className="text-[11px] text-green-700 font-medium mt-0.5"><span translate="no" className="material-symbols-outlined text-xs align-middle">login</span> {t('admin.clientsTab.lastLogin')}: {new Date(lastLogin).toLocaleString(uiLocale(), { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })} · {t('admin.dash.portalLogins', { d7: account?.logins_7d ?? 0, d30: account?.logins_30d ?? 0 })}</p>
             )}
             <p className="text-[11px] text-primary/50 mt-0.5">{t('agencyFunnel.admin.counts', { leads: s.leads ?? 0, res: s.reservations ?? 0, sales: s.sales ?? 0 })}</p>
             <div className="mt-1 space-y-0.5">
               {pw ? (
                 <p className="text-[10px] text-orange-500 font-mono cursor-pointer hover:bg-orange-50 rounded px-1 inline-block break-all" onClick={() => copy(pw, 'admin.dash.passwordCopied')} title={t('admin.dash.clickToCopy')} data-agency-pw>
-                  <span className="material-symbols-outlined text-xs align-middle">key</span> {pw}
+                  <span translate="no" className="material-symbols-outlined text-xs align-middle">key</span> {pw}
                   {password?.must_change_password && <span className="text-red-400 ml-2">{t('admin.dash.temporary')}</span>}
                 </p>
               ) : account && (
-                <p className="text-[10px] text-gray-400 px-1" data-agency-pw><span className="material-symbols-outlined text-xs align-middle">key</span> {t('admin.agencyCard.noPassword')}</p>
+                <p className="text-[10px] text-gray-400 px-1" data-agency-pw><span translate="no" className="material-symbols-outlined text-xs align-middle">key</span> {t('admin.agencyCard.noPassword')}</p>
               )}
               {account?.hash && (
                 <p className="text-[9px] text-gray-300 font-mono truncate max-w-[200px] cursor-pointer hover:bg-gray-50 rounded px-1 block" onClick={() => copy(account.hash!, 'admin.dash.hashCopied')} title={t('admin.dash.clickToCopyHash')}>🔒 {account.hash}...</p>
@@ -167,7 +167,7 @@ const AgencyPartnerCard: React.FC<Props> = ({ partner: p, stats: s, projects, ac
               const d = (iso: string | null) => (iso ? ` · ${new Date(iso).toLocaleDateString(uiLocale())}` : '');
               return (
                 <div className="mt-2 flex items-center gap-x-2 gap-y-1.5 flex-wrap" data-agency-contract>
-                  <span className="material-symbols-outlined text-sm text-primary/50">description</span>
+                  <span translate="no" className="material-symbols-outlined text-sm text-primary/50">description</span>
                   <span className="text-[11px] font-bold text-primary">{t('admin.agencyCard.contract')}:</span>
                   <span className={`text-[9px] font-black uppercase px-2 py-0.5 rounded-full ${cls}`} data-contract-status={key}>{t(`admin.agencyCard.${key}`)}</span>
                   {uploaded && <button type="button" onClick={() => void viewContract(p.agency_signed_path)} className="text-[11px] font-bold text-primary underline underline-offset-2">{t('admin.agencyCard.agencyCopy')}{d(p.agency_signed_uploaded_at)}</button>}
@@ -183,7 +183,7 @@ const AgencyPartnerCard: React.FC<Props> = ({ partner: p, stats: s, projects, ac
               <div className="mt-2 space-y-1.5" data-agency-proj-reqs>
                 {requests.map((r) => (
                   <div key={r.id} className="flex items-center gap-x-2 gap-y-1 flex-wrap text-[11px]">
-                    <span className="material-symbols-outlined text-sm text-primary/50">gavel</span>
+                    <span translate="no" className="material-symbols-outlined text-sm text-primary/50">gavel</span>
                     <span className="font-bold text-primary">{r.projects?.name ?? '—'}{r.client_name ? ` · ${r.client_name}` : ''}</span>
                     <span className={`text-[9px] font-black uppercase px-2 py-0.5 rounded-full ${r.client_signed_path ? 'bg-green-50 text-green-600' : r.template_path ? 'bg-blue-50 text-blue-700' : 'bg-amber-50 text-amber-700'}`}>
                       {t(r.client_signed_path ? 'admin.agencyCard.reqClientSigned' : r.template_path ? 'admin.agencyCard.reqTemplateSent' : 'admin.agencyCard.reqPending')}
@@ -207,18 +207,18 @@ const AgencyPartnerCard: React.FC<Props> = ({ partner: p, stats: s, projects, ac
           </div>
         </div>
         <div className="flex gap-1.5 shrink-0 flex-wrap justify-end">
-          <button type="button" onClick={onEdit} className={`${iconBtn} text-primary bg-almond hover:brightness-95`} title={t('admin.agencyCard.settings')} aria-label={t('admin.agencyCard.settings')}><span className="material-symbols-outlined text-sm">edit</span></button>
+          <button type="button" onClick={onEdit} className={`${iconBtn} text-primary bg-almond hover:brightness-95`} title={t('admin.agencyCard.settings')} aria-label={t('admin.agencyCard.settings')}><span translate="no" className="material-symbols-outlined text-sm">edit</span></button>
           {([['leads', 'group', unseen.leads, 'admin.agencyCard.leads'], ['reqs', 'notifications', unseen.reqs, 'admin.agencyCard.reqs']] as const).map(([k, icon, n, label]) => (
             <button key={k} type="button" onClick={() => openModal(k)} className={`relative ${iconBtn} text-primary bg-almond hover:brightness-95`} title={t(label)} aria-label={`${t(label)}${n ? ` (${n})` : ''}`} data-agency-btn={k}>
-              <span className="material-symbols-outlined text-sm">{icon}</span>
+              <span translate="no" className="material-symbols-outlined text-sm">{icon}</span>
               {n > 0 && <span className="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-red-600 text-white text-[10px] font-black flex items-center justify-center" data-unseen={n}>{n > 99 ? '99+' : n}</span>}
             </button>
           ))}
-          <button type="button" onClick={() => openModal('mail')} className={`${iconBtn} bg-almond text-primary hover:brightness-95`} title={t('admin.agencyCard.templates')} aria-label={t('admin.agencyCard.templates')}><span className="material-symbols-outlined text-sm">mail</span></button>
+          <button type="button" onClick={() => openModal('mail')} className={`${iconBtn} bg-almond text-primary hover:brightness-95`} title={t('admin.agencyCard.templates')} aria-label={t('admin.agencyCard.templates')}><span translate="no" className="material-symbols-outlined text-sm">mail</span></button>
           {wa
-            ? <a href={`https://wa.me/${wa}`} target="_blank" rel="noopener noreferrer" className={`${iconBtn} bg-green-50 text-green-600 hover:bg-green-100`} title={t('admin.dash.sendWhatsapp')} aria-label={t('admin.dash.sendWhatsapp')}><span className="material-symbols-outlined text-sm">chat</span></a>
-            : <span className={`${iconBtn} bg-green-50 text-green-600 opacity-30`} aria-hidden><span className="material-symbols-outlined text-sm">chat</span></span>}
-          <button type="button" onClick={() => openModal('delete')} className={`${iconBtn} text-red-500 bg-red-50 hover:bg-red-100`} title={t('agencyFunnel.admin.delete')} aria-label={t('agencyFunnel.admin.delete')}><span className="material-symbols-outlined text-sm">delete</span></button>
+            ? <a href={`https://wa.me/${wa}`} target="_blank" rel="noopener noreferrer" className={`${iconBtn} bg-green-50 text-green-600 hover:bg-green-100`} title={t('admin.dash.sendWhatsapp')} aria-label={t('admin.dash.sendWhatsapp')}><span translate="no" className="material-symbols-outlined text-sm">chat</span></a>
+            : <span className={`${iconBtn} bg-green-50 text-green-600 opacity-30`} aria-hidden><span translate="no" className="material-symbols-outlined text-sm">chat</span></span>}
+          <button type="button" onClick={() => openModal('delete')} className={`${iconBtn} text-red-500 bg-red-50 hover:bg-red-100`} title={t('agencyFunnel.admin.delete')} aria-label={t('agencyFunnel.admin.delete')}><span translate="no" className="material-symbols-outlined text-sm">delete</span></button>
         </div>
       </div>
 
@@ -226,7 +226,7 @@ const AgencyPartnerCard: React.FC<Props> = ({ partner: p, stats: s, projects, ac
         <div className="flex justify-between items-center mb-3 gap-2">
           <p className="text-[10px] font-black uppercase text-gray-400 tracking-widest">{t('admin.clientsTab.assignedProjects')} ({activeCount}/{projects.length})</p>
           <button type="button" onClick={() => openModal('assign')} className="bg-primary text-white text-[10px] font-black uppercase tracking-widest px-4 py-2 rounded-lg flex items-center gap-1 hover:bg-black transition shrink-0">
-            <span className="material-symbols-outlined text-xs">add</span> {t('admin.clientsTab.assign')}
+            <span translate="no" className="material-symbols-outlined text-xs">add</span> {t('admin.clientsTab.assign')}
           </button>
         </div>
         {projects.length === 0 ? <p className="text-xs text-gray-300 italic">{t('admin.clientsTab.noProjects')}</p> : (
@@ -241,10 +241,10 @@ const AgencyPartnerCard: React.FC<Props> = ({ partner: p, stats: s, projects, ac
                   </div>
                   <div className="flex gap-1 shrink-0 items-center">
                     {/* inactive rows: only edit (invisible placeholders keep the edit column aligned) */}
-                    {on && pr.drive_url ? <a href={pr.drive_url} target="_blank" rel="noopener noreferrer" className={`${subBtn} text-amber-700 bg-amber-50 hover:bg-amber-100`} title={t('admin.dash.driveFolder')} aria-label={t('admin.dash.driveFolder')}><span className="material-symbols-outlined text-lg leading-none">folder</span></a>
-                      : <span className={`${subBtn} invisible`} aria-hidden><span className="material-symbols-outlined text-lg leading-none">folder</span></span>}
-                    <button type="button" onClick={() => openModal({ project: pr })} className={`${subBtn} text-primary bg-primary/5 hover:bg-primary/15`} title={t('admin.dash.editAssignmentTitle')} aria-label={`${t('admin.dash.editAssignmentTitle')} · ${pr.name}`}><span className="material-symbols-outlined text-lg leading-none">edit</span></button>
-                    {!on ? <span className={`${subBtn} invisible`} aria-hidden><span className="material-symbols-outlined text-lg leading-none">close</span></span> : <button type="button" disabled={busy} onClick={() => void saveProjects([{ project_id: pr.id, is_active: false }])} className={`${subBtn} text-red-500 bg-red-50 hover:bg-red-100 disabled:opacity-30`} title={t('admin.agencyCard.deactivate')} aria-label={`${t('admin.agencyCard.deactivate')} · ${pr.name}`}><span className="material-symbols-outlined text-lg leading-none">close</span></button>}
+                    {on && pr.drive_url ? <a href={pr.drive_url} target="_blank" rel="noopener noreferrer" className={`${subBtn} text-amber-700 bg-amber-50 hover:bg-amber-100`} title={t('admin.dash.driveFolder')} aria-label={t('admin.dash.driveFolder')}><span translate="no" className="material-symbols-outlined text-lg leading-none">folder</span></a>
+                      : <span className={`${subBtn} invisible`} aria-hidden><span translate="no" className="material-symbols-outlined text-lg leading-none">folder</span></span>}
+                    <button type="button" onClick={() => openModal({ project: pr })} className={`${subBtn} text-primary bg-primary/5 hover:bg-primary/15`} title={t('admin.dash.editAssignmentTitle')} aria-label={`${t('admin.dash.editAssignmentTitle')} · ${pr.name}`}><span translate="no" className="material-symbols-outlined text-lg leading-none">edit</span></button>
+                    {!on ? <span className={`${subBtn} invisible`} aria-hidden><span translate="no" className="material-symbols-outlined text-lg leading-none">close</span></span> : <button type="button" disabled={busy} onClick={() => void saveProjects([{ project_id: pr.id, is_active: false }])} className={`${subBtn} text-red-500 bg-red-50 hover:bg-red-100 disabled:opacity-30`} title={t('admin.agencyCard.deactivate')} aria-label={`${t('admin.agencyCard.deactivate')} · ${pr.name}`}><span translate="no" className="material-symbols-outlined text-lg leading-none">close</span></button>}
                   </div>
                 </div>
               );

@@ -155,9 +155,9 @@ const VacationManager: React.FC = () => {
             {employees.map((e) => <option key={e.id} value={e.email}>{e.full_name || e.email}</option>)}
           </select>
           <div className="flex items-center justify-center gap-2">
-            <button onClick={() => { if (viewMonth === 0) { setViewMonth(11); setYear((y) => y - 1); } else setViewMonth(viewMonth - 1); }} className="p-2 bg-gray-100 rounded-xl hover:bg-gray-200 transition shrink-0"><span className="material-symbols-outlined">chevron_left</span></button>
+            <button onClick={() => { if (viewMonth === 0) { setViewMonth(11); setYear((y) => y - 1); } else setViewMonth(viewMonth - 1); }} className="p-2 bg-gray-100 rounded-xl hover:bg-gray-200 transition shrink-0"><span translate="no" className="material-symbols-outlined">chevron_left</span></button>
             <span className="text-base font-bold text-primary capitalize min-w-[130px] text-center">{new Date(year, viewMonth, 1).toLocaleDateString(uiLocale(), { month: 'long', year: 'numeric' })}</span>
-            <button onClick={() => { if (viewMonth === 11) { setViewMonth(0); setYear((y) => y + 1); } else setViewMonth(viewMonth + 1); }} className="p-2 bg-gray-100 rounded-xl hover:bg-gray-200 transition shrink-0"><span className="material-symbols-outlined">chevron_right</span></button>
+            <button onClick={() => { if (viewMonth === 11) { setViewMonth(0); setYear((y) => y + 1); } else setViewMonth(viewMonth + 1); }} className="p-2 bg-gray-100 rounded-xl hover:bg-gray-200 transition shrink-0"><span translate="no" className="material-symbols-outlined">chevron_right</span></button>
           </div>
         </div>
       </div>
@@ -196,7 +196,7 @@ const VacationManager: React.FC = () => {
       )}
 
       {loading ? (
-        <div className="flex justify-center py-12"><span className="material-symbols-outlined animate-spin text-3xl text-primary/30">refresh</span></div>
+        <div className="flex justify-center py-12"><span translate="no" className="material-symbols-outlined animate-spin text-3xl text-primary/30">refresh</span></div>
       ) : (
         <div className="max-w-2xl mx-auto bg-white rounded-2xl p-4 sm:p-6 shadow-sm border border-primary/5">
           {(() => {
@@ -267,7 +267,7 @@ const VacationManager: React.FC = () => {
       {editing && (
         <div className="fixed inset-0 z-[150] flex items-center justify-center bg-black/50 p-4" onClick={(e) => { if (e.target === e.currentTarget) setEditing(null); }}>
           <div className="relative bg-white rounded-2xl p-6 w-full max-w-md max-h-[85vh] overflow-y-auto overscroll-contain">
-            <button type="button" onClick={() => setEditing(null)} aria-label={t('admin.common.close')} className="absolute top-4 right-4 z-10 p-2 rounded-full hover:bg-gray-100 text-gray-400 hover:text-primary transition"><span className="material-symbols-outlined">close</span></button>
+            <button type="button" onClick={() => setEditing(null)} aria-label={t('admin.common.close')} className="absolute top-4 right-4 z-10 p-2 rounded-full hover:bg-gray-100 text-gray-400 hover:text-primary transition"><span translate="no" className="material-symbols-outlined">close</span></button>
             <h3 className="pr-10 text-xl font-serif text-primary mb-4">{t('admin.vac.modifyTitle', { name: nameFor(editing) })}</h3>
             <div className="space-y-3">
               <label className="block"><span className="text-xs font-bold text-gray-500">{t('admin.vac.from')}</span>
@@ -336,7 +336,7 @@ const VacationManager: React.FC = () => {
                 <h3 className="text-lg font-serif text-primary capitalize">
                   {new Date(dayDetail + 'T00:00:00').toLocaleDateString(uiLocale(), { weekday: 'long', day: '2-digit', month: 'long', year: 'numeric' })}
                 </h3>
-                <button onClick={() => setDayDetail(null)} className="text-primary/40 hover:text-primary shrink-0"><span className="material-symbols-outlined">close</span></button>
+                <button onClick={() => setDayDetail(null)} className="text-primary/40 hover:text-primary shrink-0"><span translate="no" className="material-symbols-outlined">close</span></button>
               </div>
 
               {/* Leyenda: qué significa cada cosa */}

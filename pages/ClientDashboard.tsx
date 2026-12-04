@@ -138,7 +138,7 @@ const CalculatorModal = ({ project, onClose }: { project: any; onClose: () => vo
             <p className="text-xs md:text-sm text-primary/50">{project.project_name}</p>
           </div>
           <button onClick={onClose} className="text-gray-400 hover:text-primary transition">
-            <span className="material-symbols-outlined">close</span>
+            <span translate="no" className="material-symbols-outlined">close</span>
           </button>
         </div>
         <div className="p-6 md:p-8 overflow-y-auto">
@@ -651,10 +651,10 @@ const ClientDashboard: React.FC = () => {
         extra={
           <>
             <button onClick={() => setWalkthroughStep(0)} className="text-[10px] font-black uppercase tracking-widest text-primary/40 hover:text-primary transition flex items-center gap-1">
-              <span className="material-symbols-outlined text-xs">help</span> {t('admin.common.viewGuide')}
+              <span translate="no" className="material-symbols-outlined text-xs">help</span> {t('admin.common.viewGuide')}
             </button>
             <button onClick={() => setShowChangePassword(true)} className="text-[10px] font-black uppercase tracking-widest text-primary/40 hover:text-primary transition flex items-center gap-1">
-              <span className="material-symbols-outlined text-xs">lock</span> {t('admin.clientDash.passwordLabel')}
+              <span translate="no" className="material-symbols-outlined text-xs">lock</span> {t('admin.clientDash.passwordLabel')}
             </button>
           </>
         }
@@ -664,7 +664,7 @@ const ClientDashboard: React.FC = () => {
         <div className="modal-keep fixed inset-0 z-[200] flex items-center justify-center bg-black/60 backdrop-blur-sm transition-opacity duration-300">
           <div className="bg-white rounded-2xl shadow-2xl p-8 max-w-md w-full relative animate-in zoom-in-95 duration-300 mx-4 border border-gray-100">
             <button onClick={() => finishWalkthrough()} className="absolute top-4 right-4 text-gray-400 hover:text-primary transition" title={t('admin.clientDash.closeGuide')}>
-              <span className="material-symbols-outlined">close</span>
+              <span translate="no" className="material-symbols-outlined">close</span>
             </button>
             <div className="mb-6">
               <span className="text-[10px] font-black uppercase text-primary/40 tracking-widest block mb-2">{t('admin.clientDash.stepLabel', { n: walkthroughStep + 1, total: CLIENT_GUIDE_KEYS.length })}</span>
@@ -728,7 +728,7 @@ const ClientDashboard: React.FC = () => {
         {projects.length > 1 && (
           <div className="flex flex-col sm:flex-row gap-2 mb-5">
             <div className="relative flex-1">
-              <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-primary/30 text-lg">search</span>
+              <span translate="no" className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-primary/30 text-lg">search</span>
               <input
                 type="text"
                 value={propSearch}
@@ -753,13 +753,13 @@ const ClientDashboard: React.FC = () => {
         )}
         {projects.length === 0 ? (
           <div className="bg-white rounded-2xl p-12 text-center border border-primary/5">
-            <span className="material-symbols-outlined text-4xl text-primary/20 mb-4">home_work</span>
+            <span translate="no" className="material-symbols-outlined text-4xl text-primary/20 mb-4">home_work</span>
             <p className="text-primary/40 font-bold">{t('admin.clientDash.noProjectsTitle')}</p>
             <p className="text-primary/30 text-sm mt-2">{t('admin.clientDash.noProjectsBody')}</p>
           </div>
         ) : displayedProjects.length === 0 ? (
           <div className="bg-white rounded-2xl p-10 text-center border border-primary/5">
-            <span className="material-symbols-outlined text-3xl text-primary/20 mb-2">search_off</span>
+            <span translate="no" className="material-symbols-outlined text-3xl text-primary/20 mb-2">search_off</span>
             <p className="text-primary/40 text-sm">{t('fix.cdash.noMatches', { defaultValue: 'No hay propiedades que coincidan con tu búsqueda.' })}</p>
           </div>
         ) : (
@@ -856,23 +856,23 @@ const ClientDashboard: React.FC = () => {
                       <div className="flex flex-wrap gap-3 mt-6 pt-6 border-t border-gray-100">
                           {brochureFor(proj, i18n.language) && feat('brochure') && (
                               <a href={proxied(brochureFor(proj, i18n.language))} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 bg-primary/5 hover:bg-primary hover:text-white text-primary px-4 py-3 rounded-xl text-[10px] font-black uppercase tracking-widest transition">
-                                  <span className="material-symbols-outlined text-sm">download</span> {t('admin.clientDash.btnBrochure')}
+                                  <span translate="no" className="material-symbols-outlined text-sm">download</span> {t('admin.clientDash.btnBrochure')}
                               </a>
                           )}
                           {proj.construction_update_url && feat('construction') && proj.reports_enabled !== false && (
                               <a href={proxied(proj.construction_update_url)} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 bg-green-50 hover:bg-green-600 hover:text-white text-green-700 px-4 py-3 rounded-xl text-[10px] font-black uppercase tracking-widest transition">
-                                  <span className="material-symbols-outlined text-sm">construction</span> {t('admin.clientDash.btnConstructionReport')}
+                                  <span translate="no" className="material-symbols-outlined text-sm">construction</span> {t('admin.clientDash.btnConstructionReport')}
                                   {proj.construction_update_date && <span className="text-[8px] opacity-70 ml-1">({formatDate(proj.construction_update_date)})</span>}
                               </a>
                           )}
                           {proj.project_slug && feat('viewProject') && (
                               <Link to={langPath(`/proyecto/${proj.project_slug}`)} className="flex items-center gap-2 px-5 py-3 rounded-xl border border-primary/20 text-primary text-xs font-bold uppercase hover:bg-primary hover:text-white transition">
-                                  <span className="material-symbols-outlined text-sm">visibility</span> {t('admin.clientDash.btnViewProject')}
+                                  <span translate="no" className="material-symbols-outlined text-sm">visibility</span> {t('admin.clientDash.btnViewProject')}
                               </Link>
                           )}
                           {feat('calculator') && (
                           <button onClick={() => setCalculatorProject(proj)} className="flex items-center gap-2 px-5 py-3 rounded-xl bg-primary/5 text-primary text-xs font-bold uppercase hover:bg-primary hover:text-white transition">
-                            <span className="material-symbols-outlined text-sm">calculate</span> {t('admin.clientDash.btnCalculator')}
+                            <span translate="no" className="material-symbols-outlined text-sm">calculate</span> {t('admin.clientDash.btnCalculator')}
                           </button>
                           )}
                       </div>
@@ -881,12 +881,12 @@ const ClientDashboard: React.FC = () => {
                       <div className="mt-5 pt-5 border-t border-gray-100 flex flex-wrap gap-3">
                         {Number(proj.payments_count) > 0 && (
                           <button onClick={() => setPaymentsProj(proj)} className="flex items-center gap-2 px-5 py-3 rounded-xl bg-primary text-white text-xs font-bold uppercase tracking-widest hover:bg-black transition">
-                            <span className="material-symbols-outlined text-sm">event</span> {t('fix.cld.paymentCalendar')}
+                            <span translate="no" className="material-symbols-outlined text-sm">event</span> {t('fix.cld.paymentCalendar')}
                           </button>
                         )}
                         {proj.drive_folder_url && feat('drive') && (
                           <a href={proj.drive_folder_url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 px-5 py-3 rounded-xl border border-primary/20 text-primary text-xs font-bold uppercase tracking-widest hover:bg-primary hover:text-white transition">
-                            <span className="material-symbols-outlined text-sm">folder</span> {t('admin.clientDash.btnDrive', { defaultValue: 'Documentación' })}
+                            <span translate="no" className="material-symbols-outlined text-sm">folder</span> {t('admin.clientDash.btnDrive', { defaultValue: 'Documentación' })}
                           </a>
                         )}
                       </div>
@@ -905,7 +905,7 @@ const ClientDashboard: React.FC = () => {
           {/* Portal de CLIENTES existentes = lo gestiona Andreas (no Sergio/comercial).
               Mantener su email hello@ (al que SÍ tiene acceso), no el WhatsApp comercial. */}
           <a href="mailto:hello@unrealstudiobali.com" className="inline-flex items-center gap-2 bg-white text-primary px-8 py-4 rounded-xl font-bold text-sm hover:brightness-95 transition">
-            <span className="material-symbols-outlined">mail</span> hello@unrealstudiobali.com
+            <span translate="no" className="material-symbols-outlined">mail</span> hello@unrealstudiobali.com
           </a>
         </div>
       </main>
@@ -920,7 +920,7 @@ const ClientDashboard: React.FC = () => {
                 <h2 className="text-xl font-serif text-primary">{t('fix.cld.paymentCalendar')}</h2>
                 <p className="text-sm text-primary/50">{paymentsProj.project_name}{paymentsProj.unit_number ? ` · ${paymentsProj.unit_number}` : ''}</p>
               </div>
-              <button onClick={() => setPaymentsProj(null)} className="text-primary/40 hover:text-primary" title={t('fix.cld.close')}><span className="material-symbols-outlined">close</span></button>
+              <button onClick={() => setPaymentsProj(null)} className="text-primary/40 hover:text-primary" title={t('fix.cld.close')}><span translate="no" className="material-symbols-outlined">close</span></button>
             </div>
             <p className="text-xs text-primary/50 mb-4">{t('fix.cld.paymentDeadlineNote')}</p>
             <ClientPaymentsSection clientId={clientId} filterName={paymentsProj.project_name} filterUnit={paymentsProj.unit_number ?? null} variant="table" />
@@ -932,7 +932,7 @@ const ClientDashboard: React.FC = () => {
       {showChangePassword && (
         <div className="fixed inset-0 z-[150] flex items-center justify-center bg-black/50 backdrop-blur-sm p-4" onClick={(e) => { if (e.target === e.currentTarget) setShowChangePassword(false); }}>
           <div className="relative bg-white w-full max-w-md rounded-3xl p-10 shadow-2xl">
-            <button type="button" onClick={() => setShowChangePassword(false)} aria-label={t('admin.common.close')} className="absolute top-4 right-4 z-10 p-2 rounded-full hover:bg-gray-100 text-gray-400 hover:text-primary transition"><span className="material-symbols-outlined">close</span></button>
+            <button type="button" onClick={() => setShowChangePassword(false)} aria-label={t('admin.common.close')} className="absolute top-4 right-4 z-10 p-2 rounded-full hover:bg-gray-100 text-gray-400 hover:text-primary transition"><span translate="no" className="material-symbols-outlined">close</span></button>
             <h2 className="pr-10 text-xl font-serif text-primary mb-6">{t('admin.clientDash.changePasswordTitle')}</h2>
             {passwordError && <div className="bg-red-50 text-red-600 text-sm font-bold p-3 rounded-xl mb-4">{passwordError}</div>}
             {passwordSuccess && <div className="bg-green-50 text-green-600 text-sm font-bold p-3 rounded-xl mb-4">{passwordSuccess}</div>}

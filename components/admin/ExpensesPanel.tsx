@@ -123,7 +123,7 @@ const ExpensesPanel: React.FC = () => {
           <p className="text-sm text-gray-400">{t('fin.exp.subtitle')}</p>
         </div>
         <button onClick={() => { setEditing(empty()); setFile(null); }} className="bg-primary text-white px-5 py-3 rounded-2xl font-bold text-sm flex items-center gap-2 hover:bg-black transition">
-          <span className="material-symbols-outlined text-base">add</span>{t('fin.exp.add')}
+          <span translate="no" className="material-symbols-outlined text-base">add</span>{t('fin.exp.add')}
         </button>
       </div>
 
@@ -169,9 +169,9 @@ const ExpensesPanel: React.FC = () => {
                   <td className="px-3 py-2"><span className={`text-[10px] font-black uppercase px-2 py-0.5 rounded-full ${r.status === 'pagado' ? 'bg-green-50 text-green-700' : od ? 'bg-red-100 text-red-600' : 'bg-gray-100 text-gray-500'}`}>{t('fin.exp.st_' + (r.status === 'pagado' ? 'pagado' : od ? 'vencido' : 'pendiente'))}</span></td>
                   <td className="px-3 py-2 text-right whitespace-nowrap">
                     <span className="inline-flex gap-1">
-                      {r.attachment_path && <button onClick={() => void openAttachment(r.attachment_path!)} title={t('fin.exp.attachment')} className="p-1.5 text-primary bg-gray-50 rounded-lg hover:bg-gray-100"><span className="material-symbols-outlined text-sm">attach_file</span></button>}
-                      <button onClick={() => { setEditing({ ...r }); setFile(null); }} title={t('fin.exp.edit')} className="p-1.5 text-primary bg-almond rounded-lg hover:brightness-95"><span className="material-symbols-outlined text-sm">edit</span></button>
-                      <button onClick={() => void del(r)} title={t('fin.exp.delete')} className="p-1.5 text-red-500 bg-red-50 rounded-lg hover:bg-red-100"><span className="material-symbols-outlined text-sm">delete</span></button>
+                      {r.attachment_path && <button onClick={() => void openAttachment(r.attachment_path!)} title={t('fin.exp.attachment')} className="p-1.5 text-primary bg-gray-50 rounded-lg hover:bg-gray-100"><span translate="no" className="material-symbols-outlined text-sm">attach_file</span></button>}
+                      <button onClick={() => { setEditing({ ...r }); setFile(null); }} title={t('fin.exp.edit')} className="p-1.5 text-primary bg-almond rounded-lg hover:brightness-95"><span translate="no" className="material-symbols-outlined text-sm">edit</span></button>
+                      <button onClick={() => void del(r)} title={t('fin.exp.delete')} className="p-1.5 text-red-500 bg-red-50 rounded-lg hover:bg-red-100"><span translate="no" className="material-symbols-outlined text-sm">delete</span></button>
                     </span>
                   </td>
                 </tr>
@@ -186,7 +186,7 @@ const ExpensesPanel: React.FC = () => {
       {editing && (
         <div className="fixed inset-0 bg-black/40 z-[70] flex items-center justify-center p-4" onClick={() => setEditing(null)}>
           <div className="relative bg-white rounded-3xl p-6 md:p-8 w-full max-w-lg max-h-[90vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
-            <button type="button" onClick={() => setEditing(null)} aria-label={t('admin.common.close')} className="absolute top-4 right-4 z-10 p-2 rounded-full hover:bg-gray-100 text-gray-400 hover:text-primary transition"><span className="material-symbols-outlined">close</span></button>
+            <button type="button" onClick={() => setEditing(null)} aria-label={t('admin.common.close')} className="absolute top-4 right-4 z-10 p-2 rounded-full hover:bg-gray-100 text-gray-400 hover:text-primary transition"><span translate="no" className="material-symbols-outlined">close</span></button>
             <h3 className="pr-10 text-xl font-serif text-primary mb-5">{editing.id ? t('fin.exp.edit') : t('fin.exp.add')}</h3>
             <div className="space-y-3">
               <div className="grid grid-cols-2 gap-3">

@@ -80,14 +80,14 @@ const AgencyPartnerEditor: React.FC<Props> = ({ partner, account, onClose, onSav
     <SheetModal title={t('admin.agencyEdit.title', { name: partner.agency_name })} subtitle={t('admin.agencyCard.editSubtitle')} onClose={onClose} guard={dirty}>
       <form onSubmit={save} onKeyDown={(e) => { if (e.key === 'Enter' && (e.target as HTMLElement).tagName !== 'TEXTAREA') e.preventDefault(); }} className="space-y-5">
         <div className="bg-gray-50 p-4 rounded-2xl border border-gray-100 text-xs text-primary">
-          <p className="font-bold"><span className="material-symbols-outlined text-sm align-middle text-green-700">login</span> {t('admin.dash.portalLastLogin', { when })}</p>
+          <p className="font-bold"><span translate="no" className="material-symbols-outlined text-sm align-middle text-green-700">login</span> {t('admin.dash.portalLastLogin', { when })}</p>
           <p className="mt-1 font-medium">{t('admin.dash.portalLogins', { d7: account?.logins_7d ?? 0, d30: account?.logins_30d ?? 0 })}</p>
           <p className="text-[10px] text-gray-400 mt-2">{t('admin.dash.portalLoginsHint')}</p>
         </div>
 
         <div className="flex items-center gap-4">
           <div className="w-16 h-16 rounded-2xl bg-gray-50 border border-gray-100 flex items-center justify-center overflow-hidden shrink-0">
-            {logo ? <img src={logo} alt={form.agency_name} className="w-full h-full object-contain" /> : <span className="material-symbols-outlined text-2xl text-primary/20">storefront</span>}
+            {logo ? <img src={logo} alt={form.agency_name} className="w-full h-full object-contain" /> : <span translate="no" className="material-symbols-outlined text-2xl text-primary/20">storefront</span>}
           </div>
           <label className={`text-xs font-bold bg-primary text-white px-4 py-2.5 rounded-xl cursor-pointer ${busy ? 'opacity-50 pointer-events-none' : ''}`}>
             {logo ? t('agenciasDashboard.logoChange') : t('agenciasDashboard.logoUpload')}

@@ -44,7 +44,7 @@ export default function Booking() {
           className="w-full max-w-sm bg-[#25D366] hover:bg-[#20bd5a] text-white px-10 py-5 rounded-full font-black text-sm uppercase tracking-[0.15em] shadow-2xl flex items-center justify-center gap-3 transition-all hover:scale-[1.03]"
         >
           {t("booking.waCta", { defaultValue: "Hablar por WhatsApp" })}
-          <span className="material-symbols-outlined text-lg">chat</span>
+          <span translate="no" className="material-symbols-outlined text-lg">chat</span>
         </a>
       </div>
 

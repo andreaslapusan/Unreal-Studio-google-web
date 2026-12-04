@@ -149,7 +149,7 @@ const AttendancePanel: React.FC = () => {
         <div className="h-3.5 overflow-hidden">
           {ev.lat != null && (
             <a href={`https://maps.google.com/?q=${ev.lat},${ev.lng}`} target="_blank" rel="noreferrer" className="text-[10px] text-primary/50 hover:text-primary inline-flex items-center gap-0.5 max-w-[92px] truncate">
-              <span className="material-symbols-outlined text-[12px]">location_on</span>{locLabel(ev.lat, ev.lng, t)}
+              <span translate="no" className="material-symbols-outlined text-[12px]">location_on</span>{locLabel(ev.lat, ev.lng, t)}
             </a>
           )}
         </div>
@@ -173,7 +173,7 @@ const AttendancePanel: React.FC = () => {
           <input type="date" value={to} max="2099-12-31" onChange={(e) => setTo(e.target.value)} className="ml-1 bg-white border border-gray-200 rounded-xl px-3 py-2 text-sm" />
         </label>
         <button onClick={() => void downloadPdf()} disabled={loading || downloading || dayRows.length === 0} className="ml-auto bg-primary text-white text-[10px] font-black uppercase tracking-widest px-4 py-2.5 rounded-xl inline-flex items-center gap-1 hover:bg-black transition disabled:opacity-40">
-          <span className={`material-symbols-outlined text-sm ${downloading ? 'animate-spin' : ''}`}>{downloading ? 'progress_activity' : 'download'}</span> {downloading ? t('fix.att.generating') : t('fix.att.downloadPdf')}
+          <span translate="no" className={`material-symbols-outlined text-sm ${downloading ? 'animate-spin' : ''}`}>{downloading ? 'progress_activity' : 'download'}</span> {downloading ? t('fix.att.generating') : t('fix.att.downloadPdf')}
         </button>
       </div>
       {/* Multiselección de empleados (chips). Vacío = todos. */}

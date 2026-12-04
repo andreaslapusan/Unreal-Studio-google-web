@@ -176,7 +176,7 @@ export default function Faq() {
 
       <div className="max-w-4xl mx-auto px-6 md:px-12">
         <div className="bg-white rounded-2xl shadow-sm border border-primary/5 p-3 mb-8 flex items-center gap-3">
-          <span className="material-symbols-outlined text-primary/30 ml-2">search</span>
+          <span translate="no" className="material-symbols-outlined text-primary/30 ml-2">search</span>
           <input
             aria-label={t("faq.search")}
             type="text"
@@ -227,7 +227,7 @@ export default function Faq() {
                 <h2 className="font-serif text-lg md:text-xl text-primary leading-snug">
                   {f.question}
                 </h2>
-                <span className="material-symbols-outlined text-primary/40 group-open:rotate-45 transition shrink-0">
+                <span translate="no" className="material-symbols-outlined text-primary/40 group-open:rotate-45 transition shrink-0">
                   add
                 </span>
               </summary>

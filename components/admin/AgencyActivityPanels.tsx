@@ -71,7 +71,7 @@ export function AgencyLeadsPanel({ partner, toast, onClose, onChanged }: Props) 
                     {['new', 'contacted', 'won', 'lost'].map((s) => <option key={s} value={s}>{t(`agenciasDashboard.leads.status.${s}`)}</option>)}
                   </select>
                   {(['reservation', 'sale'] as const).map((kind) => <button key={kind} type="button" onClick={() => setEvent({ lead: l, kind })} className={pillBtn}>+ {t(`admin.agencyLeads.ev.${kind}`)}</button>)}
-                  <button type="button" onClick={() => setDel(l)} aria-label={t('agencyFunnel.admin.delete')} className={`${pillBtn} !border-red-200 text-red-700`}><span className="material-symbols-outlined text-sm align-middle">delete</span></button>
+                  <button type="button" onClick={() => setDel(l)} aria-label={t('agencyFunnel.admin.delete')} className={`${pillBtn} !border-red-200 text-red-700`}><span translate="no" className="material-symbols-outlined text-sm align-middle">delete</span></button>
                 </div>
               </li>
             ))}
@@ -120,7 +120,7 @@ export function AgencyRequestsPanel({ partner, toast, onClose, onChanged }: Prop
         <ul className="space-y-2" data-agency-reqs>
           {rows.map((r) => (
             <li key={r.id} className="flex items-start gap-3 rounded-2xl border border-gray-100 bg-white p-4">
-              <span className="w-9 h-9 rounded-full flex items-center justify-center shrink-0 text-amber-700 bg-amber-50"><span className="material-symbols-outlined text-[20px]">{r.type === 'project_contract' || r.type === 'contract' ? 'gavel' : r.type === 'visit' ? 'flight' : r.type === 'reserve' ? 'bookmark' : 'call'}</span></span>
+              <span className="w-9 h-9 rounded-full flex items-center justify-center shrink-0 text-amber-700 bg-amber-50"><span translate="no" className="material-symbols-outlined text-[20px]">{r.type === 'project_contract' || r.type === 'contract' ? 'gavel' : r.type === 'visit' ? 'flight' : r.type === 'reserve' ? 'bookmark' : 'call'}</span></span>
               <div className="min-w-0 flex-1">
                 <p className="font-bold text-primary text-sm break-words">{t(`agencyPortal.requests.t.${r.type}`)}{r.projects?.name ? ` · ${r.projects.name}` : ''}{r.property_units?.unit_name ? ` · ${r.property_units.unit_name}` : ''}</p>
                 <p className="text-xs text-primary/60 mt-0.5 break-words">{[r.client_name || r.agency_leads?.client_name, r.preferred_date ? new Date(r.preferred_date).toLocaleDateString(uiLocale()) : null].filter(Boolean).join(' · ')}</p>

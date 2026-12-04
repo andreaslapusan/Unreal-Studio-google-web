@@ -61,7 +61,7 @@ export default function EmpleadosQC() {
   const knownUnits = useMemo(() => rows.reduce<Record<string, string[]>>((m, r) => ({ ...m, [r.project_id]: [...new Set([...(m[r.project_id] ?? []), r.unit_label])] }), {}), [rows]);
 
   if (!ready) {
-    return <div className="min-h-screen bg-almond flex items-center justify-center"><span className="material-symbols-outlined animate-spin text-3xl text-primary">refresh</span></div>;
+    return <div className="min-h-screen bg-almond flex items-center justify-center"><span translate="no" className="material-symbols-outlined animate-spin text-3xl text-primary">refresh</span></div>;
   }
 
   return (
@@ -72,7 +72,7 @@ export default function EmpleadosQC() {
         <h1 className="text-[28px] leading-tight font-serif text-primary">{t('empleados.qc.title')}</h1>
         <p className="text-[15px] text-gray-700 mt-1 mb-4">{t('empleados.qc.subtitle')}</p>
         <button type="button" className={`${qcBtn} w-full text-base mb-4`} onClick={() => setShowNew(true)} data-testid="qc-new-inspection" disabled={!projects.length}>
-          <span className="material-symbols-outlined">add</span>{t('empleados.qc.newInspection')}
+          <span translate="no" className="material-symbols-outlined">add</span>{t('empleados.qc.newInspection')}
         </button>
         {projects.length > 0 && <div className="-mt-2 mb-3"><QcBlankSheetButton projects={projects} initialProject={pf} /></div>}
         {projects.length > 1 && (
@@ -82,10 +82,10 @@ export default function EmpleadosQC() {
           </select>
         )}
         {err && <p className="text-red-700 text-[15px] mb-3" role="alert">{err}</p>}
-        {!loaded && <div className="py-12 text-center"><span className="material-symbols-outlined animate-spin text-3xl text-primary/50">progress_activity</span></div>}
+        {!loaded && <div className="py-12 text-center"><span translate="no" className="material-symbols-outlined animate-spin text-3xl text-primary/50">progress_activity</span></div>}
         {loaded && shown.length === 0 && !err && (
           <div className="text-center py-12 px-4 bg-white rounded-2xl border border-gray-200">
-            <span className="material-symbols-outlined text-5xl text-primary/30">rule</span>
+            <span translate="no" className="material-symbols-outlined text-5xl text-primary/30">rule</span>
             <p className="text-lg font-semibold text-primary mt-2">{t('empleados.qc.empty')}</p>
             <p className="text-[15px] text-gray-600 mt-1">{t('empleados.qc.emptyHint')}</p>
           </div>

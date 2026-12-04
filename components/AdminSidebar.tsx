@@ -121,7 +121,7 @@ const AdminSidebar: React.FC<AdminSidebarProps> = ({ items, footerItem, basePath
   const renderItem = (it: NavItem, active: boolean) => (
     <Link key={it.key} to={it.to} className={itemClass(active)}>
       {/^[a-z_]+$/.test(it.icon)
-        ? <span className="material-symbols-outlined text-[20px] leading-none">{it.icon}</span>
+        ? <span translate="no" className="material-symbols-outlined text-[20px] leading-none">{it.icon}</span>
         : <span className="text-[18px] leading-none w-5 text-center">{it.icon}</span>}
       {it.label}
       {it.key === 'notifications' && unread > 0 && (

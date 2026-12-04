@@ -77,7 +77,7 @@ export default function QcPanel() {
         <div className="flex flex-wrap gap-x-4 mb-4">
           <QcBlankSheetButton projects={projects} initialProject={fp} />
           <button type="button" className={qcBtnText} onClick={() => setZonesOpen(true)} data-testid="qc-zones-open">
-            <span className="material-symbols-outlined text-lg">grid_view</span>{t('admin.qc.zones.title')}</button>
+            <span translate="no" className="material-symbols-outlined text-lg">grid_view</span>{t('admin.qc.zones.title')}</button>
         </div>
       )}
       <div className="grid grid-cols-1 sm:grid-cols-[2fr_1.5fr_1fr] gap-2 mb-4">
@@ -92,10 +92,10 @@ export default function QcPanel() {
         </select>
       </div>
       {err && <p className="text-red-700 text-[15px] mb-3" role="alert">{err}</p>}
-      {!loaded && <div className="py-10 text-center"><span className="material-symbols-outlined animate-spin text-primary/40">progress_activity</span></div>}
+      {!loaded && <div className="py-10 text-center"><span translate="no" className="material-symbols-outlined animate-spin text-primary/40">progress_activity</span></div>}
       {loaded && shown.length === 0 && (
         <div className="text-center py-12 px-4 bg-white rounded-2xl border border-gray-200">
-          <span className="material-symbols-outlined text-5xl text-primary/30">rule</span>
+          <span translate="no" className="material-symbols-outlined text-5xl text-primary/30">rule</span>
           <p className="text-lg font-semibold text-primary mt-2">{rows.length ? t('empleados.qc.noMatch') : t('empleados.qc.empty')}</p>
           {!rows.length && <p className="text-[15px] text-gray-600 mt-1">{t('admin.qc.emptyHint')}</p>}
         </div>

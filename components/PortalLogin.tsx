@@ -381,7 +381,7 @@ const PortalLogin: React.FC<{ portal: PortalKey; dark?: boolean }> = ({ portal, 
                 aria-label={showPassword ? t('auth.hidePassword') : t('auth.showPassword')}
                 className="absolute right-4 top-1/2 -translate-y-1/2 text-primary/40 hover:text-primary transition p-1"
               >
-                <span className="material-symbols-outlined">{showPassword ? 'visibility_off' : 'visibility'}</span>
+                <span translate="no" className="material-symbols-outlined">{showPassword ? 'visibility_off' : 'visibility'}</span>
               </button>
             </div>
           </div>
@@ -417,7 +417,7 @@ const PortalLogin: React.FC<{ portal: PortalKey; dark?: boolean }> = ({ portal, 
             disabled={busy}
             className="w-full bg-white border border-primary/20 text-primary py-4 rounded-xl font-bold uppercase tracking-widest text-xs hover:bg-primary/5 transition disabled:opacity-50 flex items-center justify-center gap-2"
           >
-            <span className="material-symbols-outlined text-sm">mail</span>
+            <span translate="no" className="material-symbols-outlined text-sm">mail</span>
             {t('auth.magicLink')}
           </button>
         </form>

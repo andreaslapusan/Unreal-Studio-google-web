@@ -157,7 +157,7 @@ const ClientPaymentsSection: React.FC<Props> = ({ clientId, filterName, filterUn
       <div className="bg-almond w-full max-w-2xl max-h-[92vh] rounded-2xl shadow-2xl flex flex-col overflow-hidden" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center justify-between px-5 py-3 border-b border-primary/10 shrink-0">
           <h3 className="font-serif text-lg text-primary">{t('fix.pay.receipt')}</h3>
-          <button onClick={() => setPreview(null)} className="text-primary/40 hover:text-primary p-1"><span className="material-symbols-outlined">close</span></button>
+          <button onClick={() => setPreview(null)} className="text-primary/40 hover:text-primary p-1"><span translate="no" className="material-symbols-outlined">close</span></button>
         </div>
         <div className="overflow-y-auto p-4" dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(previewHtml(preview)) }} />
         <div className="px-5 py-3 border-t border-primary/10 shrink-0">
@@ -166,7 +166,7 @@ const ClientPaymentsSection: React.FC<Props> = ({ clientId, filterName, filterUn
             disabled={downloadingId === preview.payId}
             className="w-full inline-flex items-center justify-center gap-2 bg-primary text-white text-xs font-black uppercase tracking-widest py-3 rounded-xl hover:bg-black transition disabled:opacity-70"
           >
-            <span className={`material-symbols-outlined text-base ${downloadingId === preview.payId ? 'animate-spin' : ''}`}>{downloadingId === preview.payId ? 'progress_activity' : 'download'}</span>
+            <span translate="no" className={`material-symbols-outlined text-base ${downloadingId === preview.payId ? 'animate-spin' : ''}`}>{downloadingId === preview.payId ? 'progress_activity' : 'download'}</span>
             {downloadingId === preview.payId ? t('fix.pay.generating', { defaultValue: 'Generando…' }) : t('fix.pay.downloadPdf', { defaultValue: 'Descargar PDF' })}
           </button>
         </div>
@@ -223,7 +223,7 @@ const ClientPaymentsSection: React.FC<Props> = ({ clientId, filterName, filterUn
                       <div className="flex items-start justify-between gap-2 mb-2">
                         <div className="font-bold text-primary text-sm min-w-0">{localizeConcept(p.label, i18n.language)}</div>
                         <span className={`inline-flex items-center gap-1 text-[10px] font-black uppercase px-2 py-0.5 rounded-full shrink-0 ${p.received ? 'bg-green-100 text-green-700' : overdue ? 'bg-red-100 text-red-600' : 'bg-almond text-primary/50'}`}>
-                          <span className="material-symbols-outlined text-sm">{p.received ? 'check_circle' : overdue ? 'warning' : 'schedule'}</span>
+                          <span translate="no" className="material-symbols-outlined text-sm">{p.received ? 'check_circle' : overdue ? 'warning' : 'schedule'}</span>
                           {p.received ? t('fix.pay.statusReceived') : overdue ? t('fix.pay.statusOverdue') : t('fix.pay.statusPending')}
                         </span>
                       </div>
@@ -251,7 +251,7 @@ const ClientPaymentsSection: React.FC<Props> = ({ clientId, filterName, filterUn
                         <div className="mt-3 flex items-center justify-between gap-2">
                           {receipts[p.id] ? (
                             <button onClick={() => openReceipt(receipts[p.id], p.id)} className="inline-flex items-center gap-1 bg-primary text-white text-[10px] font-black uppercase tracking-widest px-3 py-1.5 rounded-lg hover:bg-black transition">
-                              <span className="material-symbols-outlined text-sm">visibility</span>{t('fix.pay.receipt')}
+                              <span translate="no" className="material-symbols-outlined text-sm">visibility</span>{t('fix.pay.receipt')}
                             </button>
                           ) : <span />}
                           {!p.received && (claimed ? (
@@ -307,7 +307,7 @@ const ClientPaymentsSection: React.FC<Props> = ({ clientId, filterName, filterUn
                           <td className={`px-4 py-3 text-right whitespace-nowrap font-bold ${balance > 0 ? 'text-red-600' : 'text-green-700'}`}>{fmt(balance, p.currency)}</td>
                           <td className="px-4 py-3 whitespace-nowrap">
                             <span className={`inline-flex items-center gap-1 text-[10px] font-black uppercase px-2 py-0.5 rounded-full ${p.received ? 'bg-green-50 text-green-600' : overdue ? 'bg-red-50 text-red-500' : 'bg-almond text-primary/50'}`}>
-                              <span className="material-symbols-outlined text-sm">{p.received ? 'check_circle' : overdue ? 'warning' : 'schedule'}</span>
+                              <span translate="no" className="material-symbols-outlined text-sm">{p.received ? 'check_circle' : overdue ? 'warning' : 'schedule'}</span>
                               {p.received ? t('fix.pay.statusReceived') : overdue ? t('fix.pay.statusOverdue') : t('fix.pay.statusPending')}
                             </span>
                             {!p.received && (
@@ -329,7 +329,7 @@ const ClientPaymentsSection: React.FC<Props> = ({ clientId, filterName, filterUn
                           <td className="px-4 py-3 text-right whitespace-nowrap">
                             {receipts[p.id] ? (
                               <button onClick={() => openReceipt(receipts[p.id], p.id)} className="inline-flex items-center gap-1 bg-primary text-white text-[10px] font-black uppercase tracking-widest px-3 py-1.5 rounded-lg hover:bg-black transition">
-                                <span className="material-symbols-outlined text-sm">visibility</span>{t('fix.pay.receipt')}
+                                <span translate="no" className="material-symbols-outlined text-sm">visibility</span>{t('fix.pay.receipt')}
                               </button>
                             ) : <span className="text-[11px] text-primary/30">—</span>}
                           </td>
@@ -393,7 +393,7 @@ const ClientPaymentsSection: React.FC<Props> = ({ clientId, filterName, filterUn
                     <li key={p.id} className={`rounded-lg p-3 text-sm ${p.received ? 'bg-green-50 border border-green-200' : overdue ? 'bg-red-50 border border-red-200' : 'bg-almond/40 border border-primary/10'}`}>
                       <div className="flex items-center justify-between gap-3">
                         <div className="flex items-center gap-3 min-w-0">
-                          <span className={`material-symbols-outlined text-lg ${iconColor}`}>{icon}</span>
+                          <span translate="no" className={`material-symbols-outlined text-lg ${iconColor}`}>{icon}</span>
                           <div className="min-w-0">
                             <div className="font-medium truncate text-primary">{localizeConcept(p.label, i18n.language)}</div>
                             <div className="text-xs text-primary/60">{p.received && p.paid_at ? t('fix.pay.receivedOn', { date: fmtDate(p.paid_at) }) : p.due_date ? t('fix.pay.dueDateLabel', { date: fmtDate(p.due_date) }) : ''}</div>

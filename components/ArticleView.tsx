@@ -44,11 +44,11 @@ const ArticleView: React.FC<ArticleViewProps> = ({ title, image, tagLabel, dateT
            <div className="bg-white rounded-[2rem] md:rounded-[3rem] p-6 md:p-16 lg:p-20 shadow-2xl border border-primary/5">
                 <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 md:mb-16 border-b border-gray-100 pb-8 gap-4">
                     <div className="flex items-center gap-3">
-                        <span className="material-symbols-outlined text-primary/30">calendar_today</span>
+                        <span translate="no" className="material-symbols-outlined text-primary/30">calendar_today</span>
                         <span className="text-xs font-bold text-gray-400 uppercase tracking-widest">{dateText}</span>
                     </div>
                     <Link to={backTo} className="text-[10px] font-black text-primary uppercase tracking-widest hover:translate-x-[-4px] transition-transform flex items-center gap-2">
-                        <span className="material-symbols-outlined text-sm">arrow_back</span> {backLabel}
+                        <span translate="no" className="material-symbols-outlined text-sm">arrow_back</span> {backLabel}
                     </Link>
                 </div>
 
@@ -70,7 +70,7 @@ const ArticleView: React.FC<ArticleViewProps> = ({ title, image, tagLabel, dateT
                             title={t('blog.copyLink', 'Copiar enlace')}
                             onClick={() => { try { navigator.clipboard?.writeText(window.location.href); } catch { /* ignore */ } }}
                             className="w-12 h-12 rounded-full bg-primary border border-primary flex items-center justify-center text-white hover:bg-almond hover:text-primary transition shadow-sm group">
-                            <span className="material-symbols-outlined text-base group-hover:scale-110 transition">link</span>
+                            <span translate="no" className="material-symbols-outlined text-base group-hover:scale-110 transition">link</span>
                         </button>
                         <button
                             type="button"
@@ -81,7 +81,7 @@ const ArticleView: React.FC<ArticleViewProps> = ({ title, image, tagLabel, dateT
                                 else { try { navigator.clipboard?.writeText(window.location.href); } catch { /* ignore */ } }
                             }}
                             className="w-12 h-12 rounded-full bg-primary border border-primary flex items-center justify-center text-white hover:bg-almond hover:text-primary transition shadow-sm group">
-                            <span className="material-symbols-outlined text-base group-hover:scale-110 transition">share</span>
+                            <span translate="no" className="material-symbols-outlined text-base group-hover:scale-110 transition">share</span>
                         </button>
                     </div>
                 </div>

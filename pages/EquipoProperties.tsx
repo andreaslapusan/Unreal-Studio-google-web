@@ -101,7 +101,7 @@ const EquipoProperties: React.FC = () => {
       <main className="max-w-5xl mx-auto px-6 py-10">
         {!current && sorted.length === 0 && (
           <div className="text-center py-16">
-            <span className="material-symbols-outlined text-4xl text-primary/20">apartment</span>
+            <span translate="no" className="material-symbols-outlined text-4xl text-primary/20">apartment</span>
             <p className="text-primary/50 mt-2 text-sm">{t('fix.eqp.empty')}</p>
           </div>
         )}

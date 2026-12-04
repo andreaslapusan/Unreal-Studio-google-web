@@ -50,10 +50,10 @@ export default function AgencyHelp({ agencyName, close, referral, market }: { ag
         <p className="text-sm text-primary/60 mb-4">{t('agencyPortal.help.contactBody')}</p>
         <div className="flex flex-wrap gap-2">
           <a href={agencyWhatsappUrl(market, t('agencyPortal.help.waText', { agency: agencyName }))} target="_blank" rel="noopener noreferrer" className={btnPrimary}>
-            <span className="material-symbols-outlined text-base">chat</span>WhatsApp
+            <span translate="no" className="material-symbols-outlined text-base">chat</span>WhatsApp
           </a>
           <a href={`mailto:${agencyContact(market).email}`} className={btnGhost}>
-            <span className="material-symbols-outlined text-base">mail</span>{agencyContact(market).email}
+            <span translate="no" className="material-symbols-outlined text-base">mail</span>{agencyContact(market).email}
           </a>
         </div>
       </section>

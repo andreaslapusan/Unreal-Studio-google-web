@@ -92,7 +92,7 @@ export default function AgenciasDashboard() {
             <div className="hidden lg:block"><LanguageSwitcher /></div>
             <button onClick={logout} className="hidden lg:block bg-red-50 text-red-600 px-3 py-2 rounded-lg text-[10px] font-black uppercase tracking-widest hover:bg-red-600 hover:text-white transition">{t('admin.common.logout')}</button>
             <button onClick={() => setMenuOpen((o) => !o)} aria-label={t('fix.adm.menuAria')} className="lg:hidden w-10 h-10 rounded-full bg-gray-100 text-primary flex items-center justify-center active:scale-95 transition">
-              <span className="material-symbols-outlined text-[22px]">{menuOpen ? 'close' : 'menu'}</span>
+              <span translate="no" className="material-symbols-outlined text-[22px]">{menuOpen ? 'close' : 'menu'}</span>
             </button>
           </div>
         </header>
@@ -105,7 +105,7 @@ export default function AgenciasDashboard() {
                 {VIEWS.map((v) => (
                   <button key={v} onClick={() => go(v)}
                     className={`flex items-center gap-2.5 text-left px-3 py-2.5 rounded-xl text-sm font-bold transition ${view === v ? 'bg-primary text-white' : 'text-primary/70 hover:bg-gray-100'}`}>
-                    <span className="material-symbols-outlined text-[20px]">{ICONS[v]}</span>{label(v)}
+                    <span translate="no" className="material-symbols-outlined text-[20px]">{ICONS[v]}</span>{label(v)}
                   </button>
                 ))}
               </div>
@@ -126,14 +126,14 @@ export default function AgenciasDashboard() {
           {loading && <p className="text-sm text-primary/60">{t('agenciasDashboard.loadingProjects')}</p>}
           {!loading && (error || !partner) && (
             <div className="bg-white rounded-2xl p-8 shadow-sm border border-primary/5 text-center max-w-lg mx-auto">
-              <span className="material-symbols-outlined text-4xl text-primary/20">lock</span>
+              <span translate="no" className="material-symbols-outlined text-4xl text-primary/20">lock</span>
               <h1 className="text-2xl font-serif text-primary mt-2">{role === 'admin' ? t('agencyPortal.panel') : t('agenciasDashboard.accessDenied')}</h1>
               <p className="text-sm text-primary/60 mt-2">{error || t('agenciasDashboard.accessDeniedBody')}</p>
             </div>
           )}
           {!loading && blockedKey && (
             <div role="region" aria-live="polite" className="bg-white rounded-2xl p-8 shadow-sm border border-primary/5 text-center max-w-lg mx-auto">
-              <span className="material-symbols-outlined text-4xl text-primary/20">{blockedKey === 'pending' ? 'hourglass_top' : 'block'}</span>
+              <span translate="no" className="material-symbols-outlined text-4xl text-primary/20">{blockedKey === 'pending' ? 'hourglass_top' : 'block'}</span>
               <h1 className="text-2xl font-serif text-primary mt-2">{t(`agencyFunnel.blocked.${blockedKey}.title`)}</h1>
               <p className="text-sm text-primary/60 mt-2">{t(`agencyFunnel.blocked.${blockedKey}.body`)}</p>
               <a href={`mailto:${agencyContact(partner?.market).email}`} className="inline-block mt-4 text-sm font-bold text-primary underline">{agencyContact(partner?.market).email}</a>

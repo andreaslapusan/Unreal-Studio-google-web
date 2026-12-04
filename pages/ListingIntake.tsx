@@ -27,7 +27,7 @@ const Section: React.FC<{ title: string; open: boolean; onToggle: () => void; ch
   <section className="bg-white/60 rounded-3xl mb-4 border border-primary/5 overflow-hidden">
     <button onClick={onToggle} className="w-full flex items-center justify-between px-5 md:px-7 py-4 text-left">
       <span className="font-black text-primary">{title}</span>
-      <span className={`material-symbols-outlined text-primary/40 transition-transform ${open ? "rotate-180" : ""}`}>expand_more</span>
+      <span translate="no" className={`material-symbols-outlined text-primary/40 transition-transform ${open ? "rotate-180" : ""}`}>expand_more</span>
     </button>
     {open && <div className="px-5 md:px-7 pb-6">{children}</div>}
   </section>
@@ -185,7 +185,7 @@ export default function ListingIntake() {
   if (!valid) {
     return (
       <div className="min-h-screen bg-almond flex flex-col items-center justify-center text-center px-6">
-        <span className="material-symbols-outlined text-5xl text-primary/30 mb-4">link_off</span>
+        <span translate="no" className="material-symbols-outlined text-5xl text-primary/30 mb-4">link_off</span>
         <h1 className="text-2xl font-serif text-primary mb-2">{t("listingIntake.invalidTitle")}</h1>
         <p className="text-primary/60 max-w-md">{t("listingIntake.invalidBody")}</p>
       </div>
@@ -194,7 +194,7 @@ export default function ListingIntake() {
   if (done || published) {
     return (
       <div className="min-h-screen bg-almond flex flex-col items-center justify-center text-center px-6">
-        <span className="material-symbols-outlined text-6xl text-emerald-600 mb-4">check_circle</span>
+        <span translate="no" className="material-symbols-outlined text-6xl text-emerald-600 mb-4">check_circle</span>
         <h1 className="text-3xl font-serif text-primary mb-3">{t("listingIntake.thanksTitle")}</h1>
         <p className="text-primary/60 max-w-md">{published ? t("listingIntake.publishedBody") : t("listingIntake.thanksBody")}</p>
       </div>
@@ -223,7 +223,7 @@ export default function ListingIntake() {
               aria-label={t("listingIntake.titleLabel")}
               className="w-full bg-transparent text-3xl md:text-4xl font-serif text-primary leading-tight outline-none border-b border-primary/15 hover:border-primary/30 focus:border-primary/50 transition-colors pb-1 pr-9 placeholder:text-primary/25"
             />
-            <span className="material-symbols-outlined absolute right-0 bottom-2 text-primary/30 group-hover:text-primary/60 group-focus-within:text-primary text-xl transition-colors pointer-events-none">edit</span>
+            <span translate="no" className="material-symbols-outlined absolute right-0 bottom-2 text-primary/30 group-hover:text-primary/60 group-focus-within:text-primary text-xl transition-colors pointer-events-none">edit</span>
           </label>
           <p className="text-primary/60 mt-2">{t("listingIntake.introFull")}</p>
         </div>
@@ -239,7 +239,7 @@ export default function ListingIntake() {
               cols={4}
             />
             <button onClick={() => photoInput.current?.click()} className="mt-3 inline-flex items-center gap-2 px-4 py-3 rounded-xl border-2 border-dashed border-primary/20 text-primary/50 hover:border-primary/40 transition text-sm font-bold">
-              <span className="material-symbols-outlined">add_photo_alternate</span>{t("listingIntake.add")}
+              <span translate="no" className="material-symbols-outlined">add_photo_alternate</span>{t("listingIntake.add")}
             </button>
           </div>
           <input ref={photoInput} type="file" accept="image/*" multiple className="hidden" onChange={(e) => e.target.files && uploadFiles(e.target.files, "photos")} />
@@ -251,7 +251,7 @@ export default function ListingIntake() {
             <div className="flex flex-col sm:flex-row gap-2">
               <input type="url" value={driveUrl} onChange={(e) => setDriveUrl(e.target.value)} placeholder="https://drive.google.com/drive/folders/…" disabled={driveBusy} className="flex-1 px-4 py-3 bg-white rounded-xl border border-primary/10 font-semibold text-primary focus:ring-2 focus:ring-primary/30 outline-none disabled:opacity-60" />
               <button onClick={importDrive} disabled={driveBusy || !driveUrl.trim()} className="flex items-center justify-center gap-2 bg-primary text-white px-5 py-3 rounded-xl font-black text-xs uppercase tracking-widest hover:brightness-110 disabled:opacity-40 transition whitespace-nowrap">
-                <span className="material-symbols-outlined text-base">{driveBusy ? "hourglass_top" : "cloud_download"}</span>
+                <span translate="no" className="material-symbols-outlined text-base">{driveBusy ? "hourglass_top" : "cloud_download"}</span>
                 {driveBusy ? t("listingIntake.driveImporting") : t("listingIntake.driveImport")}
               </button>
             </div>
@@ -272,13 +272,13 @@ export default function ListingIntake() {
           <div className="flex flex-wrap gap-3 mb-5">
             {plans.map((a, i) => (
               <div key={i} className="flex items-center gap-2 bg-white rounded-xl px-3 py-2 border border-primary/10">
-                <span className="material-symbols-outlined text-primary/40 text-lg">description</span>
+                <span translate="no" className="material-symbols-outlined text-primary/40 text-lg">description</span>
                 <span className="text-xs font-semibold text-primary max-w-[140px] truncate">{a.name}</span>
                 <button onClick={() => removeAsset("plans", i)} className="text-primary/30 hover:text-red-500">✕</button>
               </div>
             ))}
             <button onClick={() => planInput.current?.click()} className="flex items-center gap-2 rounded-xl border-2 border-dashed border-primary/20 px-4 py-2 text-primary/40 hover:border-primary/40 transition">
-              <span className="material-symbols-outlined text-lg">upload_file</span><span className="text-xs font-bold">{t("listingIntake.add")}</span>
+              <span translate="no" className="material-symbols-outlined text-lg">upload_file</span><span className="text-xs font-bold">{t("listingIntake.add")}</span>
             </button>
           </div>
           <input ref={planInput} type="file" accept="image/*,application/pdf" multiple className="hidden" onChange={(e) => e.target.files && uploadFiles(e.target.files, "plans")} />
@@ -337,13 +337,13 @@ export default function ListingIntake() {
                     <NumberInput min="0" value={ext.years} onChangeValue={(v) => updExtension(i, "years", v)} placeholder={t("listingIntake.extensionYears")} className={inputCls} />
                     <NumberInput min="0" value={ext.price} onChangeValue={(v) => updExtension(i, "price", v)} placeholder={t("listingIntake.extensionPrice")} className={inputCls} />
                     <button type="button" onClick={() => rmExtension(i)} aria-label="×" className="shrink-0 w-11 h-11 rounded-2xl border border-primary/10 bg-white text-primary/50 hover:text-red-600 hover:border-red-200 transition-colors flex items-center justify-center">
-                      <span className="material-symbols-outlined">close</span>
+                      <span translate="no" className="material-symbols-outlined">close</span>
                     </button>
                   </div>
                 ))}
               </div>
               <button type="button" onClick={addExtension} className="mt-2 inline-flex items-center gap-1.5 text-sm font-bold text-primary/70 hover:text-primary transition-colors">
-                <span className="material-symbols-outlined text-[18px]">add</span>{t("listingIntake.addExtension")}
+                <span translate="no" className="material-symbols-outlined text-[18px]">add</span>{t("listingIntake.addExtension")}
               </button>
             </div>
           )}

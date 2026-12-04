@@ -78,8 +78,8 @@ export default function QcRooms({ inspection, defects, num, onFail, onOpenDefect
                 <span className="flex-1 min-w-0 font-semibold text-[17px] text-primary truncate">{room.name}
                   {showType && <span className="text-gray-500 font-normal text-[15px]"> · {typeLabel}</span>}</span>
                 {issues > 0 && <span className="shrink-0 px-2 py-0.5 rounded-full bg-red-50 text-red-700 text-sm font-semibold">{t('empleados.qc.issuesCount', { count: issues })}</span>}
-                {done === items.length && items.length > 0 && !issues && <span className="material-symbols-outlined text-green-700 shrink-0" aria-label={t('empleados.qc.allClear')}>check_circle</span>}
-                <span className="material-symbols-outlined text-gray-500 shrink-0">{isOpen ? 'expand_less' : 'expand_more'}</span>
+                {done === items.length && items.length > 0 && !issues && <span translate="no" className="material-symbols-outlined text-green-700 shrink-0" aria-label={t('empleados.qc.allClear')}>check_circle</span>}
+                <span translate="no" className="material-symbols-outlined text-gray-500 shrink-0">{isOpen ? 'expand_less' : 'expand_more'}</span>
               </span>
               <span className="block mt-2"><QcCheckBar done={done} total={items.length} compact /></span>
             </button>
@@ -88,7 +88,7 @@ export default function QcRooms({ inspection, defects, num, onFail, onOpenDefect
                 {done < items.length && (
                   <div className="px-4 pt-3">
                     <AsyncButton className={`${qcBtnLight} w-full`} onClick={() => allOk(room)} data-testid="qc-room-all-ok">
-                      <span className="material-symbols-outlined">done_all</span>{t('empleados.qc.allOk')}
+                      <span translate="no" className="material-symbols-outlined">done_all</span>{t('empleados.qc.allOk')}
                     </AsyncButton>
                   </div>
                 )}
@@ -105,7 +105,7 @@ export default function QcRooms({ inspection, defects, num, onFail, onOpenDefect
                         <p className="text-[15px] text-primary leading-snug"><b className="font-semibold">{title}</b>{hint && <span className="text-gray-600"> – {hint}</span>}</p>
                         {defect && (
                           <button type="button" onClick={() => onOpenDefect(defect)} className="mt-1 inline-flex items-center gap-1 min-h-[36px] text-[15px] font-semibold underline-offset-4 hover:underline" style={{ color: QC_STATUS_COLOR[defect.status].pin }}>
-                            <span className="material-symbols-outlined text-lg">report</span>
+                            <span translate="no" className="material-symbols-outlined text-lg">report</span>
                             {t('empleados.qc.defectN', { n: num.get(defect.id) })} · {t(`empleados.qc.status.${defect.status}`)}
                           </button>
                         )}
@@ -127,7 +127,7 @@ export default function QcRooms({ inspection, defects, num, onFail, onOpenDefect
       })}
       {!adding ? (
         <button type="button" className={qcBtnText} onClick={() => setAdding(true)} data-testid="qc-add-room">
-          <span className="material-symbols-outlined text-lg">add</span>{t('empleados.qc.addRoom')}
+          <span translate="no" className="material-symbols-outlined text-lg">add</span>{t('empleados.qc.addRoom')}
         </button>
       ) : (
         <div className="bg-white rounded-2xl border border-gray-200 p-4 space-y-3">

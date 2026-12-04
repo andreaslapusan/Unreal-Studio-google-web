@@ -66,7 +66,7 @@ export default function QcPlan({ imageUrl, defects, num, readOnly, onPick, onPin
     <div>
       {!readOnly && (
         <p className="flex items-center gap-2 text-[15px] font-semibold text-primary mb-2">
-          <span className="material-symbols-outlined text-xl">touch_app</span>{t('empleados.qc.planHint')}
+          <span translate="no" className="material-symbols-outlined text-xl">touch_app</span>{t('empleados.qc.planHint')}
         </p>
       )}
       <div className="relative">
@@ -88,9 +88,9 @@ export default function QcPlan({ imageUrl, defects, num, readOnly, onPick, onPin
         </div>
         {loaded && <div className="absolute right-2 bottom-2 flex flex-col gap-2">
           <button type="button" className={zoomBtn} aria-label={t('empleados.qc.zoomIn')} disabled={z >= MAX} onClick={() => zoomTo(z * 1.5)} data-testid="qc-zoom-in">
-            <span className="material-symbols-outlined">add</span></button>
+            <span translate="no" className="material-symbols-outlined">add</span></button>
           {z > MIN && <button type="button" className={zoomBtn} aria-label={t('empleados.qc.zoomOut')} onClick={() => zoomTo(z / 1.5)}>
-            <span className="material-symbols-outlined">remove</span></button>}
+            <span translate="no" className="material-symbols-outlined">remove</span></button>}
         </div>}
       </div>
       <ul className="flex flex-wrap gap-x-4 gap-y-1 mt-2 text-sm text-gray-600" aria-label={t('empleados.qc.legend')}>

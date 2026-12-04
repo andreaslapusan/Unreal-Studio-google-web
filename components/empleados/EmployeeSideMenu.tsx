@@ -35,7 +35,7 @@ export default function EmployeeSideMenu({ open, onClose, employee, isStaff = fa
         <div className="flex items-center justify-between mb-4">
           <p className="text-[10px] font-black uppercase tracking-widest text-primary/40">{t('empleados.menu.title')}</p>
           <button type="button" onClick={onClose} aria-label={t('admin.common.close')} className="p-2 rounded-full hover:bg-white text-primary/60 hover:text-primary transition">
-            <span className="material-symbols-outlined">close</span>
+            <span translate="no" className="material-symbols-outlined">close</span>
           </button>
         </div>
         {items.map((it) => {
@@ -47,7 +47,7 @@ export default function EmployeeSideMenu({ open, onClose, employee, isStaff = fa
               onClick={() => { onClose(); navigate(it.to); }}
               className={`flex items-center gap-3 px-4 py-3 rounded-2xl text-left text-sm font-bold transition ${active ? 'bg-primary text-white' : 'text-primary hover:bg-white'}`}
             >
-              <span className="material-symbols-outlined text-[20px]">{it.icon}</span>
+              <span translate="no" className="material-symbols-outlined text-[20px]">{it.icon}</span>
               {t(`empleados.menu.${it.key}`)}
             </button>
           );

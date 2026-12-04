@@ -87,7 +87,7 @@ const ResetPassword: React.FC = () => {
           </div>
         ) : done ? (
           <div className="text-center">
-            <span className="material-symbols-outlined text-green-600 text-5xl mb-2">check_circle</span>
+            <span translate="no" className="material-symbols-outlined text-green-600 text-5xl mb-2">check_circle</span>
             <h1 className="text-xl font-serif text-primary mb-2">{t('fix.rp.passwordUpdated')}</h1>
             <p className="text-sm text-primary/60">{t('fix.rp.redirecting')}</p>
           </div>
@@ -109,7 +109,7 @@ const ResetPassword: React.FC = () => {
                 placeholder={t('fix.rp.placeholderMin8')}
               />
               <button type="button" onClick={() => setShow((s) => !s)} className="absolute right-3 top-1/2 -translate-y-1/2 text-primary/40 hover:text-primary">
-                <span className="material-symbols-outlined text-lg">{show ? 'visibility_off' : 'visibility'}</span>
+                <span translate="no" className="material-symbols-outlined text-lg">{show ? 'visibility_off' : 'visibility'}</span>
               </button>
             </div>
 

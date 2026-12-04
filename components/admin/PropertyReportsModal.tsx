@@ -75,11 +75,11 @@ const PropertyReportsModal: React.FC<{ propertyId: string; propertyName: string;
         <div className="flex items-start justify-between gap-3 p-6 border-b border-gray-100 shrink-0">
           <div className="min-w-0">
             <h2 className="text-xl font-serif text-primary flex items-center gap-2">
-              <span className="material-symbols-outlined">description</span> {t('empleados.reports.title')}
+              <span translate="no" className="material-symbols-outlined">description</span> {t('empleados.reports.title')}
             </h2>
             <p className="text-[11px] font-black text-gray-400 uppercase tracking-widest mt-1 truncate">{propertyName}</p>
           </div>
-          <button onClick={onClose} aria-label={t('empleados.reports.close')} className="text-primary/40 hover:text-primary shrink-0"><span className="material-symbols-outlined">close</span></button>
+          <button onClick={onClose} aria-label={t('empleados.reports.close')} className="text-primary/40 hover:text-primary shrink-0"><span translate="no" className="material-symbols-outlined">close</span></button>
         </div>
 
         <div className="overflow-y-auto overscroll-contain">
@@ -87,7 +87,7 @@ const PropertyReportsModal: React.FC<{ propertyId: string; propertyName: string;
             <p className="text-center text-gray-400 py-10">{t('empleados.reports.loading')}</p>
           ) : reports.length === 0 ? (
             <div className="text-center py-12">
-              <span className="material-symbols-outlined text-4xl text-gray-200">folder_open</span>
+              <span translate="no" className="material-symbols-outlined text-4xl text-gray-200">folder_open</span>
               <p className="text-gray-400 mt-2">{t('empleados.reports.empty')}</p>
             </div>
           ) : (
@@ -117,10 +117,10 @@ const PropertyReportsModal: React.FC<{ propertyId: string; propertyName: string;
                             {a.asset_type === 'image' && !reportPath(a.external_url) ? (
                               <img src={a.external_url} className="w-6 h-6 rounded object-cover shrink-0" loading="lazy" />
                             ) : (
-                              <span className="material-symbols-outlined text-[18px] text-primary/60 shrink-0">{icon(a.asset_type)}</span>
+                              <span translate="no" className="material-symbols-outlined text-[18px] text-primary/60 shrink-0">{icon(a.asset_type)}</span>
                             )}
                             <span className="text-[11px] text-gray-600 truncate">{a.file_name}</span>
-                            <span className="material-symbols-outlined text-[13px] text-gray-300 group-hover/asset:text-primary shrink-0">open_in_new</span>
+                            <span translate="no" className="material-symbols-outlined text-[13px] text-gray-300 group-hover/asset:text-primary shrink-0">open_in_new</span>
                           </a>
                         ))}
                       </div>

@@ -31,7 +31,7 @@ const DashboardOverview: React.FC = () => {
   const Stat = ({ icon, label, value, to, alert }: { icon: string; label: string; value: number; to: string; alert?: boolean }) => (
     <button onClick={() => navigate(to)} className={card}>
       <div className="flex items-center justify-between">
-        <span className={`material-symbols-outlined text-2xl ${alert && value > 0 ? 'text-red-500' : 'text-primary/40'}`}>{icon}</span>
+        <span translate="no" className={`material-symbols-outlined text-2xl ${alert && value > 0 ? 'text-red-500' : 'text-primary/40'}`}>{icon}</span>
         <span className={`text-3xl font-black ${alert && value > 0 ? 'text-red-600' : 'text-primary'}`}>{s ? value : '—'}</span>
       </div>
       <p className="text-[11px] font-black uppercase tracking-widest text-primary/40 mt-3">{label}</p>
@@ -49,7 +49,7 @@ const DashboardOverview: React.FC = () => {
       {s && attention > 0 && (
         <div className="bg-amber-50 border border-amber-200 rounded-2xl p-5 mb-8">
           <h2 className="text-sm font-black uppercase tracking-widest text-amber-700 mb-3 flex items-center gap-2">
-            <span className="material-symbols-outlined text-base">priority_high</span> {t('admin.overview.needsAttention', { defaultValue: 'Requiere tu atención' })}
+            <span translate="no" className="material-symbols-outlined text-base">priority_high</span> {t('admin.overview.needsAttention', { defaultValue: 'Requiere tu atención' })}
           </h2>
           <div className="flex flex-wrap gap-2">
             {(s.tasks ?? 0) > 0 && <button onClick={() => navigate('/admin?view=notifications')} className="text-xs font-bold bg-white border border-amber-200 text-primary px-3 py-1.5 rounded-full hover:bg-amber-100">{t('admin.overview.tasksPendingChip', { defaultValue: '{{n}} tarea(s) pendiente(s) →', n: s.tasks })}</button>}

@@ -72,7 +72,7 @@ export default function AgencyClients({ data, go }: { data: AgencyData; go: (v: 
 
   const registerBtn = (
     <button onClick={() => { setErr(''); setOkMsg(''); setOpen(true); }} className={btnPrimary}>
-      <span className="material-symbols-outlined text-base">person_add</span>{t('agenciasDashboard.leads.register')}
+      <span translate="no" className="material-symbols-outlined text-base">person_add</span>{t('agenciasDashboard.leads.register')}
     </button>
   );
 
@@ -87,7 +87,7 @@ export default function AgencyClients({ data, go }: { data: AgencyData; go: (v: 
         <>
           <div className="flex flex-col md:flex-row gap-3 mb-4">
             <div className="relative md:w-72">
-              <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-primary/30 text-lg">search</span>
+              <span translate="no" className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-primary/30 text-lg">search</span>
               <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('agencyPortal.clients.search')} className={`${input} pl-10`} />
             </div>
             <div className="flex gap-2 overflow-x-auto pb-1 -mx-1 px-1">
@@ -131,7 +131,7 @@ export default function AgencyClients({ data, go }: { data: AgencyData; go: (v: 
         <div className="fixed inset-0 z-[200] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4" onClick={() => setOpen(false)}>
           <form onSubmit={submit} className="ust-modal bg-white rounded-2xl shadow-2xl p-7 relative w-full max-w-lg max-h-[90vh] overflow-y-auto space-y-3" onClick={(e) => e.stopPropagation()}>
             <button type="button" onClick={() => setOpen(false)} aria-label={t('agenciasDashboard.leads.close')} className="absolute top-4 right-4 text-gray-400 hover:text-primary transition">
-              <span className="material-symbols-outlined">close</span>
+              <span translate="no" className="material-symbols-outlined">close</span>
             </button>
             <h2 className="text-2xl font-serif text-primary pr-8">{t('agenciasDashboard.leads.register')}</h2>
             <p className="text-xs text-primary/60">{t('agenciasDashboard.leads.body')}</p>

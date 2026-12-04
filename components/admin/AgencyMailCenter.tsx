@@ -50,14 +50,14 @@ export default function AgencyMailCenter({ partner: p, toast, onClose, onSent }:
             <h2 className="text-xl sm:text-2xl font-serif text-primary">{t('admin.agencyCard.templates')}</h2>
             <p className="text-sm text-gray-400 mt-1 truncate">{t('admin.dash.sendTo')} <strong className="text-primary">{p.agency_name}</strong> <span className="text-gray-300">· {p.email || '—'}</span></p>
           </div>
-          <button type="button" onClick={onClose} aria-label={t('admin.common.close')} className="p-2 text-red-500 bg-red-50 rounded-xl hover:bg-red-100 transition shrink-0"><span className="material-symbols-outlined">close</span></button>
+          <button type="button" onClick={onClose} aria-label={t('admin.common.close')} className="p-2 text-red-500 bg-red-50 rounded-xl hover:bg-red-100 transition shrink-0"><span translate="no" className="material-symbols-outlined">close</span></button>
         </div>
         {!active && <p className="text-xs text-red-700 bg-red-50 rounded-lg px-3 py-2 mb-3">{t('admin.agencyCard.notActive')}</p>}
         <div className="space-y-3">
           {items.map((m) => (
             <button key={m.icon} type="button" disabled={busy || !active} onClick={() => { void (async () => { setBusy(true); try { await m.run(); } finally { setBusy(false); } })(); }}
               className="w-full text-left bg-gray-50 hover:bg-almond rounded-xl px-4 sm:px-6 py-4 sm:py-5 transition border border-gray-100 hover:border-primary/20 flex items-center gap-3 sm:gap-4 disabled:opacity-60">
-              <span className="material-symbols-outlined text-primary shrink-0">{m.icon}</span>
+              <span translate="no" className="material-symbols-outlined text-primary shrink-0">{m.icon}</span>
               <span className="min-w-0">
                 <span className="block font-bold text-primary text-sm mb-0.5">{m.title}</span>
                 <span className="block text-xs text-gray-400">{m.desc}</span>

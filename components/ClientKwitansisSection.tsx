@@ -55,13 +55,13 @@ const ClientKwitansisSection: React.FC<{ clientId: string; embedded?: boolean }>
       <div className="space-y-3">
         {rows.map((k) => (
           <div key={k.id} className="bg-white rounded-2xl p-4 border border-primary/5 shadow-sm flex items-center gap-4">
-            <span className="material-symbols-outlined text-primary text-2xl">receipt_long</span>
+            <span translate="no" className="material-symbols-outlined text-primary text-2xl">receipt_long</span>
             <div className="flex-1 min-w-0">
               <p className="font-semibold text-sm text-primary truncate">{localizeConcept(k.for_payment, i18n.language)}</p>
               <p className="text-[11px] text-primary/50">{new Date(dateOnly(k.kwitansi_date)).toLocaleDateString(uiLocale())} · {fmt(Number(k.amount), k.currency)}</p>
             </div>
             <button onClick={() => view(k)} className="shrink-0 bg-primary text-white text-[10px] font-black uppercase tracking-widest px-4 py-2.5 rounded-lg hover:bg-black transition flex items-center gap-1">
-              <span className="material-symbols-outlined text-sm">download</span>{t('admin.clientDash.receiptsView', 'Ver / Descargar')}
+              <span translate="no" className="material-symbols-outlined text-sm">download</span>{t('admin.clientDash.receiptsView', 'Ver / Descargar')}
             </button>
           </div>
         ))}

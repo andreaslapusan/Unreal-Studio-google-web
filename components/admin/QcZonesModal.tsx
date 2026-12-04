@@ -62,7 +62,7 @@ export default function QcZonesModal({ projects, onClose }: { projects: QcProjec
                     <span className="block text-sm text-gray-600">{[t(`empleados.qc.roomType.${z.type}`), z.floor ? t(`empleados.qc.planFloor.${z.floor}`) : '', z.unit_type !== unitType ? label(z.unit_type) : ''].filter(Boolean).join(' · ')}</span></span>
                   {z.unit_type === unitType && (
                     <AsyncButton className="w-11 h-11 rounded-xl text-gray-500 hover:text-red-700 hover:bg-red-50 flex items-center justify-center" aria-label={t('empleados.qc.removeRoom')} onClick={() => remove(z.id)}>
-                      <span className="material-symbols-outlined">delete</span></AsyncButton>
+                      <span translate="no" className="material-symbols-outlined">delete</span></AsyncButton>
                   )}
                 </li>
               ))}
@@ -81,7 +81,7 @@ export default function QcZonesModal({ projects, onClose }: { projects: QcProjec
               {QC_FLOORS.map((f) => <option key={f} value={f}>{t(`empleados.qc.planFloor.${f}`)}</option>)}
             </select></label>
           <AsyncButton className={qcBtn} onClick={add} disabled={!draft.name.trim()} data-testid="qc-zone-add">
-            <span className="material-symbols-outlined">add</span>{t('empleados.qc.addRoom')}</AsyncButton>
+            <span translate="no" className="material-symbols-outlined">add</span>{t('empleados.qc.addRoom')}</AsyncButton>
         </div>
         {err && <p className="text-red-700 text-[15px]" role="alert">{err}</p>}
         <button type="button" className={qcBtnText} onClick={onClose}>{t('empleados.qc.done')}</button>

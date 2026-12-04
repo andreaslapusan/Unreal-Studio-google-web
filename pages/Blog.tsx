@@ -100,7 +100,7 @@ const Blog: React.FC = () => {
         <div className="mb-12 flex flex-col lg:flex-row gap-4 items-stretch lg:items-center justify-between">
           {/* Buscador */}
           <div className="flex items-center gap-3 bg-white rounded-2xl px-5 py-3 shadow-sm border border-primary/5 w-full lg:max-w-md">
-            <span className="material-symbols-outlined text-primary/30">search</span>
+            <span translate="no" className="material-symbols-outlined text-primary/30">search</span>
             <input
               type="text"
               placeholder={t('blog.search')}
@@ -128,7 +128,7 @@ const Blog: React.FC = () => {
 
             {/* Ordenar */}
             <div className="flex items-center gap-2 bg-white rounded-full px-4 py-2 border border-primary/5">
-              <span className="material-symbols-outlined text-primary/30 text-sm">sort</span>
+              <span translate="no" className="material-symbols-outlined text-primary/30 text-sm">sort</span>
               <select
                 aria-label={t('blog.sortNewest')}
                 value={sortOrder}
@@ -145,7 +145,7 @@ const Blog: React.FC = () => {
         {/* Resultados */}
         {filteredBlogs.length === 0 ? (
           <div className="text-center py-20">
-            <span className="material-symbols-outlined text-4xl text-primary/20 mb-4">search</span>
+            <span translate="no" className="material-symbols-outlined text-4xl text-primary/20 mb-4">search</span>
             <p className="text-primary/40 font-bold uppercase tracking-widest text-xs">{t('blog.noResults')}</p>
           </div>
         ) : (

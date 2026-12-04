@@ -29,7 +29,7 @@ export const RequestRow: React.FC<{ r: AgencyRequest; leadName?: string }> = ({ 
       right={<>
         <StatusPill status={r.status} label={t(`agencyPortal.requests.st.${r.status}`)} />
         {r.preferred_date
-          ? <span className="inline-flex items-center gap-1 text-xs font-bold text-primary/60 whitespace-nowrap" title={t('agencyPortal.requests.date')}><span className="material-symbols-outlined text-sm">event</span>{fmtDate(r.preferred_date)}</span>
+          ? <span className="inline-flex items-center gap-1 text-xs font-bold text-primary/60 whitespace-nowrap" title={t('agencyPortal.requests.date')}><span translate="no" className="material-symbols-outlined text-sm">event</span>{fmtDate(r.preferred_date)}</span>
           : <span className="text-xs text-primary/40 whitespace-nowrap">{fmtDate(r.created_at)}</span>}
       </>}
     />
@@ -80,7 +80,7 @@ export default function AgencyRequests({ data }: { data: AgencyData }) {
             {TYPE_ICON.map(({ type, icon }) => (
               <button type="button" key={type} role="radio" aria-checked={form.type === type} onClick={() => setForm((f) => ({ ...f, type }))}
                 className={`flex flex-col items-start gap-1 p-3 rounded-xl border text-left transition ${form.type === type ? 'border-primary bg-primary text-white' : 'border-gray-200 text-primary hover:bg-gray-50'}`}>
-                <span className="material-symbols-outlined text-xl">{icon}</span>
+                <span translate="no" className="material-symbols-outlined text-xl">{icon}</span>
                 <span className="text-xs font-bold leading-tight">{t(`agencyPortal.requests.t.${type}`)}</span>
               </button>
             ))}
@@ -104,7 +104,7 @@ export default function AgencyRequests({ data }: { data: AgencyData }) {
           <textarea className={input} rows={3} maxLength={2000} placeholder={t('agencyPortal.requests.notes')} value={form.notes} onChange={(e) => setForm((f) => ({ ...f, notes: e.target.value }))} />
           {msg && <p className={`text-xs ${msg.ok ? 'text-green-700' : 'text-red-600'}`}>{msg.text}</p>}
           <button type="submit" disabled={saving} className={`${btnPrimary} w-full !py-3`}>
-            <span className="material-symbols-outlined text-base">send</span>{saving ? t('agencyPortal.requests.sending') : t('agencyPortal.requests.send')}
+            <span translate="no" className="material-symbols-outlined text-base">send</span>{saving ? t('agencyPortal.requests.sending') : t('agencyPortal.requests.send')}
           </button>
         </form>
 

@@ -153,7 +153,7 @@ const PressPresenceDashboard: React.FC = () => {
       {open && (
         <div className="fixed inset-0 z-[200] flex items-end sm:items-center justify-center bg-black/50 p-0 sm:p-4" onClick={(e) => { if (e.target === e.currentTarget) setOpen(null); }}>
           <div role="dialog" aria-modal="true" aria-labelledby="reply-subj" className="relative bg-white w-full sm:max-w-2xl max-h-[90vh] flex flex-col rounded-t-3xl sm:rounded-3xl shadow-2xl">
-            <button type="button" onClick={() => setOpen(null)} aria-label={t('admin.common.close', 'Cerrar')} className="absolute top-3 right-3 z-10 p-2 rounded-full hover:bg-gray-100 text-gray-400 hover:text-primary transition"><span className="material-symbols-outlined">close</span></button>
+            <button type="button" onClick={() => setOpen(null)} aria-label={t('admin.common.close', 'Cerrar')} className="absolute top-3 right-3 z-10 p-2 rounded-full hover:bg-gray-100 text-gray-400 hover:text-primary transition"><span translate="no" className="material-symbols-outlined">close</span></button>
             <div className="p-5 pr-14 border-b border-gray-100">
               <div id="reply-subj" className="font-serif text-xl text-primary break-words">{open.subject}</div>
               <div className="text-sm text-primary/60 mt-1 break-words">{open.from}{open.email && <> · {open.email}</>}</div>
@@ -163,7 +163,7 @@ const PressPresenceDashboard: React.FC = () => {
             {open.email && (
               <div className="p-4 border-t border-gray-100 flex justify-end">
                 <a href={`mailto:${open.email}?subject=${encodeURIComponent(/^re:/i.test(open.subject || '') ? open.subject : 'Re: ' + (open.subject || ''))}`} className="inline-flex items-center gap-1.5 text-sm font-bold text-primary px-4 py-2 rounded-full bg-almond hover:bg-almond/70 transition">
-                  <span className="material-symbols-outlined text-base">mail</span>{t('admin.presence.viewOriginal', 'Ver original')}
+                  <span translate="no" className="material-symbols-outlined text-base">mail</span>{t('admin.presence.viewOriginal', 'Ver original')}
                 </a>
               </div>
             )}

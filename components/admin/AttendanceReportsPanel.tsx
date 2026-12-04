@@ -121,7 +121,7 @@ const AttendanceReportsPanel: React.FC = () => {
                   <td className="px-4 py-3 font-bold text-primary capitalize whitespace-nowrap">{fmtDay(r.report_date)}</td>
                   <td className="px-4 py-3 text-primary/70">
                     <span className="inline-flex items-center gap-1 text-[11px] font-black uppercase px-2 py-0.5 rounded-full bg-green-50 text-green-600">
-                      <span className="material-symbols-outlined text-xs">groups</span>{r.present}/{r.total}
+                      <span translate="no" className="material-symbols-outlined text-xs">groups</span>{r.present}/{r.total}
                     </span>
                   </td>
                   <td className="px-4 py-3 text-gray-500 hidden md:table-cell whitespace-nowrap">{fmtGen(r.generated_at)}</td>
@@ -132,7 +132,7 @@ const AttendanceReportsPanel: React.FC = () => {
                       disabled={busy === r.report_date}
                       className="inline-flex items-center gap-1 bg-primary text-white text-[10px] font-black uppercase tracking-widest px-3 py-2 rounded-lg hover:bg-black transition disabled:opacity-50"
                     >
-                      <span className={`material-symbols-outlined text-sm ${busy === r.report_date ? 'animate-spin' : ''}`}>{busy === r.report_date ? 'progress_activity' : 'download'}</span>
+                      <span translate="no" className={`material-symbols-outlined text-sm ${busy === r.report_date ? 'animate-spin' : ''}`}>{busy === r.report_date ? 'progress_activity' : 'download'}</span>
                       PDF
                     </button>
                   </td>

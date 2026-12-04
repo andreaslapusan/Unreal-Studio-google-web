@@ -212,7 +212,7 @@ const LandingGlobalitae: React.FC = () => {
 
       <div className="fixed bottom-6 left-0 right-0 z-50 flex justify-center pointer-events-none px-6">
         <button onClick={() => document.getElementById('inline-sJULfOixnegP6pWUFDy1')?.scrollIntoView({behavior: 'smooth'})} className="pointer-events-auto bg-primary text-white px-6 py-4 rounded-full font-bold text-xs md:text-sm uppercase tracking-widest shadow-2xl hover:bg-black transition flex items-center gap-2">
-          {t('fix.lg.downloadDossier')} <span className="material-symbols-outlined text-sm">arrow_downward</span>
+          {t('fix.lg.downloadDossier')} <span translate="no" className="material-symbols-outlined text-sm">arrow_downward</span>
         </button>
       </div>
 
@@ -237,7 +237,7 @@ const LandingGlobalitae: React.FC = () => {
           </h1>
           <div className="flex flex-col md:flex-row md:items-center gap-4 md:gap-8 text-white/90">
             <p className="text-lg md:text-2xl font-light flex items-center gap-2">
-              <span className="material-symbols-outlined">location_on</span>
+              <span translate="no" className="material-symbols-outlined">location_on</span>
               {project.location}
             </p>
             <div className="hidden md:block w-1.5 h-1.5 rounded-full bg-white/50"></div>
@@ -411,7 +411,7 @@ const LandingGlobalitae: React.FC = () => {
               >
                 <img src={getImageUrl(img)} onError={imgFallback(getImageUrl(img))} alt={t('fix.lg.galleryAlt', { num: idx + 1 })} className="w-full h-full object-cover group-hover:scale-110 transition duration-700" />
                 <div className="absolute inset-0 bg-primary/0 group-hover:bg-primary/20 transition duration-300 flex items-center justify-center">
-                  <span className="material-symbols-outlined text-white opacity-0 group-hover:opacity-100 transition-opacity transform scale-50 group-hover:scale-100 duration-300">zoom_in</span>
+                  <span translate="no" className="material-symbols-outlined text-white opacity-0 group-hover:opacity-100 transition-opacity transform scale-50 group-hover:scale-100 duration-300">zoom_in</span>
                 </div>
               </div>
             ))}
@@ -437,7 +437,7 @@ const LandingGlobalitae: React.FC = () => {
             {normalizeAmenities(project.amenities).map((amenity: string, idx: number) => {
               return (
                 <div key={idx} className="flex items-center gap-3 bg-white rounded-xl px-4 py-3 shadow-sm border border-primary/5">
-                  <span className="material-symbols-outlined text-primary/40">{amenityIcon(amenity)}</span>
+                  <span translate="no" className="material-symbols-outlined text-primary/40">{amenityIcon(amenity)}</span>
                   <span className="text-sm font-medium text-primary">{amenityLabel(amenity, i18n.language)}</span>
                 </div>
               );
@@ -493,11 +493,11 @@ const LandingGlobalitae: React.FC = () => {
       {lightbox.open && (
         <div className="fixed inset-0 z-[100] bg-black/95 flex items-center justify-center backdrop-blur-sm">
           <button onClick={() => setLightbox({ open: false, index: 0 })} className="absolute top-6 right-6 text-white/50 hover:text-white transition z-50">
-            <span className="material-symbols-outlined text-4xl">close</span>
+            <span translate="no" className="material-symbols-outlined text-4xl">close</span>
           </button>
           
           <button onClick={prevSlide} className="absolute left-4 md:left-12 text-white/50 hover:text-white transition z-50 p-4">
-            <span className="material-symbols-outlined text-4xl md:text-6xl">chevron_left</span>
+            <span translate="no" className="material-symbols-outlined text-4xl md:text-6xl">chevron_left</span>
           </button>
           
           <div className="w-full max-w-6xl px-4 md:px-24 h-[80vh] flex items-center justify-center">
@@ -510,7 +510,7 @@ const LandingGlobalitae: React.FC = () => {
           </div>
           
           <button onClick={nextSlide} className="absolute right-4 md:right-12 text-white/50 hover:text-white transition z-50 p-4">
-            <span className="material-symbols-outlined text-4xl md:text-6xl">chevron_right</span>
+            <span translate="no" className="material-symbols-outlined text-4xl md:text-6xl">chevron_right</span>
           </button>
 
           <div className="absolute bottom-8 left-0 right-0 text-center text-white/50 font-mono text-sm tracking-widest">

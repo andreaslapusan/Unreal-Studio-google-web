@@ -176,7 +176,7 @@ const SitePlanEditor: React.FC<Props> = ({ projectId, projectName }) => {
       {/* Barra de acciones */}
       <div className="flex flex-wrap items-center gap-2">
         <label className="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-gray-100 hover:bg-gray-200 transition cursor-pointer text-sm font-bold text-primary">
-          <span className="material-symbols-outlined text-[18px]">upload</span>
+          <span translate="no" className="material-symbols-outlined text-[18px]">upload</span>
           {planImage ? t('admin.siteplan.changePlan', { defaultValue: 'Cambiar plano' }) : t('admin.siteplan.uploadPlan', { defaultValue: 'Subir plano' })}
           <input type="file" accept="image/*" onChange={handleUpload} className="hidden" />
         </label>
@@ -184,7 +184,7 @@ const SitePlanEditor: React.FC<Props> = ({ projectId, projectName }) => {
         {planImage && (
           <button type="button" onClick={() => setPlacing(p => !p)}
             className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl text-sm font-bold transition ${placing ? 'bg-primary text-white' : 'bg-gray-100 text-primary hover:bg-gray-200'}`}>
-            <span className="material-symbols-outlined text-[18px]">add_location_alt</span>
+            <span translate="no" className="material-symbols-outlined text-[18px]">add_location_alt</span>
             {placing ? t('admin.siteplan.placingOn', { defaultValue: 'Toca el plano para añadir' }) : t('admin.siteplan.addUnit', { defaultValue: 'Añadir unidad' })}
           </button>
         )}
@@ -195,7 +195,7 @@ const SitePlanEditor: React.FC<Props> = ({ projectId, projectName }) => {
         {savedMsg && <span className="text-[11px] font-bold text-emerald-600">{savedMsg}</span>}
         <button type="button" onClick={save} disabled={saving || !dirty}
           className="inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl bg-primary text-white text-sm font-bold hover:bg-black transition disabled:opacity-40">
-          <span className="material-symbols-outlined text-[18px]">save</span>
+          <span translate="no" className="material-symbols-outlined text-[18px]">save</span>
           {saving ? t('admin.common.saving', { defaultValue: 'Guardando…' }) : t('admin.common.save', { defaultValue: 'Guardar' })}
         </button>
       </div>
@@ -252,7 +252,7 @@ const SitePlanEditor: React.FC<Props> = ({ projectId, projectName }) => {
           <div className="flex items-center justify-between">
             <span className="text-[10px] font-black uppercase text-gray-400">{t('admin.siteplan.unit', { defaultValue: 'Unidad' })}</span>
             <button type="button" onClick={() => removeUnit(selUnit.id)} className="text-rose-500 hover:text-rose-700 inline-flex items-center gap-1 text-xs font-bold">
-              <span className="material-symbols-outlined text-[16px]">delete</span>{t('admin.common.delete', { defaultValue: 'Eliminar' })}
+              <span translate="no" className="material-symbols-outlined text-[16px]">delete</span>{t('admin.common.delete', { defaultValue: 'Eliminar' })}
             </button>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">

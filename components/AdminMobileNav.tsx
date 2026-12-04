@@ -32,7 +32,7 @@ const AdminMobileNav: React.FC = () => {
       <div className="flex items-center justify-between px-3 py-2">
         <span className="text-xs font-bold text-white/70">Unreal · Admin</span>
         <button onClick={() => setOpen((o) => !o)} aria-label="Menú" className="w-9 h-9 rounded-full bg-white/10 flex items-center justify-center active:scale-95 transition">
-          <span className="material-symbols-outlined text-[20px]">{open ? 'close' : 'menu'}</span>
+          <span translate="no" className="material-symbols-outlined text-[20px]">{open ? 'close' : 'menu'}</span>
         </button>
       </div>
       {open && (

@@ -105,7 +105,7 @@ export default function EmployeeEditModal({ emp, onClose, onSaved }: Props) {
       <div className="ust-modal bg-white rounded-2xl shadow-2xl overflow-hidden flex flex-col" onClick={(e) => e.stopPropagation()} onKeyDown={onKeyDown}>
         <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100">
           <h2 className="text-xl font-serif text-primary">{isNew ? t('fix.emp.titleNew') : (fullName || t('fix.emp.titleEdit'))}</h2>
-          <button onClick={onClose} className="text-gray-400 hover:text-primary"><span className="material-symbols-outlined">close</span></button>
+          <button onClick={onClose} className="text-gray-400 hover:text-primary"><span translate="no" className="material-symbols-outlined">close</span></button>
         </div>
 
         <div className="flex flex-col sm:flex-row flex-1 min-h-0">
@@ -114,7 +114,7 @@ export default function EmployeeEditModal({ emp, onClose, onSaved }: Props) {
             {TABS.map(([k, label, icon]) => (
               <button key={k} onClick={() => setTab(k)}
                 className={`flex items-center gap-2 px-3 py-2 rounded-xl text-sm font-bold text-left transition ${tab === k ? 'bg-primary text-white' : 'text-primary/60 hover:bg-gray-100'}`}>
-                <span className="material-symbols-outlined text-[18px]">{icon}</span>{label}
+                <span translate="no" className="material-symbols-outlined text-[18px]">{icon}</span>{label}
               </button>
             ))}
           </nav>
@@ -161,7 +161,7 @@ export default function EmployeeEditModal({ emp, onClose, onSaved }: Props) {
                   return (
                     <button key={p.key} title={t('admin.perms.' + p.key, p.description || p.label)} onClick={() => setPerms((m) => ({ ...m, [p.key]: !on }))}
                       className={`px-3 py-1.5 rounded-full text-[12px] font-bold transition ${on ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-400 hover:bg-gray-200'}`}>
-                      <span className="material-symbols-outlined text-[14px] align-middle mr-1">{on ? 'check_circle' : 'radio_button_unchecked'}</span>{t('admin.perms.' + p.key, p.label)}
+                      <span translate="no" className="material-symbols-outlined text-[14px] align-middle mr-1">{on ? 'check_circle' : 'radio_button_unchecked'}</span>{t('admin.perms.' + p.key, p.label)}
                     </button>
                   );
                 })}
@@ -204,13 +204,13 @@ export default function EmployeeEditModal({ emp, onClose, onSaved }: Props) {
         <div className="flex items-center justify-between gap-3 px-6 py-4 border-t border-gray-100">
           {!isNew ? (
             <button onClick={del} disabled={deleting} className="text-red-600 text-xs font-bold uppercase tracking-widest hover:text-red-700 inline-flex items-center gap-1 disabled:opacity-40">
-              <span className="material-symbols-outlined text-sm">{deleting ? 'progress_activity' : 'delete'}</span> {t('fix.emp.delete')}
+              <span translate="no" className="material-symbols-outlined text-sm">{deleting ? 'progress_activity' : 'delete'}</span> {t('fix.emp.delete')}
             </button>
           ) : <span />}
           <div className="flex gap-2">
             <button onClick={onClose} className="px-4 py-2.5 rounded-xl text-primary/60 text-xs font-bold uppercase tracking-widest hover:bg-gray-100">{t('fix.emp.cancel')}</button>
             <button onClick={save} disabled={saving} className="bg-primary text-white px-5 py-2.5 rounded-xl text-xs font-black uppercase tracking-widest hover:bg-black transition inline-flex items-center gap-1.5 disabled:opacity-50">
-              {saving && <span className="material-symbols-outlined text-sm animate-spin">progress_activity</span>}
+              {saving && <span translate="no" className="material-symbols-outlined text-sm animate-spin">progress_activity</span>}
               {saving ? t('fix.emp.saving') : t('fix.emp.save')}
             </button>
           </div>

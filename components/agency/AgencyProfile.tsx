@@ -107,11 +107,11 @@ export default function AgencyProfile({ data, email }: { data: AgencyData; email
             <div className="w-20 h-20 rounded-xl bg-gray-50 border border-gray-100 flex items-center justify-center overflow-hidden shrink-0">
               {partner.logo_url
                 ? <img src={partner.logo_url} alt={partner.agency_name} className="w-full h-full object-contain" />
-                : <span className="material-symbols-outlined text-3xl text-primary/20">storefront</span>}
+                : <span translate="no" className="material-symbols-outlined text-3xl text-primary/20">storefront</span>}
             </div>
             <div className="min-w-0">
               <label className={`${btnPrimary} cursor-pointer ${uploading ? 'opacity-50 pointer-events-none' : ''}`}>
-                <span className="material-symbols-outlined text-base">upload</span>
+                <span translate="no" className="material-symbols-outlined text-base">upload</span>
                 {uploading ? t('agenciasDashboard.logoUploading') : partner.logo_url ? t('agenciasDashboard.logoChange') : t('agenciasDashboard.logoUpload')}
                 <input type="file" accept="image/png,image/jpeg,image/svg+xml,image/webp" onChange={handleLogoUpload} disabled={uploading} className="hidden" />
               </label>
@@ -135,7 +135,7 @@ export default function AgencyProfile({ data, email }: { data: AgencyData; email
         <section className={`${card} lg:col-span-2`}>
           <div className="flex items-center justify-between gap-3 mb-4">
             <h3 className="text-sm font-black uppercase tracking-widest text-primary/40">{t('agencyPortal.profile.data')}</h3>
-            {!form && <button type="button" onClick={startEdit} className={btnGhost}><span className="material-symbols-outlined text-base">edit</span>{t('agencyPortal.profile.edit')}</button>}
+            {!form && <button type="button" onClick={startEdit} className={btnGhost}><span translate="no" className="material-symbols-outlined text-base">edit</span>{t('agencyPortal.profile.edit')}</button>}
           </div>
           {form ? (
             <form onSubmit={save} className="grid sm:grid-cols-2 gap-4">

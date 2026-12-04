@@ -138,7 +138,7 @@ export default function AgenciasRegistrar() {
     return (
       <div className="min-h-screen flex items-center justify-center bg-almond px-6 py-16">
         <div className="max-w-md text-center glass-card rounded-2xl p-10 shadow-xl">
-          <span className="material-symbols-outlined text-5xl text-green-600 mb-3">check_circle</span>
+          <span translate="no" className="material-symbols-outlined text-5xl text-green-600 mb-3">check_circle</span>
           <h1 className="text-3xl font-serif text-primary mb-3">{t('agenciasRegistrar.successTitle')}</h1>
           <p className="text-primary/70 mb-6">{auto ? t('agencyFunnel.signup.successAuto') : t('agenciasRegistrar.successBody')}</p>
           <button
@@ -237,7 +237,7 @@ export default function AgenciasRegistrar() {
                         : "bg-white border-primary/20 text-primary hover:bg-primary/5"
                     }`}
                   >
-                    <span className={`material-symbols-outlined text-base ${checked ? "" : "opacity-40"}`}>{checked ? "check_circle" : "radio_button_unchecked"}</span>
+                    <span translate="no" className={`material-symbols-outlined text-base ${checked ? "" : "opacity-40"}`}>{checked ? "check_circle" : "radio_button_unchecked"}</span>
                     <span className="min-w-0 leading-tight">
                       <span className="block font-medium">{name === OTHER ? t('agencyFunnel.signup.other') : name}</span>
                       {p?.bd ? <span className={`block text-xs mt-0.5 ${checked ? "text-white/80" : "text-primary/60"}`}>{t('agenciasRegistrar.bedrooms', { count: p.bd })}</span> : null}

@@ -38,7 +38,7 @@ export default function PortalHeader({ onLogout, subtitle, extra, onMenu }: Port
       onClick={onLogout}
       className="flex items-center gap-1.5 bg-white border border-primary/10 text-primary/70 px-4 py-2 rounded-full text-[10px] font-black uppercase tracking-widest hover:bg-primary hover:text-white transition shadow-sm"
     >
-      <span className="material-symbols-outlined text-sm">logout</span>
+      <span translate="no" className="material-symbols-outlined text-sm">logout</span>
       <span>{t('admin.common.logout')}</span>
     </button>
   );
@@ -55,7 +55,7 @@ export default function PortalHeader({ onLogout, subtitle, extra, onMenu }: Port
             data-testid="side-menu-btn"
             className="w-10 h-10 shrink-0 rounded-full bg-white border border-primary/10 text-primary flex items-center justify-center shadow-sm active:scale-95 transition"
           >
-            <span className="material-symbols-outlined text-[22px]">dashboard</span>
+            <span translate="no" className="material-symbols-outlined text-[22px]">dashboard</span>
           </button>
         )}
         <Link to="/" className="flex flex-col shrink-0 leading-tight min-w-0">
@@ -83,7 +83,7 @@ export default function PortalHeader({ onLogout, subtitle, extra, onMenu }: Port
             aria-expanded={open}
             className="w-10 h-10 rounded-full bg-white border border-primary/10 text-primary flex items-center justify-center shadow-sm active:scale-95 transition"
           >
-            <span className="material-symbols-outlined text-[22px]">{open ? 'close' : 'menu'}</span>
+            <span translate="no" className="material-symbols-outlined text-[22px]">{open ? 'close' : 'menu'}</span>
           </button>
           {open && (
             <>

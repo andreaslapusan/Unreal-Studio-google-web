@@ -71,7 +71,7 @@ export default function AgencyProjectAgreements({ data }: { data: AgencyData }) 
         <label className="block text-xs text-primary/60 min-w-0">{t('agencyPortal.contract.projClient')}
           <input value={client} onChange={(e) => setClient(e.target.value)} maxLength={200} className={`${input} mt-1`} />
         </label>
-        <button type="submit" disabled={!projectId || busy === 'new'} className={btnPrimary}><span className="material-symbols-outlined text-base">gavel</span>{t('agencyPortal.contract.projRequest')}</button>
+        <button type="submit" disabled={!projectId || busy === 'new'} className={btnPrimary}><span translate="no" className="material-symbols-outlined text-base">gavel</span>{t('agencyPortal.contract.projRequest')}</button>
       </form>
       {msg && <p className={`mx-5 mb-4 text-sm rounded-xl px-4 py-3 ${msg.ok ? 'bg-green-50 text-green-800' : 'bg-red-50 text-red-700'}`}>{msg.text}</p>}
       {mine.length > 0 && (
@@ -87,10 +87,10 @@ export default function AgencyProjectAgreements({ data }: { data: AgencyData }) 
                 </p>
               </div>
               <div className="flex flex-wrap gap-2 shrink-0">
-                {r.template_path && <button type="button" onClick={() => void download(r.template_path!)} className={btnGhost}><span className="material-symbols-outlined text-base">download</span>{t('agencyPortal.contract.projDownload')}</button>}
+                {r.template_path && <button type="button" onClick={() => void download(r.template_path!)} className={btnGhost}><span translate="no" className="material-symbols-outlined text-base">download</span>{t('agencyPortal.contract.projDownload')}</button>}
                 {r.template_path && (
                   <label className={`${r.client_signed_path ? btnGhost : btnPrimary} cursor-pointer ${busy === r.id ? 'opacity-50 pointer-events-none' : ''}`}>
-                    <span className="material-symbols-outlined text-base">upload</span>{r.client_signed_path ? t('agencyPortal.contract.step2Again') : t('agencyPortal.contract.projUpload')}
+                    <span translate="no" className="material-symbols-outlined text-base">upload</span>{r.client_signed_path ? t('agencyPortal.contract.step2Again') : t('agencyPortal.contract.projUpload')}
                     <input type="file" accept="application/pdf,image/jpeg,image/png" className="hidden" onChange={(e) => void upload(r, e)} />
                   </label>
                 )}

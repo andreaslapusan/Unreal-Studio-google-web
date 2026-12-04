@@ -64,17 +64,17 @@ export default function AgencyContract({ data }: { data: AgencyData }) {
         <ol className="divide-y divide-gray-100">
           {[
             { n: 1, done: !!mine2.path, title: t('agencyPortal.contract.step1'), sub: t('agencyPortal.contract.step1Sub'),
-              action: <button onClick={() => void template()} className={btnGhost}><span className="material-symbols-outlined text-base">download</span>{t('agencyPortal.contract.step1Btn')}</button> },
+              action: <button onClick={() => void template()} className={btnGhost}><span translate="no" className="material-symbols-outlined text-base">download</span>{t('agencyPortal.contract.step1Btn')}</button> },
             { n: 2, done: !!mine2.path, title: t('agencyPortal.contract.step2'), sub: mine2.path ? t('agencyPortal.contract.step2Done', { date: fmtD(mine2.at) }) : t('agencyPortal.contract.step2Sub'),
               action: <label className={`${mine2.path ? btnGhost : btnPrimary} cursor-pointer ${uploading ? 'opacity-50 pointer-events-none' : ''}`} data-signed-upload>
-                <span className="material-symbols-outlined text-base">upload</span>{uploading ? t('agencyPortal.contract.uploading') : mine2.path ? t('agencyPortal.contract.step2Again') : t('agencyPortal.contract.step2Btn')}
+                <span translate="no" className="material-symbols-outlined text-base">upload</span>{uploading ? t('agencyPortal.contract.uploading') : mine2.path ? t('agencyPortal.contract.step2Again') : t('agencyPortal.contract.step2Btn')}
                 <input type="file" accept="application/pdf,image/jpeg,image/png" className="hidden" onChange={(e) => void uploadSigned(e)} />
               </label> },
             { n: 3, done: countersigned, title: t('agencyPortal.contract.step3'), sub: countersigned ? t('agencyPortal.contract.step3Done', { date: fmtD(partner.signed_contract_uploaded_at) }) : t('agencyPortal.contract.step3Sub'),
-              action: countersigned ? <button onClick={() => void fromBucket(signedPath!)} className={btnPrimary} data-signed-contract><span className="material-symbols-outlined text-base">download</span>{t('agencyPortal.contract.signedDownload')}</button> : null },
+              action: countersigned ? <button onClick={() => void fromBucket(signedPath!)} className={btnPrimary} data-signed-contract><span translate="no" className="material-symbols-outlined text-base">download</span>{t('agencyPortal.contract.signedDownload')}</button> : null },
           ].map((st) => (
             <li key={st.n} className="px-5 py-4 flex flex-col sm:flex-row sm:items-center gap-3">
-              <span className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 text-sm font-black ${st.done ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-primary/50'}`}>{st.done ? <span className="material-symbols-outlined text-base">check</span> : st.n}</span>
+              <span className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 text-sm font-black ${st.done ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-primary/50'}`}>{st.done ? <span translate="no" className="material-symbols-outlined text-base">check</span> : st.n}</span>
               <div className="min-w-0 flex-1">
                 <p className="text-sm font-bold text-primary">{st.title}</p>
                 <p className="text-xs text-primary/60 mt-0.5">{st.sub}</p>

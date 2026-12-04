@@ -342,7 +342,7 @@ const ClientPaymentsPanel: React.FC<Props> = ({ clientId, clientName, clientEmai
             <h2 className="text-xl font-black text-primary">{t('admin.pay.title')} · {clientName}</h2>
             <p className="text-xs text-gray-400">{clientEmail || t('admin.pay.noEmail')}</p>
           </div>
-          <button onClick={onClose} className="p-2 text-gray-400 hover:text-primary"><span className="material-symbols-outlined">close</span></button>
+          <button onClick={onClose} className="p-2 text-gray-400 hover:text-primary"><span translate="no" className="material-symbols-outlined">close</span></button>
         </div>
 
         <div className="p-6 space-y-6">
@@ -364,7 +364,7 @@ const ClientPaymentsPanel: React.FC<Props> = ({ clientId, clientName, clientEmai
                   </div>
                   <button onClick={() => setEditing({ cp: u.client_project_id, cur: u.currency, pay: { ...emptyPayment(u.currency), position: u.payments.length } })}
                     className="bg-primary text-white text-[10px] font-black uppercase tracking-widest px-3 py-2 rounded-lg flex items-center gap-1 hover:bg-black">
-                    <span className="material-symbols-outlined text-xs">add</span> {t('admin.pay.payment')}
+                    <span translate="no" className="material-symbols-outlined text-xs">add</span> {t('admin.pay.payment')}
                   </button>
                 </div>
 
@@ -412,18 +412,18 @@ const ClientPaymentsPanel: React.FC<Props> = ({ clientId, clientName, clientEmai
                         <div className="flex gap-1 pl-9">
                           {p.received && (
                             <button onClick={() => setEditing({ cp: u.client_project_id, cur: u.currency, pay: { ...p, received_amount: p.received_amount ?? p.amount } })} title={t('fin.fee.button')}
-                              className={`p-1.5 rounded-lg ${Number(p.bank_fee || 0) > 0 ? 'text-amber-700 bg-amber-50 hover:bg-amber-100' : 'text-primary bg-gray-50 hover:bg-gray-100'}`}><span className="material-symbols-outlined text-sm">account_balance</span></button>
+                              className={`p-1.5 rounded-lg ${Number(p.bank_fee || 0) > 0 ? 'text-amber-700 bg-amber-50 hover:bg-amber-100' : 'text-primary bg-gray-50 hover:bg-gray-100'}`}><span translate="no" className="material-symbols-outlined text-sm">account_balance</span></button>
                           )}
                           <button onClick={() => openKwitansi(u, p)} title={t('admin.pay.generateSendKwitansi')}
-                            className="p-1.5 text-primary bg-almond rounded-lg hover:brightness-95"><span className="material-symbols-outlined text-sm">receipt_long</span></button>
+                            className="p-1.5 text-primary bg-almond rounded-lg hover:brightness-95"><span translate="no" className="material-symbols-outlined text-sm">receipt_long</span></button>
                           <button onClick={() => setEditing({ cp: u.client_project_id, cur: u.currency, pay: { ...p } })}
-                            className="p-1.5 text-primary bg-gray-50 rounded-lg hover:bg-gray-100"><span className="material-symbols-outlined text-sm">edit</span></button>
+                            className="p-1.5 text-primary bg-gray-50 rounded-lg hover:bg-gray-100"><span translate="no" className="material-symbols-outlined text-sm">edit</span></button>
                           {(p.received || p.kw_signed || p.kw_sent) && (
                             <AsyncButton onClick={() => resetPayment(p)} title={t('fix.cpp.resetProcessTitle')}
-                              className="p-1.5 text-amber-600 bg-amber-50 rounded-lg hover:bg-amber-100"><span className="material-symbols-outlined text-sm">restart_alt</span></AsyncButton>
+                              className="p-1.5 text-amber-600 bg-amber-50 rounded-lg hover:bg-amber-100"><span translate="no" className="material-symbols-outlined text-sm">restart_alt</span></AsyncButton>
                           )}
                           <AsyncButton onClick={() => deletePayment(p.id)}
-                            className="p-1.5 text-red-500 bg-red-50 rounded-lg hover:bg-red-100"><span className="material-symbols-outlined text-sm">delete</span></AsyncButton>
+                            className="p-1.5 text-red-500 bg-red-50 rounded-lg hover:bg-red-100"><span translate="no" className="material-symbols-outlined text-sm">delete</span></AsyncButton>
                         </div>
                       </div>
                     );
@@ -441,7 +441,7 @@ const ClientPaymentsPanel: React.FC<Props> = ({ clientId, clientName, clientEmai
         <div className="fixed inset-0 bg-black/40 flex items-center justify-center p-4 z-[60]">
           <div className="relative bg-white rounded-2xl w-full max-w-md p-6 space-y-3"
             onKeyDown={(e) => { if (e.key === 'Enter' && !saving) { e.preventDefault(); void savePayment(); } }}>
-            <button type="button" onClick={() => setEditing(null)} aria-label={t('admin.common.close')} className="absolute top-4 right-4 z-10 p-2 rounded-full hover:bg-gray-100 text-gray-400 hover:text-primary transition"><span className="material-symbols-outlined">close</span></button>
+            <button type="button" onClick={() => setEditing(null)} aria-label={t('admin.common.close')} className="absolute top-4 right-4 z-10 p-2 rounded-full hover:bg-gray-100 text-gray-400 hover:text-primary transition"><span translate="no" className="material-symbols-outlined">close</span></button>
             <h3 className="pr-10 font-black text-primary">{editing.pay.id ? t('admin.pay.editPayment') : t('admin.pay.newPayment')}</h3>
             <input className="w-full px-3 py-2 bg-gray-50 border rounded-lg text-sm" placeholder={t('admin.pay.labelPlaceholder')}
               value={editing.pay.label || ''} onChange={(e) => setEditing((pv: any) => ({ ...pv, pay: { ...pv.pay, label: e.target.value } }))} />
@@ -497,7 +497,7 @@ const ClientPaymentsPanel: React.FC<Props> = ({ clientId, clientName, clientEmai
           <div className="bg-white rounded-2xl ust-modal p-6 space-y-4">
             <div className="flex justify-between items-center">
               <h3 className="font-black text-primary">{t('admin.pay.kwitansi')}</h3>
-              <button onClick={() => setKw(null)} className="text-gray-400 hover:text-primary"><span className="material-symbols-outlined">close</span></button>
+              <button onClick={() => setKw(null)} className="text-gray-400 hover:text-primary"><span translate="no" className="material-symbols-outlined">close</span></button>
             </div>
             <div className="grid grid-cols-2 gap-2 text-sm">
               <input className="px-3 py-2 bg-gray-50 border rounded-lg col-span-2" placeholder={t('admin.pay.receivedFromPlaceholder')}
@@ -518,7 +518,7 @@ const ClientPaymentsPanel: React.FC<Props> = ({ clientId, clientName, clientEmai
               const kwReceived = !!units.flatMap((u) => u.payments).find((p) => p.id === kw.payId)?.received;
               return (
                 <div className="space-y-2">
-                  <AsyncButton onClick={() => downloadKwitansi()} className="w-full py-2.5 rounded-lg border text-sm font-bold text-primary inline-flex items-center justify-center gap-1"><span className="material-symbols-outlined text-sm">download</span> {t('fix.cpp.downloadPdf')}</AsyncButton>
+                  <AsyncButton onClick={() => downloadKwitansi()} className="w-full py-2.5 rounded-lg border text-sm font-bold text-primary inline-flex items-center justify-center gap-1"><span translate="no" className="material-symbols-outlined text-sm">download</span> {t('fix.cpp.downloadPdf')}</AsyncButton>
                   <p className="text-[11px] text-gray-400 text-center">{t('fix.cpp.stepsInOrder')}</p>
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                     <button disabled={kw.sending} onClick={markReceived}
@@ -570,7 +570,7 @@ const ClientPaymentsPanel: React.FC<Props> = ({ clientId, clientName, clientEmai
                   </div>
                 )}
               </div>
-              <button onClick={() => setRecibiSend(null)} disabled={recibiSend.sending} className="p-2 text-gray-400 hover:text-primary disabled:opacity-50 shrink-0"><span className="material-symbols-outlined">close</span></button>
+              <button onClick={() => setRecibiSend(null)} disabled={recibiSend.sending} className="p-2 text-gray-400 hover:text-primary disabled:opacity-50 shrink-0"><span translate="no" className="material-symbols-outlined">close</span></button>
             </div>
             <div className="overflow-y-auto p-5 bg-[#F3E5D8] flex-1">
               <div className="text-center mb-4"><span style={{ fontFamily: "'DM Serif Display',Georgia,serif" }} className="text-2xl font-bold text-primary">Unreal Studio Bali</span></div>
@@ -578,7 +578,7 @@ const ClientPaymentsPanel: React.FC<Props> = ({ clientId, clientName, clientEmai
             </div>
             <div className="flex gap-2 p-4 border-t">
               <button onClick={() => setRecibiSend(null)} disabled={recibiSend.sending} className="flex-1 py-3 rounded-xl border border-gray-200 text-gray-500 font-bold text-xs uppercase tracking-widest disabled:opacity-50">{t('admin.common.cancel')}</button>
-              <button onClick={() => void confirmSendKwitansi()} disabled={recibiSend.sending || recibiSend.selected.length === 0} className="flex-1 py-3 rounded-xl bg-primary text-white font-bold text-xs uppercase tracking-widest hover:bg-black transition disabled:opacity-50 flex items-center justify-center gap-2">{recibiSend.sending ? <><span className="w-4 h-4 border-2 border-white/40 border-t-white rounded-full animate-spin" /> {t('admin.adminDash.savingEllipsis', { defaultValue: 'Enviando…' })}</> : <><span className="material-symbols-outlined text-sm">send</span> {t('admin.dash.sendEmailBtn', { defaultValue: 'Enviar' })} ({recibiSend.selected.length})</>}</button>
+              <button onClick={() => void confirmSendKwitansi()} disabled={recibiSend.sending || recibiSend.selected.length === 0} className="flex-1 py-3 rounded-xl bg-primary text-white font-bold text-xs uppercase tracking-widest hover:bg-black transition disabled:opacity-50 flex items-center justify-center gap-2">{recibiSend.sending ? <><span className="w-4 h-4 border-2 border-white/40 border-t-white rounded-full animate-spin" /> {t('admin.adminDash.savingEllipsis', { defaultValue: 'Enviando…' })}</> : <><span translate="no" className="material-symbols-outlined text-sm">send</span> {t('admin.dash.sendEmailBtn', { defaultValue: 'Enviar' })} ({recibiSend.selected.length})</>}</button>
             </div>
           </div>
         </div>

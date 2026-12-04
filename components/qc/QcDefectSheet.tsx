@@ -93,7 +93,7 @@ export default function QcDefectSheet({ defect: d, inspection, num, urls, isInsp
     if (s === 'fixed' && !hasAfter) {
       return (
         <label key={s} htmlFor="qc-after-fixed" className={`${cls} cursor-pointer`} data-testid="qc-status-fixed">
-          <span className="material-symbols-outlined">photo_camera</span>{t(`empleados.qc.action.${s}`)}
+          <span translate="no" className="material-symbols-outlined">photo_camera</span>{t(`empleados.qc.action.${s}`)}
         </label>
       );
     }
@@ -111,9 +111,9 @@ export default function QcDefectSheet({ defect: d, inspection, num, urls, isInsp
         {list.length === 0 ? (
           kind === 'after' && canAddAfter ? (
             <label htmlFor="qc-after-add" className="flex flex-col items-center justify-center gap-1 aspect-[4/3] rounded-xl border-2 border-dashed border-gray-300 text-gray-600 text-sm cursor-pointer text-center px-2">
-              <span className="material-symbols-outlined text-3xl">add_a_photo</span>{t('empleados.qc.addAfterPhoto')}
+              <span translate="no" className="material-symbols-outlined text-3xl">add_a_photo</span>{t('empleados.qc.addAfterPhoto')}
             </label>
-          ) : <div className="aspect-[4/3] rounded-xl bg-gray-50 border border-gray-200 flex items-center justify-center text-gray-400"><span className="material-symbols-outlined">hide_image</span></div>
+          ) : <div className="aspect-[4/3] rounded-xl bg-gray-50 border border-gray-200 flex items-center justify-center text-gray-400"><span translate="no" className="material-symbols-outlined">hide_image</span></div>
         ) : (
           <div className="grid gap-2">
             {list.map((p) => urls[p.path]
@@ -127,7 +127,7 @@ export default function QcDefectSheet({ defect: d, inspection, num, urls, isInsp
   };
 
   const footer = uploading ? (
-    <p className="flex-1 text-[15px] text-gray-700 flex items-center justify-center gap-2 min-h-[48px]"><span className="material-symbols-outlined animate-spin">progress_activity</span>{t('empleados.qc.uploading')}</p>
+    <p className="flex-1 text-[15px] text-gray-700 flex items-center justify-center gap-2 min-h-[48px]"><span translate="no" className="material-symbols-outlined animate-spin">progress_activity</span>{t('empleados.qc.uploading')}</p>
   ) : noteFor ? (
     <div className="flex-1 space-y-2">
       <label className="block"><span className={qcLabel}>{t('empleados.qc.noteFor', { action: t(`empleados.qc.action.${noteFor}`) })}</span>
@@ -152,7 +152,7 @@ export default function QcDefectSheet({ defect: d, inspection, num, urls, isInsp
       headerAction={onEdit && (
         <button type="button" onClick={onEdit} aria-label={t('empleados.qc.edit')} data-testid="qc-defect-edit"
           className="-mt-1 w-11 h-11 shrink-0 rounded-full hover:bg-gray-100 text-gray-600 hover:text-primary flex items-center justify-center">
-          <span className="material-symbols-outlined">edit</span></button>
+          <span translate="no" className="material-symbols-outlined">edit</span></button>
       )}>
       <div className="space-y-5">
         <div className="flex flex-wrap gap-1.5 items-center">
@@ -173,13 +173,13 @@ export default function QcDefectSheet({ defect: d, inspection, num, urls, isInsp
         </dl>
         {d.assignee_wa && (
           <a className={`${qcBtnLight} w-full`} href={`https://wa.me/${d.assignee_wa.replace(/\D/g, '')}`} target="_blank" rel="noreferrer">
-            <span className="material-symbols-outlined">chat</span>{t('empleados.qc.whatsappMandor')}</a>
+            <span translate="no" className="material-symbols-outlined">chat</span>{t('empleados.qc.whatsappMandor')}</a>
         )}
         <div className="rounded-2xl border border-gray-200 divide-y divide-gray-100" data-testid="qc-signoff">
           <div className="px-3 py-2.5 space-y-2">
             <p className="text-sm text-gray-600">{t('empleados.qc.contractorDone')}</p>
             {d.contractor_signed_at ? (
-              <p className="text-[15px] font-medium text-green-800 flex items-center gap-1.5"><span className="material-symbols-outlined text-lg">task_alt</span>
+              <p className="text-[15px] font-medium text-green-800 flex items-center gap-1.5"><span translate="no" className="material-symbols-outlined text-lg">task_alt</span>
                 {d.contractor_signed_name} · {qcDateTime(d.contractor_signed_at, i18n.language)}</p>
             ) : signName !== null ? (
               <div className="flex flex-wrap gap-2">
@@ -189,17 +189,17 @@ export default function QcDefectSheet({ defect: d, inspection, num, urls, isInsp
               </div>
             ) : canSign && !hasAfter ? (
               <label htmlFor="qc-after-add" className={`${qcBtnLight} w-full cursor-pointer`} data-testid="qc-sign-needs-after">
-                <span className="material-symbols-outlined">photo_camera</span>{t('empleados.qc.signNeedsAfter')}</label>
+                <span translate="no" className="material-symbols-outlined">photo_camera</span>{t('empleados.qc.signNeedsAfter')}</label>
             ) : canSign ? (
               <button type="button" className={`${qcBtnLight} w-full`} data-testid="qc-sign-contractor"
                 onClick={() => setSignName(d.assignee_company || d.assignee_name || inspection.contractor_name || '')}>
-                <span className="material-symbols-outlined">draw</span>{t('empleados.qc.markContractorDone')}</button>
+                <span translate="no" className="material-symbols-outlined">draw</span>{t('empleados.qc.markContractorDone')}</button>
             ) : <p className="text-[15px] text-gray-500">—</p>}
           </div>
           <div className="px-3 py-2.5">
             <p className="text-sm text-gray-600">{t('empleados.qc.unrealConfirmed')}</p>
             {d.verified_at ? (
-              <p className="text-[15px] font-medium text-green-800 flex items-center gap-1.5"><span className="material-symbols-outlined text-lg">verified</span>
+              <p className="text-[15px] font-medium text-green-800 flex items-center gap-1.5"><span translate="no" className="material-symbols-outlined text-lg">verified</span>
                 {d.verified_name || qcActorName(d.verified_by || '')} · {qcDateTime(d.verified_at, i18n.language)}</p>
             ) : <p className="text-[15px] text-gray-500">{d.contractor_signed_at ? t('empleados.qc.waitUnreal') : t('empleados.qc.waitContractor')}</p>}
           </div>
@@ -214,7 +214,7 @@ export default function QcDefectSheet({ defect: d, inspection, num, urls, isInsp
         <input id="qc-after-add" data-testid="qc-after-add-input" type="file" accept="image/*" capture="environment" className="hidden"
           onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; void addAfter(f, false); }} />
         {photos.some((p) => p.kind === 'after') && canAddAfter && (
-          <label htmlFor="qc-after-add" className={`${qcBtnText} cursor-pointer`}><span className="material-symbols-outlined text-lg">add_a_photo</span>{t('empleados.qc.addAfterPhoto')}</label>
+          <label htmlFor="qc-after-add" className={`${qcBtnText} cursor-pointer`}><span translate="no" className="material-symbols-outlined text-lg">add_a_photo</span>{t('empleados.qc.addAfterPhoto')}</label>
         )}
 
         {planUrl && d.pin_x != null && d.pin_y != null && (
@@ -247,7 +247,7 @@ export default function QcDefectSheet({ defect: d, inspection, num, urls, isInsp
           <img src={zoom} alt="" className="max-w-full max-h-full object-contain" />
           <button type="button" onClick={() => setZoom(null)} aria-label={t('admin.common.close')} data-testid="qc-zoom-close"
             className="absolute top-[max(1rem,env(safe-area-inset-top))] right-4 w-12 h-12 rounded-full bg-white/90 text-primary flex items-center justify-center">
-            <span className="material-symbols-outlined">close</span></button>
+            <span translate="no" className="material-symbols-outlined">close</span></button>
         </div>, document.body)}
     </QcModal>
   );

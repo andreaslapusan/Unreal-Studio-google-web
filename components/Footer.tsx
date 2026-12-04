@@ -49,16 +49,16 @@ const Footer: React.FC<{ compact?: boolean }> = ({ compact }) => {
               para que al entrar quede fijado el manifest del portal y se pueda instalar
               cada uno como su propia app desde aquí. Ver index.html (script de manifest). */}
           <a className="hover:text-primary transition flex items-center gap-1" href="/cliente">
-            <span className="material-symbols-outlined text-xs">person</span> {t('footer.clients')}
+            <span translate="no" className="material-symbols-outlined text-xs">person</span> {t('footer.clients')}
           </a>
           <a className="hover:text-primary transition flex items-center gap-1" href="/agencias/login">
-            <span className="material-symbols-outlined text-xs">handshake</span> {t('footer.agencies')}
+            <span translate="no" className="material-symbols-outlined text-xs">handshake</span> {t('footer.agencies')}
           </a>
           <a className="hover:text-primary transition flex items-center gap-1" href="/empleados">
-            <span className="material-symbols-outlined text-xs">badge</span> {t('footer.team')}
+            <span translate="no" className="material-symbols-outlined text-xs">badge</span> {t('footer.team')}
           </a>
           <a className="hover:text-primary transition flex items-center gap-1" href="/admin/login">
-            <span className="material-symbols-outlined text-xs">settings</span> {t('footer.admin')}
+            <span translate="no" className="material-symbols-outlined text-xs">settings</span> {t('footer.admin')}
           </a>
         </div>
       </div>
@@ -106,7 +106,7 @@ const Footer: React.FC<{ compact?: boolean }> = ({ compact }) => {
             {/* Direcciones completas solo en /contacto (regla de negocio + SEO). */}
             <li>
               <Link to={lp("/contacto")} className="flex items-start gap-2 hover:text-primary transition">
-                <span className="material-symbols-outlined text-base">location_on</span> Madrid · Bali
+                <span translate="no" className="material-symbols-outlined text-base">location_on</span> Madrid · Bali
               </Link>
             </li>
           </ul>
@@ -130,7 +130,7 @@ const Footer: React.FC<{ compact?: boolean }> = ({ compact }) => {
               );
             })}
             <Link to={lp("/contacto")} className="w-9 h-9 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center hover:bg-blue-600 hover:text-white transition duration-300" aria-label={t('footer.scheduleVideocall')}>
-              <span className="material-symbols-outlined text-lg">videocam</span>
+              <span translate="no" className="material-symbols-outlined text-lg">videocam</span>
             </Link>
           </div>
         </div>

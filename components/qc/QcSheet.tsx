@@ -25,9 +25,9 @@ export function QcSheetActions({ inspection, defects, urls, num, projectName, cl
   return (
     <div className={`flex flex-wrap gap-x-4 ${className}`}>
       <button type="button" className={qcBtnText} onClick={print} data-testid="qc-sheet-print">
-        <span className="material-symbols-outlined text-lg">print</span>{t('admin.qc.sheet.print')}</button>
+        <span translate="no" className="material-symbols-outlined text-lg">print</span>{t('admin.qc.sheet.print')}</button>
       <button type="button" className={qcBtnText} onClick={excel} data-testid="qc-sheet-xlsx">
-        <span className="material-symbols-outlined text-lg">table_view</span>{t('admin.qc.sheet.excel')}</button>
+        <span translate="no" className="material-symbols-outlined text-lg">table_view</span>{t('admin.qc.sheet.excel')}</button>
     </div>
   );
 }
@@ -47,13 +47,13 @@ export function QcBlankSheetButton({ projects, initialProject = '' }: { projects
   return (
     <>
       <button type="button" className={qcBtnText} onClick={() => { setProjectId(initialProject || projects[0]?.id || ''); setOpen(true); }} data-testid="qc-blank-sheet">
-        <span className="material-symbols-outlined text-lg">print</span>{t('admin.qc.sheet.blank')}</button>
+        <span translate="no" className="material-symbols-outlined text-lg">print</span>{t('admin.qc.sheet.blank')}</button>
       {open && (
         <QcModal title={t('admin.qc.sheet.blank')} onClose={() => setOpen(false)} testId="qc-blank-modal"
           footer={<>
             <button type="button" className={qcBtnText} onClick={() => setOpen(false)}>{t('empleados.qc.cancel')}</button>
             <button type="button" className={`flex-1 ${qcBtn}`} onClick={print} data-testid="qc-blank-print">
-              <span className="material-symbols-outlined">print</span>{t('admin.qc.sheet.print')}</button>
+              <span translate="no" className="material-symbols-outlined">print</span>{t('admin.qc.sheet.print')}</button>
           </>}>
           <div className="space-y-4">
             <p className="text-[15px] text-gray-700">{t('admin.qc.sheet.blankHint')}</p>

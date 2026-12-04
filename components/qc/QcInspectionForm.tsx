@@ -163,7 +163,7 @@ export default function QcInspectionForm({ projects, initialProject, knownUnits 
             <p className="text-[15px] text-gray-600 bg-gray-50 rounded-2xl px-4 py-3">{planUrl ? t('empleados.qc.loadingPlan') : t('empleados.qc.noPlanForProject')}</p>
           )}
           <label htmlFor="qc-plan-input" className={`${qcBtnText} cursor-pointer mt-1`}>
-            <span className="material-symbols-outlined text-lg">upload</span>{planFile ? planFile.name : t('empleados.qc.uploadOwnPlan')}
+            <span translate="no" className="material-symbols-outlined text-lg">upload</span>{planFile ? planFile.name : t('empleados.qc.uploadOwnPlan')}
           </label>
           <input id="qc-plan-input" data-testid="qc-plan-input" type="file" accept="image/*" className="hidden"
             onChange={(e) => { const f = e.target.files?.[0] ?? null; setPlanFile(f); e.target.value = ''; }} />
@@ -187,12 +187,12 @@ export default function QcInspectionForm({ projects, initialProject, knownUnits 
                   </select>
                   <button type="button" aria-label={t('empleados.qc.removeRoom')} onClick={() => setRooms((rs) => rs.filter((_, j) => j !== k))}
                     className="w-12 h-12 shrink-0 rounded-xl text-gray-500 hover:text-red-700 hover:bg-red-50 flex items-center justify-center">
-                    <span className="material-symbols-outlined">delete</span></button>
+                    <span translate="no" className="material-symbols-outlined">delete</span></button>
                 </li>
               ))}
               <li><button type="button" className={qcBtnText}
                 onClick={() => setRooms((rs) => [...rs, { id: `r${Date.now().toString(36)}`, name: '', type: 'all' }])}>
-                <span className="material-symbols-outlined text-lg">add</span>{t('empleados.qc.addRoom')}
+                <span translate="no" className="material-symbols-outlined text-lg">add</span>{t('empleados.qc.addRoom')}
               </button></li>
             </ul>
           )}

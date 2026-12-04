@@ -272,7 +272,7 @@ const Home: React.FC = () => {
                onClick={() => setIsVideoOpen(false)}
                className="absolute top-4 right-4 z-20 bg-black/50 hover:bg-black text-white p-2 rounded-full transition-colors backdrop-blur-sm group"
              >
-               <span className="material-symbols-outlined group-hover:rotate-90 transition-transform">close</span>
+               <span translate="no" className="material-symbols-outlined group-hover:rotate-90 transition-transform">close</span>
              </button>
              {/* Self-hosted Video */}
              <video 
@@ -318,14 +318,14 @@ const Home: React.FC = () => {
                 rel="noopener noreferrer" 
                 className="bg-primary text-white border border-primary px-10 py-5 rounded-full font-bold shadow-xl hover:bg-almond hover:text-primary transition flex items-center justify-center gap-2"
               >
-                {t('home.ctaMeeting')} <span className="material-symbols-outlined">arrow_forward</span>
+                {t('home.ctaMeeting')} <span translate="no" className="material-symbols-outlined">arrow_forward</span>
               </a>
               {(config as any).brand?.intro_video_url && (
                 <button
                   onClick={() => setIsVideoOpen(true)}
                   className="flex items-center justify-center gap-3 px-8 py-5 rounded-full border border-primary/20 font-bold text-primary hover:bg-white transition text-sm cursor-pointer"
                 >
-                  <span className="material-symbols-outlined text-primary">play_circle</span> {t('home.ctaVideo')}
+                  <span translate="no" className="material-symbols-outlined text-primary">play_circle</span> {t('home.ctaVideo')}
                 </button>
               )}
             </div>
@@ -368,7 +368,7 @@ const Home: React.FC = () => {
                   <p className="text-[9px] md:text-[11px] font-black text-gray-400 uppercase tracking-[0.2em] mb-2 md:mb-4 truncate">{featuredProject.location}</p>
                   <h3 className="text-xl md:text-4xl lg:text-5xl font-bold mb-3 md:mb-4 text-primary leading-tight line-clamp-2">{featuredProject.name}</h3>
                   {featuredProject.tenure && (
-                    <span className={`inline-flex w-fit items-center gap-1 text-[9px] md:text-[11px] font-black uppercase px-2.5 py-1 rounded-full mb-3 md:mb-8 ${(featuredProject.tenure||'').toLowerCase()==='freehold' ? 'bg-emerald-50 text-emerald-700' : 'bg-blue-50 text-blue-700'}`}><span className="material-symbols-outlined text-[13px] md:text-base">key</span>{t(`projects.card.tenure.${(featuredProject.tenure||'').toLowerCase()}`, featuredProject.tenure)}</span>
+                    <span className={`inline-flex w-fit items-center gap-1 text-[9px] md:text-[11px] font-black uppercase px-2.5 py-1 rounded-full mb-3 md:mb-8 ${(featuredProject.tenure||'').toLowerCase()==='freehold' ? 'bg-emerald-50 text-emerald-700' : 'bg-blue-50 text-blue-700'}`}><span translate="no" className="material-symbols-outlined text-[13px] md:text-base">key</span>{t(`projects.card.tenure.${(featuredProject.tenure||'').toLowerCase()}`, featuredProject.tenure)}</span>
                   )}
                   
                   <div className="mt-auto pt-3 md:pt-10 border-t border-gray-100 flex flex-col md:flex-row md:justify-between md:items-center gap-2 md:gap-4">
@@ -384,19 +384,19 @@ const Home: React.FC = () => {
                     
                     <div className="hidden md:flex items-center justify-center gap-3 bg-primary text-white border border-primary px-6 py-4 rounded-2xl group-hover:bg-almond group-hover:text-primary transition-all duration-500 self-start sm:self-auto w-full sm:w-auto">
                       <span className="font-bold text-xs uppercase tracking-widest">{t('home.viewProject')}</span>
-                      <span className="material-symbols-outlined text-xl group-hover:translate-x-1 transition-transform">arrow_forward</span>
+                      <span translate="no" className="material-symbols-outlined text-xl group-hover:translate-x-1 transition-transform">arrow_forward</span>
                     </div>
 
                     <div className="md:hidden flex items-center gap-1 text-primary mt-1">
                       <span className="text-[9px] font-bold uppercase tracking-widest">{t('home.viewShort')}</span>
-                      <span className="material-symbols-outlined text-sm">arrow_forward</span>
+                      <span translate="no" className="material-symbols-outlined text-sm">arrow_forward</span>
                     </div>
                   </div>
                 </div>
               </Link>
           ) : (
              <div className="bg-white rounded-3xl p-12 text-center shadow-lg h-full flex flex-col items-center justify-center">
-                 <span className="material-symbols-outlined text-4xl text-gray-300 mb-2">home_work</span>
+                 <span translate="no" className="material-symbols-outlined text-4xl text-gray-300 mb-2">home_work</span>
                  <p className="text-primary/40 font-bold uppercase tracking-widest text-xs">{t('home.comingSoon')}</p>
              </div>
           )}
@@ -413,7 +413,7 @@ const Home: React.FC = () => {
             
             {/* Sort Filter */}
             <div className="flex-1 flex items-center gap-4 px-6 py-4 border-b lg:border-b-0 lg:border-r border-gray-100 group">
-              <span className="material-symbols-outlined text-primary/30 group-hover:text-primary transition-colors">sort</span>
+              <span translate="no" className="material-symbols-outlined text-primary/30 group-hover:text-primary transition-colors">sort</span>
               <div className="flex-1 text-left">
                 <label className="block text-[9px] uppercase text-gray-400 font-black tracking-widest mb-1">{t('projects.filters.sortBy')}</label>
                 <div className="relative">
@@ -428,14 +428,14 @@ const Home: React.FC = () => {
                     <option value="asc">{t('projects.sort.asc')}</option>
                     <option value="desc">{t('projects.sort.desc')}</option>
                   </select>
-                  <span className="material-symbols-outlined absolute right-0 top-1/2 -translate-y-1/2 pointer-events-none text-primary/20 text-xs">expand_more</span>
+                  <span translate="no" className="material-symbols-outlined absolute right-0 top-1/2 -translate-y-1/2 pointer-events-none text-primary/20 text-xs">expand_more</span>
                 </div>
               </div>
             </div>
 
             {/* Price Filter */}
             <div className="flex-1 flex items-center gap-4 px-6 py-4 border-b lg:border-b-0 lg:border-r border-gray-100 group">
-              <span className="material-symbols-outlined text-primary/30 group-hover:text-primary transition-colors">payments</span>
+              <span translate="no" className="material-symbols-outlined text-primary/30 group-hover:text-primary transition-colors">payments</span>
               <div className="flex-1 text-left">
                 <label className="block text-[9px] uppercase text-gray-400 font-black tracking-widest mb-1">{t('projects.filters.budget')}</label>
                 <div className="flex items-center gap-2 bg-primary/5 rounded-full px-4 py-2.5 border border-primary/10 hover:border-primary/30 focus-within:border-primary/40 transition-all">
@@ -460,7 +460,7 @@ const Home: React.FC = () => {
 
             {/* Zone Filter */}
             <div className="flex-1 flex items-center gap-4 px-6 py-4 border-b lg:border-b-0 lg:border-r border-gray-100 group">
-              <span className="material-symbols-outlined text-primary/30 group-hover:text-primary transition-colors">location_on</span>
+              <span translate="no" className="material-symbols-outlined text-primary/30 group-hover:text-primary transition-colors">location_on</span>
               <div className="flex-1 text-left">
                 <label className="block text-[9px] uppercase text-gray-400 font-black tracking-widest mb-1">{t('projects.filters.zone')}</label>
                 <div className="relative">
@@ -468,14 +468,14 @@ const Home: React.FC = () => {
                     <option value={ANY_ZONE}>{t('projects.filters.anyZone')}</option>
                     {config.customZones.map(z => <option key={z} value={z}>{z}</option>)}
                   </select>
-                  <span className="material-symbols-outlined absolute right-0 top-1/2 -translate-y-1/2 pointer-events-none text-primary/20 text-xs">expand_more</span>
+                  <span translate="no" className="material-symbols-outlined absolute right-0 top-1/2 -translate-y-1/2 pointer-events-none text-primary/20 text-xs">expand_more</span>
                 </div>
               </div>
             </div>
 
             {/* Type Filter */}
             <div className="flex-1 flex items-center gap-4 px-6 py-4 group">
-              <span className="material-symbols-outlined text-primary/30 group-hover:text-primary transition-colors">home_work</span>
+              <span translate="no" className="material-symbols-outlined text-primary/30 group-hover:text-primary transition-colors">home_work</span>
               <div className="flex-1 text-left">
                 <label className="block text-[9px] uppercase text-gray-400 font-black tracking-widest mb-1">{t('projects.filters.type')}</label>
                 <div className="relative">
@@ -483,7 +483,7 @@ const Home: React.FC = () => {
                     <option value={ANY_TYPE}>{t('projects.filters.anyType')}</option>
                     {propertyTypeOptions(['Villa', 'Loft', ...config.customTypes]).map(ty => <option key={ty} value={ty}>{propertyTypeLabel(ty, i18n.language)}</option>)}
                   </select>
-                  <span className="material-symbols-outlined absolute right-0 top-1/2 -translate-y-1/2 pointer-events-none text-primary/20 text-xs">expand_more</span>
+                  <span translate="no" className="material-symbols-outlined absolute right-0 top-1/2 -translate-y-1/2 pointer-events-none text-primary/20 text-xs">expand_more</span>
                 </div>
               </div>
             </div>
@@ -493,7 +493,7 @@ const Home: React.FC = () => {
               className="bg-primary text-white m-2 px-8 py-4 rounded-2xl md:rounded-[2rem] font-black text-[10px] uppercase tracking-widest border border-primary hover:bg-almond hover:text-primary transition-all shadow-xl shadow-primary/20 flex items-center justify-center gap-2"
             >
               <span>{t('home.searchBtn')}</span>
-              <span className="material-symbols-outlined text-sm">search</span>
+              <span translate="no" className="material-symbols-outlined text-sm">search</span>
             </button>
           </div>
         </div>
@@ -521,7 +521,7 @@ const Home: React.FC = () => {
                 <p className="text-[8px] md:text-[10px] font-black text-gray-400 uppercase tracking-widest mb-1 md:mb-2 truncate">{proj.location}</p>
                 <h3 className="text-sm md:text-2xl font-bold mb-2 md:mb-3 text-primary line-clamp-2 md:line-clamp-none leading-tight">{proj.name}</h3>
                 {proj.tenure && (
-                  <span className={`inline-flex w-fit items-center gap-1 text-[8px] md:text-[10px] font-black uppercase px-2 py-0.5 rounded-full mb-2 ${(proj.tenure||'').toLowerCase()==='freehold' ? 'bg-emerald-50 text-emerald-700' : 'bg-blue-50 text-blue-700'}`}><span className="material-symbols-outlined text-[12px] md:text-sm">key</span>{t(`projects.card.tenure.${(proj.tenure||'').toLowerCase()}`, proj.tenure)}</span>
+                  <span className={`inline-flex w-fit items-center gap-1 text-[8px] md:text-[10px] font-black uppercase px-2 py-0.5 rounded-full mb-2 ${(proj.tenure||'').toLowerCase()==='freehold' ? 'bg-emerald-50 text-emerald-700' : 'bg-blue-50 text-blue-700'}`}><span translate="no" className="material-symbols-outlined text-[12px] md:text-sm">key</span>{t(`projects.card.tenure.${(proj.tenure||'').toLowerCase()}`, proj.tenure)}</span>
                 )}
                 {proj.completion_percent > 0 && (
                   <div className="flex items-center gap-2 mt-2">
@@ -544,7 +544,7 @@ const Home: React.FC = () => {
                   </div>
                   <span className="text-primary font-bold text-[8px] md:text-[10px] uppercase tracking-widest flex items-center gap-1 group-hover:gap-3 transition-all">
                      <span className="hidden md:inline">{t('home.viewShort')}</span>
-                     <span className="material-symbols-outlined text-sm md:text-base">add</span>
+                     <span translate="no" className="material-symbols-outlined text-sm md:text-base">add</span>
                   </span>
                 </div>
               </div>
@@ -554,12 +554,12 @@ const Home: React.FC = () => {
         
         <div className="md:hidden mt-8">
           <Link to={`/${(i18n.language || 'es').slice(0, 2)}/proyectos`} className="bg-primary text-white border border-primary px-8 py-4 rounded-full font-bold shadow-xl hover:bg-almond hover:text-primary transition flex items-center justify-center gap-2 w-full">
-            {t('home.viewAllProperties')} <span className="material-symbols-outlined text-base">arrow_forward</span>
+            {t('home.viewAllProperties')} <span translate="no" className="material-symbols-outlined text-base">arrow_forward</span>
           </Link>
         </div>
         <div className="hidden md:block mt-12 md:mt-16 text-center">
           <button onClick={handleSearch} className="inline-flex items-center gap-2 border-b-2 border-primary text-primary font-bold pb-1 uppercase tracking-widest text-xs hover:text-primary/70 hover:border-primary/70 transition">
-            {t('home.viewMoreProperties')} <span className="material-symbols-outlined text-sm">arrow_forward</span>
+            {t('home.viewMoreProperties')} <span translate="no" className="material-symbols-outlined text-sm">arrow_forward</span>
           </button>
         </div>
       </section>
@@ -578,7 +578,7 @@ const Home: React.FC = () => {
             <div className="space-y-5 md:space-y-8">
               <div className="flex gap-4 items-start">
                 <div className="shrink-0">
-                  <span className="material-symbols-outlined text-primary text-3xl">trending_down</span>
+                  <span translate="no" className="material-symbols-outlined text-primary text-3xl">trending_down</span>
                 </div>
                 <div>
                   <h4 className="text-xl font-bold text-primary mb-2">{t('home.b1Title')}</h4>
@@ -587,7 +587,7 @@ const Home: React.FC = () => {
               </div>
               <div className="flex gap-4 items-start">
                 <div className="shrink-0">
-                  <span className="material-symbols-outlined text-primary text-3xl">security</span>
+                  <span translate="no" className="material-symbols-outlined text-primary text-3xl">security</span>
                 </div>
                 <div>
                   <h4 className="text-xl font-bold text-primary mb-2">{t('home.b2Title')}</h4>
@@ -596,7 +596,7 @@ const Home: React.FC = () => {
               </div>
               <div className="flex gap-4 items-start">
                 <div className="shrink-0">
-                  <span className="material-symbols-outlined text-primary text-3xl">public</span>
+                  <span translate="no" className="material-symbols-outlined text-primary text-3xl">public</span>
                 </div>
                 <div>
                   <h4 className="text-xl font-bold text-primary mb-2">{t('home.b3Title')}</h4>
@@ -639,21 +639,21 @@ const Home: React.FC = () => {
             </p>
             <div className="space-y-3 md:space-y-4">
               <div className="flex items-center gap-5 p-5 bg-white/40 rounded-2xl border border-primary/5">
-                <span className="material-symbols-outlined text-primary bg-primary/10 p-3 rounded-xl">construction</span>
+                <span translate="no" className="material-symbols-outlined text-primary bg-primary/10 p-3 rounded-xl">construction</span>
                 <div>
                   <h5 className="font-bold text-primary">{t('home.v1Title')}</h5>
                   <p className="text-xs text-primary/60">{t('home.v1Body')}</p>
                 </div>
               </div>
               <div className="flex items-center gap-5 p-5 bg-white/40 rounded-2xl border border-primary/5">
-                <span className="material-symbols-outlined text-primary bg-primary/10 p-3 rounded-xl">sell</span>
+                <span translate="no" className="material-symbols-outlined text-primary bg-primary/10 p-3 rounded-xl">sell</span>
                 <div>
                   <h5 className="font-bold text-primary">{t('home.v2Title')}</h5>
                   <p className="text-xs text-primary/60">{t('home.v2Body')}</p>
                 </div>
               </div>
               <div className="flex items-center gap-5 p-5 bg-white/40 rounded-2xl border border-primary/5">
-                <span className="material-symbols-outlined text-primary bg-primary/10 p-3 rounded-xl">payments</span>
+                <span translate="no" className="material-symbols-outlined text-primary bg-primary/10 p-3 rounded-xl">payments</span>
                 <div>
                   <h5 className="font-bold text-primary">{t('home.v3Title')}</h5>
                   <p className="text-xs text-primary/60">{t('home.v3Body')}</p>
@@ -715,7 +715,7 @@ const Home: React.FC = () => {
                           to={projectPath(featuredProject)}
                           className="bg-primary text-white border border-primary px-10 py-4 rounded-full font-bold shadow-xl hover:bg-almond hover:text-primary transition flex items-center justify-center gap-2 mx-auto w-fit"
                         >
-                          {t('home.profit.seeFeatured', { defaultValue: 'Ver propiedad destacada' })} <span className="material-symbols-outlined">arrow_forward</span>
+                          {t('home.profit.seeFeatured', { defaultValue: 'Ver propiedad destacada' })} <span translate="no" className="material-symbols-outlined">arrow_forward</span>
                         </Link>
                       )}
                     </div>
@@ -748,7 +748,7 @@ const Home: React.FC = () => {
               rel="noopener noreferrer"
               className="w-full max-w-sm bg-[#25D366] hover:bg-[#20bd5a] text-white px-6 md:px-12 py-5 rounded-full font-black text-xs uppercase tracking-[0.12em] md:tracking-[0.2em] whitespace-nowrap transition-all duration-300 shadow-2xl flex items-center justify-center gap-3"
             >
-              {t('home.ctaWhatsapp')} <span className="material-symbols-outlined text-base">chat</span>
+              {t('home.ctaWhatsapp')} <span translate="no" className="material-symbols-outlined text-base">chat</span>
             </a>
           </div>
         </div>
@@ -761,7 +761,7 @@ const Home: React.FC = () => {
             <h2 className="text-4xl md:text-5xl text-primary font-serif">{t('home.blogTitle')}</h2>
           </div>
           <Link to={langPath("/blog")} className="text-[11px] font-black uppercase tracking-widest text-primary/40 hover:text-primary transition flex items-center gap-2 mb-2 group whitespace-nowrap shrink-0">
-            {t('home.blogCta')} <span className="material-symbols-outlined text-sm group-hover:translate-x-1 transition-transform">arrow_forward</span>
+            {t('home.blogCta')} <span translate="no" className="material-symbols-outlined text-sm group-hover:translate-x-1 transition-transform">arrow_forward</span>
           </Link>
         </div>
         

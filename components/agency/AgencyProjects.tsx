@@ -31,7 +31,7 @@ export default function AgencyProjects({ data }: { data: AgencyData }) {
 }
 
 const ActLabel = ({ icon, label }: { icon: string; label: string }) => (
-  <><span className="material-symbols-outlined text-base">{icon}</span><span className="truncate">{label}</span></>
+  <><span translate="no" className="material-symbols-outlined text-base">{icon}</span><span className="truncate">{label}</span></>
 );
 const Ext = ({ href, icon, label, ...rest }: { href: string; icon: string; label: string; [k: string]: unknown }) => (
   <a href={href} target="_blank" rel="noopener noreferrer" data-act className={btnSolid} {...rest}><ActLabel icon={icon} label={label} /></a>
@@ -95,7 +95,7 @@ const ProjectCard: React.FC<CardProps> = ({ p, info, units: all, partnerId, part
           <div className="mt-4 space-y-3">
             {publicUrl && (
               <button type="button" onClick={share} data-act className={`${btnSolid} w-full ${copied ? '!bg-green-600 !border-green-600 !text-white' : ''}`}>
-                <span className="material-symbols-outlined text-base">{copied ? 'check' : 'share'}</span><span className="truncate">{copied ? t('agencyPortal.copiedShort') : t('agencyPortal.projects.copyLink')}</span>
+                <span translate="no" className="material-symbols-outlined text-base">{copied ? 'check' : 'share'}</span><span className="truncate">{copied ? t('agencyPortal.copiedShort') : t('agencyPortal.projects.copyLink')}</span>
               </button>
             )}
             <ActGroup title={t('agencyPortal.projects.groupMaterial')}>

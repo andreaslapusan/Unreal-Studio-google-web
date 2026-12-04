@@ -331,14 +331,14 @@ const ProjectDetail: React.FC = () => {
       {lightbox.open && (
         <div className="fixed inset-0 z-[100] bg-black/95 flex items-center justify-center p-4">
           <button onClick={() => setLightbox({ open: false, index: 0 })} className="absolute top-8 right-8 text-white z-[110] hover:scale-110 transition">
-            <span className="material-symbols-outlined text-4xl">close</span>
+            <span translate="no" className="material-symbols-outlined text-4xl">close</span>
           </button>
           <button onClick={prevSlide} className="absolute left-4 md:left-8 text-white z-[110] bg-white/10 p-4 rounded-full hover:bg-white/20 transition">
-            <span className="material-symbols-outlined text-4xl">arrow_back</span>
+            <span translate="no" className="material-symbols-outlined text-4xl">arrow_back</span>
           </button>
           <img src={thumbSrc(allImages[lightbox.index], 1600)} alt={project.name} decoding="async" onError={imgFallback(allImages[lightbox.index])} className="max-w-full max-h-[90vh] object-contain shadow-2xl animate-in zoom-in-95 duration-300" />
           <button onClick={nextSlide} className="absolute right-4 md:right-8 text-white z-[110] bg-white/10 p-4 rounded-full hover:bg-white/20 transition">
-            <span className="material-symbols-outlined text-4xl">arrow_forward</span>
+            <span translate="no" className="material-symbols-outlined text-4xl">arrow_forward</span>
           </button>
           <div className="absolute bottom-8 left-1/2 -translate-x-1/2 text-white/50 font-bold text-xs uppercase tracking-widest">
             {lightbox.index + 1} / {allImages.length}
@@ -367,14 +367,14 @@ const ProjectDetail: React.FC = () => {
             )}
             <h1 className="text-3xl md:text-5xl text-primary mb-2 leading-tight">{project.name}{seo?.h1sub && <span className="block text-base md:text-lg font-sans font-normal text-primary/60 mt-2">{seo.h1sub}</span>}</h1>
             {project.tenure && (
-              <span className={`inline-flex items-center gap-1 text-[11px] font-black uppercase px-3 py-1 rounded-full mb-2 ${(project.tenure||'').toLowerCase()==='freehold' ? 'bg-emerald-50 text-emerald-700' : 'bg-blue-50 text-blue-700'}`}><span className="material-symbols-outlined text-sm">key</span>{t(`projects.card.tenure.${(project.tenure||'').toLowerCase()}`, project.tenure)}</span>
+              <span className={`inline-flex items-center gap-1 text-[11px] font-black uppercase px-3 py-1 rounded-full mb-2 ${(project.tenure||'').toLowerCase()==='freehold' ? 'bg-emerald-50 text-emerald-700' : 'bg-blue-50 text-blue-700'}`}><span translate="no" className="material-symbols-outlined text-sm">key</span>{t(`projects.card.tenure.${(project.tenure||'').toLowerCase()}`, project.tenure)}</span>
             )}
             {(project as any).already_rented && (
-              <span className="inline-flex items-center gap-1 text-[11px] font-black uppercase px-3 py-1 rounded-full mb-2 ml-2 bg-amber-50 text-amber-700"><span className="material-symbols-outlined text-sm">night_shelter</span>{t('projectDetail.alreadyRented')}</span>
+              <span className="inline-flex items-center gap-1 text-[11px] font-black uppercase px-3 py-1 rounded-full mb-2 ml-2 bg-amber-50 text-amber-700"><span translate="no" className="material-symbols-outlined text-sm">night_shelter</span>{t('projectDetail.alreadyRented')}</span>
             )}
             {project.location && (
               <div className="flex items-center text-gray-500 text-sm font-medium text-left">
-                <span className="material-symbols-outlined text-base mr-1">location_on</span>
+                <span translate="no" className="material-symbols-outlined text-base mr-1">location_on</span>
                 {project.location}
               </div>
             )}
@@ -471,7 +471,7 @@ const ProjectDetail: React.FC = () => {
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                   {specs.map((item, idx) => (
                     <div key={idx} className="flex items-center gap-4 bg-white p-5 rounded-2xl shadow-sm border border-primary/5">
-                      <div className="bg-almond p-3 rounded-xl"><span className="material-symbols-outlined text-primary">{item.icon}</span></div>
+                      <div className="bg-almond p-3 rounded-xl"><span translate="no" className="material-symbols-outlined text-primary">{item.icon}</span></div>
                       <div>
                         <p className="text-[9px] uppercase font-black text-gray-400 tracking-widest">{item.label}</p>
                         <div className="font-bold text-primary text-sm">{item.value}</div>
@@ -485,49 +485,49 @@ const ProjectDetail: React.FC = () => {
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-8">
               {project.bedrooms > 0 && (
                 <div className="bg-white p-5 rounded-2xl shadow-sm border border-primary/5 text-center">
-                  <span className="material-symbols-outlined text-primary/40 text-2xl">bed</span>
+                  <span translate="no" className="material-symbols-outlined text-primary/40 text-2xl">bed</span>
                   <p className="text-[9px] font-black text-gray-400 uppercase tracking-widest mt-2">{t('projectDetail.labelBedrooms')}</p>
                   <p className="text-lg font-bold text-primary">{project.bedrooms}</p>
                 </div>
               )}
               {project.bathrooms > 0 && (
                 <div className="bg-white p-5 rounded-2xl shadow-sm border border-primary/5 text-center">
-                  <span className="material-symbols-outlined text-primary/40 text-2xl">shower</span>
+                  <span translate="no" className="material-symbols-outlined text-primary/40 text-2xl">shower</span>
                   <p className="text-[9px] font-black text-gray-400 uppercase tracking-widest mt-2">{t('projectDetail.labelBathrooms')}</p>
                   <p className="text-lg font-bold text-primary">{project.bathrooms}</p>
                 </div>
               )}
               {(project.area_m2 > 0 || project.area_m2_label) && (
                 <div className="bg-white p-5 rounded-2xl shadow-sm border border-primary/5 text-center">
-                  <span className="material-symbols-outlined text-primary/40 text-2xl">straighten</span>
+                  <span translate="no" className="material-symbols-outlined text-primary/40 text-2xl">straighten</span>
                   <p className="text-[9px] font-black text-gray-400 uppercase tracking-widest mt-2">{t('projectDetail.labelArea')}</p>
                   <p className="text-lg font-bold text-primary">{m2Text(project.area_m2_label, project.area_m2)} m²</p>
                 </div>
               )}
               {project.furnishing && (
                 <div className="bg-white p-5 rounded-2xl shadow-sm border border-primary/5 text-center">
-                  <span className="material-symbols-outlined text-primary/40 text-2xl">chair</span>
+                  <span translate="no" className="material-symbols-outlined text-primary/40 text-2xl">chair</span>
                   <p className="text-[9px] font-black text-gray-400 uppercase tracking-widest mt-2">{t('projectDetail.labelFurnishing')}</p>
                   <p className="text-sm md:text-base leading-tight font-bold text-primary hyphens-auto">{fmtFurnishing(project.furnishing)}</p>
                 </div>
               )}
               {Number(project.total_units) > 0 && (
                 <div className="bg-white p-5 rounded-2xl shadow-sm border border-primary/5 text-center">
-                  <span className="material-symbols-outlined text-primary/40 text-2xl">apartment</span>
+                  <span translate="no" className="material-symbols-outlined text-primary/40 text-2xl">apartment</span>
                   <p className="text-[9px] font-black text-gray-400 uppercase tracking-widest mt-2">{t('projectDetail.labelTotalUnits')}</p>
                   <p className="text-lg font-bold text-primary">{project.total_units}</p>
                 </div>
               )}
               {(Number((project as any).land_size_m2 || (project as any).land_area_m2) > 0 || project.land_m2_label) && (
                 <div className="bg-white p-5 rounded-2xl shadow-sm border border-primary/5 text-center">
-                  <span className="material-symbols-outlined text-primary/40 text-2xl">landscape</span>
+                  <span translate="no" className="material-symbols-outlined text-primary/40 text-2xl">landscape</span>
                   <p className="text-[9px] font-black text-gray-400 uppercase tracking-widest mt-2">{t('projectDetail.labelLandArea')}</p>
                   <p className="text-lg font-bold text-primary">{m2Text(project.land_m2_label, (project as any).land_size_m2 || (project as any).land_area_m2)} m²</p>
                 </div>
               )}
               {(project as any).view_type && (
                 <div className="bg-white p-5 rounded-2xl shadow-sm border border-primary/5 text-center">
-                  <span className="material-symbols-outlined text-primary/40 text-2xl">visibility</span>
+                  <span translate="no" className="material-symbols-outlined text-primary/40 text-2xl">visibility</span>
                   <p className="text-[9px] font-black text-gray-400 uppercase tracking-widest mt-2">{t('projectDetail.labelView')}</p>
                   <p className="text-lg font-bold text-primary">{translateProjectTerm((project as any).view_type, i18n.language)}</p>
                 </div>
@@ -542,20 +542,20 @@ const ProjectDetail: React.FC = () => {
                 <div className="flex flex-wrap gap-4">
                   {brochureFor(project, i18n.language) && (
                     <a href={getImageUrl(brochureFor(project, i18n.language))} target="_blank" rel="noopener noreferrer" className="flex-1 min-w-[200px] flex items-center justify-center gap-3 bg-primary text-white px-6 h-14 rounded-2xl font-bold shadow-xl border border-primary hover:bg-almond hover:text-primary transition">
-                      <span className="material-symbols-outlined">download</span>
+                      <span translate="no" className="material-symbols-outlined">download</span>
                       {t('fix.pd.downloadBrochure')}
                     </a>
                   )}
                   {/* Renders por tipo de unidad (p.ej. Deseo Type A/B/C) → carpetas públicas de Drive */}
                   {(Array.isArray((project as any).drive_renders_links) ? (project as any).drive_renders_links : []).filter((l: any) => l?.url).map((l: any) => (
                     <a key={l.url} href={l.url} target="_blank" rel="noopener noreferrer" className="flex-1 min-w-[200px] flex items-center justify-center gap-3 bg-primary text-white px-6 h-14 rounded-2xl font-bold shadow-xl border border-primary hover:bg-almond hover:text-primary transition">
-                      <span className="material-symbols-outlined">photo_library</span>
+                      <span translate="no" className="material-symbols-outlined">photo_library</span>
                       {t('projectDetail.rendersType', { label: l.label })}
                     </a>
                   ))}
                   {((project as any).video_url || (project as any).walkthrough_url) && (
                     <a href={(project as any).video_url || (project as any).walkthrough_url} target="_blank" rel="noopener noreferrer" className="flex-1 min-w-[200px] flex items-center justify-center gap-3 bg-primary text-white px-6 h-14 rounded-2xl font-bold shadow-xl border border-primary hover:bg-almond hover:text-primary transition">
-                      <span className="material-symbols-outlined">smart_display</span>
+                      <span translate="no" className="material-symbols-outlined">smart_display</span>
                       {t('projectDetail.videoTourBtn')}
                     </a>
                   )}
@@ -570,13 +570,13 @@ const ProjectDetail: React.FC = () => {
                       {project.floor_plans.map((pdf, idx) => (
                         <a key={idx} href={getImageUrl(pdf)} target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 bg-primary px-4 h-14 rounded-2xl border border-primary hover:bg-almond transition group">
                           <div className="bg-white/10 text-white group-hover:text-primary p-1.5 rounded-xl transition">
-                            <span className="material-symbols-outlined">picture_as_pdf</span>
+                            <span translate="no" className="material-symbols-outlined">picture_as_pdf</span>
                           </div>
                           <div className="flex-1 overflow-hidden">
                             <p className="text-sm font-bold text-white group-hover:text-primary truncate">{floorPlanLabel(pdf, idx, t)}</p>
                             <p className="text-[10px] font-black uppercase text-white/60 group-hover:text-primary/60 tracking-widest">{t('projectDetail.viewPdf')}</p>
                           </div>
-                          <span className="material-symbols-outlined text-white/60 group-hover:text-primary transition">open_in_new</span>
+                          <span translate="no" className="material-symbols-outlined text-white/60 group-hover:text-primary transition">open_in_new</span>
                         </a>
                       ))}
                     </div>
@@ -592,7 +592,7 @@ const ProjectDetail: React.FC = () => {
                 {normalizeAmenities(project.amenities).map((amenity, idx) => {
                   return (
                     <div key={idx} className="flex items-center gap-3 bg-white rounded-xl px-4 py-3 shadow-sm border border-primary/5">
-                      <span className="material-symbols-outlined text-primary/40">{amenityIcon(amenity)}</span>
+                      <span translate="no" className="material-symbols-outlined text-primary/40">{amenityIcon(amenity)}</span>
                       <span className="text-sm font-medium text-primary">{amenityLabel(amenity, i18n.language)}</span>
                     </div>
                   );
@@ -624,13 +624,13 @@ const ProjectDetail: React.FC = () => {
                     return (
                       <div key={catName}>
                         <div className="flex items-center gap-2 mb-3">
-                          <span className="material-symbols-outlined text-primary/30">{cat.icon}</span>
+                          <span translate="no" className="material-symbols-outlined text-primary/30">{cat.icon}</span>
                           <p className="text-[10px] font-black uppercase text-primary/40 tracking-widest">{translateProjectTerm(catName, i18n.language)}</p>
                         </div>
                         <div className="grid grid-cols-2 md:grid-cols-3 gap-2">
                           {activeItems.map((item, idx) => (
                             <div key={idx} className="flex items-center gap-2 bg-white rounded-xl px-4 py-3 shadow-sm border border-primary/5">
-                              <span className="material-symbols-outlined text-primary/30 text-sm">check_circle</span>
+                              <span translate="no" className="material-symbols-outlined text-primary/30 text-sm">check_circle</span>
                               <span className="text-sm font-medium text-primary">{translateProjectTerm(item, i18n.language)}</span>
                             </div>
                           ))}
@@ -681,7 +681,7 @@ const ProjectDetail: React.FC = () => {
                 ) : (
                   <div className="rounded-2xl overflow-hidden shadow-lg border border-primary/5 bg-gray-100 flex items-center justify-center" style={{height: '400px'}}>
                     <a href={project.google_maps_url} target="_blank" rel="noopener noreferrer" className="flex flex-col items-center gap-3 text-primary/50 hover:text-primary transition">
-                      <span className="material-symbols-outlined text-4xl">map</span>
+                      <span translate="no" className="material-symbols-outlined text-4xl">map</span>
                       <span className="text-sm font-bold uppercase tracking-widest">{t('projectDetail.viewOnMaps')}</span>
                       {isShortLink && <span className="text-[9px] text-primary/30">{t('projectDetail.shortLinkWarning')}</span>}
                     </a>
@@ -713,7 +713,7 @@ const ProjectDetail: React.FC = () => {
           {project.construction_gallery && project.construction_gallery.length > 0 && (
             <section>
               <h3 className="text-3xl text-primary mb-8 text-left flex items-center gap-3">
-                <span className="material-symbols-outlined text-primary/40 text-4xl">construction</span>
+                <span translate="no" className="material-symbols-outlined text-primary/40 text-4xl">construction</span>
                 {t('projectDetail.constructionProgressTitle')}
               </h3>
               <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
@@ -737,7 +737,7 @@ const ProjectDetail: React.FC = () => {
                         onError={imgFallback(getImageUrl(img))}
                       />
                       <div className="absolute inset-0 bg-primary/20 opacity-0 group-hover:opacity-100 transition flex items-center justify-center">
-                        <span className="material-symbols-outlined text-white text-3xl">zoom_in</span>
+                        <span translate="no" className="material-symbols-outlined text-white text-3xl">zoom_in</span>
                       </div>
                     </div>
                   );
@@ -813,7 +813,7 @@ const ProjectDetail: React.FC = () => {
                   <div className="pt-6 border-t border-gray-100 space-y-3">
                     {brochureFor(project, i18n.language) && (
                       <a href={getImageUrl(brochureFor(project, i18n.language))} target="_blank" rel="noopener noreferrer" className="flex items-center justify-center gap-2 bg-primary border border-primary hover:bg-almond hover:text-primary text-white h-11 rounded-xl font-black text-[10px] uppercase tracking-widest transition group w-full">
-                        <span className="material-symbols-outlined text-sm">download</span> {t('projectDetail.downloadBrochure')}
+                        <span translate="no" className="material-symbols-outlined text-sm">download</span> {t('projectDetail.downloadBrochure')}
                       </a>
                     )}
                     <ConstructionReportButton projectName={project.name} className="flex items-center justify-center gap-2 bg-primary border border-primary hover:bg-almond hover:text-primary text-white h-11 rounded-xl font-black text-[10px] uppercase tracking-widest transition group w-full [&>span]:text-sm" />
@@ -833,7 +833,7 @@ const ProjectDetail: React.FC = () => {
                 onClick={() => { try { gtmWhatsappClick({ source: 'project_detail' }); trackLead({ content_name: project.name, content_category: 'web_project_info' }); } catch { /* noop */ } }}
                 className="w-full bg-[#25D366] hover:bg-[#20bd5a] text-white py-4 rounded-xl font-bold shadow-lg flex items-center justify-center gap-2 transition"
               >
-                {t('fix.pd.requestProjectInfo')} <span className="material-symbols-outlined text-base">chat</span>
+                {t('fix.pd.requestProjectInfo')} <span translate="no" className="material-symbols-outlined text-base">chat</span>
               </a>
               )}
             </div>
@@ -860,7 +860,7 @@ const ProjectDetail: React.FC = () => {
                   onError={imgFallback(img)}
                 />
                 <div className="absolute inset-0 bg-primary/20 opacity-0 group-hover:opacity-100 transition flex items-center justify-center">
-                  <span className="material-symbols-outlined text-white text-3xl">zoom_in</span>
+                  <span translate="no" className="material-symbols-outlined text-white text-3xl">zoom_in</span>
                 </div>
               </div>
             ))}
@@ -890,7 +890,7 @@ const ProjectDetail: React.FC = () => {
                 <p className="text-[10px] font-black uppercase text-gray-400 tracking-widest mb-4">{similar.location}</p>
                 <div className="flex justify-between items-center pt-4 border-t border-gray-50">
                   <p className="font-bold text-primary">{(similar.investor_price ?? 0) > 0 ? formatPrice(similar.investor_price, similar.price_currency) : t('projectDetail.consult')}</p>
-                  <span className="material-symbols-outlined text-primary group-hover:translate-x-1 transition">arrow_forward</span>
+                  <span translate="no" className="material-symbols-outlined text-primary group-hover:translate-x-1 transition">arrow_forward</span>
                 </div>
               </div>
             </Link>

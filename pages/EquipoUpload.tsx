@@ -403,7 +403,7 @@ export default function EquipoUpload() {
                     {properties.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
                   </select>
                   <button type="button" onClick={() => void loadUploads()} className="text-sm bg-primary/10 hover:bg-primary/20 text-primary px-3 py-2 rounded-lg inline-flex items-center gap-1" title={t("admin.common.refresh", { defaultValue: "Actualizar" })}>
-                    <span className="material-symbols-outlined text-base">refresh</span>
+                    <span translate="no" className="material-symbols-outlined text-base">refresh</span>
                   </button>
                 </div>
               </div>
@@ -419,7 +419,7 @@ export default function EquipoUpload() {
                       <div className="flex items-start justify-between gap-3 flex-wrap">
                         <div className="min-w-0">
                           <div className="flex items-center gap-2 flex-wrap">
-                            <span className="material-symbols-outlined text-green-600 text-lg leading-none">check_circle</span>
+                            <span translate="no" className="material-symbols-outlined text-green-600 text-lg leading-none">check_circle</span>
                             <span className="font-bold text-primary break-words">{u.title}</span>
                             {typeof u.pct_progress_at_update === "number" && (
                               <span className="text-[11px] font-bold bg-primary/5 text-primary px-2 py-0.5 rounded-full">{u.pct_progress_at_update}%</span>
@@ -445,7 +445,7 @@ export default function EquipoUpload() {
                               </a>
                             ) : (
                               <a key={i} href={reportHref(a.external_url)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-xs font-bold bg-primary/5 hover:bg-primary/15 text-primary px-3 py-2 rounded-lg">
-                                <span className="material-symbols-outlined text-base leading-none">{a.asset_type === "pdf" ? "picture_as_pdf" : a.asset_type === "video" ? "movie" : "description"}</span>
+                                <span translate="no" className="material-symbols-outlined text-base leading-none">{a.asset_type === "pdf" ? "picture_as_pdf" : a.asset_type === "video" ? "movie" : "description"}</span>
                                 <span className="truncate max-w-[160px]">{a.file_name || a.asset_type}</span>
                               </a>
                             )
