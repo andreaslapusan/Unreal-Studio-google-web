@@ -83,7 +83,8 @@ export const isOnSaleOnWeb = (p: { is_hidden: boolean | null; visibility_status:
 
 /** Lista blanca de proyectos para agencias (agency_config.agency_projects, subcadena del nombre); sin clave = todos. */
 export const fetchAgencyProjectFilter = async () => {
-  const { data } = await supabase.rpc('agency_allowed_projects');
+  const { data, error } = await supabase.rpc('agency_allowed_projects');
+  if (error) return () => false; // fail-closed: si falla el RPC no se enseña el catálogo entero (L-01)
   const pats = Array.isArray(data) ? data.map((x) => String(x).toLowerCase()) : null;
   return (name: string) => !pats || pats.some((k) => name.toLowerCase().includes(k));
 };
