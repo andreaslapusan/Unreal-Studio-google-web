@@ -3893,7 +3893,10 @@
       "r1": "Do not promise anything not in Unreal's information (rents, timelines, warranties).",
       "r2": "Always publish and present at the price provided; for a different price, ask first.",
       "r3": "Confirm the unit with the team before presenting it: availability changes daily.",
-      "r4": "Square metres, permits and specific legal matters: pass them to the team in a call."
+      "r4": "Square metres, permits and specific legal matters: pass them to the team in a call.",
+      "guideTitle": "Investor guide",
+      "guideSub": "The questions investors ask most (leasehold, notary, rental, inheritance, Spanish tax). Share it with your clients.",
+      "guideCta": "Download PDF (Spanish)"
     },
     "contract": {
       "sub": "Your collaboration agreement with Unreal Studio and the project agreements for your clients, always as PDF.",

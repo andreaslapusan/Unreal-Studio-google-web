@@ -13,6 +13,17 @@ export default function AgencyTraining() {
     <div className="animate-in fade-in duration-500 space-y-6">
       <SectionTitle title={t('agencyPortal.nav.training')} sub={t('agencyPortal.training.sub')} />
 
+      <section className={`${card} flex flex-col sm:flex-row sm:items-center gap-4`}>
+        <span translate="no" className="material-symbols-outlined text-3xl text-primary/40 shrink-0">picture_as_pdf</span>
+        <div className="flex-1 min-w-0">
+          <h3 className="text-sm font-black uppercase tracking-widest text-primary/40">{t('agencyPortal.training.guideTitle')}</h3>
+          <p className="text-sm text-primary/70 leading-relaxed mt-1">{t('agencyPortal.training.guideSub')}</p>
+        </div>
+        <a href="/docs/guia-inversores-es.pdf" target="_blank" rel="noopener noreferrer" download className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-primary text-white text-sm font-bold hover:bg-primary/90 transition shrink-0">
+          <span translate="no" className="material-symbols-outlined text-base">download</span>{t('agencyPortal.training.guideCta')}
+        </a>
+      </section>
+
       <section className={card}>
         <h3 className="text-sm font-black uppercase tracking-widest text-primary/40 mb-4">{t('agencyPortal.training.pitchTitle')}</h3>
         <ul className="grid md:grid-cols-2 gap-4">

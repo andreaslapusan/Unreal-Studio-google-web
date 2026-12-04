@@ -3895,7 +3895,10 @@
       "r1": "No prometas nada que no esté en la información de Unreal (rentas, plazos, garantías).",
       "r2": "Publica y presenta siempre al precio facilitado; para otro precio, consulta antes.",
       "r3": "Confirma la unidad con el equipo antes de presentarla: la disponibilidad cambia cada día.",
-      "r4": "Metros cuadrados, licencias y temas legales concretos: pásalos al equipo en una llamada."
+      "r4": "Metros cuadrados, licencias y temas legales concretos: pásalos al equipo en una llamada.",
+      "guideTitle": "Guía para inversores",
+      "guideSub": "Las preguntas que más hacen los inversores (leasehold, notario, alquiler, herencia, fiscalidad España). Compártela con tus clientes.",
+      "guideCta": "Descargar PDF (ES)"
     },
     "contract": {
       "sub": "Tu acuerdo de colaboración con Unreal Studio y los acuerdos de proyecto para tus clientes, siempre en PDF.",
