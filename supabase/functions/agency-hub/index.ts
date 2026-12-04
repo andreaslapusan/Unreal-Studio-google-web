@@ -9,6 +9,7 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.107.0";
 import { SMTPClient } from "https://deno.land/x/denomailer@1.6.0/mod.ts";
 import { T, L, fill, REPORT } from "./texts.ts";
+import { withCors } from "../_shared/cors.ts";
 
 const SITE = "https://unrealstudiobali.com";
 const SEG = { es: "portal-agencias", en: "agencies", ro: "agentii", id: "agensi" };
@@ -389,7 +390,7 @@ async function caller(req) {
   return { user: data.user, role };
 }
 
-Deno.serve(async (req) => {
+Deno.serve(withCors(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   if (req.method !== "POST") return json({ ok: false, error: "method_not_allowed" }, 405);
   let b; try { b = await req.json(); } catch { return json({ ok: false, error: "bad_json" }, 400); }
@@ -415,4 +416,4 @@ Deno.serve(async (req) => {
   } catch (e) {
     return json({ ok: false, error: String(e?.message ?? e) }, 500);
   }
-});
+}));

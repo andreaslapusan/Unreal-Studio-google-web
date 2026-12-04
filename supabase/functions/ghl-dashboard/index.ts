@@ -19,6 +19,7 @@
 //   - GHL_PIPELINE_LISTING_ID   (default: YNiATL5JmkQ5ZtpRuWLr)
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { withCors } from "../_shared/cors.ts";
 
 const GHL_TOKEN = Deno.env.get("GHL_API_TOKEN") ?? "";
 const GHL_LOC = Deno.env.get("GHL_LOCATION_ID") ?? "";
@@ -160,7 +161,7 @@ async function loadAdminUserId(authHeader: string): Promise<string> {
   return data.user.id;
 }
 
-Deno.serve(async (req: Request) => {
+Deno.serve(withCors(async (req: Request) => {
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: CORS });
   }
@@ -264,4 +265,4 @@ Deno.serve(async (req: Request) => {
   } catch (err) {
     return json(500, { error: (err as Error).message });
   }
-});
+}));

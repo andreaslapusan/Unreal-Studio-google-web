@@ -10,6 +10,7 @@
  */
 // @ts-nocheck
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.107.0";
+import { withCors } from "../_shared/cors.ts";
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -21,7 +22,7 @@ const json = (b, s = 200) => new Response(JSON.stringify(b), { status: s, header
 const FIELDS = ["description","building_permit_status","distance_beach","furnishing","living_room_style",
   "parking","payment_plan_off_plan","structural_warranty","view","water_supply","zoning_type"];
 
-Deno.serve(async (req) => {
+Deno.serve(withCors(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   let body; try { body = await req.json(); } catch { return json({ error: "bad json" }, 400); }
   const id = body?.project_id;
@@ -78,4 +79,4 @@ Deno.serve(async (req) => {
   }
   if (Object.keys(patch).length) await supabase.from("projects").update(patch).eq("id", id);
   return json({ ok: true, updated: Object.keys(patch).length });
-});
+}));

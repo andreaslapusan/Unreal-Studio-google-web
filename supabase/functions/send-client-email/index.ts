@@ -13,6 +13,7 @@
 // @ts-nocheck — runtime Deno, no en el tsconfig de Vite
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.107.0";
 import { SMTPClient } from "https://deno.land/x/denomailer@1.6.0/mod.ts";
+import { withCors } from "../_shared/cors.ts";
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -86,7 +87,7 @@ function brandWrap(subject: string, inner: string, lang = "es"): string {
 </body></html>`.replace(/>\s+</g, "><").replace(/\s{2,}/g, " ").replace(/<p style="(?![^"]*text-align)/g,'<p style="text-align:justify;').trim();
 }
 
-Deno.serve(async (req) => {
+Deno.serve(withCors(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   if (req.method !== "POST") return json({ success: false, error: "Method not allowed" }, 405);
 
@@ -204,4 +205,4 @@ Deno.serve(async (req) => {
     await supabase.rpc("admin_mark_kwitansi_sent", { p_user_id: p.adminUserId, p_id: p.kwitansiId, p_email: p.to });
   }
   return json({ success: true });
-});
+}));

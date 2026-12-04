@@ -4,6 +4,7 @@
 // Can't answer / quota exhausted / error → "I'll pass this to the team" + admin notification. Every turn is logged
 // (agency_assistant_messages, admin-readable). Rate limit per agency: 20/hour, 60/day.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.107.0";
+import { withCors } from "../_shared/cors.ts";
 
 const env = (k: string) => Deno.env.get(k) ?? "";
 const db = createClient(env("SUPABASE_URL"), env("SUPABASE_SERVICE_ROLE_KEY"), { auth: { persistSession: false } });
@@ -73,7 +74,7 @@ async function groq(messages: unknown[]) {
   return String(j?.choices?.[0]?.message?.content ?? "").trim();
 }
 
-Deno.serve(async (req) => {
+Deno.serve(withCors(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   if (req.method !== "POST") return json({ ok: false, error: "method_not_allowed" }, 405);
   const jwt = (req.headers.get("authorization") ?? "").replace(/^Bearer\s+/i, "");
@@ -129,4 +130,4 @@ Deno.serve(async (req) => {
     await log(null, true, String((e as Error)?.message ?? e));
     return json({ ok: true, answer: HANDOFF[lang], handoff: true });
   }
-});
+}));
