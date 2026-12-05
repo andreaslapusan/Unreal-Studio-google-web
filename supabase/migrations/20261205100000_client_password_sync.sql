@@ -48,11 +48,19 @@ begin
      where lower(trim(c.email))=v_email or exists (select 1 from jsonb_array_elements(coalesce(c.holders,'[]')) h where lower(trim(h->>'email'))=v_email)
      limit 1;
     -- Same password on the twin login, so an older password stops working through the other one.
+    -- The bare real-email login is shared by every portal: only touch it when it's a client-only account.
     update auth.users set encrypted_password=v_hash, updated_at=now()
-      where id <> auth.uid() and lower(email) in (v_email, regexp_replace(v_email, '@', '+ust-cliente@'));
+      where id <> auth.uid() and (lower(email) = regexp_replace(v_email, '@', '+ust-cliente@')
+        or (lower(email) = v_email
+            and not exists (select 1 from employees where lower(email) = v_email)
+            and not exists (select 1 from admin_users where lower(trim(username)) = v_email)
+            and not exists (select 1 from listing_partners where lower(email) = v_email and deleted_at is null)));
     perform notify('client_password_change','Cliente cambió su contraseña', coalesce(v_who,'Cliente')||' ha cambiado su contraseña','info','client',v_cid::text,v_who,v_email,null);
   end if;
-  update employees set password=p_new where lower(email)=v_email;
+  -- A client-portal change must not overwrite the employee password of the same person.
+  if coalesce(auth.jwt()->'app_metadata'->>'portal','') <> 'cliente' then
+    update employees set password=p_new where lower(email)=v_email;
+  end if;
   if found and v_done='' then v_done := 'employee'; end if;
   return json_build_object('success',true,'updated',v_done);
 end $function$;
