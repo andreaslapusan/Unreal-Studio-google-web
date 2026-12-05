@@ -2349,7 +2349,7 @@ const openWhatsAppTemplate = (client: Client, message: string) => {
     </div>
 
     <div className="flex flex-wrap items-center gap-2 mb-6">
-      <div className="flex items-center gap-2 bg-white rounded-xl px-4 py-2 border border-gray-100 flex-grow min-w-[220px] max-w-md">
+      <div className="flex items-center gap-2 bg-white rounded-xl px-4 py-2 border border-gray-100 flex-grow w-full sm:w-auto min-w-[220px] max-w-md">
         <span translate="no" className="material-symbols-outlined text-gray-400 text-sm">search</span>
         <input type="text" placeholder={t('admin.adminDash.searchClients')} value={clientSearch} onChange={(e) => setClientSearch(e.target.value)} className="bg-transparent border-none outline-none text-sm w-full font-bold text-primary" />
       </div>
