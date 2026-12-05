@@ -1391,6 +1391,8 @@ const handleSaveClient = async (e: React.FormEvent) => {
     if (error) throw error;
     if (data?.error === 'conflict') { setClientConflict(data.fields || []); return; }
     if (data && !data.success) throw new Error(data.error);
+    // Cada login (titular + co-titulares) existe con la contraseña que ve el admin.
+    const loginPw = data?.client_id ? await syncClientLogins(userId, data.client_id) : {};
     await loadData();
     setIsEditingClient(false);
     // El aviso de "cliente creado + contraseña temporal" SOLO al crear, no al editar.
@@ -1403,7 +1405,7 @@ const handleSaveClient = async (e: React.FormEvent) => {
     } else if (addedEmails.length) {
       const lang = ((currentClient as any).preferred_language || 'es') as 'es' | 'en' | 'ro' | 'id';
       const _holders = (currentClient as any).holders;
-      const r = await sendWelcomeCore({ name: dedupeAmpNames(currentClient.name), email: addedEmails[0], emails: addedEmails, holders: _holders, lang, tempPassword: data?.temp_password || (currentClient as any).temp_password });
+      const r = await sendWelcomeCore({ name: dedupeAmpNames(currentClient.name), email: addedEmails[0], emails: addedEmails, holders: _holders, lang, passwordFor: (e) => pwFor(loginPw, e, data?.temp_password || (currentClient as any).temp_password) });
       alert(r.ok ? t('admin.dash.welcomeSent', { email: addedEmails.join(', ') }) : r.error === 'client_emails_paused' ? t('admin.dash.emailsPaused') : t('admin.dash.welcomeError', { error: r.error }));
     }
     // Al AÑADIR un cotitular a una ficha que YA tiene propiedades asignadas, ofrecer
@@ -1457,7 +1459,19 @@ const recipientsForCp = (client: any, cp: any): string[] => {
 };
 
 // Núcleo de la bienvenida: construye y envía. Sin alerts (lo usa el botón y el auto-envío).
-const sendWelcomeCore = async (args: { name: string; email: string; emails?: string[]; holders?: any[]; lang: 'es' | 'en' | 'ro' | 'id'; tempPassword?: string | null }): Promise<{ ok: boolean; error?: string }> => {
+// email → contraseña que abre ESE login (null = el cliente ya la cambió: el correo va sin contraseña).
+const syncClientLogins = async (userId: string, clientId: string): Promise<Record<string, string | null>> => {
+  const { data, error } = await supabase.rpc('admin_sync_client_logins', { p_user_id: userId, p_client_id: clientId });
+  if (error || !data?.success) { console.error('admin_sync_client_logins', error?.message || data?.error); return {}; }
+  return Object.fromEntries((data.logins || []).map((l: any) => [l.email, l.password ?? null]));
+};
+// Sin dato del sync (falló) → la contraseña guardada, como antes.
+const pwFor = (map: Record<string, string | null>, email: string, fallback?: string | null) => {
+  const k = (email || '').trim().toLowerCase();
+  return k in map ? map[k] : (fallback || null);
+};
+
+const sendWelcomeCore = async (args: { name: string; email: string; emails?: string[]; holders?: any[]; lang: 'es' | 'en' | 'ro' | 'id'; passwordFor: (email: string) => string | null }): Promise<{ ok: boolean; error?: string }> => {
   const userId = getAdminUserId();
   if (!userId) return { ok: false, error: 'session' };
   // Un correo por titular, cada uno con SU email de acceso, SU nombre y SU IDIOMA
@@ -1471,7 +1485,7 @@ const sendWelcomeCore = async (args: { name: string; email: string; emails?: str
       firstName: holderNameByEmail(clientLike, to),
       portalUrl: clientPortalUrl(lang),
       email: to,
-      tempPassword: args.tempPassword || null,
+      tempPassword: args.passwordFor(to),
       lang,
     });
     const { data: sent, error: sErr } = await invokeSendEmail({ adminUserId: userId, to, lang, subject: et('emails.welcome.subject'), html });
@@ -1500,7 +1514,8 @@ const sendWelcome = async (client: Client) => {
   // Bienvenida MANUAL → preview con personalización por titular: cada uno ve SU
   // propio email de acceso (no el del titular principal).
   const tempPw = (client as any).password_plain || client.temp_password || null;
-  const buildHtml = (em: string) => { const lg = holderLangByEmail(client, em || email); return welcomeEmailHtml({ firstName: holderNameByEmail(client, em || email), portalUrl: clientPortalUrl(lg), email: em || email, tempPassword: tempPw, lang: lg }); };
+  const loginPw = await syncClientLogins(userId, client.id);
+  const buildHtml = (em: string) => { const lg = holderLangByEmail(client, em || email); return welcomeEmailHtml({ firstName: holderNameByEmail(client, em || email), portalUrl: clientPortalUrl(lg), email: em || email, tempPassword: pwFor(loginPw, em || email, tempPw), lang: lg }); };
   openEmailPreview({ to: emailsOf(client), subject: et('emails.welcome.subject'), html: buildHtml(emailsOf(client)[0] || email), sentMsg: (ems) => t('admin.dash.welcomeSent', { email: ems.join(', ') }), userId, lang, buildHtml, buildSubject: (em) => i18n.getFixedT(holderLangByEmail(client, em))('emails.welcome.subject') });
 };
 
@@ -2451,9 +2466,11 @@ const openWhatsAppTemplate = (client: Client, message: string) => {
                     // Contraseña POR titular: cada email tiene la suya (independiente).
                     const hs = Array.isArray((client as any).holders) ? (client as any).holders.filter((h: any) => (h?.email || '').trim()) : [];
                     const perHolder = hs.filter((h: any) => h?.password_plain || h?.temp_password);
-                    if (perHolder.length > 1) {
-                      return perHolder.map((h: any, i: number) => {
-                        const pw = h.password_plain || h.temp_password;
+                    // En cuanto UN titular tiene la suya (la cambió él), se listan todos; el resto usa la del titular principal.
+                    if (hs.length > 1 && perHolder.length) {
+                      return hs.map((h: any, i: number) => {
+                        const pw = h.password_plain || h.temp_password || (client as any).password_plain || client.temp_password;
+                        if (!pw) return null;
                         return (
                           <p key={i} className="text-[10px] text-orange-500 font-mono cursor-pointer hover:bg-orange-50 rounded px-1 inline-block break-all" onClick={() => { navigator.clipboard.writeText(pw); alert(t('admin.dash.passwordCopied')); }} title={t('admin.dash.clickToCopy')}>
                             <span translate="no" className="material-symbols-outlined text-xs align-middle">key</span> <span className="text-gray-400">{h.email}:</span> {pw}

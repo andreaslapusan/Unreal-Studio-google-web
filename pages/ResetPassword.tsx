@@ -63,7 +63,8 @@ const ResetPassword: React.FC = () => {
     if (error) { setBusy(false); setErr(t('fix.rp.errUpdateFailed')); return; }
     // Guarda también el texto plano en la ficha para que el admin lo siga viendo
     // en tiempo real (lo exige Andreas). No bloquea el flujo si fallara.
-    try { await supabase.rpc('portal_store_plain_password', { p_new: pw }); } catch { /* noop */ }
+    const { data: st, error: stErr } = await supabase.rpc('portal_store_plain_password', { p_new: pw });
+    if (stErr || !st?.success) console.error('portal_store_plain_password', stErr?.message || st?.error);
     setBusy(false);
     setDone(true);
     const valid: Portal[] = ['cliente', 'empleados', 'agencias', 'admin'];

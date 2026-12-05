@@ -518,12 +518,10 @@ const ClientDashboard: React.FC = () => {
         return;
       }
 
-      // Reflejamos en clients para que el admin siga viendo la última contraseña.
-      await supabase.from('clients').update({
-        temp_password: passwords.newPass,
-        password_plain: passwords.newPass,
-        must_change_password: false,
-      }).eq('id', clientId);
+      // El admin ve la contraseña en uso: se guarda en la ficha de ESTE login (titular o co-titular).
+      // Antes era un update directo a clients que el RLS bloqueaba en silencio.
+      const { data: st, error: stErr } = await supabase.rpc('portal_store_plain_password', { p_new: passwords.newPass });
+      if (stErr || !st?.success) console.error('portal_store_plain_password', stErr?.message || st?.error);
 
       setPasswordSuccess(t('admin.clientDash.passwordChangeSuccess'));
       setPasswords({ current: '', newPass: '', confirm: '' });

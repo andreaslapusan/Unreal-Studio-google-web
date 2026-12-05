@@ -39,6 +39,8 @@ Deno.serve(withCors(async (req) => {
   if (!member) return json(isStaff ? { success:false, error:"no_account" } : { success:true });
   const send = async () => {
   let link="";
+  // Sin esto generateLink crea el login del cliente con contraseña aleatoria (≠ la del admin).
+  if (portal==="cliente"){ const { error: pErr } = await supabase.rpc("provision_client_login", { p_email: email }); if (pErr) console.error("provision_client_login", pErr.message); }
   try { const { data, error } = await supabase.auth.admin.generateLink({ type:"magiclink", email: linkEmail, options:{ redirectTo } });
     // Antes devolvía success:true aunque fallase (el usuario esperaba un email que nunca llegaba).
     if (error || !data?.properties?.action_link) return json({ success:false, error:"link_failed" }, 502);
