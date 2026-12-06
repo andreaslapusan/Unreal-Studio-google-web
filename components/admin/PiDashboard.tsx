@@ -35,6 +35,51 @@ const Badge: React.FC<{ ok: boolean | null | undefined; label: string }> = ({ ok
   </div>
 );
 
+// Cuentas Claude (ops.claude_accounts, lo escribe ~/jobs/claude_accounts_collect.py cada 5 min). Ámbar ≥75 %, rojo ≥90 %.
+const usageColor = (p: number): string => (p >= 90 ? 'bg-red-500' : p >= 75 ? 'bg-amber-500' : 'bg-emerald-500');
+const fmtWhen = (ts?: number | null, withDate = true): string =>
+  ts ? new Date(ts * 1000).toLocaleString('es-ES', withDate ? { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' } : { hour: '2-digit', minute: '2-digit' }) : '—';
+const UsageBar: React.FC<{ label: string; w?: { pct: number; resets_at?: number | null } | null }> = ({ label, w }) => {
+  const pct = w?.pct ?? 0;
+  return (
+    <div>
+      <div className="flex justify-between text-xs text-primary/60"><span>{label}</span><span className="font-bold text-primary">{w ? `${pct}%` : '0%'}</span></div>
+      <div className="h-2 rounded-full bg-gray-100 mt-1 overflow-hidden"><div className={`h-full ${usageColor(pct)}`} style={{ width: `${Math.min(100, pct)}%` }} /></div>
+      <div className="text-[10px] text-primary/40 mt-0.5">{w?.resets_at ? `se reinicia ${fmtWhen(w.resets_at)}` : 'sin uso en esta ventana'}</div>
+    </div>
+  );
+};
+const ClaudeAccounts: React.FC<{ acc: any }> = ({ acc }) => (
+  <div>
+    <div className="text-[11px] font-black uppercase tracking-widest text-primary/40 mb-2">Cuentas Claude · uso</div>
+    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+      {(acc.accounts || []).map((a: any) => {
+        const out = (a.exhausted_until && a.exhausted_until * 1000 > Date.now()) || a.status === 'rejected';
+        return (
+          <div key={a.id} className="bg-white rounded-2xl border border-gray-100 p-5 shadow-sm space-y-3">
+            <div className="flex items-start justify-between gap-2">
+              <div>
+                <div className="font-bold text-primary">{a.name}</div>
+                <div className="text-xs text-primary/50">{a.where}</div>
+              </div>
+              <span className={`shrink-0 px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-widest ${out ? 'bg-red-50 text-red-600' : a.active ? 'bg-emerald-50 text-emerald-700' : 'bg-gray-100 text-primary/50'}`}>
+                {out ? 'Agotada' : a.active ? 'Activa' : 'En espera'}
+              </span>
+            </div>
+            <UsageBar label="5 horas" w={a.five_hour} />
+            <UsageBar label="7 días" w={a.seven_day} />
+            <div className="text-[11px] text-primary/50 space-y-0.5">
+              {out && a.exhausted_until && <div className="text-red-600 font-bold">Pausada hasta {fmtWhen(a.exhausted_until)}</div>}
+              <div>Token: {a.token_type || '—'} · caduca {a.token_expires ? new Date(a.token_expires * 1000).toLocaleDateString('es-ES') : '—'}</div>
+              <div>{a.ok ? 'Actualizado' : '⚠ Sin respuesta · último dato'} {fmtWhen(a.updated, false)}</div>
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  </div>
+);
+
 const PiDashboard: React.FC = () => {
   const [d, setD] = useState<PiData | null>(null);
   const [updatedAt, setUpdatedAt] = useState('');
@@ -104,6 +149,8 @@ const PiDashboard: React.FC = () => {
           </div>
         </div>
       )}
+
+      {d.claude_accounts?.accounts && <ClaudeAccounts acc={d.claude_accounts} />}
 
       <div>
         <div className="text-[11px] font-black uppercase tracking-widest text-primary/40 mb-2">Internet</div>
