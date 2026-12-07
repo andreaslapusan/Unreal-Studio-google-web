@@ -31,7 +31,7 @@ jobs:
 
       - name: Run smoke tests
         env:
-          PW_BASE_URL: https://gen-lang-client-0678977822.web.app
+          PW_BASE_URL: https://unrealstudiobali.com  # prod (Coolify); old Firebase copy is obsolete
         run: npx playwright test tests/smoke.spec.ts
 
       - name: Upload Playwright report

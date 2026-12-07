@@ -5,12 +5,16 @@
  * In CI:        configured via .github/workflows/e2e.yml (next batch)
  *
  * Goal: catch regressions in core public flows before they reach prod.
- * Each test is independent and uses live Firebase Hosting URL.
+ * Each test is independent and runs against the live production site.
  */
 import { test, expect, type Page } from "@playwright/test";
 
 // Base URL is overridden via PW_BASE_URL env in CI when testing custom domain.
-const BASE = process.env.PW_BASE_URL ?? "https://gen-lang-client-0678977822.web.app";
+const BASE = process.env.PW_BASE_URL ?? "https://unrealstudiobali.com";
+// The site may render in any of ES/EN/RO/ID regardless of browser locale,
+// so selectors below match structure (hrefs, input types) or all languages.
+const MAGIC_LINK = /enlace mágico|magic link|sign-in link|tautan|link de autentificare|link de conectare/i;
+const emailInput = (page: Page) => page.locator('input[type="email"], input[placeholder*="@"]').first();
 
 async function open(page: Page, path: string) {
   // SPA was switched to BrowserRouter on 2026-04-30 — clean URLs.
@@ -31,22 +35,21 @@ test.describe("public pages render", () => {
 
   test("agencias landing — partnership program", async ({ page }) => {
     await open(page, "/agencias");
-    // Hero CTA renders via i18n. Both "Aplicar ahora" hero link and
-    // "Aplicar al programa →" footer CTA match — assert the first one.
-    await expect(page.getByRole("link", { name: /aplicar/i }).first()).toBeVisible();
+    // Hero + footer CTAs both link to the registration form.
+    await expect(page.locator('a[href$="/agencias/registrar"]').first()).toBeVisible();
   });
 
   test("agencias registrar form", async ({ page }) => {
     await open(page, "/agencias/registrar");
-    await expect(page.getByLabel(/email/i)).toBeVisible();
+    await expect(page.locator('input[type="email"]')).toBeVisible();
     // Submit button is disabled until required fields are filled
-    await expect(page.getByRole("button", { name: /enviar/i })).toBeVisible();
+    await expect(page.getByRole("button", { name: /enviar|send|kirim|trimite/i })).toBeVisible();
   });
 
   test("agencias login (magic link form)", async ({ page }) => {
     await open(page, "/agencias/login");
-    await expect(page.getByLabel(/email/i)).toBeVisible();
-    await expect(page.getByRole("button", { name: /enlace mágico|magic link|tautan/i })).toBeVisible();
+    await expect(emailInput(page)).toBeVisible();
+    await expect(page.getByRole("button", { name: MAGIC_LINK })).toBeVisible();
   });
 
 });
@@ -96,8 +99,8 @@ test.describe("i18n switcher", () => {
 test.describe("team portal", () => {
   test("equipo login form renders", async ({ page }) => {
     await open(page, "/equipo");
-    await expect(page.getByText(/Portal Equipo/i)).toBeVisible();
-    await expect(page.getByRole("button", { name: /enlace mágico/i })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: /equipo|team|echip|tim/i })).toBeVisible();
+    await expect(page.getByRole("button", { name: MAGIC_LINK })).toBeVisible();
   });
 
   test("equipo dashboard redirects without auth", async ({ page }) => {
@@ -142,7 +145,9 @@ test.describe("auth flows do not leak", () => {
     // partner-only UI ("Mis proyectos asignados") is NOT rendered.
     const dashboardOnly = page.getByText(/Mis proyectos asignados|Mi panel|Salir de la cuenta/i);
     await expect(dashboardOnly).toHaveCount(0);
-    // And the public partnership CTA is visible (proves the redirect landed).
-    await expect(page.getByRole("link", { name: /aplicar/i }).first()).toBeVisible();
+    // And the redirect landed on the public agencias login (proves the guard ran).
+    // URL is localized (/agencias, /en/agencies, ...) — just check we left /dashboard.
+    await expect(page).not.toHaveURL(/dashboard/);
+    await expect(emailInput(page)).toBeVisible();
   });
 });

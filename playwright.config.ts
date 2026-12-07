@@ -14,7 +14,7 @@ export default defineConfig({
   workers: process.env.CI ? 2 : undefined,
   reporter: process.env.CI ? [["github"], ["html", { open: "never" }]] : "list",
   use: {
-    baseURL: process.env.PW_BASE_URL ?? "https://gen-lang-client-0678977822.web.app",
+    baseURL: process.env.PW_BASE_URL ?? "https://unrealstudiobali.com",
     trace: "on-first-retry",
     screenshot: "only-on-failure",
     locale: "es-ES",
