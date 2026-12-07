@@ -22,7 +22,6 @@ interface ClientUnit {
   full_paid: boolean | null;
   contract_signed_at: string | null;
   delivery_date: string | null;
-  pct_progress: number | null;
   hero_image_url: string | null;
   walkthrough_url: string | null;
 }
@@ -103,18 +102,6 @@ const ClientUnitsSection: React.FC<{ clientId: string }> = ({ clientId }) => {
                     </li>
                   ))}
                 </ul>
-
-                {typeof u.pct_progress === 'number' && (
-                  <div>
-                    <div className="flex items-center justify-between text-xs mb-1">
-                      <span>{t('inversoresDashboard.constructionProgress')}</span>
-                      <span className="font-bold">{u.pct_progress}%</span>
-                    </div>
-                    <div className="h-2 bg-primary/10 rounded-full overflow-hidden">
-                      <div className="h-full bg-primary" style={{ width: `${u.pct_progress}%` }} />
-                    </div>
-                  </div>
-                )}
 
                 {u.walkthrough_url && (
                   <a

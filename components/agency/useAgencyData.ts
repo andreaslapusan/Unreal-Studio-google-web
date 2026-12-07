@@ -44,7 +44,6 @@ export interface PropertyRow {
   name: string;
   short_pitch: string | null;
   area: string | null;
-  pct_progress: number | null;
   delivery_date: string | null;
   hero_image_url: string | null;
   brand_pdf_url: string | null;
@@ -75,7 +74,7 @@ interface WebProject extends ProjectInfo {
 export const pickBrochure = (b: Record<string, string> | null | undefined, fallback: string | null | undefined, lang: string | null | undefined): string | null =>
   (lang && b?.[lang]) || b?.en || b?.es || fallback || null;
 
-const WEB_COLS = 'id, slug, name, image, investor_price, price_currency, bedrooms, completion_date, is_hidden, visibility_status, status, location, completion_percent, updated_at, construction_update_url, construction_update_date, brochure_url, brochures, drive_renders_url, drive_renders_links, drive_2d_plans_url, drive_permits_url, drive_legal_url, client_contract_template_path, drive_brochure_folder_url, video_url, walkthrough_url, tenure, years_contract, sort_order, description, description_en, description_ro, description_id, completion_date, completion_date_en, completion_date_id'; // sort_order: PostgREST 42703 if an rpc orders by a column not selected
+const WEB_COLS = 'id, slug, name, image, investor_price, price_currency, bedrooms, completion_date, is_hidden, visibility_status, status, location, updated_at, construction_update_url, construction_update_date, brochure_url, brochures, drive_renders_url, drive_renders_links, drive_2d_plans_url, drive_permits_url, drive_legal_url, client_contract_template_path, drive_brochure_folder_url, video_url, walkthrough_url, tenure, years_contract, sort_order, description, description_en, description_ro, description_id, completion_date, completion_date_en, completion_date_id'; // sort_order: PostgREST 42703 if an rpc orders by a column not selected
 
 /** Misma regla que el catálogo público (pages/Projects.tsx): ni ocultas ni sold out. */
 export const isOnSaleOnWeb = (p: { is_hidden: boolean | null; visibility_status: string | null }) =>
@@ -111,7 +110,6 @@ export interface ProjectInfo {
   slug: string;
   status: string | null;
   location: string | null;
-  completion_percent: number | null;
   updated_at: string | null;
   construction_update_url: string | null;
   construction_update_date: string | null;
@@ -343,7 +341,7 @@ export function useAgencyData(userId: string | undefined, notLinkedMsg: string):
         // Catálogo = proyectos de la web (misma tabla y regla que /proyectos) + su fila de properties por slug.
         const [pj, props, ev, cm] = await Promise.all([
           supabase.rpc('agency_projects_list').select(WEB_COLS).order('sort_order', { ascending: true }),
-          supabase.from('properties').select('id, slug, name, short_pitch, area, pct_progress, delivery_date, hero_image_url, brand_pdf_url, walkthrough_url, drone_video_url'),
+          supabase.from('properties').select('id, slug, name, short_pitch, area, delivery_date, hero_image_url, brand_pdf_url, walkthrough_url, drone_video_url'),
           supabase.from('lead_attributions').select('id, property_slug, event_type, contact_email, created_at').eq('partner_id', p.id).order('created_at', { ascending: false }).limit(500),
           supabase.from('agency_commissions').select('id, created_at, lead_id, unit_id, property_id, kind, mode, sale_price, currency, pct, amount, status, paid_at').eq('partner_id', p.id).order('created_at', { ascending: false }),
           loadLeads(p.id),
@@ -361,7 +359,6 @@ export function useAgencyData(userId: string | undefined, notLinkedMsg: string):
             id: pr?.id ?? w.id, project_id: w.id, slug: w.slug, name: w.name,
             short_pitch: pr?.short_pitch ?? w.description ?? null,
             area: pr?.area ?? w.location,
-            pct_progress: w.completion_percent ?? pr?.pct_progress ?? null,
             delivery_date: w.completion_date || pr?.delivery_date || null,
             hero_image_url: pr?.hero_image_url ?? (w.image ? getImageUrl(w.image) : null),
             brand_pdf_url: pickBrochure(w.brochures, pr?.brand_pdf_url ?? w.brochure_url, p.lang),

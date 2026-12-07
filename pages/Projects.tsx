@@ -204,7 +204,7 @@ const Projects: React.FC = () => {
                     )}
                   </div>
                   {/* Mismas 2 filas en TODAS las tarjetas (alineadas por fila de grid):
-                      finalizada → "Entregado" + "Propiedad en rentabilidad"; si no → "Entrega: a partir de…" + barra OBRA. */}
+                      finalizada → "Entregado" + "Propiedad en rentabilidad"; si no → "Entrega: a partir de…" (sin % de obra: orden Andreas 7-dic). */}
                   {isFinished(proj.status) ? (
                     <>
                       <p className={`flex items-center gap-1 text-[10px] md:text-xs text-primary/50 font-semibold mb-1 ${sold ? 'leading-tight md:truncate' : 'truncate'}`}>
@@ -222,13 +222,6 @@ const Projects: React.FC = () => {
                         <span translate="no" className="material-symbols-outlined text-[13px] md:text-base">event_available</span>
                         {t('projects.card.delivery')}: {deliveryText(localizedCompletion(proj, i18n.language), t('projects.card.deliveryFrom')) || '—'}
                       </p>
-                      <div className="flex items-center gap-2 mt-2 h-[15px]">
-                        <span className="text-[9px] font-black uppercase text-primary/30">{t('projects.card.work')}</span>
-                        <div className="flex-1 bg-gray-100 rounded-full h-1.5 overflow-hidden">
-                          <div className="bg-primary h-full rounded-full" style={{ width: `${Math.min(100, Math.max(0, Number(proj.completion_percent) || 0))}%`, minWidth: Number(proj.completion_percent) > 0 ? 4 : 0 }}></div>
-                        </div>
-                        <span className="text-[10px] font-bold text-primary">{Number(proj.completion_percent) || 0}%</span>
-                      </div>
                     </>
                   )}
                   <div className="mt-auto pt-4 md:pt-6">

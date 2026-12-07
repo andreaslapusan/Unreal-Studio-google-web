@@ -478,7 +478,6 @@ const ProjectDetail: React.FC = () => {
                     ))}
                   </tbody></table>
                 ) },
-                (project.completion_percent > 0) && { icon: 'construction', label: t('projectDetail.labelConstructionProgress'), value: t('projectDetail.completedValue', { pct: project.completion_percent }) },
               ].filter(Boolean) as { icon: string; label: string; value: React.ReactNode }[];
               return specs.length > 0 ? (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
@@ -775,17 +774,6 @@ const ProjectDetail: React.FC = () => {
             <div className="bg-white p-6 rounded-2xl shadow-sm border border-primary/5 text-left">
               <h3 className="text-2xl font-serif text-primary mb-5 pb-3 border-b border-gray-100">{t('projectDetail.assetSummary')}</h3>
               <div className="space-y-5 mb-6">
-                {project.completion_percent > 0 && (
-                <div>
-                  <div className="flex justify-between text-[11px] font-bold text-gray-500 mb-3 uppercase tracking-wider">
-                    <span>{t('projectDetail.labelConstructionProgress')}</span>
-                    <span className="text-primary">{project.completion_percent}%</span>
-                  </div>
-                  <div className="w-full bg-gray-100 rounded-full h-2.5 overflow-hidden">
-                    <div className="bg-primary h-full rounded-full transition-all duration-1000" style={{ width: `${project.completion_percent}%` }}></div>
-                  </div>
-                </div>
-                )}
 
                 {/* Nuevo bloque de datos extra en sidebar */}
                 <div>

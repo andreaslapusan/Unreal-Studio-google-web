@@ -523,15 +523,6 @@ const Home: React.FC = () => {
                 {proj.tenure && (
                   <span className={`inline-flex w-fit items-center gap-1 text-[8px] md:text-[10px] font-black uppercase px-2 py-0.5 rounded-full mb-2 ${(proj.tenure||'').toLowerCase()==='freehold' ? 'bg-emerald-50 text-emerald-700' : 'bg-blue-50 text-blue-700'}`}><span translate="no" className="material-symbols-outlined text-[12px] md:text-sm">key</span>{t(`projects.card.tenure.${(proj.tenure||'').toLowerCase()}`, proj.tenure)}</span>
                 )}
-                {proj.completion_percent > 0 && (
-                  <div className="flex items-center gap-2 mt-2">
-                    <span className="text-[9px] font-black uppercase text-primary/30">{t('projects.card.work')}</span>
-                    <div className="flex-1 bg-gray-100 rounded-full h-1.5 overflow-hidden">
-                      <div className="bg-primary h-full rounded-full" style={{ width: `${proj.completion_percent}%` }}></div>
-                    </div>
-                    <span className="text-[10px] font-bold text-primary">{proj.completion_percent}%</span>
-                  </div>
-                )}
                 <div className="mt-auto pt-3 md:pt-6 border-t border-gray-100 flex justify-between items-center">
                   <div>
                     <p className="text-[8px] md:text-[10px] uppercase text-gray-400 font-black mb-0.5 md:mb-1">{t('home.investFrom')}</p>

@@ -799,17 +799,6 @@ const ClientDashboard: React.FC = () => {
                           <p className="text-sm font-bold text-primary">{formatDate(proj.purchase_date)}</p>
                         </div>
                       )}
-                      {proj.completion_percent !== undefined && feat('constructionProgress') && (
-                        <div>
-                          <p className="text-[9px] font-black uppercase text-primary/30 tracking-widest">{t('admin.clientDash.labelConstructionProgress')}</p>
-                          <div className="flex items-center gap-2">
-                            <div className="flex-1 bg-gray-100 rounded-full h-2 overflow-hidden">
-                              <div className="bg-primary h-full rounded-full" style={{ width: `${proj.completion_percent}%` }}></div>
-                            </div>
-                            <span className="text-sm font-bold text-primary">{proj.completion_percent}%</span>
-                          </div>
-                        </div>
-                      )}
                     </div>
 
                     {proj.investment_type === 'pool' && Number(proj.pool_total_amount) > 0 && (() => {

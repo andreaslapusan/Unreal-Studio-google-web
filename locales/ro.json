@@ -3819,7 +3819,7 @@
       "tpl": {
         "beds": "{{n}} dormitoare",
         "finished": "construcție finalizată",
-        "building": "în construcție ({{pct}}%)",
+        "building": "în construcție",
         "offPlan": "în faza de proiect",
         "from": "de la {{price}}",
         "years": "{{n}} ani",
@@ -3838,7 +3838,7 @@
       "sub": "Progresul lucrărilor și schimbări în proiectele de vânzare.",
       "construction": "Raport nou de șantier",
       "updated": "Fișa proiectului actualizată",
-      "state": "Stare: {{status}} · Progres {{pct}}%",
+      "state": "Stare: {{status}}",
       "open": "Vezi raportul",
       "empty": "Încă nu există noutăți în proiectele tale.",
       "progress": "Progres lucrări"

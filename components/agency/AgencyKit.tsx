@@ -9,6 +9,7 @@ import { useTranslation } from 'react-i18next';
 import i18n, { preloadAllLocales } from '../../lib/i18n';
 void preloadAllLocales(); // getFixedT(idioma del cliente) necesita los 4 JSON
 import { projectSeoSlug } from '../../lib/projectUrl';
+import { isFinished } from '../../lib/deliveryDate';
 import { useCurrency } from '../../App';
 import { AgencyData, PropertyRow, availableUnits, copyText, partnerParam, shortProjectName, renderLinks, downloadClientTemplate } from './useAgencyData';
 import { card, btnSolid, Empty, SectionTitle } from './ui';
@@ -54,10 +55,10 @@ export default function AgencyKit({ data }: { data: AgencyData }) {
   const price = Number(p.investor_price) || 0;
   const beds = [p.bedrooms, ...availableUnits(p, units).map((u) => u.bedrooms)].filter((n): n is number => !!n);
   const ft = i18n.getFixedT(lang);
-  const pct = info?.completion_percent ?? p.pct_progress;
+  const st = (info?.status ?? '').toLowerCase(); // never construction % (Andreas 7-dic)
   const facts = [
     beds.length ? ft('agencyPortal.kit.tpl.beds', { n: Math.min(...beds), count: Math.min(...beds) }) : null,
-    pct === 100 ? ft('agencyPortal.kit.tpl.finished') : typeof pct === 'number' && pct > 0 ? ft('agencyPortal.kit.tpl.building', { pct }) : ft('agencyPortal.kit.tpl.offPlan'),
+    isFinished(st) ? ft('agencyPortal.kit.tpl.finished') : /construc|estructura|ultimas|últimas/.test(st) ? ft('agencyPortal.kit.tpl.building') : ft('agencyPortal.kit.tpl.offPlan'),
     price ? ft('agencyPortal.kit.tpl.from', { price: formatPrice(price, (p.price_currency || 'EUR') as any) }) : null,
     info?.tenure ? [info.tenure, info.years_contract ? ft('agencyPortal.kit.tpl.years', { n: info.years_contract }) : null].filter(Boolean).join(' ') : null,
   ].filter(Boolean).join(' · ');

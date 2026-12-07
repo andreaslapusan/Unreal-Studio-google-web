@@ -3795,7 +3795,7 @@
       "tpl": {
         "beds": "{{n}} dormitorios",
         "finished": "obra terminada",
-        "building": "en construcción ({{pct}} %)",
+        "building": "en construcción",
         "offPlan": "sobre plano",
         "from": "desde {{price}}",
         "years": "{{n}} años",
@@ -3813,7 +3813,7 @@
       "sub": "Avances de obra y cambios en los proyectos a la venta.",
       "construction": "Nuevo informe de obra",
       "updated": "Ficha del proyecto actualizada",
-      "state": "Estado: {{status}} · Avance {{pct}}%",
+      "state": "Estado: {{status}}",
       "open": "Ver informe",
       "empty": "Sin novedades en tus proyectos por ahora.",
       "progress": "Avance de obra"

@@ -86,7 +86,6 @@ const ProjectCard: React.FC<CardProps> = ({ p, info, units: all, partnerId, part
           <div className="flex flex-wrap gap-x-6 gap-y-1 text-xs text-primary/60 mt-3">
             {/* Mismo precio y formato que la tarjeta de la web */}
             {price > 0 && <span>{t('projects.card.from')} <strong className="text-primary">{formatPrice(price, cur)}</strong></span>}
-            {typeof p.pct_progress === 'number' && <span>{t('agenciasDashboard.constructionProgress')}: <strong className="text-primary">{p.pct_progress}%</strong></span>}
             {delivery && <span>{t('agenciasDashboard.estimatedDelivery')} <strong className="text-primary">{delivery}</strong></span>}
             {soldN > 0 && <span>{t('agencyPortal.projects.soldN', { count: soldN })}</span>}
           </div>

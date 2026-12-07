@@ -3793,7 +3793,7 @@
       "tpl": {
         "beds": "{{n}} bedrooms",
         "finished": "construction finished",
-        "building": "under construction ({{pct}}%)",
+        "building": "under construction",
         "offPlan": "off-plan",
         "from": "from {{price}}",
         "years": "{{n}} years",
@@ -3811,7 +3811,7 @@
       "sub": "Construction progress and changes in the projects for sale.",
       "construction": "New construction report",
       "updated": "Project listing updated",
-      "state": "Status: {{status}} · Progress {{pct}}%",
+      "state": "Status: {{status}}",
       "open": "View report",
       "empty": "No news on your projects yet.",
       "progress": "Construction progress"

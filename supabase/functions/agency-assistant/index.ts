@@ -38,13 +38,14 @@ PORTAL: Projects (prices, brochures, photos, plans, project pack), Availability,
 PERSONAL LINK: each agency has its own short referral link (My agency / Home). Visitors who arrive through it are attributed to the agency for 12 months.
 LEASEHOLD: properties are sold as leasehold, a consolidated legal formula granting the right to use and exploit the property for the contract term (years per project are on its page).
 NOT OFFERED: guaranteed rental income, buy-back, guaranteed capital gain, contacting previous buyers, company accounts. Never promise returns.
+CONSTRUCTION: never give a construction progress percentage or figure; only the project status (off-plan / under construction / finished) and estimated delivery. For construction details → hand off.
 `;
 
 async function allowedProjects(partnerId: string) {
   const [{ data: cfg }, { data: acc }, { data: ps }] = await Promise.all([
     db.from("agency_config").select("value").eq("key", "agency_projects").maybeSingle(),
     db.from("agency_project_access").select("project_id, is_active").eq("partner_id", partnerId),
-    db.from("projects").select("id, name, location, status, completion_percent, investor_price, price_currency, years_contract, completion_date, completion_date_en, completion_date_id, payment_plan_off_plan, payment_plan_off_plan_en, payment_plan_off_plan_id, payment_plan_off_plan_ro, description_en, is_hidden, visibility_status"),
+    db.from("projects").select("id, name, location, status, investor_price, price_currency, years_contract, completion_date, completion_date_en, completion_date_id, payment_plan_off_plan, payment_plan_off_plan_en, payment_plan_off_plan_id, payment_plan_off_plan_ro, description_en, is_hidden, visibility_status"),
   ]);
   const pats = Array.isArray(cfg?.value) && cfg.value.length ? cfg.value.map((x: unknown) => String(x).toLowerCase()) : null;
   const ov = new Map((acc ?? []).map((a) => [a.project_id, a.is_active]));
@@ -56,7 +57,7 @@ function projectFacts(ps: any[], lang: string) {
   const pick = (p: any, base: string) => p[`${base}_${lang}`] || p[`${base}_en`] || p[base] || "";
   return ps.map((p) => [
     `- ${p.name.replace(/\s*-\s*\d+\s*bd$/i, "")} (${p.name})`,
-    `  location: ${p.location ?? ""}; status: ${p.status ?? ""}${typeof p.completion_percent === "number" ? ` (${p.completion_percent}% built)` : ""}; estimated delivery: ${pick(p, "completion_date")}`,
+    `  location: ${p.location ?? ""}; status: ${p.status ?? ""}; estimated delivery: ${pick(p, "completion_date")}`,
     `  price from: ${p.investor_price ? `${Number(p.investor_price).toLocaleString("de-DE")} ${p.price_currency || "EUR"}` : "on request"}; lease term: ${p.years_contract ?? "—"} years`,
     `  payment plan: ${String(pick(p, "payment_plan_off_plan")).replace(/\s+/g, " ").slice(0, 400) || "see brochure"}`,
     `  summary: ${String(p.description_en ?? "").replace(/\s+/g, " ").slice(0, 300)}`,

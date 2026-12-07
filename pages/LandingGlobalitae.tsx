@@ -307,7 +307,7 @@ const LandingGlobalitae: React.FC = () => {
             {/* DETALLES */}
             <div className="pt-12 border-t border-primary/10">
               <h3 className="text-2xl font-serif text-primary mb-8">{t('fix.lg.details')}</h3>
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
+              <div className="grid grid-cols-2 md:grid-cols-3 gap-8">
                 <div>
                   <p className="text-[10px] uppercase tracking-widest text-primary/40 mb-2">{t('fix.lg.beachDistance')}</p>
                   <p className="text-xl font-bold">{localizedField(project, 'distance_beach', i18n.language) || t('fix.lg.consult')}</p>
@@ -319,10 +319,6 @@ const LandingGlobalitae: React.FC = () => {
                 <div>
                   <p className="text-[10px] uppercase tracking-widest text-primary/40 mb-2">{t('fix.lg.available')}</p>
                   <p className="text-xl font-bold">{project.available_units || t('fix.lg.consult')}</p>
-                </div>
-                <div>
-                  <p className="text-[10px] uppercase tracking-widest text-primary/40 mb-2">{t('fix.lg.progress')}</p>
-                  <p className="text-xl font-bold">{project.completion_percent}%</p>
                 </div>
               </div>
             </div>
@@ -380,10 +376,6 @@ const LandingGlobalitae: React.FC = () => {
                   <li className="flex justify-between items-center">
                     <span className="text-sm text-primary/60">{t('fix.lg.completion')}</span>
                     <span className="font-bold">{formatDate(localizedCompletion(project, i18n.language))}</span>
-                  </li>
-                  <li className="flex justify-between items-center">
-                    <span className="text-sm text-primary/60">{t('fix.lg.constructionProgress')}</span>
-                    <span className="font-bold">{project.completion_percent}%</span>
                   </li>
                   <li className="flex justify-between items-center pt-4 border-t border-primary/10">
                     <span className="text-sm text-primary/60">{t('fix.lg.contract')}</span>

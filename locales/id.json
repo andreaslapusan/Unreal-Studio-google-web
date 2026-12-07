@@ -3794,7 +3794,7 @@
       "tpl": {
         "beds": "{{n}} kamar tidur",
         "finished": "pembangunan selesai",
-        "building": "dalam pembangunan ({{pct}}%)",
+        "building": "dalam pembangunan",
         "offPlan": "tahap rencana",
         "from": "mulai {{price}}",
         "years": "{{n}} tahun",
@@ -3812,7 +3812,7 @@
       "sub": "Progres konstruksi dan perubahan pada proyek yang dijual.",
       "construction": "Laporan konstruksi baru",
       "updated": "Data proyek diperbarui",
-      "state": "Status: {{status}} · Progres {{pct}}%",
+      "state": "Status: {{status}}",
       "open": "Lihat laporan",
       "empty": "Belum ada kabar terbaru untuk proyek Anda.",
       "progress": "Progres konstruksi"

@@ -10,8 +10,8 @@
  * with the line shifted to the left edge, so the animation still reads
  * but content stays one-column.
  *
- * Status (done/in_progress/pending) is auto-derived from the project's
- * `completion_percent` if a phase doesn't set its own.
+ * Status (done/in_progress/pending) comes only from each phase; it is never
+ * derived from construction % (hidden from clients/public, Andreas 7-dic).
  */
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -26,7 +26,6 @@ export interface TimelinePhase {
 
 interface Props {
   phases: TimelinePhase[];
-  completionPercent?: number;
 }
 
 function formatDate(d: string | undefined, lang: string): string {
@@ -205,7 +204,7 @@ function useScrollProgress(elRef: React.RefObject<HTMLElement>) {
   return progress;
 }
 
-export default function ProjectTimeline({ phases, completionPercent }: Props) {
+export default function ProjectTimeline({ phases }: Props) {
   const { t, i18n } = useTranslation();
   const olRef = useRef<HTMLOListElement>(null);
   const lineProgress = useScrollProgress(olRef);
@@ -215,17 +214,9 @@ export default function ProjectTimeline({ phases, completionPercent }: Props) {
     let cumulative = 0;
     return phases.map((p) => {
       cumulative += p.payment_pct ?? 0;
-      const auto =
-        typeof completionPercent === "number"
-          ? completionPercent >= cumulative
-            ? ("done" as const)
-            : completionPercent >= cumulative - (p.payment_pct ?? 0)
-            ? ("in_progress" as const)
-            : ("pending" as const)
-          : ("pending" as const);
-      return { ...p, status: p.status ?? auto, cumulative };
+      return { ...p, status: p.status ?? ("pending" as const), cumulative };
     });
-  }, [phases, completionPercent]);
+  }, [phases]);
 
   if (!phases || phases.length === 0) return null;
 

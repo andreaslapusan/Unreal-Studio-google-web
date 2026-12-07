@@ -67,7 +67,6 @@ interface ProjectAgencyRow {
   completion_date: string | null;
   completion_date_en: string | null;
   completion_date_id: string | null;
-  completion_percent: number | null;
   status: string | null;
   status_en: string | null;
   status_id: string | null;
@@ -295,7 +294,6 @@ const AgencyPack: React.FC = () => {
             <Field label={t('agencyPack.fieldOwner')}>{project.owner_name}</Field>
             <Field label={t('agencyPack.fieldZone')}>{project.zone}</Field>
             <Field label={t('agencyPack.fieldStatus')}>{project.status ? translateStatus(project.status, t) : null}</Field>
-            <Field label={t('agencyPack.fieldProgress')}>{project.completion_percent != null ? `${project.completion_percent} %` : null}</Field>
             <Field label={t('agencyPack.fieldLastUpdate')}>{project.construction_update_date ? fmtDate(project.construction_update_date) : null}</Field>
             <Field label={t('agencyPack.fieldGooglePin')}>
               {project.google_maps_url ? <a className="underline underline-offset-4 hover:text-primary/70" href={project.google_maps_url} target="_blank" rel="noopener noreferrer">{t('agencyPack.viewMap')}</a> : null}
