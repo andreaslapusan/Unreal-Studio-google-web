@@ -4107,6 +4107,8 @@
       "consentRequired": "Confirmă că clientul a fost de acord să-și împărtășească datele.",
       "ok": "Client înregistrat la {{date}}. V-am trimis confirmarea pe e-mail: este dovada voastră de înregistrare.",
       "already_registered": "Acest client era deja înregistrat. Dacă crezi că e o greșeală, scrie-ne.",
+      "received": "Cerere primită la {{date}}. Vă confirmăm pe e-mail dacă clientul este înregistrat pe numele vostru.",
+      "rate_limited": "Ați trimis multe cereri într-un timp scurt. Încercați mai târziu sau scrieți-ne.",
       "consent_required": "Confirmă că clientul a fost de acord să-și împărtășească datele.",
       "contact_required": "Adaugă e-mailul sau telefonul clientului.",
       "name_required": "Lipsește numele clientului.",

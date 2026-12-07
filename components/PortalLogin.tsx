@@ -87,16 +87,16 @@ const PortalLogin: React.FC<{ portal: PortalKey; dark?: boolean }> = ({ portal, 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // "Recordarme": prerrellena email Y contraseña guardados de ESTE portal (Andreas
-  // lo pidió expresamente: que la contraseña quede guardada y visible/precargada
-  // cuando "recordarme" está activo). Se guarda en localStorage (ofuscada en base64).
+  // "Recordarme": prerrellena solo el email de ESTE portal. La contraseña NUNCA se guarda
+  // en el navegador (auditoría 07-12, M-04): la recuerda el gestor de contraseñas
+  // (autoComplete="current-password") y la sesión persistente es la de Supabase Auth.
   useEffect(() => {
     try {
+      // Limpieza única de contraseñas guardadas por versiones anteriores (base64 en localStorage).
+      Object.keys(localStorage).filter((k) => k.startsWith('ust_pw_')).forEach((k) => localStorage.removeItem(k));
       const saved = localStorage.getItem(`ust_email_${portal}`);
       if (saved) {
         setEmail(saved); setRemember(true);
-        const pw = localStorage.getItem(`ust_pw_${portal}`);
-        if (pw) { try { setPassword(atob(pw)); } catch { setPassword(pw); } }
       } else setRemember(localStorage.getItem(`ust_remember_${portal}`) !== '0');
     } catch { /* ignore */ }
   }, [portal]);
@@ -105,11 +105,9 @@ const PortalLogin: React.FC<{ portal: PortalKey; dark?: boolean }> = ({ portal, 
     try {
       if (remember) {
         localStorage.setItem(`ust_email_${portal}`, email.trim().toLowerCase());
-        try { localStorage.setItem(`ust_pw_${portal}`, btoa(password)); } catch { /* pw no-ascii */ }
         localStorage.removeItem(`ust_remember_${portal}`);
       } else {
         localStorage.removeItem(`ust_email_${portal}`);
-        localStorage.removeItem(`ust_pw_${portal}`);
         localStorage.setItem(`ust_remember_${portal}`, '0');
       }
     } catch { /* ignore */ }

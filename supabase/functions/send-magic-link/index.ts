@@ -15,11 +15,13 @@ Deno.serve(withCors(async (req) => {
   const email=(p.email||"").trim().toLowerCase();
   const lang=(p.lang||"es");
   if (!email || !email.includes("@")) return json({ success:false, error:"email required" }, 400);
-  // Solo redirecciones a nuestro dominio (evita redirectTo arbitrario).
-  const redirectTo = typeof p.redirectTo === "string" && p.redirectTo.startsWith("https://unrealstudiobali.com/") ? p.redirectTo : "https://unrealstudiobali.com/auth/finish";
+  // Solo redirecciones a rutas exactas de nuestro dominio (lista blanca origen + ruta, auditoría 07-12 M-03).
+  const ru = (() => { try { return typeof p.redirectTo === "string" ? new URL(p.redirectTo) : null; } catch { return null; } })();
+  const redirectTo = ru && ru.origin === "https://unrealstudiobali.com" && ["/auth/finish", "/auth/reset"].includes(ru.pathname) ? ru.toString() : "https://unrealstudiobali.com/auth/finish";
   const supabase = createClient(Deno.env.get("SUPABASE_URL"), Deno.env.get("SUPABASE_SERVICE_ROLE_KEY"));
   // Anti-flood (audit 2-dic): 3/h per email, 10/h per IP, checked before any lookup or send.
-  const ip=(req.headers.get("x-forwarded-for")||"").split(",")[0].trim()||"?";
+  // IP real: cf-connecting-ip / x-real-ip los pone el proxy; de XFF el ÚLTIMO salto (el primero lo puede falsificar el cliente).
+  const ip = req.headers.get("cf-connecting-ip") || req.headers.get("x-real-ip") || (req.headers.get("x-forwarded-for") || "").split(",").map((s) => s.trim()).filter(Boolean).pop() || "?";
   const { data: allowed, error: rlErr } = await supabase.rpc("auth_mail_rate_hit", { p_email: email, p_ip: ip });
   if (rlErr) console.error("rate limit check failed", rlErr.message); // fail open: never lock real users out of login
   else if (allowed === false) return json({ success:false, error:"rate_limited" }, 429);

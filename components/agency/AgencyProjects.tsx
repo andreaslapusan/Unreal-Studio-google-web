@@ -8,7 +8,6 @@ import { localizedCompletion, localizeMonthYear } from '../../lib/projectTerms';
 import { AgencyData, ProjectInfo, PropertyRow, UnitRow, shortProjectName, groupUnits, copyText, isUnitAvailable, partnerParam, unitPct, renderLinks, useShortLink, downloadClientTemplate } from './useAgencyData';
 import { card, btnSolid, Empty, ListRow, SectionTitle } from './ui';
 
-const RENTAL_RESULTS_URL = 'https://drive.google.com/drive/folders/1w5H28T0Ie3AZWKjECDSmjwe43FRWOPlI'
 
 export default function AgencyProjects({ data }: { data: AgencyData }) {
   const { t } = useTranslation();
@@ -112,8 +111,6 @@ const ProjectCard: React.FC<CardProps> = ({ p, info, units: all, partnerId, part
                 ['legal', 'gavel', info?.drive_legal_url, t('agencyPortal.projects.legal')]].map(([k, icon, url, label]) => url && (
                 <Ext key={k} href={url} icon={icon!} label={label!} />
               ))}
-              {/* Andreas 1-dic: resultados reales de alquiler de casas de 1 hab., vale para todos los proyectos */}
-              <Ext href={RENTAL_RESULTS_URL} icon="trending_up" label={t('agencyPortal.projects.rentalResults')} data-rental-results />
             </ActGroup>
             {info?.client_contract_template_path && (
               <ActGroup title={t('agencyPortal.projects.clientTemplate')}>

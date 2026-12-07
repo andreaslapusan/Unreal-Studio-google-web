@@ -4082,6 +4082,8 @@
       "consentRequired": "Confirma que el cliente ha aceptado compartir sus datos.",
       "ok": "Cliente registrado el {{date}}. Os hemos enviado la confirmación por email: es vuestra prueba de registro.",
       "already_registered": "Este cliente ya estaba registrado. Si crees que es un error, escríbenos.",
+      "received": "Solicitud recibida el {{date}}. Te confirmaremos por email si el cliente queda registrado a vuestro nombre.",
+      "rate_limited": "Has enviado muchas solicitudes en poco tiempo. Inténtalo más tarde o escríbenos.",
       "consent_required": "Confirma que el cliente ha aceptado compartir sus datos.",
       "contact_required": "Pon el email o el teléfono del cliente.",
       "name_required": "Falta el nombre del cliente.",

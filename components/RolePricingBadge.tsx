@@ -39,8 +39,9 @@ export default function RolePricingBadge({ unitId, webPrice, webCurrency }: Prop
   const [pricing, setPricing] = useState<UnitPricing | null>(null);
   const [myPct, setMyPct] = useState<number | null>(null);
 
+  // Las agencias no leen la tabla (auditoría 07-12, M-01): solo su % vía my_unit_commission.
   useEffect(() => {
-    if (!unitId) return;
+    if (!unitId || !user || role === "lister") return;
     void (async () => {
       const { data } = await supabase
         .from("property_units")
@@ -49,7 +50,7 @@ export default function RolePricingBadge({ unitId, webPrice, webCurrency }: Prop
         .maybeSingle();
       if (data) setPricing(data as UnitPricing);
     })();
-  }, [unitId]);
+  }, [unitId, user, role]);
 
   // La agencia solo ve SU % (resuelto en el servidor); las tasas de otras agencias ya no se leen.
   useEffect(() => {
@@ -60,9 +61,9 @@ export default function RolePricingBadge({ unitId, webPrice, webCurrency }: Prop
     })();
   }, [user, role, unitId]);
 
-  if (!pricing || !user || !role) return null;
+  if (!user || !role || (role !== "lister" && !pricing)) return null;
 
-  if (role === "investor") {
+  if (role === "investor" && pricing) {
     return (
       <div className="inline-flex items-center gap-2 bg-blue-50 border border-blue-200 rounded-lg px-4 py-2 text-sm">
         <span className="font-bold text-blue-900">{t('fix.pricing.investorPrice')}:</span>
@@ -86,7 +87,7 @@ export default function RolePricingBadge({ unitId, webPrice, webCurrency }: Prop
     );
   }
 
-  if (role === "admin" || role === "team") {
+  if ((role === "admin" || role === "team") && pricing) {
     return (
       <div className="inline-flex flex-col gap-1 bg-amber-50 border border-amber-200 rounded-lg px-4 py-3 text-xs">
         <div className="font-bold text-amber-900 mb-1">{t('fix.pricing.adminAllChannels')}:</div>

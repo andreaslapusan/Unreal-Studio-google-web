@@ -4081,6 +4081,8 @@
       "consentRequired": "Konfirmasikan bahwa klien setuju datanya dibagikan.",
       "ok": "Klien terdaftar pada {{date}}. Konfirmasi telah kami kirim melalui surel: itu bukti pendaftaran Anda.",
       "already_registered": "Klien ini sudah terdaftar. Jika menurut Anda ini keliru, hubungi kami.",
+      "received": "Permintaan diterima pada {{date}}. Kami akan mengonfirmasi melalui surel jika klien terdaftar atas nama agensi Anda.",
+      "rate_limited": "Anda mengirim terlalu banyak permintaan dalam waktu singkat. Coba lagi nanti atau hubungi kami.",
       "consent_required": "Konfirmasikan bahwa klien setuju datanya dibagikan.",
       "contact_required": "Isi surel atau telepon klien.",
       "name_required": "Nama klien belum diisi.",

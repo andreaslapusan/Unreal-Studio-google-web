@@ -55,11 +55,11 @@ export default function AgencyClients({ data, go }: { data: AgencyData; go: (v: 
     setSaving(false);
     if (error) { setErr(t('agencyFunnel.err.generic')); return; }
     const st = (res as { status: string; created_at?: string })?.status;
-    if (st !== 'ok') { setErr(t(`agencyFunnel.lead.${st}`, { defaultValue: t('agencyFunnel.err.generic') })); return; }
+    if (st !== 'ok' && st !== 'received') { setErr(t(`agencyFunnel.lead.${st}`, { defaultValue: t('agencyFunnel.err.generic') })); return; }
     setForm(EMPTY_LEAD);
     setConsent(false);
     setOpen(false);
-    setOkMsg(t('agencyFunnel.lead.ok', { date: fmtDateTime((res as { created_at: string }).created_at) }));
+    setOkMsg(t(st === 'received' ? 'agencyFunnel.lead.received' : 'agencyFunnel.lead.ok', { date: fmtDateTime((res as { created_at: string }).created_at) }));
     await reloadLeads();
   };
 

@@ -262,6 +262,19 @@ const ProjectDetail: React.FC = () => {
     loadData();
   }, [slug]);
 
+  // Agencias: no leen property_units (auditoría 07-12, M-01); su RPC solo trae unidades de sus proyectos.
+  useEffect(() => {
+    if (role !== 'lister' || !slug || matchedUnitId) return;
+    void (async () => {
+      const { data: propRow } = await supabase.from('properties').select('id').eq('slug', slug).maybeSingle();
+      if (!propRow?.id) return;
+      const { data: us } = await supabase.rpc('agency_units_list');
+      const u = ((us ?? []) as { id: string; property_id: string; available: boolean }[])
+        .find((x) => x.property_id === propRow.id && x.available);
+      if (u) setMatchedUnitId(u.id);
+    })();
+  }, [role, slug, matchedUnitId]);
+
   const allImages = useMemo(() => {
     if (!project) return [];
     const list = [project.image];

@@ -4080,6 +4080,8 @@
       "consentRequired": "Confirm the client has agreed to share their details.",
       "ok": "Client registered on {{date}}. We emailed you the confirmation: it is your proof of registration.",
       "already_registered": "This client was already registered. If you think this is a mistake, write to us.",
+      "received": "Request received on {{date}}. We will confirm by email if the client is registered under your agency.",
+      "rate_limited": "You have sent many requests in a short time. Try again later or write to us.",
       "consent_required": "Confirm the client has agreed to share their details.",
       "contact_required": "Add the client's email or phone.",
       "name_required": "The client's name is missing.",
