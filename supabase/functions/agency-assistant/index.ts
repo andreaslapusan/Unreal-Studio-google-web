@@ -5,6 +5,7 @@
 // (agency_assistant_messages, admin-readable). Rate limit per agency: 20/hour, 60/day.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.107.0";
 import { withCors } from "../_shared/cors.ts";
+import { chat } from "../_shared/llm.ts";
 
 const env = (k: string) => Deno.env.get(k) ?? "";
 const db = createClient(env("SUPABASE_URL"), env("SUPABASE_SERVICE_ROLE_KEY"), { auth: { persistSession: false } });
@@ -64,15 +65,8 @@ function projectFacts(ps: any[], lang: string) {
   ].join("\n")).join("\n");
 }
 
-async function groq(messages: unknown[]) {
-  const r = await fetch("https://api.groq.com/openai/v1/chat/completions", {
-    method: "POST",
-    headers: { Authorization: `Bearer ${env("GROQ_API_KEY")}`, "Content-Type": "application/json" },
-    body: JSON.stringify({ model: "openai/gpt-oss-120b", reasoning_effort: "low", temperature: 0.2, max_completion_tokens: 700, messages }),
-  });
-  if (!r.ok) throw new Error(`groq_${r.status}`);
-  const j = await r.json();
-  return String(j?.choices?.[0]?.message?.content ?? "").trim();
+async function groq(messages: unknown[]) {  // name kept for callers; Groq -> free OpenRouter fallback
+  return await chat(messages as { role: string; content: string }[], { maxTokens: 700 });
 }
 
 Deno.serve(withCors(async (req) => {

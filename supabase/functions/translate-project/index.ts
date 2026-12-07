@@ -11,6 +11,7 @@
 // @ts-nocheck
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.107.0";
 import { withCors } from "../_shared/cors.ts";
+import { chat, parseJson } from "../_shared/llm.ts";
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -47,8 +48,6 @@ Deno.serve(withCors(async (req) => {
   for (const f of FIELDS) if (p[f] && String(p[f]).trim()) src[f] = p[f];
   if (!Object.keys(src).length) return json({ ok: true, note: "nothing to translate" });
 
-  const groqKey = Deno.env.get("GROQ_API_KEY");
-  if (!groqKey) return json({ error: "GROQ_API_KEY missing" }, 503);
 
   const prompt = "Eres traductor inmobiliario profesional. Traduce los valores del ESPAÑOL a inglés (en), "
     + "rumano (ro) e indonesio (id). Mantén 'leasehold' y 'lease' SIN traducir; conserva tono y significado; "
@@ -57,17 +56,7 @@ Deno.serve(withCors(async (req) => {
 
   let out;
   try {
-    const r = await fetch("https://api.groq.com/openai/v1/chat/completions", {
-      method: "POST",
-      headers: { "Authorization": `Bearer ${groqKey}`, "Content-Type": "application/json",
-                 "User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/120.0 Safari/537.36" },
-      body: JSON.stringify({ model: "openai/gpt-oss-120b",
-        messages: [{ role: "user", content: prompt }], temperature: 0.2,
-        response_format: { type: "json_object" } }),
-    });
-    const j = await r.json();
-    if (!j.choices) throw new Error(JSON.stringify(j.error || j).slice(0, 300));
-    out = JSON.parse(j.choices[0].message.content);
+    out = parseJson(await chat([{ role: "user", content: prompt }], { maxTokens: 4000, json: true }));
   } catch (e) {
     return json({ error: "translation_failed", detail: String(e) }, 502);
   }
