@@ -44,6 +44,7 @@ import DashboardOverview from '../components/admin/DashboardOverview';
 import PropertyReportsModal from '../components/admin/PropertyReportsModal';
 import { SOCIAL_NETWORKS } from '../lib/socials';
 import { welcomeEmailHtml } from '../lib/clientEmails';
+import { reminderBody, reportBody, calendarBody } from '../lib/emailTemplates';
 import { cardHolders, clientSavePayload, reloadedClientCard, withHolders } from '../lib/clientCardDiff';
 import { portalPath } from '../lib/portalUrls';
 import i18n, { preloadAllLocales } from '../lib/i18n';
@@ -1601,29 +1602,15 @@ const sendReminderEmail = async (client: Client) => {
   const pick = (opts?: string[]) => items.filter((x) => !opts || opts.includes(x.id));
   const stageOf = (d: number) => d > 1 ? 'b7' : d === 0 ? 'due' : d < 0 ? (d <= -7 ? 'aN' : 'a3') : 'b7';
   const lang = clientLangOf(client);
-  const BROWN = '#3F2305';
   // Asunto/entrada según el pago más urgente de los seleccionados.
   const subjectFor = (lg: string, opts?: string[]) => { const d = (pick(opts)[0] || items[0]).d; return i18n.getFixedT(lg)(`emails.reminder.${stageOf(d)}_subject`, { n: Math.abs(d) }); };
   const buildHtml = (em: string, opts?: string[]) => {
     const lg = holderLangByEmail(client, em); const e2 = i18n.getFixedT(lg);
-    const sel = pick(opts); const d0 = (sel[0] || items[0]).d; const n0 = Math.abs(d0);
-    const blocks = sel.map(({ project, pay, d }) => {
-      const n = Math.abs(d);
-      const daysLine = d > 0 ? e2('emails.reminder.daysLeft', { n }) : d === 0 ? e2('emails.reminder.dueToday') : e2('emails.reminder.daysOverdue', { n });
-      const dueStr = new Date(pay.due_date + 'T00:00:00').toLocaleDateString(lg, { day: '2-digit', month: 'long', year: 'numeric' });
-      return `<div style="background:#F3E5D8;border-radius:12px;padding:14px 16px;margin:0 0 12px">
-      <p style="font-size:14px;line-height:1.6;margin:0 0 6px;color:${BROWN}">${e2('emails.reminder.paymentFor', { project: `<b>${project}</b>`, label: pay.label || '' })}</p>
-      <p style="font-size:14px;line-height:1.6;margin:0 0 4px;color:${BROWN}">${e2('emails.reminder.amountLabel')} <b style="font-size:18px">${money(Number(pay.amount), pay.currency || 'IDR')}</b></p>
-      <p style="font-size:14px;line-height:1.6;margin:0 0 4px;color:rgba(63,35,5,.7)">${e2('emails.reminder.deadlineLabel')} <b>${dueStr}</b></p>
-      <p style="font-size:14px;font-weight:700;line-height:1.6;margin:0;color:${d <= 0 ? '#c0392b' : BROWN}">${daysLine}</p></div>`;
-    }).join('');
-    return `
-    <h1 style="font-family:'DM Serif Display',Georgia,serif;font-size:22px;margin:0 0 14px;color:${BROWN}">${subjectFor(lg, opts)}</h1>
-    <p style="font-size:15px;line-height:1.6;margin:0 0 12px;color:${BROWN}">${e2('emails.reminder.hi', { name: holderNameByEmail(client, em) })}</p>
-    <p style="font-size:15px;line-height:1.6;margin:0 0 12px;color:${BROWN}">${e2(`emails.reminder.${stageOf(d0)}_lead`, { n: n0 })}</p>
-    ${blocks}
-    <p style="font-size:13px;line-height:1.6;margin:0 0 16px;color:rgba(63,35,5,.7)">${e2('emails.reminder.recommendation')}</p>
-    <p style="text-align:center;margin:0 0 4px"><a href="${clientPortalUrl(lg)}" style="background:${BROWN};color:#fff;text-decoration:none;font-weight:700;padding:12px 28px;border-radius:10px;display:inline-block;font-family:Manrope,Arial,sans-serif;font-size:13px">${e2('emails.reminder.cta')}</a></p>`;
+    const sel = pick(opts).length ? pick(opts) : items; const d0 = sel[0].d;
+    return reminderBody(e2 as any, lg, {
+      name: holderNameByEmail(client, em), lead: e2(`emails.reminder.${stageOf(d0)}_lead`, { n: Math.abs(d0) }), portalUrl: clientPortalUrl(lg), money,
+      items: sel.map(({ project, pay, d }) => ({ project, label: pay.label || '', amount: Number(pay.amount), currency: pay.currency || 'IDR', d, dueStr: new Date(pay.due_date + 'T00:00:00').toLocaleDateString(lg, { day: '2-digit', month: 'long', year: 'numeric' }) })),
+    });
   };
   const options = items.map(({ id, project, pay }) => ({ id, label: `${project} — ${pay.label || ''} · ${money(Number(pay.amount), pay.currency || 'IDR')} · ${new Date(pay.due_date + 'T00:00:00').toLocaleDateString(i18n.language, { day: '2-digit', month: 'short', year: 'numeric' })}` }));
   openEmailPreview({ to: emailsOf(client), subject: subjectFor(lang), html: '', sentMsg: (ems) => t('admin.dash.reminderSent', { email: ems.join(', ') }), userId, lang, buildHtml, buildSubject: (em, opts) => subjectFor(holderLangByEmail(client, em), opts), options, optTitle: t('admin.dash.reminderProjects') });
@@ -1635,15 +1622,8 @@ const sendReminderEmail = async (client: Client) => {
 // HTML del aviso de reporte para UNA propiedad, en el idioma del cliente.
 // Personalizado por destinatario (saludo con su nombre).
 const buildReportHtmlFor = (client: Client, cp: any) => (em: string) => {
-  const BROWN = '#3F2305';
-  const lg = holderLangByEmail(client, em); const et = i18n.getFixedT(lg);
-  return [
-    `<h1 style="font-family:'DM Serif Display',Georgia,serif;font-size:22px;font-weight:700;margin:0 0 14px;color:${BROWN}">${et('emails.report.subject', { project: cp.project_name })}</h1>`,
-    `<p style="font-size:15px;line-height:1.6;margin:0 0 12px;color:${BROWN}">${et('emails.report.hi', { name: holderNameByEmail(client, em) })}</p>`,
-    `<p style="font-size:15px;line-height:1.6;margin:0 0 12px;color:${BROWN}">${et('emails.report.body', { project: cp.project_name })}</p>`,
-    cp.unit_number ? `<p style="font-size:13px;line-height:1.6;margin:0 0 16px;color:rgba(63,35,5,.7)">${et('emails.report.unit', { unit: cp.unit_number })}</p>` : '',
-    `<p style="text-align:center;margin:8px 0 4px"><a href="${clientPortalUrl(lg)}" style="background:${BROWN};color:#fff;text-decoration:none;font-weight:700;padding:14px 30px;border-radius:12px;display:inline-block;font-family:Manrope,Arial,sans-serif;font-size:14px">${et('emails.report.cta')}</a></p>`,
-  ].join('');
+  const lg = holderLangByEmail(client, em);
+  return reportBody(i18n.getFixedT(lg) as any, lg, { name: holderNameByEmail(client, em), project: cp.project_name || '', unit: cp.unit_number, portalUrl: clientPortalUrl(lg) });
 };
 
 // Aviso de obra: UN correo SEPARADO por propiedad (y por titular), en el idioma
@@ -1741,14 +1721,7 @@ const sendCalendarEmail = async (client: Client, mode: 'calendar' | 'shortfall' 
   const K = mode === 'shortfall' ? 'emails.shortfall' : 'emails.calendar'; // textos propios; columnas compartidas
   const lang = clientLangOf(client);
   const et = i18n.getFixedT(lang);
-  const BROWN = '#3F2305';
   const money = (n: number, c: string) => { try { return new Intl.NumberFormat('es-ES', { style: 'currency', currency: c || 'EUR', maximumFractionDigits: 0, useGrouping: 'always' } as any).format(n); } catch { return `${c} ${Math.round(n)}`; } };
-  const fmtd = (s: string | null) => s ? new Date(s + 'T00:00:00').toLocaleDateString(lang, { day: '2-digit', month: '2-digit', year: '2-digit' }) : '—';
-  const recv = (p: any) => creditedOf(p); // acreditado al cliente (neto + comisión que asume Unreal)
-  const th = `style="text-align:left;font-size:10px;text-transform:uppercase;letter-spacing:.3px;color:rgba(63,35,5,.5);padding:4px 8px;border-bottom:1px solid rgba(63,35,5,.15);white-space:nowrap"`;
-  const td = `style="font-size:12px;color:${BROWN};padding:4px 8px;border-bottom:1px solid rgba(63,35,5,.08);white-space:nowrap"`;
-  const h1 = `<h1 style="font-family:'DM Serif Display',Georgia,serif;font-size:22px;font-weight:700;margin:0 0 12px;color:${BROWN}">${et('emails.calendar.subject')}</h1>`;
-  const intro = `<p style="font-size:14px;line-height:1.6;margin:0 0 14px;color:rgba(63,35,5,.8)">${et('emails.calendar.intro')}</p>`;
   // ¿Participa el email `em` en la unidad `u`? Sin participantes definidos → sí (todos).
   const unitHasEm = (u: any, em: string) => {
     const hp = u?.holder_participants;
@@ -1756,38 +1729,14 @@ const sendCalendarEmail = async (client: Client, mode: 'calendar' | 'shortfall' 
     const t = (em || '').trim().toLowerCase();
     return hp.some((x: any) => (x?.email || '').trim().toLowerCase() === t);
   };
-  // Tabla(s) SOLO de las unidades en las que participa el destinatario.
-  const tablesFor = (em: string, tt: typeof et = et) => {
-    let tables = '';
-    for (const u of units) {
-      if (!unitHasEm(u, em)) continue;
-      let tA = 0, tR = 0;
-      tables += `<h2 style="font-size:15px;font-weight:700;margin:18px 0 6px;color:${BROWN}">${u.project_name || ''}${u.unit_number ? ' · ' + u.unit_number : ''}</h2>`;
-      const fmtPaid = (s: string | null) => s ? new Date(s).toLocaleDateString(lang, { day: '2-digit', month: '2-digit', year: '2-digit' }) : '—';
-      tables += `<div style="width:100%;overflow-x:auto"><table style="width:100%;border-collapse:collapse;margin-bottom:6px"><tr><th ${th}>${tt('emails.calendar.colConcept')}</th><th ${th}>${tt('emails.calendar.colDue')}</th><th ${th}>${tt('emails.calendar.colAmount')}</th><th ${th}>${tt('emails.calendar.colReceived')}</th><th ${th}>${tt('emails.calendar.colReceivedDate', { defaultValue: 'Recibido el' })}</th><th ${th}>${tt('emails.calendar.colBalance')}</th></tr>`;
-      for (const p of (u.payments || [])) { const r = recv(p); tA += p.amount; tR += r; const bal = p.amount - r;
-        const balCol = bal > 0 ? '#c0392b' : '#15803d';
-        tables += `<tr><td ${td}>${p.label || ''}</td><td ${td}>${fmtd(p.due_date)}</td><td ${td}>${money(p.amount, u.currency)}</td><td ${td}>${money(r, u.currency)}</td><td ${td}>${p.received ? fmtPaid(p.paid_at) : '—'}</td><td style="font-size:12px;padding:4px 8px;border-bottom:1px solid rgba(63,35,5,.08);white-space:nowrap;font-weight:700;color:${balCol}">${money(bal, u.currency)}</td></tr>`; }
-      const tBalCol = (tA - tR) > 0 ? '#c0392b' : '#15803d';
-      tables += `<tr><td ${td}><b>${tt('emails.calendar.total')}</b></td><td ${td}></td><td ${td}><b>${money(tA, u.currency)}</b></td><td ${td}><b>${money(tR, u.currency)}</b></td><td ${td}></td><td style="font-size:12px;padding:4px 8px;border-bottom:1px solid rgba(63,35,5,.08);white-space:nowrap;font-weight:800;color:${tBalCol}"><b>${money(tA - tR, u.currency)}</b></td></tr></table></div>`;
-      if (mode === 'shortfall') {
-        const fees = (u.payments || []).reduce((s: number, p: any) => s + (p.received ? Number(p.bank_fee || 0) : 0), 0);
-        const row = (k: string, v: string, col = BROWN) => `<p style="font-size:13px;line-height:1.6;margin:2px 0;color:${col}">${tt(k)}: <b>${v}</b></p>`;
-        tables += row('emails.shortfall.toCover', money(shortOf(u), u.currency), '#c0392b') + row('emails.shortfall.balance', money(tA - tR, u.currency))
-          + (fees > 0 ? row('emails.shortfall.feesCovered', money(fees, u.currency), 'rgba(63,35,5,.6)') : '');
-      }
-    }
-    return tables;
-  };
-  // Cabecera/saludo/intro/cta en el idioma de CADA titular (la tabla de cifras es
-  // numérica; sus cabeceras quedan en el idioma de la ficha).
+  const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Makassar' });
+  // Cada titular: SOLO sus unidades, en SU idioma (diseño 2: lib/emailTemplates.calendarBody).
   const buildHtml = (em: string) => {
     const lg = holderLangByEmail(client, em); const e2 = i18n.getFixedT(lg);
-    const h1b = `<h1 style="font-family:'DM Serif Display',Georgia,serif;font-size:22px;font-weight:700;margin:0 0 12px;color:${BROWN}">${e2(K + '.subject')}</h1>`;
-    const introb = `<p style="font-size:14px;line-height:1.6;margin:0 0 14px;color:rgba(63,35,5,.8)">${e2(K + '.intro')}</p>`;
-    const ctab = `<p style="text-align:center;margin:20px 0 4px"><a href="${clientPortalUrl(lg)}" style="background:${BROWN};color:#fff;text-decoration:none;font-weight:700;padding:13px 28px;border-radius:10px;display:inline-block;font-family:Manrope,Arial,sans-serif;font-size:13px">${e2('emails.calendar.cta')}</a></p>`;
-    const outro = mode === 'shortfall' ? `<p style="font-size:14px;line-height:1.6;margin:14px 0 0;color:rgba(63,35,5,.8)">${e2('emails.shortfall.outro')}</p>` : '';
-    return h1b + `<p style="font-size:15px;line-height:1.6;margin:0 0 6px;color:${BROWN}">${e2('emails.calendar.hi', { name: holderNameByEmail(client, em) })}</p>` + introb + tablesFor(em, e2) + outro + ctab;
+    const fmtDate = (s: string) => new Date(s.length <= 10 ? s + 'T00:00:00' : s).toLocaleDateString(lg, { day: '2-digit', month: '2-digit', year: '2-digit' });
+    const cu = units.filter((u) => unitHasEm(u, em)).map((u) => ({ title: `${u.project_name || ''}${u.unit_number ? ' · ' + u.unit_number : ''}`, currency: u.currency,
+      payments: (u.payments || []).map((p: any) => ({ label: p.label || '', due_date: p.due_date, amount: Number(p.amount), credited: creditedOf(p), received: !!p.received, paid_at: p.paid_at, bank_fee: p.bank_fee })) }));
+    return calendarBody(e2 as any, lg, { mode, name: holderNameByEmail(client, em), units: cu, portalUrl: clientPortalUrl(lg), money, today, fmtDate });
   };
   // Destinatarios = unión de participantes de todas las unidades (cada uno recibe
   // SOLO sus unidades). Un titular que no participa en ninguna no recibe nada.
@@ -3636,7 +3585,6 @@ const openWhatsAppTemplate = (client: Client, message: string) => {
     [t('projectDetail.labelYearsContract'), p.years_contract ? `${p.years_contract}` : null],
     [t('projectDetail.labelAvailableUnits'), p.available_units || null],
     [t('projectDetail.labelCompletion'), p.completion_date || null],
-    [t('projectDetail.labelConstructionProgress'), p.completion_percent != null ? `${p.completion_percent}%` : null],
   ] as [string, React.ReactNode][]).filter(([, v]) => v != null && v !== '');
   return (
     <div className="fixed inset-0 z-[160] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4" onMouseDown={(e) => { if (e.target === e.currentTarget) setDemoViewProject(null); }}>

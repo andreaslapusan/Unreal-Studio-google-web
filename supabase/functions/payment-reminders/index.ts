@@ -15,6 +15,8 @@
 // @ts-nocheck — runtime Deno
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { SMTPClient } from "https://deno.land/x/denomailer@1.6.0/mod.ts";
+import { logMail } from "../_shared/outbox.ts";
+import { brandWrap, h, p, small, note, alertNote, bigFigure, btn, tx } from "../_shared/emailDesign.ts";
 
 const FROM_DEFAULT = "Unreal Studio <no.reply@unrealstudiobali.com>";
 const PORTAL_BASE = Deno.env.get("PORTAL_BASE") ?? "https://unrealstudiobali.com";
@@ -37,7 +39,8 @@ async function sendMail(msg) {
   const UNSUB = { "List-Unsubscribe": "<mailto:hello@unrealstudiobali.com?subject=unsubscribe>", "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" };
   const toText = (h) => String(h || "").replace(/<style[\s\S]*?<\/style>/gi, "").replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/&[a-z]+;/g, " ").replace(/\s+/g, " ").trim();
   const client = new SMTPClient({ connection: { hostname: host, port, tls: port === 465, auth: { username: user, password: pass } } });
-  try { await client.send({ from, to: msg.to, replyTo: "hello@unrealstudiobali.com", subject: msg.subject, content: toText(msg.html) || msg.subject, html: msg.html, headers: UNSUB }); }
+  try { await client.send({ from, to: msg.to, replyTo: "hello@unrealstudiobali.com", subject: msg.subject, content: toText(msg.html) || msg.subject, html: msg.html, headers: UNSUB }); await logMail("payment-reminders", msg.to, msg.subject, "sent"); }
+  catch (e) { await logMail("payment-reminders", msg.to, msg.subject, "failed", e); throw e; }
   finally { await client.close(); }
 }
 
@@ -85,36 +88,18 @@ const DISCLAIMER = {
   id: "Pemberitahuan penting: keterlambatan penerimaan pembayaran oleh Unreal Studio dikenakan denda keterlambatan dan dapat mengakibatkan pembatalan kontrak.",
 };
 
+// Diseño 2 (_shared/emailDesign.ts). Sin % de avance de obra (Andreas 7-dic).
 function reminderHtml(r, st, lang) {
   const unit = r.unit_number ? ` · ${esc(r.unit_number)}` : "";
-  const name = esc(r.client_name || "");
   const alert = st.tone === "alert";
-  const obra = (typeof r.completion_percent === "number" || r.construction_update_url)
-    ? `<div style="background:#fff;border:1px solid rgba(63,35,5,.12);border-radius:12px;padding:18px 20px;margin:18px 0"><div style="font-size:11px;letter-spacing:1.5px;color:rgba(63,35,5,.5);text-transform:uppercase;margin-bottom:8px">${tr(lang,"obraTitle")}</div>${typeof r.completion_percent === "number" ? `<div style="font-size:13px;margin-bottom:8px">${tr(lang,"obraProgress")} <b>${r.completion_percent}%</b></div><div style="height:8px;background:rgba(63,35,5,.1);border-radius:99px;overflow:hidden;margin-bottom:4px"><div style="height:100%;width:${Math.max(0, Math.min(100, r.completion_percent))}%;background:#3F2305"></div></div>` : ""}${r.construction_update_url ? `<div style="margin-top:12px"><a href="${PORTAL_BASE}/cliente" style="color:#3F2305;font-weight:700;font-size:13px">${tr(lang,"obraPhotos")}</a></div>` : ""}</div>` : "";
-  return `
-<div style="max-width:600px;margin:0 auto;background:#F3E5D8;padding:30px;font-family:Manrope,Arial,sans-serif;color:#3F2305">
-  <div style="text-align:center;margin-bottom:22px">
-    <div style="font-family:'DM Serif Display',Georgia,serif;font-size:24px;font-weight:700;color:#3F2305;letter-spacing:.3px">Unreal Studio Bali</div>
-    <div style="font-family:'Cormorant Garamond',Georgia,serif;font-style:italic;font-weight:300;font-size:13px;color:rgba(63,35,5,.55);margin-top:2px">Beyond the Ordinary, Inside the Unreal</div>
-  </div>
-  <div style="background:#fff;border-radius:16px;padding:32px 30px">
-    <h1 style="font-family:'DM Serif Display',Georgia,serif;font-size:23px;margin:0 0 10px">${tr(lang,"hi",{name})}</h1>
-    <p style="font-size:15px;line-height:1.7;color:rgba(63,35,5,.85);margin:0 0 6px">${st.lead}</p>
-    <p style="font-size:15px;line-height:1.7;color:rgba(63,35,5,.85);margin:0 0 4px">${tr(lang,"paymentFor",{project:`<b>${esc(r.project_name || "")}${unit}</b>`, label: esc(r.payment_label || "")})}</p>
-    <div style="background:${alert ? "#fbeaea" : "#F3E5D8"};border-radius:12px;padding:18px 20px;margin:20px 0;text-align:center">
-      <div style="font-size:12px;letter-spacing:1px;color:rgba(63,35,5,.6);text-transform:uppercase">${esc(r.payment_label || "")}</div>
-      <div style="font-size:30px;font-weight:800;margin:6px 0">${fmtMoney(Number(r.amount), r.currency || "IDR")}</div>
-      <div style="font-size:13px;color:rgba(63,35,5,.7)">${tr(lang,"deadlineLabel")}</div>
-      <div style="font-size:16px;font-weight:700;margin-top:2px">${fmtDate(r.due_date, lang)}</div>
-      <div style="font-size:13px;font-weight:700;margin-top:8px;color:${alert ? "#c0392b" : "#3F2305"}">${st.when}</div>
-    </div>
-    ${BEFORE.has(st.key) ? `<p style="font-size:13px;line-height:1.6;color:#3F2305;background:#F3E5D8;border-left:3px solid #3F2305;border-radius:8px;padding:12px 14px;margin:0 0 12px">${tr(lang,"deadlineNote")}</p>` : ""}
-    <p style="font-size:13px;line-height:1.6;color:rgba(63,35,5,.7);margin:0 0 4px">${tr(lang,"recommendation")}</p>
-    ${alert ? `<p style="font-size:10.5px;line-height:1.5;color:#a94442;background:#fbeaea;border:1px solid #e6c9c9;border-radius:10px;padding:10px 12px;margin:14px 0 0"><b>${DISCLAIMER[lang] || DISCLAIMER.es}</b></p>` : ""}
-    <div style="text-align:center;margin-top:26px"><a href="${PORTAL_BASE}/cliente" style="display:inline-block;background:#3F2305;color:#fff;text-decoration:none;padding:13px 28px;border-radius:99px;font-weight:700;font-size:14px">${tr(lang,"cta")}</a></div>
-  </div>
-  <div style="text-align:center;font-size:11px;color:rgba(63,35,5,.5);margin-top:16px">Unreal Studio · Bali, Indonesia<br>${tr(lang,"footer")}</div>
-</div>`.replace(/>\s+</g, "><").replace(/<p style="(?![^"]*text-align)/g,'<p style="text-align:justify;').trim();
+  const inner = h(tr(lang, "hi", { name: esc(r.client_name || "") })) + p(st.lead)
+    + p(tr(lang, "paymentFor", { project: `<b>${esc(r.project_name || "")}${unit}</b>`, label: esc(r.payment_label || "") }), 6)
+    + bigFigure(esc(r.payment_label || ""), fmtMoney(Number(r.amount), r.currency || "IDR"), tr(lang, "deadlineLabel"), fmtDate(r.due_date, lang), st.when, alert && !BEFORE.has(st.key))
+    + (BEFORE.has(st.key) ? note(tr(lang, "deadlineNote")) : "")
+    + small(tr(lang, "recommendation"))
+    + (alert ? alertNote(DISCLAIMER[lang] || DISCLAIMER.es) : "")
+    + btn(tr(lang, "cta"), `${PORTAL_BASE}/cliente`);
+  return brandWrap(st.subject, inner, { lang, eyebrow: tx(lang, alert && !BEFORE.has(st.key) ? "ey_overdue" : "ey_reminder"), note: tr(lang, "footer"), preheader: `${esc(r.project_name || "")}${unit} · ${fmtMoney(Number(r.amount), r.currency || "IDR")} · ${fmtDate(r.due_date, lang)}` });
 }
 
 function authorized(req) {
@@ -177,11 +162,11 @@ Deno.serve(async (req) => {
     const r = body.payment_id ? candidates.find((x) => x.payment_id === body.payment_id) : (up[0] || candidates[0]);
     if (!r) return json({ success: false, error: "no_candidate" }, 404);
     const lang = ["es","en","ro","id"].includes(body.lang) ? body.lang : (["es","en","ro","id"].includes(r.lang) ? r.lang : "es");
-    const st = stageFor(10, lang);
+    const st = stageFor(Number.isInteger(body.days) ? body.days : 10, lang) || stageFor(10, lang);
     // Prueba: solo a test_to, NO marca etapas.
     try { await sendMail({ to, subject: `[PRUEBA] ${st.subject} · Unreal Studio`, html: reminderHtml(r, st, lang) }); }
     catch (e) { return json({ success: false, error: String(e) }, 502); }
-    return json({ success: true, test: true, to, payment_id: r.payment_id, client: r.client_name, project: r.project_name, due_date: r.due_date, lang, stage: "b10", marked: false });
+    return json({ success: true, test: true, to, payment_id: r.payment_id, client: r.client_name, project: r.project_name, due_date: r.due_date, lang, stage: st.key, marked: false });
   }
   const today = baliToday();
   let sent = 0; const failed = [];

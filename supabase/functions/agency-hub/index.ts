@@ -9,6 +9,8 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.107.0";
 import { SMTPClient } from "https://deno.land/x/denomailer@1.6.0/mod.ts";
 import { T, L, fill, REPORT } from "./texts.ts";
+import { logMail } from "../_shared/outbox.ts";
+import * as D from "../_shared/emailDesign.ts";
 import { withCors } from "../_shared/cors.ts";
 
 const SITE = "https://unrealstudiobali.com";
@@ -27,23 +29,23 @@ const portalUrl = (lang) => `${SITE}/${L(lang)}/${SEG[L(lang)]}`;
 const money = (n, cur, lang) => { try { return new Intl.NumberFormat(LOCALE[L(lang)], { style: "currency", currency: cur || "EUR", maximumFractionDigits: 0 }).format(Number(n)); } catch { return `${n} ${cur}`; } };
 
 // ───────── mail + telegram ─────────
-const BROWN = "#3F2305", ALMOND = "#F3E5D8";
-const P = (s) => `<p style="font-size:15px;line-height:1.6;margin:0 0 12px;color:${BROWN};">${s}</p>`;
-const H1 = (s) => `<h1 style="font-family:'DM Serif Display',Georgia,serif;font-size:24px;font-weight:700;margin:0 0 14px;color:${BROWN};">${s}</h1>`;
-const BTN = (href, label) => `<p style="text-align:center;margin:24px 0;"><a href="${href}" style="background:${BROWN};color:#fff;text-decoration:none;font-weight:700;padding:14px 30px;border-radius:12px;display:inline-block;font-family:Manrope,Arial,sans-serif;font-size:14px;">${esc(label)}</a></p>`;
-const LINK = (label, href) => P(`<strong>${esc(label)}:</strong><br><a href="${href}" style="color:${BROWN};word-break:break-all;">${esc(href)}</a>`);
+// Diseño 2 (_shared/emailDesign.ts): mismas piezas que los correos a clientes.
+const P = (s, top = 12) => D.p(s, top);
+const H1 = (s) => D.h(s);
+const BTN = (href, label) => D.btn(esc(label), href);
 const contactEmail = (market) => (market === "es" ? "hello@unrealstudiobali.com" : "chloe@unrealstudiobali.com");
-const wrap = (subject, inner, mail = "hello@unrealstudiobali.com") => `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(subject)}</title></head><body style="margin:0;padding:0;background:${ALMOND};"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${ALMOND};padding:28px 16px;"><tr><td align="center"><table role="presentation" width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;"><tr><td align="center" style="padding:8px 0 20px;"><span style="font-family:'DM Serif Display',Georgia,serif;font-size:26px;font-weight:700;color:${BROWN};">Unreal Studio Bali</span></td></tr><tr><td style="background:#fff;border-radius:18px;padding:34px 32px;font-family:Manrope,Arial,sans-serif;color:${BROWN};">${inner}</td></tr><tr><td align="center" style="padding:20px 24px 6px;font-family:Manrope,Arial,sans-serif;font-size:12px;color:rgba(63,35,5,.55);">Bali · Madrid &nbsp;·&nbsp; <a href="mailto:${mail}" style="color:${BROWN};">${mail}</a> &nbsp;·&nbsp; <a href="${SITE}/privacidad" style="color:${BROWN};">Privacy</a></td></tr></table></td></tr></table></body></html>`;
+const wrap = (subject, inner, mail, o = {}) => D.brandWrap(subject, inner, { lang: o.lang, eyebrow: o.eyebrow, mail, note: "" });
 
-async function sendMail(to, subject, inner, attachments = [], market = "es") {
+async function sendMail(to, subject, inner, attachments = [], market = "es", o = {}) {
   const host = env("SMTP_HOST"), user = env("SMTP_USER"), pass = env("SMTP_PASS");
   if (!host || !user || !pass) return { ok: false, error: "transport_not_configured" };
   const port = Number(env("SMTP_PORT") || "465");
   const client = new SMTPClient({ connection: { hostname: host, port, tls: port === 465, auth: { username: user, password: pass } } });
   try {
-    await client.send({ from: env("MAIL_FROM") || "Unreal Studio <no.reply@unrealstudiobali.com>", to, replyTo: contactEmail(market), subject, html: wrap(subject, inner, contactEmail(market)), attachments });
+    await client.send({ from: env("MAIL_FROM") || "Unreal Studio <no.reply@unrealstudiobali.com>", to, replyTo: contactEmail(market), subject, html: wrap(subject, inner, contactEmail(market), o), attachments });
+    await logMail("agency-hub", to, subject, "sent");
     return { ok: true };
-  } catch (e) { return { ok: false, error: String(e?.message ?? e) }; }
+  } catch (e) { await logMail("agency-hub", to, subject, "failed", e); return { ok: false, error: String(e?.message ?? e) }; }
   finally { try { await client.close(); } catch { /* closed */ } }
 }
 
@@ -186,16 +188,16 @@ async function welcome(partnerId, kind = "welcome") {
   const reminder = kind === "reminder";
   const subject = reminder ? t.reminderSubject : t.welcomeSubject;
   const inner = (reminder ? H1(esc(t.reminderHeading)) + P(esc(fill(t.reminderP1, { agency: p.agency_name }))) : H1(esc(fill(t.welcomeHeading, { agency: p.agency_name }))) + P(esc(t.welcomeP1)))
-    + P(esc(t.welcomeStep)) + BTN(link, t.welcomeButton)
-    + (pw ? `<div style="background:#f7f1ea;border:1px solid #e4d8c9;border-radius:12px;padding:14px 16px;margin:18px 0;color:#3f2305;font-size:15px;line-height:1.7;">`
-        + `<strong>${esc(t.tempTitle)}</strong><br>${esc(t.tempEmail)}: <strong>${esc(p.email)}</strong><br>${esc(t.tempPwLabel)}: <strong style="font-family:Menlo,Consolas,monospace;font-size:17px;letter-spacing:.5px;">${esc(pw)}</strong>`
-        + `<br><span style="font-size:13px;opacity:.75;">${esc(fill(t.tempPw, { email: p.email, pw }))}</span></div>` : "")
-    + LINK(t.portal, portalUrl(lang)) + P(`<strong>${esc(commissionLine(t, p))}</strong>`)
-    + LINK(t.personalLink, personal) + LINK(t.kit, kit)
-    + (p.market === "es" ? LINK(t.booking, BOOKING) : "")
-    + `<p style="font-size:12px;line-height:1.6;color:rgba(63,35,5,.55);margin:18px 0 0;">${esc(t.footer)}</p>`;
+    + P(esc(t.welcomeStep))
+    + (pw ? D.dark(esc(t.tempTitle), null, [{ label: esc(t.tempEmail), value: esc(p.email) }, { label: esc(t.tempPwLabel), value: esc(pw), emph: true }], { top: 22,
+        extra: `<div style="${D.BK}font-size:11px;color:${D.SI};margin-top:12px;">${esc(fill(t.tempPw, { email: p.email, pw }))}</div>` }) : "")
+    + `<div style="margin-top:22px;${D.HV}font-size:14px;line-height:21px;color:${D.B};">${esc(commissionLine(t, p))}</div>`
+    + D.kv([[esc(t.portal), D.link(portalUrl(lang))], [esc(t.personalLink), D.link(personal)], [esc(t.kit), D.link(kit)],
+        ...(p.market === "es" ? [[esc(t.booking), D.link(BOOKING, `${D.tx(lang, "bookCall")} &rarr;`)]] : [])], 18)
+    + D.small(esc(t.footer))
+    + BTN(link, t.welcomeButton);
   // owner 17-nov: never attach an agreement to the welcome; the contract flow lives in the portal ("Contrato")
-  const r = await sendMail(p.email, subject, inner, [], p.market);
+  const r = await sendMail(p.email, subject, inner, [], p.market, { lang, eyebrow: D.tx(lang, "ey_agency") });
   if (r.ok && !reminder) await db.from("listing_partners").update({ welcomed_at: new Date().toISOString() }).eq("id", p.id);
   return r;
 }
@@ -237,7 +239,7 @@ async function event(table, ev, id) {
     const { data: a } = await db.from("listing_partner_applications").select("*").eq("id", id).single();
     const t = T[L(a.lang)];
     const inner = H1(esc(t.rejectSubject.split(" · ")[0])) + P(esc(fill(t.rejectP1, { agency: a.agency_name }))) + (a.reject_reason ? P(esc(fill(t.rejectReason, { reason: a.reject_reason }))) : "") + P(esc(t.rejectP2));
-    return sendMail(a.email, t.rejectSubject, inner, [], a.market);
+    return sendMail(a.email, t.rejectSubject, inner, [], a.market, { lang: L(a.lang), eyebrow: D.tx(L(a.lang), "ey_collab") });
   }
   if (table === "agency_lead_collisions") {
     const { data: c } = await db.from("agency_lead_collisions").select("*, listing_partners(agency_name)").eq("id", id).single();
@@ -254,11 +256,15 @@ async function event(table, ev, id) {
       const ok = await tg(`🤝 ${p.agency_name} registra cliente\n\n${l.client_name} · ${[l.client_email, l.client_phone].filter(Boolean).join(" · ")}\nProyecto: ${l.properties?.name ?? "—"} · ${l.budget ?? ""}\n\nAdmin → Agencias → Clientes registrados.`, p.agency_name);
       if (ok) await mark("agency_leads");
       if (p.is_demo) return { ok };
-      return sendMail(p.email, fill(t.leadSubject, { client: l.client_name }), H1(esc(t.leadHeading)) + P(esc(fill(t.leadP1, { client: l.client_name, agency: p.agency_name, date: fmtDate(l.created_at, p.lang) }))), [], p.market);
+      const dUtc = new Date(l.created_at).toLocaleString(LOCALE[L(p.lang)], { dateStyle: "short", timeStyle: "short", timeZone: "UTC" });
+      return sendMail(p.email, fill(t.leadSubject, { client: l.client_name }), H1(esc(t.leadHeading)) + P(esc(fill(t.leadP1, { client: l.client_name, agency: p.agency_name, date: fmtDate(l.created_at, p.lang) })))
+        + D.dark(D.tx(L(p.lang), "proof"), esc(l.client_name), [{ label: D.tx(L(p.lang), "agency"), value: esc(p.agency_name) }, { label: D.tx(L(p.lang), "dateUtc"), value: esc(dUtc), emph: true }], { top: 22 })
+        + BTN(portalUrl(p.lang), t.portal), [], p.market, { lang: L(p.lang), eyebrow: D.tx(L(p.lang), "ey_lead") });
     }
     if (p.is_demo) return { ok: true, skipped: "demo" };
     const won = ev === "won";
-    return sendMail(p.email, fill(won ? t.leadWonSubject : t.leadLostSubject, { client: l.client_name }), P(esc(fill(won ? t.leadWonP1 : t.leadLostP1, { client: l.client_name }))), [], p.market);
+    const subj = fill(won ? t.leadWonSubject : t.leadLostSubject, { client: l.client_name });
+    return sendMail(p.email, subj, H1(esc(subj.split(" · ")[0])) + P(esc(fill(won ? t.leadWonP1 : t.leadLostP1, { client: l.client_name }))) + (won ? BTN(portalUrl(p.lang), t.portal) : ""), [], p.market, { lang: L(p.lang), eyebrow: D.tx(L(p.lang), won ? "ey_won" : "ey_lost") });
   }
   if (table === "agency_requests") {
     const { data: r } = await db.from("agency_requests").select("*, agency_leads(client_name), property_units(unit_name)").eq("id", id).single();
@@ -272,7 +278,7 @@ async function event(table, ev, id) {
     if (p.is_demo) return { ok: true, skipped: "demo" };
     const type = t.types[r.type] ?? r.type;
     const body = ev === "scheduled" ? fill(t.requestScheduledP1, { type, date: r.preferred_date ? fill(t.on, { date: r.preferred_date }) : "" }) : fill(t.requestDoneP1, { type });
-    return sendMail(p.email, fill(t.requestSubject, { type }), P(esc(body)), [], p.market);
+    return sendMail(p.email, fill(t.requestSubject, { type }), H1(esc(type.charAt(0).toUpperCase() + type.slice(1))) + P(esc(body)) + BTN(portalUrl(p.lang), t.portal), [], p.market, { lang: L(p.lang), eyebrow: D.tx(L(p.lang), "ey_request") });
   }
   if (table === "agency_commissions") {
     const { data: c } = await db.from("agency_commissions").select("*, agency_leads(client_name), property_units(unit_name)").eq("id", id).single();
@@ -281,7 +287,10 @@ async function event(table, ev, id) {
     const t = T[L(p.lang)];
     const kind = t.kinds[c.kind];
     const body = fill(t.commissionP1, { kind, client: c.agency_leads?.client_name ?? "", unit: c.property_units?.unit_name ? fill(t.unitWord, { unit: c.property_units.unit_name }) : "", price: money(c.sale_price, c.currency, p.lang), pct: c.pct, amount: money(c.amount, c.currency, p.lang), status: t.statuses[c.status] ?? c.status });
-    return sendMail(p.email, fill(t.commissionSubject, { kind, client: c.agency_leads?.client_name ?? "" }), P(esc(body)), [], p.market);
+    const lg = L(p.lang), subj = fill(t.commissionSubject, { kind, client: c.agency_leads?.client_name ?? "" });
+    const card = D.dark(esc([c.property_units?.unit_name].filter(Boolean).join("") || kind), esc(c.agency_leads?.client_name ?? ""), [{ label: D.tx(lg, "price"), value: money(c.sale_price, c.currency, p.lang) }, { label: D.tx(lg, "commissionPct", { pct: c.pct }), value: money(c.amount, c.currency, p.lang), emph: true }], { top: 22,
+      extra: `<div style="${D.BK}font-size:11px;letter-spacing:1.4px;color:${D.SI};margin-top:16px;text-transform:uppercase;">${D.tx(lg, "status")}: <span style="${D.HV}color:${D.AL};">${esc(t.statuses[c.status] ?? c.status)}</span></div>` });
+    return sendMail(p.email, subj, H1(esc(subj.split(" · ")[0])) + P(esc(body)) + card + BTN(portalUrl(p.lang), t.portal), [], p.market, { lang: lg, eyebrow: D.tx(lg, "ey_commission") });
   }
   return { ok: false, error: "unknown_event" };
 }
@@ -321,9 +330,9 @@ async function report(projectId) {
     if (!claim?.length) continue;
     const t = REPORT[L(r.lang)], v = { project, agency: r.agency_name, date: pj.construction_update_date ? new Date(pj.construction_update_date).toLocaleDateString(LOCALE[L(r.lang)], { dateStyle: "long", timeZone: "UTC" }) : "" };
     const settings = `${SITE}/agencias/dashboard?view=profile`;
-    const inner = H1(esc(fill(t.heading, v))) + P(esc(fill(t.p1, v))) + BTN(`${SITE}/report/${path}?a=1&lang=${L(r.lang)}`, t.button) + P(esc(t.sign))
-      + `<p style="font-size:12px;line-height:1.6;margin:18px 0 0;color:rgba(63,35,5,.55);">${esc(t.off)} <a href="${settings}" style="color:${BROWN};">${settings}</a></p>`;
-    const m = await sendMail(r.email, fill(t.subject, v), inner, [], r.market);
+    const inner = H1(esc(fill(t.heading, v))) + P(esc(fill(t.p1, v))) + P(esc(t.sign), 14) + BTN(`${SITE}/report/${path}?a=1&lang=${L(r.lang)}`, t.button)
+      + D.small(`${esc(t.off)} ${D.link(settings)}`);
+    const m = await sendMail(r.email, fill(t.subject, v), inner, [], r.market, { lang: L(r.lang), eyebrow: D.tx(L(r.lang), "ey_reportAg") });
     if (!m.ok) await db.from("agency_report_sends").delete().eq("report_path", path).eq("partner_id", r.partner_id);
     done.push([r.email, m.ok ? "sent" : m.error]);
   }
@@ -367,7 +376,7 @@ async function requestEmailChange(userId, email) {
   if (error) return { ok: false, error: error.message };
   const t = T[L(p.lang)];
   const link = `${SITE}/agencias/confirmar-email?t=${token}`;
-  return sendMail(e, t.emailChangeSubject, P(esc(fill(t.emailChangeP1, { agency: p.agency_name }))) + BTN(link, t.emailChangeButton) + P(esc(t.emailChangeP2)), [], p.market);
+  return sendMail(e, t.emailChangeSubject, P(esc(fill(t.emailChangeP1, { agency: p.agency_name })), 0) + D.small(esc(t.emailChangeP2)) + BTN(link, t.emailChangeButton), [], p.market, { lang: L(p.lang), eyebrow: D.tx(L(p.lang), "ey_emailChange") });
 }
 async function confirmEmailChange(token) {
   if (!/^[0-9a-f]{48}$/.test(String(token ?? ""))) return { ok: false, error: "invalid_token" };

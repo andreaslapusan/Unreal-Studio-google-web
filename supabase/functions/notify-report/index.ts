@@ -14,10 +14,11 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.107.0";
 import { SMTPClient } from "https://deno.land/x/denomailer@1.6.0/mod.ts";
 import { withCors } from "../_shared/cors.ts";
+import { logMail } from "../_shared/outbox.ts";
+import * as D from "../_shared/emailDesign.ts";
 
 const cors = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type", "Access-Control-Allow-Methods": "POST, OPTIONS" };
 const json = (b, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { ...cors, "Content-Type": "application/json" } });
-const BROWN = "#3F2305"; const ALMOND = "#F3E5D8";
 
 // Segmento del portal de CLIENTE por idioma (homogéneo con la web).
 const CLIENT_SEG = { es: "clientes", en: "clients", ro: "clienti", id: "klien" };
@@ -35,9 +36,6 @@ function tr(lang, key, vars = {}) {
   for (const [k, v] of Object.entries(vars)) s = s.replaceAll("{" + k + "}", v);
   return s;
 }
-function brandWrap(subject, inner) {
-  return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,300&family=DM+Serif+Display&family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet"><title>${subject}</title></head><body style="margin:0;padding:0;background:${ALMOND};"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${ALMOND};padding:28px 16px;"><tr><td align="center"><table role="presentation" width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;"><tr><td align="center" style="padding:8px 0 2px;"><span style="font-family:'DM Serif Display',Georgia,serif;font-size:26px;font-weight:700;color:${BROWN};">Unreal Studio Bali</span></td></tr><tr><td align="center" style="padding:0 0 20px;"><span style="font-family:'Cormorant Garamond',Georgia,serif;font-style:italic;font-weight:300;font-size:14px;color:rgba(63,35,5,.55);">Beyond the Ordinary, Inside the Unreal</span></td></tr><tr><td style="background:#fff;border-radius:18px;padding:34px 32px;font-family:Manrope,Arial,sans-serif;color:${BROWN};">${String(inner).replace(/>\s+</g,"><").replace(/<p style="(?![^"]*text-align)/g,'<p style="text-align:justify;').trim()}</td></tr><tr><td align="center" style="padding:20px 24px 6px;font-family:Manrope,Arial,sans-serif;"><div style="font-size:12px;color:rgba(63,35,5,.55);">Bali, Indonesia &nbsp;·&nbsp; <a href="mailto:hello@unrealstudiobali.com" style="color:${BROWN};text-decoration:none;font-weight:600;">hello@unrealstudiobali.com</a></div><div style="font-size:10px;color:rgba(63,35,5,.4);line-height:1.8;margin-top:10px;">© 2026 Unreal Studio · Bali</div></td></tr></table></td></tr></table></body></html>`;
-}
 
 Deno.serve(withCors(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
@@ -52,7 +50,7 @@ Deno.serve(withCors(async (req) => {
   if (!projectId) return json({ success: false, error: "project_id required" }, 400);
 
   const supabase = createClient(Deno.env.get("SUPABASE_URL"), Deno.env.get("SUPABASE_SERVICE_ROLE_KEY"));
-  const { data: proj } = await supabase.from("projects").select("name").eq("id", projectId).maybeSingle();
+  const { data: proj } = await supabase.from("projects").select("name, construction_update_date").eq("id", projectId).maybeSingle();
   const projectName = proj?.name || "tu proyecto";
 
   // Clientes asignados a ese proyecto (cada asignación = una propiedad).
@@ -99,9 +97,12 @@ Deno.serve(withCors(async (req) => {
     for (const tt of titularsOf(cl, r.holder_participants)) recipients.push({ name: tt.name, email: tt.email, lang: tt.lang, unit: r.unit_number });
   }
 
+  // Prueba: {test_to} → los destinatarios reales se sustituyen por UNO solo (test_to), aunque el interruptor esté apagado.
+  const testTo = typeof p.test_to === "string" && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(p.test_to.trim()) ? p.test_to.trim() : "";
+  if (testTo) recipients.splice(0, recipients.length, { name: "Test", email: testTo, lang: p.lang || "es", unit: recipients[0]?.unit ?? null });
   // Interruptor de seguridad: si está apagado, no envía (solo informa).
   const enabled = String(Deno.env.get("REPORT_NOTIFY_ENABLED") || "").toLowerCase() === "true";
-  if (!enabled) return json({ success: true, skipped: true, reason: "REPORT_NOTIFY_ENABLED!=true", would_notify: recipients.length, project: projectName });
+  if (!enabled && !testTo) return json({ success: true, skipped: true, reason: "REPORT_NOTIFY_ENABLED!=true", would_notify: recipients.length, project: projectName });
 
   const host = Deno.env.get("SMTP_HOST"), user = Deno.env.get("SMTP_USER"), pass = Deno.env.get("SMTP_PASS");
   if (!host || !user || !pass) return json({ success: false, error: "transport_not_configured" }, 503);
@@ -117,19 +118,15 @@ Deno.serve(withCors(async (req) => {
     const L = LANGS.includes((c.lang || "es").slice(0, 2)) ? (c.lang || "es").slice(0, 2) : "es";
     const portalUrl = `https://unrealstudiobali.com/${L}/${CLIENT_SEG[L]}`;
     const subject = tr(L, "subject", { project: projectName });
-    const inner = [
-      `<h1 style="font-family:'DM Serif Display',Georgia,serif;font-size:22px;font-weight:700;margin:0 0 14px;color:${BROWN};">${subject}</h1>`,
-      `<p style="font-size:15px;line-height:1.6;margin:0 0 12px;color:${BROWN};">${tr(L, "hi", { name: (c.name || "").trim() })}</p>`,
-      `<p style="font-size:15px;line-height:1.6;margin:0 0 12px;color:${BROWN};">${tr(L, "body", { project: projectName })}</p>`,
-      c.unit ? `<p style="font-size:13px;line-height:1.6;margin:0 0 16px;color:rgba(63,35,5,.7);">${tr(L, "unit", { unit: c.unit })}</p>` : "",
-      `<p style="text-align:center;margin:8px 0 4px;"><a href="${portalUrl}" style="background:${BROWN};color:#fff;text-decoration:none;font-weight:700;padding:14px 30px;border-radius:12px;display:inline-block;font-family:Manrope,Arial,sans-serif;font-size:14px;">${tr(L, "cta")}</a></p>`,
-      `<p style="font-size:12px;line-height:1.6;color:rgba(63,35,5,.55);margin:18px 0 0;">${tr(L, "footer")}</p>`,
-    ].join("");
+    const repDate = proj?.construction_update_date ? new Date(proj.construction_update_date).toLocaleDateString(L, { day: "2-digit", month: "2-digit", year: "numeric", timeZone: "UTC" }) : "";
+    const stats = [...(c.unit ? [{ label: D.tx(L, "property"), value: D.esc(c.unit) }] : []), ...(repDate ? [{ label: D.tx(L, "reportDate"), value: repDate, emph: true }] : [])];
+    const inner = D.h(tr(L, "hi", { name: D.esc((c.name || "").trim()) })) + D.p(tr(L, "body", { project: `<b>${D.esc(projectName)}</b>` }))
+      + D.dark(D.tx(L, "newReport"), D.esc(c.unit ? `${projectName} · ${c.unit}` : projectName), stats) + D.btn(tr(L, "cta"), portalUrl);
     const client = new SMTPClient({ connection: { hostname: host, port, tls: port === 465, auth: { username: user, password: pass } } });
     try {
-      await client.send({ from, to: c.email, replyTo: "hello@unrealstudiobali.com", subject, content: toText(inner) || subject, html: brandWrap(subject, inner).trim(), headers: UNSUB });
-      sent++;
-    } catch (e) { errors.push(String(e?.message || e)); }
+      await client.send({ from, to: c.email, replyTo: "hello@unrealstudiobali.com", subject, content: toText(inner) || subject, html: D.brandWrap(subject, inner, { lang: L, eyebrow: D.tx(L, "ey_report"), note: tr(L, "footer") }), headers: UNSUB });
+      sent++; await logMail("notify-report", c.email, subject, "sent", null, { project_id: projectId, unit: c.unit, lang: L });
+    } catch (e) { errors.push(String(e?.message || e)); await logMail("notify-report", c.email, subject, "failed", e, { project_id: projectId, unit: c.unit, lang: L, name: c.name }); }
     finally { try { await client.close(); } catch { /* ignore */ } }
   }
   return json({ success: true, sent, total: recipients.length, errors: errors.slice(0, 3) });
