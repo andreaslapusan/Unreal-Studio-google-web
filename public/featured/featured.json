@@ -128,5 +128,10 @@
     "outlet": "Getaway",
     "url": "https://www.getaway.co.za/news/balis-growing-popularity-brings-its-housing-challenges-into-focus/",
     "logo": "/featured/logos/getaway.png"
+  },
+  {
+    "outlet": "BAM",
+    "url": "https://www.bampr.co/projects/unreal-studio-bali/golf-bay-lofts",
+    "logo": "/featured/logos/bam.svg"
   }
 ]
