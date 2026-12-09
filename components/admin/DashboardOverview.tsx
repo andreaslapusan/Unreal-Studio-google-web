@@ -38,7 +38,7 @@ const DashboardOverview: React.FC = () => {
     </button>
   );
 
-  // "Tareas" ya incluye pagos vencidos + obra + vacaciones pendientes + pagos reclamados.
+  // "Tareas" = admin_unread_count, mismas reglas que la pestaña Tareas de Notificaciones (incluye vacaciones).
   const attention = s ? ((s.tasks ?? 0) + s.pending_applications) : 0;
 
   return (
@@ -61,7 +61,7 @@ const DashboardOverview: React.FC = () => {
       {/* KPIs */}
       <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
         <Stat icon="home_work" label={t('admin.overview.properties', { defaultValue: 'Propiedades' })} value={s?.properties ?? 0} to="/admin?view=projects" />
-        <Stat icon="person" label={t('admin.overview.clients', { defaultValue: 'Clientes' })} value={s?.clients ?? 0} to="/admin?view=clients" />
+        <Stat icon="person" label={t('admin.overview.activeClients')} value={s?.clients ?? 0} to="/admin?view=clients&status=active" />
         <Stat icon="badge" label={t('admin.overview.employees', { defaultValue: 'Empleados' })} value={s?.employees ?? 0} to="/admin?view=employees" />
         <Stat icon="public" label={t('admin.overview.agencies', { defaultValue: 'Agencias' })} value={s?.agencies ?? 0} to="/admin?view=agencias" />
         <Stat icon="notifications" label={t('admin.overview.tasksPending', { defaultValue: 'Tareas pendientes' })} value={s?.tasks ?? 0} to="/admin?view=notifications" alert />

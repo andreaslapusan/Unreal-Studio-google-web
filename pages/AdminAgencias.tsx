@@ -49,6 +49,7 @@ interface ProjectAgencyRow {
   floor_plans: string[] | null;
   status: string | null;
   is_hidden: boolean | null;
+  visibility_status?: string | null;
 }
 
 interface ChecklistGroup {
@@ -215,7 +216,12 @@ const AdminAgencias: React.FC = () => {
                       {totals.pct}%
                     </span>
                     <div>
-                      <h2 className="text-2xl font-serif text-primary">{shortProjectName(p.name)}</h2>
+                      <h2 className="text-2xl font-serif text-primary">
+                        {shortProjectName(p.name)}
+                        {(p.is_hidden || p.visibility_status === 'hidden')
+                          ? <span className="ml-2 align-middle text-[10px] font-sans font-black uppercase px-2 py-0.5 rounded-full bg-gray-100 text-gray-500" data-pack-flag="hidden">{t('admin.props.visHidden')}</span>
+                          : p.visibility_status === 'sold_out' && <span className="ml-2 align-middle text-[10px] font-sans font-black uppercase px-2 py-0.5 rounded-full bg-red-50 text-red-600" data-pack-flag="sold">{t('agencyPortal.projects.soldOut')}</span>}
+                      </h2>
                       <p className="text-sm text-primary/50">
                         {t('admin.agencias.fieldsComplete', { done: totals.done, total: totals.total })} · {p.location || '—'}
                       </p>

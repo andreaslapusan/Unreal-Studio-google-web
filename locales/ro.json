@@ -793,7 +793,21 @@
     },
     "configTab": {
       "labels": "Etichete Site",
-      "saveLabels": "Salvează Etichete"
+      "saveLabels": "Salvează Etichete",
+      "labelKey": {
+        "distance_beach": "Distanța până la plajă",
+        "available_units": "Unități disponibile",
+        "completion_percent": "Progresul construcției",
+        "years_contract": "Ani de contract",
+        "roi": "ROI",
+        "price": "Preț",
+        "market_price": "Preț de piață"
+      },
+      "field": {
+        "customZones": "Zone",
+        "customTypes": "Tipuri",
+        "customStatuses": "Stări"
+      }
     },
     "calendarTab": {
       "passwordPrompt": "Pentru a edita zilele libere, introdu parola de administrator:",
@@ -887,7 +901,7 @@
       "title": "Funnel & leaduri",
       "lastUpdate": "Ultima actualizare:",
       "autoRefresh": "Auto-refresh 60 s",
-      "refresh": "Refresh",
+      "refresh": "Reîmprospătează",
       "refreshing": "Se actualizează…"
     },
     "clientDash": {
@@ -1160,7 +1174,7 @@
       "employeeProfiles": "Profile de angajați",
       "employeeProfilesHint": "Conturi portal Team (acces cu email + parolă).",
       "autoSaveHint": "Permisii și programări se salvează automat la modificare (nu este necesar butonul).",
-      "vacationsManagedHint": "Concediile se aprobă și gestionează în meniul Calendar.",
+      "vacationsManagedHint": "Concediile se aprobă și se gestionează în meniul Concedii.",
       "thName": "Nume",
       "thEmail": "Email",
       "thPassword": "Parolă",
@@ -1707,7 +1721,9 @@
       "emptyTitle": "Încă nu există clienți de arhitectură",
       "noDrive": "Fără folder Drive",
       "payments": "Plăți",
-      "subtitle": "Proiecte de arhitectură: documentație (Drive) și plan de plăți per client."
+      "subtitle": "Proiecte de arhitectură: documentație (Drive) și plan de plăți per client.",
+      "pickHint": "Alege proprietatea atribuită clientului. Se deschide fișa ei cu tipul „Arhitectură”; salvează pentru a o asocia.",
+      "pickEmpty": "Nicio atribuire nu corespunde."
     },
     "attRep": {
       "count": "{{n}} rapoarte",
@@ -1737,7 +1753,8 @@
       "tasksPending": "Sarcini în așteptare",
       "overduePayments": "Plăți restante",
       "vacationsPending": "Concedii în așteptare",
-      "agenciesReview": "Agenții de verificat"
+      "agenciesReview": "Agenții de verificat",
+      "activeClients": "Clienți activi"
     },
     "agencyApps": {
       "title": "Agenții",
@@ -1862,7 +1879,8 @@
       "source": "Sursă",
       "notes": "Note",
       "cancel": "Anulează",
-      "save": "Salvează"
+      "save": "Salvează",
+      "showMore": "Arată mai multe ({{shown}} din {{total}})"
     },
     "partnerStatus": {
       "approved": "Aprobat",
@@ -2889,7 +2907,8 @@
       "col_break_start": "Pauză (intrare)",
       "col_break_end": "Pauză (ieșire)",
       "col_check_out": "Ieșire",
-      "locOffice": "Birou"
+      "locOffice": "Birou",
+      "locOther": "Altă locație"
     },
     "emp": {
       "errNameRequired": "Numele este obligatoriu.",
@@ -3153,7 +3172,14 @@
       "noEmployeesInRoster": "Fără angajați în roster.",
       "noUpcomingVacations": "Nimeni nu are vacanțe aprobate în curând.",
       "remove": "Șterge",
-      "labelShortPitch": "Frază scurtă (card în portalul agențiilor)"
+      "labelShortPitch": "Frază scurtă (card în portalul agențiilor)",
+      "attrEvent": {
+        "visit": "Vizită",
+        "form_submit": "Formular trimis",
+        "reservation": "Rezervare",
+        "sale": "Vânzare"
+      },
+      "attrProperty": "Proprietate"
     },
     "eqp": {
       "saveError": "Eroare: {{error}}",
@@ -3463,8 +3489,9 @@
     "kpiCollected": "Încasat",
     "kpiTotalSales": "Total vânzări",
     "kpiMarket": "Valoare piață",
-    "globalNote": "Convertit în {{cur}} (cursurile actuale ale site-ului). Detaliu pe monede mai jos.",
-    "kpiGlobal": "Global"
+    "globalNote": "Convertit în {{cur}}: sumele încasate, la cursul din ziua fiecărei plăți; cele restante, la cursurile actuale. Detaliu pe monede mai jos.",
+    "kpiGlobal": "Global",
+    "stParcial": "Parțial"
   },
   "notFound": {
     "msg": "Această pagină nu există sau a fost mutată.",

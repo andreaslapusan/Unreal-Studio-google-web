@@ -115,20 +115,28 @@ async function getPipelines(): Promise<PipelineDefinition[]> {
   return (d?.pipelines ?? []) as PipelineDefinition[];
 }
 
+// GHL devuelve máx. 100 por página: se recorren todas (tope 30 páginas = 3.000 leads por pipeline).
 async function searchOpportunities(
   pipelineId: string,
   limit = 100,
 ): Promise<OpportunityRow[]> {
-  const url =
-    `/opportunities/search?location_id=${GHL_LOC}` +
-    `&pipeline_id=${pipelineId}` +
-    `&limit=${limit}`;
-  const r = await ghl(url, { headers: { Version: "2021-04-15" } });
-  if (!r.ok) {
-    throw new Error(`GHL opp search ${r.status}: ${await r.text()}`);
+  const out: OpportunityRow[] = [];
+  for (let page = 1; page <= 30; page++) {
+    const url =
+      `/opportunities/search?location_id=${GHL_LOC}` +
+      `&pipeline_id=${pipelineId}` +
+      `&limit=${limit}&page=${page}`;
+    const r = await ghl(url, { headers: { Version: "2021-04-15" } });
+    if (!r.ok) {
+      throw new Error(`GHL opp search ${r.status}: ${await r.text()}`);
+    }
+    const d = await r.json();
+    const rows = (d?.opportunities ?? []) as OpportunityRow[];
+    out.push(...rows);
+    const total = Number(d?.meta?.total ?? 0);
+    if (rows.length < limit || (total && out.length >= total)) break;
   }
-  const d = await r.json();
-  return (d?.opportunities ?? []) as OpportunityRow[];
+  return out;
 }
 
 async function searchConversations(
@@ -202,7 +210,8 @@ Deno.serve(withCors(async (req: Request) => {
         const key = opp.pipelineStageId;
         const cur = counts.get(key) ?? { count: 0, total: 0 };
         cur.count += 1;
-        cur.total += Number(opp.monetaryValue ?? 0);
+        // Valor potencial: solo oportunidades abiertas (las perdidas/ganadas no son potencial).
+        if ((opp.status ?? "open") === "open") cur.total += Number(opp.monetaryValue ?? 0);
         counts.set(key, cur);
         allLeads.push({
           ...opp,

@@ -47,6 +47,7 @@ const AgencyPartnerCard: React.FC<Props> = ({ partner: p, stats: s, projects, ac
   const saved = useMemo(() => Object.fromEntries(projects.map((pr) => [pr.id, access[pr.id] ?? pr.default_on])) as Record<string, boolean>, [projects, access]);
   const [modal, setModal] = useState<null | 'mail' | 'assign' | 'delete' | 'leads' | 'reqs' | { project: CardProject }>(null);
   const [draft, setDraft] = useState<Record<string, boolean>>({});
+  const [showPw, setShowPw] = useState(false);
   const [busy, setBusy] = useState(false);
   const [typed, setTyped] = useState('');
   const activeCount = projects.filter((pr) => saved[pr.id]).length;
@@ -149,15 +150,16 @@ const AgencyPartnerCard: React.FC<Props> = ({ partner: p, stats: s, projects, ac
             <p className="text-[11px] text-primary/50 mt-0.5">{t('agencyFunnel.admin.counts', { leads: s.leads ?? 0, res: s.reservations ?? 0, sales: s.sales ?? 0 })}</p>
             <div className="mt-1 space-y-0.5">
               {pw ? (
-                <p className="text-[10px] text-orange-500 font-mono cursor-pointer hover:bg-orange-50 rounded px-1 inline-block break-all" onClick={() => copy(pw, 'admin.dash.passwordCopied')} title={t('admin.dash.clickToCopy')} data-agency-pw>
-                  <span translate="no" className="material-symbols-outlined text-xs align-middle">key</span> {pw}
-                  {password?.must_change_password && <span className="text-red-400 ml-2">{t('admin.dash.temporary')}</span>}
+                <p className="text-[10px] text-orange-500 font-mono rounded px-1 inline-flex items-center gap-1 break-all" data-agency-pw>
+                  <span translate="no" className="material-symbols-outlined text-xs align-middle">key</span>
+                  <span className={showPw ? 'cursor-pointer hover:bg-orange-50' : ''} onClick={() => showPw && copy(pw, 'admin.dash.passwordCopied')} title={showPw ? t('admin.dash.clickToCopy') : undefined}>{showPw ? pw : '••••••••'}</span>
+                  <button type="button" onClick={() => setShowPw((v) => !v)} className="text-orange-400 hover:text-orange-600" aria-label={t(showPw ? 'auth.hidePassword' : 'auth.showPassword')} title={t(showPw ? 'auth.hidePassword' : 'auth.showPassword')} data-agency-pw-toggle>
+                    <span translate="no" className="material-symbols-outlined text-xs align-middle">{showPw ? 'visibility_off' : 'visibility'}</span>
+                  </button>
+                  {password?.must_change_password && <span className="text-red-400 ml-1">{t('admin.dash.temporary')}</span>}
                 </p>
               ) : account && (
                 <p className="text-[10px] text-gray-400 px-1" data-agency-pw><span translate="no" className="material-symbols-outlined text-xs align-middle">key</span> {t('admin.agencyCard.noPassword')}</p>
-              )}
-              {account?.hash && (
-                <p className="text-[9px] text-gray-300 font-mono truncate max-w-[200px] cursor-pointer hover:bg-gray-50 rounded px-1 block" onClick={() => copy(account.hash!, 'admin.dash.hashCopied')} title={t('admin.dash.clickToCopyHash')}>🔒 {account.hash}...</p>
               )}
             </div>
             {(() => {

@@ -42,7 +42,8 @@ const totalsByCur = (rows: FinPay[], val: (r: FinPay) => number) => {
 const Section: React.FC<{
   title: string; icon: string; tone: string; rows: FinPay[]; diffLabel: string; diff: (r: FinPay) => number;
   extra?: (r: FinPay) => React.ReactNode; actions: (r: FinPay) => React.ReactNode; emptyText: string;
-}> = ({ title, icon, tone, rows, diffLabel, diff, extra, actions, emptyText }) => {
+  totalsOverride?: Record<string, number>;
+}> = ({ title, icon, tone, rows, diffLabel, diff, extra, actions, emptyText, totalsOverride }) => {
   const { t } = useTranslation();
   const [sort, setSort] = useState<{ k: Col; dir: 1 | -1 }>({ k: 'due', dir: 1 });
   const val = (r: FinPay, k: Col): string | number => k === 'client' ? (r.client_name || '').toLowerCase()
@@ -54,7 +55,7 @@ const Section: React.FC<{
     const va = val(a, sort.k), vb = val(b, sort.k);
     return (typeof va === 'string' ? va.localeCompare(String(vb), 'es') : (va as number) - (vb as number)) * sort.dir;
   }), [rows, sort]);
-  const totals = totalsByCur(rows, diff);
+  const totals = totalsOverride ?? totalsByCur(rows, diff);
   const Th = (k: Col, label: string, right?: boolean) => (
     <th className={`px-3 py-2 cursor-pointer select-none hover:text-primary/70 ${right ? 'text-right' : ''}`} onClick={() => setSort((s) => ({ k, dir: s.k === k ? (s.dir === 1 ? -1 : 1) : 1 }))}>
       {label}{sort.k === k && <span className="text-primary text-[9px] ml-1">{sort.dir === 1 ? '▲' : '▼'}</span>}
@@ -65,7 +66,7 @@ const Section: React.FC<{
       <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 border-b border-gray-100">
         <h2 className={`flex items-center gap-2 font-black text-sm uppercase tracking-widest ${tone}`}><span translate="no" className="material-symbols-outlined text-base">{icon}</span>{title} <span className="text-primary/30">({rows.length})</span></h2>
         <div className="flex flex-wrap gap-2">
-          {Object.entries(totals).map(([c, v]) => <span key={c} className={`text-xs font-black px-2 py-1 rounded-lg bg-gray-50 ${tone}`}>{money(v, c)}</span>)}
+          {Object.entries(totals).map(([c, v]) => <span key={c} className={`text-xs font-black px-2 py-1 rounded-lg bg-gray-50 ${tone}`}>{money(Number(v), c)}</span>)}
         </div>
       </div>
       {rows.length === 0 ? <p className="px-4 py-5 text-sm text-gray-400">{emptyText}</p> : (
@@ -119,7 +120,19 @@ const FinanceControlPanel: React.FC<{ adminUserId: string | null; onOpenPayments
   const shortOf = (r: FinPay) => Number(r.amount) - creditedOf(r);
   const daysLate = (r: FinPay) => r.due_date ? Math.round((Date.parse(today + 'T12:00:00Z') - Date.parse(r.due_date.slice(0, 10) + 'T12:00:00Z')) / 86400000) : 0;
   const overdue = scoped.filter((r) => !r.received && r.due_date && r.due_date.slice(0, 10) < today);
-  const shortfalls = scoped.filter((r) => r.received && shortOf(r) > 0.009);
+  // Neto por unidad+moneda: lo pagado de más en un pago compensa lo que falta en otro (Lidia DS-12: -60 € y +61 €).
+  const netShort = useMemo(() => {
+    const m: Record<string, number> = {};
+    for (const r of scoped) if (r.received) { const k = `${r.client_project_id}|${r.currency || 'EUR'}`; m[k] = (m[k] || 0) + shortOf(r); }
+    return m;
+  }, [scoped]);
+  const netKey = (r: FinPay) => `${r.client_project_id}|${r.currency || 'EUR'}`;
+  const shortfalls = scoped.filter((r) => r.received && shortOf(r) > 0.009 && netShort[netKey(r)] > 0.009);
+  const shortTotals = useMemo(() => {
+    const m: Record<string, number> = {};
+    for (const k of Array.from(new Set<string>(shortfalls.map(netKey)))) { const c = k.split('|')[1]; m[c] = (m[c] || 0) + netShort[k]; }
+    return m;
+  }, [shortfalls, netShort]);
   const upcoming = scoped.filter((r) => !r.received && (!r.due_date || r.due_date.slice(0, 10) >= today));
 
   const openBtn = (r: FinPay) => (
@@ -139,7 +152,7 @@ const FinanceControlPanel: React.FC<{ adminUserId: string | null; onOpenPayments
         <>
           <Section title={t('fin.ctl.overdue')} icon="warning" tone="text-red-600" rows={overdue} diffLabel={t('fin.ctl.colPending')}
             diff={(r) => Number(r.amount)} extra={(r) => t('cobros.overdueD', { n: daysLate(r) })} actions={openBtn} emptyText={t('fin.ctl.emptyOverdue')} />
-          <Section title={t('fin.ctl.shortfalls')} icon="rule" tone="text-amber-700" rows={shortfalls} diffLabel={t('fin.ctl.colShort')} diff={shortOf}
+          <Section title={t('fin.ctl.shortfalls')} icon="rule" tone="text-amber-700" rows={shortfalls} diffLabel={t('fin.ctl.colShort')} diff={shortOf} totalsOverride={shortTotals}
             extra={(r) => `${t('fin.ctl.received', { amount: money(Number(r.received_amount ?? r.amount), r.currency) })}${Number(r.bank_fee || 0) > 0 ? ' · ' + t('fin.fee.short', { amount: money(Number(r.bank_fee), r.currency) }) : ''}`}
             actions={(r) => (
               <span className="inline-flex gap-1">

@@ -34,6 +34,7 @@ const ServiceContactsPanel: React.FC = () => {
   const [tagsInput, setTagsInput] = useState("");
   const [saving, setSaving] = useState(false);
   const [catFilter, setCatFilter] = useState("");
+  const [shown, setShown] = useState(60); // pinta por tandas (698 de golpe = página de 60.000 px)
 
   const load = async () => {
     setLoading(true);
@@ -126,7 +127,7 @@ const ServiceContactsPanel: React.FC = () => {
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {list.result.map((c) => (
+          {list.result.slice(0, shown).map((c) => (
             <div key={c.id} className="bg-white rounded-2xl border border-gray-100 p-5 flex flex-col gap-2 shadow-sm">
               <div className="flex items-start justify-between gap-2">
                 <div>
@@ -156,6 +157,11 @@ const ServiceContactsPanel: React.FC = () => {
               </div>
             </div>
           ))}
+          {list.result.length > shown && (
+            <button onClick={() => setShown((n) => n + 60)} className="md:col-span-2 lg:col-span-3 bg-white border border-gray-200 rounded-2xl py-3 text-sm font-bold text-primary hover:bg-gray-50" data-contacts-more>
+              {t("admin.contacts.showMore", { shown, total: list.result.length })}
+            </button>
+          )}
         </div>
       )}
 

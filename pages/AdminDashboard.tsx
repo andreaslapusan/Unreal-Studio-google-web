@@ -14,10 +14,10 @@ import { supabase, uploadImage, getImageUrl, parseJsonField } from '../lib/supab
 import { REPORTS_BUCKET } from '../lib/reportFiles';
 import { runDriveImport, extractDriveFolder } from '../lib/driveImport';
 import LanguageSwitcher from '../components/LanguageSwitcher';
-import AdminSidebar from '../components/AdminSidebar';
+import AdminSidebar, { useAdminNav } from '../components/AdminSidebar';
 import { APP_VERSION } from '../lib/version';
 import { translateStatus } from '../lib/statusI18n';
-import { EMPLOYEE_PERMISSIONS, hasPermission, DEMO_ADMIN_VIEWS } from '../lib/permissions';
+import { EMPLOYEE_PERMISSIONS, hasPermission, DEMO_ADMIN_VIEWS, ADMIN_ONLY_VIEWS } from '../lib/permissions';
 import { useAuth } from '../lib/auth-context';
 import EmployeeEditModal, { EmployeeRow } from '../components/admin/EmployeeEditModal';
 import ClientPaymentsPanel, { creditedOf } from '../components/admin/ClientPaymentsPanel';
@@ -314,10 +314,12 @@ const AMENITIES_LIST = [
   // auto-busca al cliente. Aplica el término y limpia el q de la URL.
   useEffect(() => {
     const q = searchParams.get('q');
-    if (q) {
-      setClientSearch(q);
+    const st = searchParams.get('status'); // p.ej. desde Resumen "Clientes activos" → mismo número que la tarjeta
+    if (q || st) {
+      if (q) setClientSearch(q);
+      if (st) setClientFilterStatus(st);
       const sp = new URLSearchParams(searchParams);
-      sp.delete('q');
+      sp.delete('q'); sp.delete('status');
       setSearchParams(sp, { replace: true });
     }
   }, [searchParams, setSearchParams]);
@@ -421,31 +423,9 @@ const AMENITIES_LIST = [
   const [configTab, setConfigTab] = useState<'etiquetas' | 'permisos' | 'marca'>('etiquetas');
   // Bocadillo de navegación en MÓVIL (sustituye la barra horizontal de menús).
   const [adminMenuOpen, setAdminMenuOpen] = useState(false);
-  // Orden del menú móvil (incluye Marketing —que es una ruta— y Agencias, que antes no salían).
-  const ADMIN_MOBILE_NAV: { key: string; view?: AdminView; to?: string }[] = [
-    { key: 'dashboard', view: 'dashboard' },
-    { key: 'notifications', view: 'notifications' },
-    { key: 'cobros', view: 'cobros' },
-    { key: 'gastos', view: 'gastos' },
-    { key: 'projects', view: 'projects' },
-    { key: 'intakes', view: 'intakes' },
-    { key: 'agenda', view: 'agenda' },
-    { key: 'calendar', view: 'calendar' },
-    { key: 'clients', view: 'clients' },
-    { key: 'contacts', view: 'contacts' },
-    { key: 'arquitectura', view: 'arquitectura' },
-    { key: 'qc', view: 'qc' },
-    { key: 'employees', view: 'employees' },
-    { key: 'users', view: 'users' },
-    { key: 'blogs', view: 'blogs' },
-    { key: 'faqs', view: 'faqs' },
-    { key: 'marketing', to: '/admin/marketing' },
-    { key: 'agencias', view: 'agencias' },
-    { key: 'pi', view: 'pi' },
-    { key: 'prensa', view: 'prensa' },
-    { key: 'emails', view: 'emails' },
-    { key: 'config', view: 'config' },
-  ];
+  // Menú móvil = mismo listado y orden que el lateral (useAdminNav), + Configuración y Ver web pública.
+  const adminNav = useAdminNav();
+  useEscapeKey(() => setAdminMenuOpen(false), adminMenuOpen);
   // Solicitudes de vacaciones pendientes (se aprueban aquí, en Empleados).
   const [pendingVacations, setPendingVacations] = useState<Array<{ id: string; employee_name: string | null; employee_email: string; start_date: string; end_date: string; type: string; note: string | null }>>([]);
   const loadPendingVacations = useCallback(async () => {
@@ -613,6 +593,10 @@ const AMENITIES_LIST = [
   const [isEditing, setIsEditing] = useState(false);
   const [propSec, setPropSec] = useState(0);
   useEffect(() => { if (isEditing) setPropSec(0); }, [isEditing]);
+  useEscapeKey(() => setIsEditing(false), isEditing);
+  // Arquitectura › "Asociar cliente": elegir una asignación existente y abrir su editor ya en tipo Arquitectura.
+  const [archPick, setArchPick] = useState<string | null>(null); // null = cerrado; string = búsqueda
+  useEscapeKey(() => setArchPick(null), archPick !== null);
   const [isEditingBlog, setIsEditingBlog] = useState(false);
   const [isEditingUser, setIsEditingUser] = useState(false);
   useEscapeKey(() => setIsEditingBlog(false), isEditingBlog);
@@ -1219,7 +1203,8 @@ const AMENITIES_LIST = [
 
   // --- LOGICA DE USUARIOS ---
   const openEditUser = (user?: User) => {
-    setCurrentUser(user ? { ...user } : { id: `user-${Date.now()}`, name: '', username: '', password_hash: '' });
+    // El campo contraseña empieza vacío: si se enviara el hash, el RPC lo guardaría como contraseña nueva.
+    setCurrentUser(user ? { ...user, password_hash: '' } : { id: `user-${Date.now()}`, name: '', username: '', password_hash: '' });
     setShowUserPw(false);
     setIsEditingUser(true);
   };
@@ -2118,12 +2103,15 @@ const openWhatsAppTemplate = (client: Client, message: string) => {
         <div className="lg:hidden fixed inset-0 z-40" onClick={() => setAdminMenuOpen(false)}>
           <div className="absolute right-3 top-16 bg-white rounded-2xl shadow-xl border border-gray-100 p-3 w-[230px] max-h-[80vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
             <div className="flex flex-col gap-1 mb-2">
-              {ADMIN_MOBILE_NAV.filter((it) => (!isDemo || DEMO_ADMIN_VIEWS.includes(it.view || '')) && (!['contacts', 'prensa', 'emails'].includes(it.view || '') || role === 'admin')).map((it) => (
-                <button key={it.key} onClick={() => { if (it.to) navigate(it.to); else setActiveView(it.view as any); setAdminMenuOpen(false); }}
-                  className={`text-left px-3 py-2.5 rounded-xl text-sm font-bold capitalize transition ${!it.to && activeView === it.view ? 'bg-primary text-white' : 'text-primary/70 hover:bg-gray-100'}`}>
-                  {t(`admin.nav.${it.key}`)}
+              {[...adminNav.visible, ...(adminNav.showConfig ? [adminNav.config] : [])].map((it) => (
+                <button key={it.key} onClick={() => { if (it.view) setActiveView(it.view as AdminView); else navigate(it.to); setAdminMenuOpen(false); }}
+                  className={`text-left px-3 py-2.5 rounded-xl text-sm font-bold transition inline-flex items-center gap-2 ${it.view && activeView === it.view ? 'bg-primary text-white' : 'text-primary/70 hover:bg-gray-100'}`}>
+                  <span translate="no" className="material-symbols-outlined text-[18px] leading-none">{it.icon}</span>{it.label}
                 </button>
               ))}
+              <button onClick={() => { setAdminMenuOpen(false); navigate('/'); }} className="text-left px-3 py-2.5 rounded-xl text-sm font-bold text-primary/50 hover:bg-gray-100 inline-flex items-center gap-2">
+                <span translate="no" className="material-symbols-outlined text-[18px] leading-none">open_in_new</span>{t('admin.nav.viewSite', 'Ver web pública')}
+              </button>
             </div>
             <div className="border-t border-gray-100 pt-2 flex flex-col gap-2">
               <div className="flex flex-col gap-2 px-1">
@@ -2521,10 +2509,36 @@ const openWhatsAppTemplate = (client: Client, message: string) => {
                   <h1 className="text-2xl font-black uppercase tracking-widest text-primary/20">{t('admin.nav.arquitectura', 'Arquitectura')}</h1>
                   <p className="text-xs text-gray-400 mt-1">{t('admin.arch.subtitle', { defaultValue: 'Proyectos de arquitectura: documentación (Drive) y plan de pagos por cliente.' })}</p>
                 </div>
-                <button onClick={() => navigate('/admin?view=clients')} className="bg-primary text-white px-5 py-3 rounded-xl font-black text-[10px] uppercase tracking-widest shadow-lg flex items-center gap-2 hover:bg-black transition">
+                <button onClick={() => setArchPick('')} className="bg-primary text-white px-5 py-3 rounded-xl font-black text-[10px] uppercase tracking-widest shadow-lg flex items-center gap-2 hover:bg-black transition" data-arch-associate>
                   <span translate="no" className="material-symbols-outlined text-base">person_add</span> {t('admin.arch.associate', { defaultValue: 'Asociar cliente' })}
                 </button>
               </div>
+              {archPick !== null && (() => {
+                const opts = (clients || []).flatMap((c: any) => (c.projects || [])
+                  .filter((cp: any) => cp.investment_type !== 'arquitectura')
+                  .map((cp: any) => ({ c, cp })))
+                  .filter(({ c, cp }: any) => !archPick.trim() || fuzzyIncludes(`${c.name || ''} ${c.email || ''} ${cp.project_name || ''} ${cp.unit_number || ''}`, archPick));
+                return (
+                  <div className="fixed inset-0 bg-black/40 z-[70] flex items-center justify-center p-4" onClick={() => setArchPick(null)}>
+                    <div className="relative bg-white rounded-2xl shadow-xl w-full max-w-lg max-h-[80vh] flex flex-col p-5" onClick={(e) => e.stopPropagation()} data-arch-pick>
+                      <button type="button" onClick={() => setArchPick(null)} aria-label={t('admin.common.close')} className="absolute top-3 right-3 p-2 rounded-full hover:bg-gray-100 text-gray-400 hover:text-primary"><span translate="no" className="material-symbols-outlined">close</span></button>
+                      <h3 className="text-lg font-bold text-primary pr-10">{t('admin.arch.associate')}</h3>
+                      <p className="text-xs text-gray-400 mt-1 mb-3">{t('admin.arch.pickHint')}</p>
+                      <input autoFocus value={archPick} onChange={(e) => setArchPick(e.target.value)} placeholder={t('admin.adminDash.searchClients')} className="w-full px-4 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm mb-3" />
+                      <div className="overflow-y-auto -mx-1 px-1 space-y-1.5">
+                        {opts.length === 0 && <p className="text-sm text-gray-400 py-4 text-center">{t('admin.arch.pickEmpty')}</p>}
+                        {opts.map(({ c, cp }: any) => (
+                          <button key={cp.id} type="button" onClick={() => { setArchPick(null); setEditingAssignment({ clientId: c.id, clientName: c.name, assignment: { ...cp, investment_type: 'arquitectura' } }); }}
+                            className="w-full text-left rounded-xl border border-gray-100 px-3 py-2.5 hover:border-primary/30 hover:bg-gray-50 transition">
+                            <span className="block font-bold text-primary text-sm break-words">{c.name}</span>
+                            <span className="block text-xs text-gray-400 break-words">{cp.project_name || '—'}{cp.unit_number ? ` · ${cp.unit_number}` : ''}</span>
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                );
+              })()}
               {archItems.length === 0 ? (
                 <div className="bg-[#f7f1ea] border border-[#e4d8c9] rounded-2xl p-8 text-center">
                   <span translate="no" className="material-symbols-outlined text-4xl text-amber-700/40">architecture</span>
@@ -2590,7 +2604,7 @@ const openWhatsAppTemplate = (client: Client, message: string) => {
                 <div className="overflow-x-auto">
                   <table className="w-full text-left min-w-[600px]">
                     <thead className="bg-gray-50 border-b border-gray-100 text-[10px] font-black uppercase text-gray-400 tracking-widest">
-                      <tr><th className="px-6 py-4">{t('admin.usersTab.thName')}</th><th className="px-6 py-4">{t('admin.usersTab.thUsername')}</th>{isSuperAdmin && <th className="px-6 py-4">{t('admin.usersTab.thPassword')}</th>}<th className="px-6 py-4 text-right">{t('admin.usersTab.thActions')}</th></tr>
+                      <tr><th className="px-6 py-4">{t('admin.usersTab.thName')}</th><th className="px-6 py-4">{t('admin.usersTab.thUsername')}</th>{isSuperAdmin && <th className="px-6 py-4">{t('admin.usersTab.thPassword')}</th>}<th className="sticky right-0 bg-gray-50 px-4 md:px-6 py-4 text-right">{t('admin.usersTab.thActions')}</th></tr>
                     </thead>
                     <tbody className="divide-y divide-gray-50">
                       {usersList.result.map(u => (
@@ -2612,12 +2626,12 @@ const openWhatsAppTemplate = (client: Client, message: string) => {
                               })()}
                             </td>
                           )}
-                          <td className="px-6 py-4 text-right flex justify-end gap-2">
+                          <td className="sticky right-0 bg-white px-4 md:px-6 py-4 text-right"><div className="flex justify-end gap-2">
                             <button onClick={() => sendAdminWelcome(u)} className="p-2 text-primary bg-almond rounded-lg hover:bg-primary hover:text-white transition" title={t('admin.dash.adminWelcomeBtn', { defaultValue: 'Enviar email de bienvenida (+ contraseña temporal)' })} aria-label={t('admin.dash.adminWelcomeBtn', { defaultValue: 'Enviar bienvenida' })}><span translate="no" className="material-symbols-outlined text-sm">mail</span></button>
                             <button onClick={() => sendAdminReset(u)} className="p-2 text-primary bg-almond rounded-lg hover:bg-primary hover:text-white transition" title={t('admin.dash.adminResetBtn', { defaultValue: 'Enviar email para restablecer contraseña' })} aria-label={t('admin.dash.adminResetBtn', { defaultValue: 'Restablecer contraseña' })}><span translate="no" className="material-symbols-outlined text-sm">lock_reset</span></button>
                             <button onClick={() => openEditUser(u)} className="p-2 text-primary bg-almond rounded-lg"><span translate="no" className="material-symbols-outlined text-sm">edit</span></button>
                             <button onClick={() => handleDeleteUser(u.id)} className="p-2 text-red-600 bg-red-50 rounded-lg hover:bg-red-600 hover:text-white"><span translate="no" className="material-symbols-outlined text-sm">delete</span></button>
-                          </td>
+                          </div></td>
                         </tr>
                       ))}
                     </tbody>
@@ -2630,10 +2644,10 @@ const openWhatsAppTemplate = (client: Client, message: string) => {
         {activeView === 'config' && (
            <div className="animate-in fade-in duration-500 flex flex-col md:flex-row gap-6">
              {/* Submenú lateral ordenado */}
-             <nav className="md:w-48 shrink-0 flex flex-wrap md:flex-nowrap md:flex-col gap-1.5">
+             <nav className="md:w-48 shrink-0 flex flex-wrap md:flex-nowrap md:flex-col gap-1">
                {([['etiquetas',t('fix.adm.cfgTabLabels'),'sell'],['permisos',t('fix.adm.cfgTabPermissions'),'tune'],['marca',t('fix.adm.cfgTabBrand'),'storefront']] as [typeof configTab,string,string][]).map(([k,label,icon]) => (
                  <button key={k} onClick={() => setConfigTab(k)}
-                   className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold whitespace-nowrap transition ${configTab === k ? 'bg-primary text-white shadow-sm' : 'text-primary/60 hover:bg-gray-100'}`}>
+                   className={`flex items-center gap-1.5 md:gap-2 px-2.5 md:px-4 py-2.5 rounded-xl text-xs md:text-sm font-bold whitespace-nowrap transition ${configTab === k ? 'bg-primary text-white shadow-sm' : 'text-primary/60 hover:bg-gray-100'}`}>
                    <span translate="no" className="material-symbols-outlined text-[18px]">{icon}</span>{label}
                  </button>
                ))}
@@ -2647,7 +2661,7 @@ const openWhatsAppTemplate = (client: Client, message: string) => {
                  <div className="space-y-4">
                    {Object.keys(config.labels).map((key) => (
                      <div key={key}>
-                       <label className="block text-[10px] font-black uppercase text-gray-400 mb-2">{key}</label>
+                       <label className="block text-[10px] font-black uppercase text-gray-400 mb-2">{t(`admin.configTab.labelKey.${key}`, { defaultValue: key })}</label>
                        <input
                          value={(config.labels as any)[key]}
                          onChange={(e) => setConfig({ ...config, labels: { ...config.labels, [key]: e.target.value } })}
@@ -2662,10 +2676,10 @@ const openWhatsAppTemplate = (client: Client, message: string) => {
                  {['customZones', 'customTypes', 'customStatuses'].map(field => (
                    <div key={field} className="bg-white rounded-2xl p-6 border border-gray-100 flex items-center justify-between shadow-sm">
                      <div>
-                       <h3 className="text-lg font-serif text-primary capitalize">{field.replace('custom', '')}</h3>
+                       <h3 className="text-lg font-serif text-primary">{t(`admin.configTab.field.${field}`)}</h3>
                        <p className="text-[10px] text-gray-400 font-bold uppercase">{t('admin.dash.optionsAvailable', { n: (config as any)[field].length })}</p>
                      </div>
-                     <button onClick={() => setOptionManager({ field: field as any, title: t('admin.dash.editField', { field: field.replace('custom', '') }) })} className="p-3 bg-primary text-white rounded-xl"><span translate="no" className="material-symbols-outlined">edit</span></button>
+                     <button onClick={() => setOptionManager({ field: field as any, title: t('admin.dash.editField', { field: t(`admin.configTab.field.${field}`) }) })} className="p-3 bg-primary text-white rounded-xl"><span translate="no" className="material-symbols-outlined">edit</span></button>
                    </div>
                  ))}
                </div>
@@ -2922,7 +2936,7 @@ const openWhatsAppTemplate = (client: Client, message: string) => {
           />
         )}
         {activeView === 'calendar' && <VacationManager />}
-        {activeView === 'pi' && <PiDashboard />}
+        {activeView === 'pi' && role === 'admin' && <PiDashboard />}
         {activeView === 'prensa' && role === 'admin' && <PressPresenceDashboard />}
         {activeView === 'emails' && role === 'admin' && <OutreachDashboard />}
       </main>
@@ -2936,13 +2950,13 @@ const openWhatsAppTemplate = (client: Client, message: string) => {
           <div className="bg-white w-full md:max-w-[96vw] h-[100dvh] md:h-[92vh] shadow-2xl rounded-none md:rounded-3xl flex flex-col overflow-hidden">
             <div className="flex justify-between items-center gap-3 px-4 md:px-10 py-4 md:py-5 border-b shrink-0">
               <h2 className="text-xl md:text-2xl font-serif text-primary truncate">{t('admin.props.editorTitle')}{currentProject.name ? <span className="text-primary/40 text-lg"> · {currentProject.name}</span> : null}</h2>
-              <button type="button" onClick={() => setIsEditing(false)} className="p-2 text-gray-400 hover:text-primary"><span translate="no" className="material-symbols-outlined">close</span></button>
+              <button type="button" onClick={() => setIsEditing(false)} aria-label={t('admin.common.close')} className="p-2 text-gray-400 hover:text-primary"><span translate="no" className="material-symbols-outlined">close</span></button>
             </div>
             <div className="flex flex-col md:flex-row flex-1 min-h-0">
             {/* Menú fijo de secciones (Andreas 28-oct): se pincha una y a la derecha se ve solo esa. */}
-            <nav className="flex md:block gap-2 md:gap-0 md:w-56 shrink-0 border-b md:border-b-0 md:border-r border-gray-100 p-2 md:p-4 md:space-y-1 overflow-x-auto md:overflow-y-auto bg-gray-50/60">
+            <nav className="flex flex-wrap md:block gap-1 md:gap-0 md:w-56 shrink-0 border-b md:border-b-0 md:border-r border-gray-100 p-2 md:p-4 md:space-y-1 md:overflow-y-auto bg-gray-50/60">
               {PROP_SECTIONS.map((k, i) => (
-                <button key={k} type="button" onClick={() => setPropSec(i)} className={`shrink-0 md:w-full whitespace-nowrap md:whitespace-normal text-left px-4 py-2.5 md:py-3 rounded-xl text-sm font-bold transition ${propSec === i ? 'bg-primary text-white' : 'text-primary/70 hover:bg-almond hover:text-primary'}`}>{t(k)}</button>
+                <button key={k} type="button" onClick={() => setPropSec(i)} className={`shrink-0 md:w-full whitespace-nowrap md:whitespace-normal text-left px-2.5 md:px-4 py-2 md:py-3 rounded-xl text-xs md:text-sm font-bold transition ${propSec === i ? 'bg-primary text-white' : 'text-primary/70 hover:bg-almond hover:text-primary'}`}>{t(k)}</button>
               ))}
             </nav>
             <form onSubmit={handleSaveProject} className="flex-1 min-w-0 min-h-0 overflow-y-auto overscroll-contain px-3 md:px-10 pt-4 md:pt-6 space-y-3 flex flex-col">

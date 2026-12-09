@@ -53,8 +53,9 @@ const AttendancePanel: React.FC = () => {
 
   useEffect(() => {
     void (async () => {
-      const { data } = await supabase.from('employees').select('email, name, work_start_time, work_end_time').eq('active', true).order('name');
-      setEmps((data as Emp[]) ?? []);
+      const { data } = await supabase.from('employees').select('email, name, full_name, work_start_time, work_end_time').eq('active', true).order('name');
+      // Nombre completo (full_name) como en Empleados; 'name' es el corto (p.ej. 'DEMO').
+      setEmps(((data as (Emp & { full_name: string | null })[]) ?? []).map((e) => ({ ...e, name: e.full_name || e.name })));
     })();
   }, []);
 
@@ -87,12 +88,12 @@ const AttendancePanel: React.FC = () => {
       if (selected.size && !selected.has(r.employee_email)) continue;
       const day = baliDate(r.ts);
       const key = `${r.employee_email}|${day}`;
-      if (!map[key]) map[key] = { key, name: r.employee_name || r.employee_email.split('@')[0], email: r.employee_email, day };
+      if (!map[key]) map[key] = { key, name: emps.find((e) => e.email === r.employee_email)?.name || r.employee_name || r.employee_email.split('@')[0], email: r.employee_email, day };
       const ev: Ev = { ts: r.ts, lat: r.latitude, lng: r.longitude, photo: r.photo_path };
       if (!(map[key] as any)[r.type]) (map[key] as any)[r.type] = ev;
     }
     return Object.values(map).sort((a, b) => b.day.localeCompare(a.day) || a.name.localeCompare(b.name));
-  }, [rows, selected]);
+  }, [rows, selected, emps]);
 
   // Minutos trabajados: salida - entrada (del día completo). La pausa de comida
   // NO se descuenta: Andreas la incluye como tiempo de trabajo. Las columnas de
@@ -148,8 +149,8 @@ const AttendancePanel: React.FC = () => {
         <div className="font-bold text-primary h-4">{fmtTime(ev.ts)}</div>
         <div className="h-3.5 overflow-hidden">
           {ev.lat != null && (
-            <a href={`https://maps.google.com/?q=${ev.lat},${ev.lng}`} target="_blank" rel="noreferrer" className="text-[10px] text-primary/50 hover:text-primary inline-flex items-center gap-0.5 max-w-[92px] truncate">
-              <span translate="no" className="material-symbols-outlined text-[12px]">location_on</span>{locLabel(ev.lat, ev.lng, t)}
+            <a href={`https://maps.google.com/?q=${ev.lat},${ev.lng}`} title={`${ev.lat}, ${ev.lng}`} target="_blank" rel="noreferrer" className="text-[10px] text-primary/50 hover:text-primary inline-flex items-center gap-0.5 max-w-[92px] truncate">
+              <span translate="no" className="material-symbols-outlined text-[12px]">location_on</span>{(() => { const l = locLabel(ev.lat, ev.lng, t); return /^-?\d/.test(l) ? t('fix.att.locOther') : l; })()}
             </a>
           )}
         </div>

@@ -13,12 +13,12 @@
  *
  * Móvil: el sidebar se oculta (md:flex) y cada página mantiene su nav superior.
  */
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useSearchParams, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../lib/auth-context';
-import { DEMO_ADMIN_VIEWS } from '../lib/permissions';
+import { DEMO_ADMIN_VIEWS, ADMIN_ONLY_VIEWS } from '../lib/permissions';
 import BrandLogo from './BrandLogo';
 
 export interface NavItem {
@@ -40,6 +40,39 @@ interface AdminSidebarProps {
   basePath?: string;
   panelLabel?: string;
   onLogout?: () => void;
+}
+
+/** Menú del panel admin (escritorio y móvil comparten lista y orden). `visible` aplica demo + vistas solo-admin. */
+export function useAdminNav() {
+  const { t } = useTranslation();
+  const { role } = useAuth();
+  const all: NavItem[] = [
+    { key: 'dashboard', icon: 'dashboard', label: t('admin.nav.dashboard', 'Dashboard'), to: '/admin?view=dashboard', view: 'dashboard' },
+    { key: 'notifications', icon: 'notifications', label: t('admin.nav.notifications', 'Notificaciones'), to: '/admin?view=notifications', view: 'notifications' },
+    { key: 'cobros', icon: 'payments', label: t('admin.nav.cobros'), to: '/admin?view=cobros', view: 'cobros' },
+    { key: 'gastos', icon: 'receipt_long', label: t('admin.nav.gastos'), to: '/admin?view=gastos', view: 'gastos' },
+    { key: 'projects', icon: 'home_work', label: t('admin.nav.projects'), to: '/admin?view=projects', view: 'projects' },
+    { key: 'intakes', icon: 'add_home_work', label: t('admin.nav.intakes', 'Enlaces de listing'), to: '/admin?view=intakes', view: 'intakes' },
+    { key: 'agenda', icon: 'calendar_month', label: t('admin.nav.agenda', 'Calendario'), to: '/admin?view=agenda', view: 'agenda' },
+    { key: 'calendar', icon: 'beach_access', label: t('admin.nav.calendar', 'Vacaciones'), to: '/admin?view=calendar', view: 'calendar' },
+    { key: 'clients', icon: 'person', label: t('admin.nav.clients'), to: '/admin?view=clients', view: 'clients' },
+    { key: 'contacts', icon: 'contacts', label: t('admin.nav.contacts', 'Contactos'), to: '/admin?view=contacts', view: 'contacts' },
+    { key: 'arquitectura', icon: 'architecture', label: t('admin.nav.arquitectura', 'Arquitectura'), to: '/admin?view=arquitectura', view: 'arquitectura' },
+    { key: 'qc', icon: 'rule', label: t('admin.nav.qc', 'Control de calidad'), to: '/admin?view=qc', view: 'qc' },
+    { key: 'employees', icon: 'badge', label: t('admin.nav.employees'), to: '/admin?view=employees', view: 'employees' },
+    { key: 'users', icon: 'security', label: t('admin.nav.users'), to: '/admin?view=users', view: 'users' },
+    { key: 'blogs', icon: 'post_add', label: t('admin.nav.blogs'), to: '/admin?view=blogs', view: 'blogs' },
+    { key: 'faqs', icon: 'help', label: t('admin.nav.faqs', 'FAQs'), to: '/admin?view=faqs', view: 'faqs' },
+    { key: 'pi', icon: 'developer_board', label: t('admin.nav.pi', 'Raspberry Pi'), to: '/admin?view=pi', view: 'pi' },
+    { key: 'prensa', icon: 'newspaper', label: t('admin.nav.prensa', 'Prensa y presencia'), to: '/admin?view=prensa', view: 'prensa' },
+    { key: 'emails', icon: 'mail', label: t('admin.nav.emails', 'Emails (QuickMail propio)'), to: '/admin?view=emails', view: 'emails' },
+    { key: 'marketing', icon: 'campaign', label: t('admin.nav.marketing'), to: '/admin/marketing', path: '/admin/marketing' },
+    { key: 'agencias', icon: 'public', label: t('admin.nav.agenciesMgmt', 'Agencias'), to: '/admin?view=agencias', view: 'agencias' },
+    { key: 'agencyPacks', icon: 'handshake', label: t('admin.nav.agencyPacks', 'Packs Agencia'), to: '/admin/agencias', path: '/admin/agencias' },
+  ];
+  const config: NavItem = { key: 'config', icon: 'settings', label: t('admin.nav.config'), to: '/admin?view=config', view: 'config' };
+  const visible = (it: NavItem) => (role !== 'demo' || DEMO_ADMIN_VIEWS.includes(it.view || '')) && (!ADMIN_ONLY_VIEWS.includes(it.view || '') || role === 'admin');
+  return { all, config, visible: all.filter(visible), showConfig: role !== 'demo' };
 }
 
 const AdminSidebar: React.FC<AdminSidebarProps> = ({ items, footerItem, basePath = '/admin', panelLabel, onLogout }) => {
@@ -71,34 +104,16 @@ const AdminSidebar: React.FC<AdminSidebarProps> = ({ items, footerItem, basePath
     return () => { alive = false; clearInterval(iv); };
   }, [currentView, items, isDemo]);
 
-  // Orden único pedido por Andreas (móvil + escritorio).
-  const nav: NavItem[] = items ?? [
-    { key: 'dashboard', icon: 'dashboard', label: t('admin.nav.dashboard', 'Dashboard'), to: '/admin?view=dashboard', view: 'dashboard' },
-    { key: 'notifications', icon: 'notifications', label: t('admin.nav.notifications', 'Notificaciones'), to: '/admin?view=notifications', view: 'notifications' },
-    { key: 'cobros', icon: 'payments', label: t('admin.nav.cobros'), to: '/admin?view=cobros', view: 'cobros' },
-    { key: 'gastos', icon: 'receipt_long', label: t('admin.nav.gastos'), to: '/admin?view=gastos', view: 'gastos' },
-    { key: 'projects', icon: 'home_work', label: t('admin.nav.projects'), to: '/admin?view=projects', view: 'projects' },
-    { key: 'intakes', icon: 'add_home_work', label: t('admin.nav.intakes', 'Enlaces de listing'), to: '/admin?view=intakes', view: 'intakes' },
-    { key: 'agenda', icon: 'calendar_month', label: t('admin.nav.agenda', 'Calendario'), to: '/admin?view=agenda', view: 'agenda' },
-    { key: 'calendar', icon: 'beach_access', label: t('admin.nav.calendar', 'Vacaciones'), to: '/admin?view=calendar', view: 'calendar' },
-    { key: 'clients', icon: 'person', label: t('admin.nav.clients'), to: '/admin?view=clients', view: 'clients' },
-    { key: 'contacts', icon: 'contacts', label: t('admin.nav.contacts', 'Contactos'), to: '/admin?view=contacts', view: 'contacts' },
-    { key: 'arquitectura', icon: 'architecture', label: t('admin.nav.arquitectura', 'Arquitectura'), to: '/admin?view=arquitectura', view: 'arquitectura' },
-    { key: 'qc', icon: 'rule', label: t('admin.nav.qc', 'Control de calidad'), to: '/admin?view=qc', view: 'qc' },
-    { key: 'employees', icon: 'badge', label: t('admin.nav.employees'), to: '/admin?view=employees', view: 'employees' },
-    { key: 'users', icon: 'security', label: t('admin.nav.users'), to: '/admin?view=users', view: 'users' },
-    { key: 'blogs', icon: 'post_add', label: t('admin.nav.blogs'), to: '/admin?view=blogs', view: 'blogs' },
-    { key: 'faqs', icon: 'help', label: t('admin.nav.faqs', 'FAQs'), to: '/admin?view=faqs', view: 'faqs' },
-    { key: 'pi', icon: 'developer_board', label: t('admin.nav.pi', 'Raspberry Pi'), to: '/admin?view=pi', view: 'pi' },
-    { key: 'prensa', icon: 'newspaper', label: t('admin.nav.prensa', 'Prensa y presencia'), to: '/admin?view=prensa', view: 'prensa' },
-    { key: 'emails', icon: 'mail', label: t('admin.nav.emails', 'Emails (QuickMail propio)'), to: '/admin?view=emails', view: 'emails' },
-    { key: 'marketing', icon: 'campaign', label: t('admin.nav.marketing'), to: '/admin/marketing', path: '/admin/marketing' },
-    { key: 'agencias', icon: 'public', label: t('admin.nav.agenciesMgmt', 'Agencias'), to: '/admin?view=agencias', view: 'agencias' },
-    { key: 'agencyPacks', icon: 'handshake', label: t('admin.nav.agencyPacks', 'Packs Agencia'), to: '/admin/agencias', path: '/admin/agencias' },
-  ];
+  // Orden único pedido por Andreas (móvil + escritorio): mismo listado que el menú móvil (useAdminNav).
+  const adminNav = useAdminNav();
+  const nav: NavItem[] = items ?? adminNav.all;
 
   // Configuración siempre al fondo del todo.
-  const configItem: NavItem = footerItem ?? { key: 'config', icon: 'settings', label: t('admin.nav.config'), to: '/admin?view=config', view: 'config' };
+  const configItem: NavItem = footerItem ?? adminNav.config;
+
+  // A 1440×900 el menú no cabe entero: la sección activa siempre a la vista.
+  const navRef = useRef<HTMLElement>(null);
+  useEffect(() => { navRef.current?.querySelector('[aria-current="page"]')?.scrollIntoView({ block: 'nearest' }); }, [currentView, location.pathname]);
 
   const isSectionActive = (it: NavItem) => onDashboard && it.view === currentView;
   const isPageActive = (it: NavItem) => it.path && location.pathname.startsWith(it.path);
@@ -112,14 +127,14 @@ const AdminSidebar: React.FC<AdminSidebarProps> = ({ items, footerItem, basePath
   };
 
   const itemClass = (active: boolean) =>
-    `relative flex items-center gap-3 px-5 py-2.5 text-sm font-medium transition-colors ${
+    `relative flex items-center gap-3 px-5 py-1.5 text-sm font-medium transition-colors ${
       active
         ? 'bg-white/10 text-white before:absolute before:left-0 before:top-0 before:bottom-0 before:w-1 before:bg-amber-400'
         : 'text-white/55 hover:text-white hover:bg-white/5'
     }`;
 
   const renderItem = (it: NavItem, active: boolean) => (
-    <Link key={it.key} to={it.to} className={itemClass(active)}>
+    <Link key={it.key} to={it.to} className={itemClass(active)} aria-current={active ? 'page' : undefined}>
       {/^[a-z_]+$/.test(it.icon)
         ? <span translate="no" className="material-symbols-outlined text-[20px] leading-none">{it.icon}</span>
         : <span className="text-[18px] leading-none w-5 text-center">{it.icon}</span>}
@@ -139,13 +154,13 @@ const AdminSidebar: React.FC<AdminSidebarProps> = ({ items, footerItem, basePath
 
   return (
     <aside className="hidden lg:flex flex-col w-60 shrink-0 bg-primary text-white h-screen sticky top-0 self-start overflow-y-auto">
-      <Link to={`${basePath}?view=dashboard`} className="px-5 py-6 border-b border-white/10 block">
+      <Link to={`${basePath}?view=dashboard`} className="px-5 py-4 border-b border-white/10 block">
         <BrandLogo imgClassName="h-8 w-auto object-contain" textClassName="font-serif text-xl tracking-tight text-white" />
         <span className="block text-[10px] uppercase tracking-widest text-white/40 mt-1">{panelLabel ?? t('admin.nav.panel', 'Panel de administración')}</span>
       </Link>
 
-      <nav className="flex-1 overflow-y-auto py-3">
-        {nav.filter((it) => (!isDemo || DEMO_ADMIN_VIEWS.includes(it.view || '')) && (!['contacts', 'prensa', 'emails'].includes(it.view || '') || role === 'admin')).map((it) => renderItem(it, it.view ? isSectionActive(it) : !!isPageActive(it)))}
+      <nav ref={navRef} className="flex-1 overflow-y-auto py-2">
+        {nav.filter((it) => (!isDemo || DEMO_ADMIN_VIEWS.includes(it.view || '')) && (!ADMIN_ONLY_VIEWS.includes(it.view || '') || role === 'admin')).map((it) => renderItem(it, it.view ? isSectionActive(it) : !!isPageActive(it)))}
       </nav>
 
       {/* Configuración: siempre al fondo del todo, justo encima del logout. */}

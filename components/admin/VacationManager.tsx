@@ -156,7 +156,7 @@ const VacationManager: React.FC = () => {
           </select>
           <div className="flex items-center justify-center gap-2">
             <button onClick={() => { if (viewMonth === 0) { setViewMonth(11); setYear((y) => y - 1); } else setViewMonth(viewMonth - 1); }} className="p-2 bg-gray-100 rounded-xl hover:bg-gray-200 transition shrink-0"><span translate="no" className="material-symbols-outlined">chevron_left</span></button>
-            <span className="text-base font-bold text-primary capitalize min-w-[130px] text-center">{new Date(year, viewMonth, 1).toLocaleDateString(uiLocale(), { month: 'long', year: 'numeric' })}</span>
+            <span className="text-base font-bold text-primary min-w-[130px] text-center">{((m) => m.charAt(0).toUpperCase() + m.slice(1))(new Date(year, viewMonth, 1).toLocaleDateString(uiLocale(), { month: 'long', year: 'numeric' }))}</span>
             <button onClick={() => { if (viewMonth === 11) { setViewMonth(0); setYear((y) => y + 1); } else setViewMonth(viewMonth + 1); }} className="p-2 bg-gray-100 rounded-xl hover:bg-gray-200 transition shrink-0"><span translate="no" className="material-symbols-outlined">chevron_right</span></button>
           </div>
         </div>

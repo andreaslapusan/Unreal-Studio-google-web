@@ -793,7 +793,21 @@
     },
     "configTab": {
       "labels": "Site Labels",
-      "saveLabels": "Save Labels"
+      "saveLabels": "Save Labels",
+      "labelKey": {
+        "distance_beach": "Distance to beach",
+        "available_units": "Available units",
+        "completion_percent": "Construction progress",
+        "years_contract": "Contract years",
+        "roi": "ROI",
+        "price": "Price",
+        "market_price": "Market price"
+      },
+      "field": {
+        "customZones": "Zones",
+        "customTypes": "Types",
+        "customStatuses": "Statuses"
+      }
     },
     "calendarTab": {
       "passwordPrompt": "To edit days off, enter the admin password:",
@@ -1158,7 +1172,7 @@
       "employeeProfiles": "Employee profiles",
       "employeeProfilesHint": "Team portal accounts (access with email + password).",
       "autoSaveHint": "Permissions and schedules are saved automatically when changed (no button needed).",
-      "vacationsManagedHint": "Vacations are approved and managed in the Calendar menu.",
+      "vacationsManagedHint": "Vacations are approved and managed in the Holidays menu.",
       "thName": "Name",
       "thEmail": "Email",
       "thPassword": "Password",
@@ -1699,7 +1713,9 @@
       "emptyTitle": "No architecture clients yet",
       "noDrive": "No Drive folder",
       "payments": "Payments",
-      "subtitle": "Architecture projects: documentation (Drive) and payment plan per client."
+      "subtitle": "Architecture projects: documentation (Drive) and payment plan per client.",
+      "pickHint": "Pick the client's assigned property. Its editor opens with type “Architecture”; save to link it.",
+      "pickEmpty": "No matching assignments."
     },
     "attRep": {
       "count": "{{n}} reports",
@@ -1729,7 +1745,8 @@
       "tasksPending": "Pending tasks",
       "overduePayments": "Overdue payments",
       "vacationsPending": "Pending leave",
-      "agenciesReview": "Agencies to review"
+      "agenciesReview": "Agencies to review",
+      "activeClients": "Active clients"
     },
     "agencyApps": {
       "title": "Agencies",
@@ -1854,7 +1871,8 @@
       "source": "Source",
       "notes": "Notes",
       "cancel": "Cancel",
-      "save": "Save"
+      "save": "Save",
+      "showMore": "Show more ({{shown}} of {{total}})"
     },
     "partnerStatus": {
       "approved": "Approved",
@@ -2875,7 +2893,8 @@
       "col_break_start": "Break (in)",
       "col_break_end": "Break (out)",
       "col_check_out": "Check-out",
-      "locOffice": "Office"
+      "locOffice": "Office",
+      "locOther": "Other location"
     },
     "emp": {
       "errNameRequired": "Name is required.",
@@ -3136,7 +3155,14 @@
       "noEmployeesInRoster": "No employees in the roster.",
       "noUpcomingVacations": "No one has upcoming approved vacations.",
       "remove": "Remove",
-      "labelShortPitch": "Short pitch (agency portal card)"
+      "labelShortPitch": "Short pitch (agency portal card)",
+      "attrEvent": {
+        "visit": "Visit",
+        "form_submit": "Form submitted",
+        "reservation": "Reservation",
+        "sale": "Sale"
+      },
+      "attrProperty": "Property"
     },
     "eqp": {
       "saveError": "Error: {{error}}",
@@ -3446,8 +3472,9 @@
     "kpiCollected": "Collected",
     "kpiTotalSales": "Total sales",
     "kpiMarket": "Market value",
-    "globalNote": "Converted to {{cur}} (current website rates). Breakdown by currency below.",
-    "kpiGlobal": "Global"
+    "globalNote": "Converted to {{cur}}: collected amounts at each payment day's rate; pending amounts at current rates. Breakdown by currency below.",
+    "kpiGlobal": "Global",
+    "stParcial": "Partial"
   },
   "notFound": {
     "msg": "This page doesn't exist or has been moved.",

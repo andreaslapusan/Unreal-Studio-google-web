@@ -148,7 +148,7 @@ export default function AdminPortalManager() {
       const [p, u, lp, app, updates, attribs, faqRes, projRes] = await Promise.all([
         supabase.from("properties").select("id, slug, name, area, pct_progress, delivery_date, hero_image_url, walkthrough_url, brand_pdf_url, short_pitch").order("name"),
         supabase.from("property_units").select("id, property_id, unit_name, price_publico, price_inversor, price_agencia, commission_default_pct, bedrooms, bathrooms, available, reserved, sold").order("unit_name"),
-        supabase.from("listing_partners").select("id, agency_name, email, status, projects_assigned, user_id").order("agency_name"),
+        supabase.from("listing_partners").select("id, agency_name, email, status, projects_assigned, user_id").is("deleted_at", null).order("agency_name"),
         supabase.from("listing_partner_applications").select("id, agency_name, manager_name, email, whatsapp, country, projects_interested, monthly_volume, notes, status, created_at").order("created_at", { ascending: false }),
         supabase.from("property_updates").select("id, property_id, title, posted_by, posted_at, visibility").order("posted_at", { ascending: false }).limit(15),
         supabase.from("lead_attributions").select("id, partner_id, property_slug, event_type, contact_email, created_at").order("created_at", { ascending: false }).limit(15),
@@ -186,8 +186,8 @@ export default function AdminPortalManager() {
         events.push({
           id: `at-${at.id}`,
           kind: t('fix.apm.activityListerAttribution'),
-          title: at.event_type,
-          detail: `${at.contact_email ?? t('fix.apm.anonymous')} · property: ${at.property_slug ?? "—"}`,
+          title: t(`fix.apm.attrEvent.${at.event_type}`, { defaultValue: at.event_type }),
+          detail: `${at.contact_email ?? t('fix.apm.anonymous')} · ${t('fix.apm.attrProperty')}: ${at.property_slug ?? "—"}`,
           ts: at.created_at,
         });
       }
@@ -516,7 +516,7 @@ function UnitsTab({ data, properties, onChange }: { data: Unit[]; properties: Pr
             <tr>
               <th className="p-3">{t('fix.apm.colProject')}</th><th className="p-3">{t('fix.apm.colUnit')}</th>
               <th className="p-3">{t('fix.apm.colPublic')}</th><th className="p-3">{t('fix.apm.colInvestor')}</th><th className="p-3">{t('fix.apm.colAgency')}</th>
-              <th className="p-3">{t('fix.apm.colStatus')}</th><th className="p-3"></th>
+              <th className="p-3">{t('fix.apm.colStatus')}</th><th className="sticky right-0 bg-white p-3"></th>
             </tr>
           </thead>
           <tbody>
@@ -530,7 +530,7 @@ function UnitsTab({ data, properties, onChange }: { data: Unit[]; properties: Pr
                 <td className="p-3">
                   {u.sold ? t('fix.apm.statusSold') : u.reserved ? t('fix.apm.statusReserved') : u.available ? t('fix.apm.statusAvailable') : t('fix.apm.statusInactive')}
                 </td>
-                <td className="p-3"><button onClick={() => setEditing(u)} className="underline text-xs">{t('fix.apm.edit')}</button></td>
+                <td className="sticky right-0 bg-white p-3"><button onClick={() => setEditing(u)} className="underline text-xs">{t('fix.apm.edit')}</button></td>
               </tr>
             ))}
           </tbody>
@@ -805,10 +805,10 @@ export function FaqsTab({ data, onChange }: { data: Faq[]; onChange: () => Promi
             <tr>
               <th className="p-3 w-16">{t('fix.apm.colState')}</th>
               <th className="p-3">{t('fix.apm.colQuestion')}</th>
-              <th className="p-3 w-28">{t('fix.apm.colCategory')}</th>
-              <th className="p-3 w-16">{t('fix.apm.colLang')}</th>
-              <th className="p-3 w-20">{t('fix.apm.colOrder')}</th>
-              <th className="p-3 w-44">{t('fix.apm.colActions')}</th>
+              <th className="p-3 w-28 hidden md:table-cell">{t('fix.apm.colCategory')}</th>
+              <th className="p-3 w-16 hidden md:table-cell">{t('fix.apm.colLang')}</th>
+              <th className="p-3 w-20 hidden md:table-cell">{t('fix.apm.colOrder')}</th>
+              <th className="p-3 w-28 md:w-44">{t('fix.apm.colActions')}</th>
             </tr>
           </thead>
           <tbody>
@@ -825,9 +825,9 @@ export function FaqsTab({ data, onChange }: { data: Faq[]; onChange: () => Promi
                   <div className="font-medium text-primary line-clamp-2">{f.question}</div>
                   <div className="text-[11px] text-primary/50 line-clamp-1 mt-1">{f.answer}</div>
                 </td>
-                <td className="p-3 text-xs">{t("faq.categories."+f.category,{defaultValue:f.category})}</td>
-                <td className="p-3 text-xs uppercase">{f.language}</td>
-                <td className="p-3 text-xs">{f.sort_order}</td>
+                <td className="p-3 text-xs hidden md:table-cell">{t("faq.categories."+f.category,{defaultValue:f.category})}</td>
+                <td className="p-3 text-xs uppercase hidden md:table-cell">{f.language}</td>
+                <td className="p-3 text-xs hidden md:table-cell">{f.sort_order}</td>
                 <td className="p-3">
                   <div className="flex flex-wrap gap-1">
                     <button

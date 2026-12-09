@@ -56,3 +56,6 @@ export function hasPermission(
 // Cuenta demo de solo lectura (App Review, profiles.role = 'demo'): vistas del panel admin que puede
 // abrir. No es admin en la BD, así que cualquier otro dato (clientes, cobros, equipo…) le sale vacío.
 export const DEMO_ADMIN_VIEWS: readonly string[] = ['projects', 'blogs'];
+
+// Vistas del panel solo para profiles.role = 'admin' (no 'team'): datos privados (Pi = casa/IP de Andreas, contactos, prensa, emails).
+export const ADMIN_ONLY_VIEWS: readonly string[] = ['contacts', 'prensa', 'emails', 'pi'];

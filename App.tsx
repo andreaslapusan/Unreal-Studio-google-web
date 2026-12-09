@@ -120,6 +120,12 @@ const ProtectedRoute = ({ children }: { children?: React.ReactNode }) => {
   return <Navigate to="/admin/login" replace />;
 };
 
+// /en/admin?view=… → /admin?view=… (el panel no lleva prefijo de idioma; LangSetter fija el idioma).
+const LangAdminRedirect = ({ lang }: { lang: string }) => {
+  const { pathname, search } = useLocation();
+  return <Navigate to={pathname.slice(lang.length + 1) + search} replace />;
+};
+
 const ScrollToTop = () => {
   const { pathname } = useLocation();
   useEffect(() => { window.scrollTo(0, 0); }, [pathname]);
@@ -386,6 +392,7 @@ const App: React.FC = () => {
               <Route key={`pl-${L}-emp`} path={`/${L}/${PORTAL_SEGMENTS.empleados[L]}`} element={<LangSetter lang={L}><EmpleadosLogin /></LangSetter>} />,
               <Route key={`pl-${L}-ag`} path={`/${L}/${PORTAL_SEGMENTS.agencias[L]}`} element={<LangSetter lang={L}><AgenciasLogin /></LangSetter>} />,
               <Route key={`pl-${L}-adm`} path={`/${L}/admin/login`} element={<LangSetter lang={L}><AdminLogin /></LangSetter>} />,
+              <Route key={`pl-${L}-admp`} path={`/${L}/admin/*`} element={<LangSetter lang={L}><LangAdminRedirect lang={L} /></LangSetter>} />,
             ])}
 
             {/* Landings SEO (content/landings): una ruta por idioma con su propio slug. */}

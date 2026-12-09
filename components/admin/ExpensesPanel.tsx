@@ -4,6 +4,7 @@
  * bucket PRIVADO `expenses` (se abren con enlace firmado). El proveedor puede enlazarse a la agenda
  * de Contactos/Proveedores (service_contacts) o escribirse a mano. Totales por moneda (nunca EUR+IDR).
  */
+import { useEscapeKey } from '../../lib/useEscapeKey';
 import React, { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { supabase } from '../../lib/supabase';
@@ -30,6 +31,7 @@ const ExpensesPanel: React.FC = () => {
   const [contacts, setContacts] = useState<{ id: string; name: string; category: string | null }[]>([]);
   const [loading, setLoading] = useState(true);
   const [editing, setEditing] = useState<Expense | null>(null);
+  useEscapeKey(() => setEditing(null), !!editing);
   const [file, setFile] = useState<File | null>(null);
   const [saving, setSaving] = useState(false);
   const [fProject, setFProject] = useState('');
@@ -155,7 +157,7 @@ const ExpensesPanel: React.FC = () => {
       <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-x-auto">
         <table className="w-full text-sm">
           <thead><tr className="text-left text-[10px] font-black uppercase tracking-widest text-primary/40 border-b border-gray-100">
-            {Th('concept', t('fin.exp.concept'))}{Th('payee', t('fin.exp.payee'))}{Th('due', t('fin.exp.dueDate'))}{Th('amount', t('fin.exp.amount'), true)}{Th('status', t('cobros.colState'))}<th className="px-3 py-2" />
+            {Th('concept', t('fin.exp.concept'))}{Th('payee', t('fin.exp.payee'))}{Th('due', t('fin.exp.dueDate'))}{Th('amount', t('fin.exp.amount'), true)}{Th('status', t('cobros.colState'))}<th className="sticky right-0 z-20 bg-white px-3 py-2" />
           </tr></thead>
           <tbody>
             {sorted.map((r) => {
@@ -167,7 +169,7 @@ const ExpensesPanel: React.FC = () => {
                   <td className="px-3 py-2 whitespace-nowrap text-primary/60">{fmtDate(r.due_date)}{r.status === 'pagado' && r.paid_date && <span className="block text-[10px] text-green-700">{t('fin.exp.paidOn', { date: fmtDate(r.paid_date) })}</span>}</td>
                   <td className="px-3 py-2 text-right font-bold whitespace-nowrap">{money(Number(r.amount), r.currency)}</td>
                   <td className="px-3 py-2"><span className={`text-[10px] font-black uppercase px-2 py-0.5 rounded-full ${r.status === 'pagado' ? 'bg-green-50 text-green-700' : od ? 'bg-red-100 text-red-600' : 'bg-gray-100 text-gray-500'}`}>{t('fin.exp.st_' + (r.status === 'pagado' ? 'pagado' : od ? 'vencido' : 'pendiente'))}</span></td>
-                  <td className="px-3 py-2 text-right whitespace-nowrap">
+                  <td className={`sticky right-0 z-10 px-3 py-2 text-right whitespace-nowrap ${od ? 'bg-red-50' : 'bg-white'}`}>
                     <span className="inline-flex gap-1">
                       {r.attachment_path && <button onClick={() => void openAttachment(r.attachment_path!)} title={t('fin.exp.attachment')} className="p-1.5 text-primary bg-gray-50 rounded-lg hover:bg-gray-100"><span translate="no" className="material-symbols-outlined text-sm">attach_file</span></button>}
                       <button onClick={() => { setEditing({ ...r }); setFile(null); }} title={t('fin.exp.edit')} className="p-1.5 text-primary bg-almond rounded-lg hover:brightness-95"><span translate="no" className="material-symbols-outlined text-sm">edit</span></button>

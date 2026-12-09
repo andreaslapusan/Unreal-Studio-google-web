@@ -42,7 +42,7 @@ const fmt = (n: number, c: string) => {
 // Acreditado al cliente = neto que llegó + comisión bancaria que asume Unreal (ver ClientPaymentsPanel.creditedOf).
 const recvOf = (p: Pay) => (p.received ? creditedOf(p) : Number(p.received_amount || 0));
 // Estados: SOLO recibido / pendiente / vencido (en todo el sistema).
-const STATE_RANK: Record<string, number> = { vencido: 0, pendiente: 1, recibido: 2 };
+const STATE_RANK: Record<string, number> = { vencido: 0, parcial: 1, pendiente: 2, recibido: 3 };
 const DEFAULT_RATES: Record<string, number> = { EUR: 1, USD: 1.15, GBP: 0.86, AUD: 1.64, IDR: 20700 };
 
 const CobrosPanel: React.FC<{ adminUserId: string | null; onOpenPayments?: (row: Pay) => void; displayCurrency?: string; rates?: Record<string, number> }> = ({ adminUserId, onOpenPayments, displayCurrency = 'EUR', rates }) => {
@@ -108,8 +108,9 @@ const CobrosPanel: React.FC<{ adminUserId: string | null; onOpenPayments?: (row:
   }, [rows]);
 
   const daysTo = (d: string | null) => d ? Math.round((Date.parse(d + 'T12:00:00Z') - Date.parse(today + 'T12:00:00Z')) / 86400000) : null;
-  const stateOf = (p: Pay): 'recibido' | 'vencido' | 'pendiente' => {
-    if (p.received) return 'recibido';
+  const stateOf = (p: Pay): 'recibido' | 'parcial' | 'vencido' | 'pendiente' => {
+    // Marcado como recibido pero lo acreditado no cubre el importe → PARCIAL (Control lo lista como descuadre).
+    if (p.received) return creditedOf(p) < Number(p.amount || 0) - 0.009 ? 'parcial' : 'recibido';
     const dd = daysTo(p.due_date);
     if (dd != null && dd < 0) return 'vencido';
     return 'pendiente';
@@ -180,16 +181,19 @@ const CobrosPanel: React.FC<{ adminUserId: string | null; onOpenPayments?: (row:
       const c = r.currency || 'EUR';
       ensure(c);
       const planned = r.amount || 0;
-      byCur[c].total += planned; global.total += conv(planned, c); // total ventas (valor del plan)
+      byCur[c].total += planned; // total ventas (valor del plan)
       if (r.received) {
         const rc = recvOf(r); byCur[c].collected += rc;
         if (Number(r.bank_fee || 0)) byCur[c].fees = (byCur[c].fees || 0) + Number(r.bank_fee);
         // Global de lo cobrado: tasa del MOMENTO del cobro (paid_at) si la tenemos.
         const dt = r.paid_at ? String(r.paid_at).slice(0, 10) : null;
         const dr = dt ? histRates[dt] : null;
-        global.collected += dr ? convAt(rc, c, dr) : conv(rc, c);
+        const gc = dr ? convAt(rc, c, dr) : conv(rc, c);
+        // Global total = cobrado (cambio del día) + pendiente (cambio actual): así Cobrado + Por cobrar = Total ventas.
+        global.collected += gc; global.total += gc;
         continue;
       }
+      global.total += conv(planned, c);
       const amt = r.amount || 0; const cv = conv(amt, c);
       byCur[c].due += amt; global.due += cv;
       const dd = daysTo(r.due_date);
@@ -216,7 +220,7 @@ const CobrosPanel: React.FC<{ adminUserId: string | null; onOpenPayments?: (row:
   }, [marketRows, fProjects, displayCurrency, rates, liveRates]);
 
   const STATE_CLS: Record<string, string> = {
-    recibido: 'bg-green-50 text-green-700', vencido: 'bg-red-50 text-red-600',
+    recibido: 'bg-green-50 text-green-700', parcial: 'bg-amber-50 text-amber-700', vencido: 'bg-red-50 text-red-600',
     pendiente: 'bg-gray-100 text-gray-500',
   };
   const money = (n: number, c: string) => { try { return new Intl.NumberFormat(c === 'IDR' ? 'id-ID' : 'es-ES', { style: 'currency', currency: c || 'EUR', maximumFractionDigits: 0, useGrouping: 'always' } as any).format(n); } catch { return `${c} ${Math.round(n)}`; } };
@@ -224,7 +228,7 @@ const CobrosPanel: React.FC<{ adminUserId: string | null; onOpenPayments?: (row:
   // Cabecera ordenable. align 'right' alinea a la derecha (importes/días/balance).
   const Th = (k: SortKey | null, label: string, align?: 'right') => (
     <th
-      className={`px-4 py-3 ${align === 'right' ? 'text-right' : ''} ${k ? 'cursor-pointer select-none hover:text-primary/70' : ''}`}
+      className={`px-3 py-3 ${align === 'right' ? 'text-right' : ''} ${k ? 'cursor-pointer select-none hover:text-primary/70' : ''}`}
       onClick={k ? () => toggleSort(k) : undefined}
     >
       <span className={`inline-flex items-center gap-1 ${align === 'right' ? 'flex-row-reverse' : ''}`}>
@@ -258,7 +262,7 @@ const CobrosPanel: React.FC<{ adminUserId: string | null; onOpenPayments?: (row:
             <div><p className="text-white/50 text-[11px]">{t('cobros.kpiNext7')}</p><p className="font-bold text-base text-amber-200">{money(kpis.global.next7, displayCurrency)}</p></div>
             <div><p className="text-white/50 text-[11px]">{t('cobros.kpiNext30')}</p><p className="font-bold text-base">{money(kpis.global.next30, displayCurrency)}</p></div>
           </div>
-          <p className="text-[9px] text-white/40 mt-2">{t('cobros.globalNote', { defaultValue: 'Convertido a {{cur}} (tasas actuales de la web). Detalle por moneda abajo.', cur: displayCurrency })}</p>
+          <p className="text-[9px] text-white/40 mt-2">{t('cobros.globalNote', { cur: displayCurrency })}</p>
           <div className="text-[10px] text-white/60 mt-1 flex flex-wrap gap-x-4 gap-y-0.5">
             {Object.keys(kpis.byCur).filter((c) => c !== displayCurrency).map((c) => {
               const r = (RT[c] || DEFAULT_RATES[c] || 1) / (RT[displayCurrency] || DEFAULT_RATES[displayCurrency] || 1);
@@ -275,7 +279,7 @@ const CobrosPanel: React.FC<{ adminUserId: string | null; onOpenPayments?: (row:
             <p className="text-[10px] font-black uppercase tracking-widest text-primary/40 mb-2">{c}</p>
             <div className="space-y-1 text-sm">
               <div className="flex justify-between"><span className="text-gray-400">{t('cobros.kpiTotalSales', { defaultValue: 'Total ventas' })}</span><span className="font-black text-primary">{fmt(k.total, c)}</span></div>
-              <div className="flex justify-between"><span className="text-gray-400">{t('cobros.kpiMarket', { defaultValue: 'Valor mercado' })}</span><span className="font-bold text-primary/80">{fmt(market.byCur[c] || 0, c)}</span></div>
+              {!!market.byCur[c] && <div className="flex justify-between"><span className="text-gray-400">{t('cobros.kpiMarket', { defaultValue: 'Valor mercado' })}</span><span className="font-bold text-primary/80">{fmt(market.byCur[c] || 0, c)}</span></div>}
               <div className="flex justify-between"><span className="text-gray-400">{t('cobros.kpiCollected', { defaultValue: 'Cobrado' })}</span><span className="font-black text-green-700">{fmt(k.collected, c)}</span></div>
               {!!k.fees && <div className="flex justify-between"><span className="text-gray-400">{t('fin.fee.kpiFees')}</span><span className="font-bold text-amber-700">{fmt(k.fees, c)} · {t('fin.fee.kpiNet', { amount: fmt(k.collected - k.fees, c) })}</span></div>}
               <div className="flex justify-between"><span className="text-gray-400">{t('cobros.kpiDue')}</span><span className="font-black text-primary">{fmt(k.due, c)}</span></div>
@@ -315,14 +319,14 @@ const CobrosPanel: React.FC<{ adminUserId: string | null; onOpenPayments?: (row:
         </div>
 
         <select value={fCurrency} onChange={(e) => setFCurrency(e.target.value)} className="px-3 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm font-bold"><option value="">{t('cobros.allCurrencies')}</option>{currencies.map((c) => <option key={c} value={c}>{c}</option>)}</select>
-        <select value={fState} onChange={(e) => setFState(e.target.value)} className="px-3 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm font-bold"><option value="">{t('cobros.allStates')}</option><option value="vencido">{t('cobros.stVencido')}</option><option value="pendiente">{t('cobros.stPendiente')}</option><option value="recibido">{t('cobros.stRecibido')}</option></select>
+        <select value={fState} onChange={(e) => setFState(e.target.value)} className="px-3 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm font-bold"><option value="">{t('cobros.allStates')}</option><option value="vencido">{t('cobros.stVencido')}</option><option value="pendiente">{t('cobros.stPendiente')}</option><option value="parcial">{t('cobros.stParcial')}</option><option value="recibido">{t('cobros.stRecibido')}</option></select>
       </div>
 
       {/* Tabla */}
       <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-x-auto">
         <table className="w-full text-sm">
           <thead><tr className="text-left text-[10px] font-black uppercase tracking-widest text-primary/40 border-b border-gray-100">
-            <th className="sticky left-0 z-20 bg-white px-4 py-3 w-[140px] cursor-pointer select-none hover:text-primary/70" onClick={() => toggleSort('client')}>
+            <th className="sticky left-0 z-20 bg-white px-3 py-3 w-[140px] cursor-pointer select-none hover:text-primary/70" onClick={() => toggleSort('client')}>
               <span className="inline-flex items-center gap-1">{t('cobros.colClient')}{sortKey === 'client' && <span className="text-primary text-[9px]">{sortDir === 'asc' ? '▲' : '▼'}</span>}</span>
             </th>
             {Th('project', t('cobros.colProject'))}
@@ -332,22 +336,22 @@ const CobrosPanel: React.FC<{ adminUserId: string | null; onOpenPayments?: (row:
             {Th('days', t('cobros.colDays'), 'right')}
             {Th('state', t('cobros.colState'))}
             {Th('balance', t('cobros.colBalance'), 'right')}
-            <th className="px-4 py-3"></th>
+            <th className="sticky right-0 z-20 bg-white px-3 py-3"></th>
           </tr></thead>
           <tbody>
             {sorted.map((r) => {
               const st = stateOf(r); const dd = daysTo(r.due_date); const bal = r.amount - recvOf(r);
               return (
                 <tr key={r.id} className="group border-b border-gray-50 hover:bg-gray-50/50">
-                  <td className="sticky left-0 z-10 bg-white group-hover:bg-gray-50 px-4 py-3 font-bold text-primary w-[140px] whitespace-normal break-words leading-tight">{r.client_name}</td>
-                  <td className="px-4 py-3 text-primary/70 whitespace-nowrap">{r.project_name}{r.unit_number ? ` · ${r.unit_number}` : ''}</td>
-                  <td className="px-4 py-3 text-primary/60">{r.label}</td>
-                  <td className="px-4 py-3 text-right font-bold whitespace-nowrap">{fmt(r.amount, r.currency)}</td>
-                  <td className="px-4 py-3 text-primary/60 whitespace-nowrap">{fmtDue(r.due_date)}</td>
-                  <td className="px-4 py-3 text-right whitespace-nowrap">{r.received ? '—' : dd == null ? '—' : dd < 0 ? <span className="text-red-600 font-bold">{t('cobros.overdueD', { n: Math.abs(dd) })}</span> : <span className="text-primary/60">{t('cobros.leftD', { n: dd })}</span>}</td>
-                  <td className="px-4 py-3"><span className={`text-[10px] font-black uppercase px-2 py-0.5 rounded-full ${STATE_CLS[st]}`}>{t('cobros.st' + st.charAt(0).toUpperCase() + st.slice(1))}</span></td>
-                  <td className={`px-4 py-3 text-right font-bold whitespace-nowrap ${bal > 0 && !r.received ? 'text-red-500' : 'text-primary/40'}`}>{fmt(bal, r.currency)}</td>
-                  <td className="px-4 py-3 text-right">
+                  <td className="sticky left-0 z-10 bg-white group-hover:bg-gray-50 px-3 py-3 font-bold text-primary w-[140px] whitespace-normal break-words leading-tight">{r.client_name}</td>
+                  <td className="px-3 py-3 text-primary/70 min-w-[120px] leading-tight">{r.project_name}{r.unit_number ? ` · ${r.unit_number}` : ''}</td>
+                  <td className="px-3 py-3 text-primary/60">{r.label}</td>
+                  <td className="px-3 py-3 text-right font-bold whitespace-nowrap">{fmt(r.amount, r.currency)}</td>
+                  <td className="px-3 py-3 text-primary/60 whitespace-nowrap">{fmtDue(r.due_date)}</td>
+                  <td className="px-3 py-3 text-right whitespace-nowrap">{r.received ? '—' : dd == null ? '—' : dd < 0 ? <span className="text-red-600 font-bold">{t('cobros.overdueD', { n: Math.abs(dd) })}</span> : <span className="text-primary/60">{t('cobros.leftD', { n: dd })}</span>}</td>
+                  <td className="px-3 py-3"><span className={`text-[10px] font-black uppercase px-2 py-0.5 rounded-full ${STATE_CLS[st]}`}>{t('cobros.st' + st.charAt(0).toUpperCase() + st.slice(1))}</span></td>
+                  <td className={`px-3 py-3 text-right font-bold whitespace-nowrap ${bal > 0.009 ? (r.received ? 'text-amber-700' : 'text-red-500') : 'text-primary/40'}`}>{fmt(bal, r.currency)}</td>
+                  <td className="sticky right-0 z-10 bg-white group-hover:bg-gray-50 px-3 py-3 text-right">
                     <button onClick={() => onOpenPayments?.(r)} title={t('cobros.openPayments')} className="p-1.5 text-primary bg-almond rounded-lg hover:brightness-95"><span translate="no" className="material-symbols-outlined text-sm">payments</span></button>
                   </td>
                 </tr>

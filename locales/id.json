@@ -1315,7 +1315,21 @@
     },
     "configTab": {
       "labels": "Label Situs",
-      "saveLabels": "Simpan Label"
+      "saveLabels": "Simpan Label",
+      "labelKey": {
+        "distance_beach": "Jarak ke pantai",
+        "available_units": "Unit tersedia",
+        "completion_percent": "Progres konstruksi",
+        "years_contract": "Tahun kontrak",
+        "roi": "ROI",
+        "price": "Harga",
+        "market_price": "Harga pasar"
+      },
+      "field": {
+        "customZones": "Zona",
+        "customTypes": "Tipe",
+        "customStatuses": "Status"
+      }
     },
     "calendarTab": {
       "passwordPrompt": "Untuk mengedit hari libur, masukkan kata sandi administrator:",
@@ -1680,7 +1694,7 @@
       "employeeProfiles": "Profil karyawan",
       "employeeProfilesHint": "Akun portal Tim (akses dengan email + kata sandi).",
       "autoSaveHint": "Izin dan jadwal disimpan secara otomatis saat diubah (tidak perlu tombol).",
-      "vacationsManagedHint": "Liburan disetujui dan dikelola di menu Kalender.",
+      "vacationsManagedHint": "Cuti disetujui dan dikelola di menu Cuti.",
       "thName": "Nama",
       "thEmail": "Email",
       "thPassword": "Kata sandi",
@@ -2221,7 +2235,9 @@
       "emptyTitle": "Belum ada klien arsitektur",
       "noDrive": "Tanpa folder Drive",
       "payments": "Pembayaran",
-      "subtitle": "Proyek arsitektur: dokumentasi (Drive) dan rencana pembayaran per klien."
+      "subtitle": "Proyek arsitektur: dokumentasi (Drive) dan rencana pembayaran per klien.",
+      "pickHint": "Pilih properti klien yang sudah ditetapkan. Editornya terbuka dengan tipe “Arsitektur”; simpan untuk menautkannya.",
+      "pickEmpty": "Tidak ada penetapan yang cocok."
     },
     "attRep": {
       "count": "{{n}} laporan",
@@ -2251,7 +2267,8 @@
       "tasksPending": "Tugas tertunda",
       "overduePayments": "Pembayaran terlambat",
       "vacationsPending": "Cuti tertunda",
-      "agenciesReview": "Agen untuk ditinjau"
+      "agenciesReview": "Agen untuk ditinjau",
+      "activeClients": "Klien aktif"
     },
     "agencyApps": {
       "title": "Agen",
@@ -2376,7 +2393,8 @@
       "source": "Sumber",
       "notes": "Catatan",
       "cancel": "Batal",
-      "save": "Simpan"
+      "save": "Simpan",
+      "showMore": "Tampilkan lebih banyak ({{shown}} dari {{total}})"
     },
     "partnerStatus": {
       "approved": "Disetujui",
@@ -2876,7 +2894,8 @@
       "col_break_start": "Jeda (masuk)",
       "col_break_end": "Jeda (keluar)",
       "col_check_out": "Keluar",
-      "locOffice": "Kantor"
+      "locOffice": "Kantor",
+      "locOther": "Lokasi lain"
     },
     "emp": {
       "errNameRequired": "Nama wajib diisi.",
@@ -3137,7 +3156,14 @@
       "noEmployeesInRoster": "Tidak ada karyawan di daftar.",
       "noUpcomingVacations": "Tidak ada liburan yang disetujui segera.",
       "remove": "Hapus",
-      "labelShortPitch": "Kalimat singkat (kartu di portal agensi)"
+      "labelShortPitch": "Kalimat singkat (kartu di portal agensi)",
+      "attrEvent": {
+        "visit": "Kunjungan",
+        "form_submit": "Formulir terkirim",
+        "reservation": "Reservasi",
+        "sale": "Penjualan"
+      },
+      "attrProperty": "Properti"
     },
     "eqp": {
       "saveError": "Error: {{error}}",
@@ -3447,8 +3473,9 @@
     "kpiCollected": "Terkumpul",
     "kpiTotalSales": "Total penjualan",
     "kpiMarket": "Nilai pasar",
-    "globalNote": "Dikonversi ke {{cur}} (kurs situs web saat ini). Rincian per mata uang di bawah.",
-    "kpiGlobal": "Global"
+    "globalNote": "Dikonversi ke {{cur}}: yang sudah diterima memakai kurs hari pembayaran; yang tertunda memakai kurs saat ini. Rincian per mata uang di bawah.",
+    "kpiGlobal": "Global",
+    "stParcial": "Sebagian"
   },
   "notFound": {
     "msg": "Halaman ini tidak ada atau telah dipindahkan.",

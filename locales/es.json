@@ -793,7 +793,21 @@
     },
     "configTab": {
       "labels": "Etiquetas del Sitio",
-      "saveLabels": "Guardar Etiquetas"
+      "saveLabels": "Guardar Etiquetas",
+      "labelKey": {
+        "distance_beach": "Distancia a la playa",
+        "available_units": "Unidades disponibles",
+        "completion_percent": "Progreso de obra",
+        "years_contract": "Años de contrato",
+        "roi": "ROI",
+        "price": "Precio",
+        "market_price": "Precio de mercado"
+      },
+      "field": {
+        "customZones": "Zonas",
+        "customTypes": "Tipos",
+        "customStatuses": "Estados"
+      }
     },
     "calendarTab": {
       "passwordPrompt": "Para editar días libres, introduce la contraseña de administrador:",
@@ -887,7 +901,7 @@
       "title": "Embudo y leads",
       "lastUpdate": "Última actualización:",
       "autoRefresh": "Auto-refresh 60 s",
-      "refresh": "Refresh",
+      "refresh": "Actualizar",
       "refreshing": "Refrescando…"
     },
     "clientDash": {
@@ -1158,7 +1172,7 @@
       "employeeProfiles": "Perfiles de Empleados",
       "employeeProfilesHint": "Cuentas del portal Team (acceso con email + contraseña).",
       "autoSaveHint": "Permisos y horarios se guardan automáticamente al cambiarlos (no hace falta botón).",
-      "vacationsManagedHint": "Las vacaciones se aprueban y gestionan en el menú Calendario.",
+      "vacationsManagedHint": "Las vacaciones se aprueban y gestionan en el menú Vacaciones.",
       "thName": "Nombre",
       "thEmail": "Email",
       "thPassword": "Contraseña",
@@ -1699,7 +1713,9 @@
       "emptyTitle": "Aún no hay clientes de arquitectura",
       "noDrive": "Sin carpeta Drive",
       "payments": "Pagos",
-      "subtitle": "Proyectos de arquitectura: documentación (Drive) y plan de pagos por cliente."
+      "subtitle": "Proyectos de arquitectura: documentación (Drive) y plan de pagos por cliente.",
+      "pickHint": "Elige la propiedad asignada al cliente. Se abrirá su ficha con el tipo «Arquitectura»; guarda para asociarla.",
+      "pickEmpty": "No hay asignaciones que coincidan."
     },
     "attRep": {
       "count": "{{n}} reportes",
@@ -1729,7 +1745,8 @@
       "tasksPending": "Tareas pendientes",
       "overduePayments": "Pagos vencidos",
       "vacationsPending": "Vacaciones pend.",
-      "agenciesReview": "Agencias por revisar"
+      "agenciesReview": "Agencias por revisar",
+      "activeClients": "Clientes activos"
     },
     "agencyApps": {
       "title": "Agencias",
@@ -1854,7 +1871,8 @@
       "source": "Origen",
       "notes": "Notas",
       "cancel": "Cancelar",
-      "save": "Guardar"
+      "save": "Guardar",
+      "showMore": "Ver más ({{shown}} de {{total}})"
     },
     "partnerStatus": {
       "approved": "Aprobada",
@@ -2877,7 +2895,8 @@
       "col_break_start": "Pausa (in)",
       "col_break_end": "Pausa (out)",
       "col_check_out": "Salida",
-      "locOffice": "Oficina"
+      "locOffice": "Oficina",
+      "locOther": "Otra ubicación"
     },
     "emp": {
       "errNameRequired": "El nombre es obligatorio.",
@@ -3138,7 +3157,14 @@
       "noEmployeesInRoster": "Sin empleados en el roster.",
       "noUpcomingVacations": "Nadie tiene vacaciones aprobadas próximamente.",
       "remove": "Eliminar",
-      "labelShortPitch": "Frase corta (tarjeta en portal de agencias)"
+      "labelShortPitch": "Frase corta (tarjeta en portal de agencias)",
+      "attrEvent": {
+        "visit": "Visita",
+        "form_submit": "Formulario enviado",
+        "reservation": "Reserva",
+        "sale": "Venta"
+      },
+      "attrProperty": "Propiedad"
     },
     "eqp": {
       "saveError": "Error: {{error}}",
@@ -3448,8 +3474,9 @@
     "kpiCollected": "Cobrado",
     "kpiTotalSales": "Total ventas",
     "kpiMarket": "Valor mercado",
-    "globalNote": "Convertido a {{cur}} (tasas actuales de la web). Detalle por moneda abajo.",
-    "kpiGlobal": "Global"
+    "globalNote": "Convertido a {{cur}}: lo cobrado, al cambio del día de cada pago; lo pendiente, a las tasas actuales. Detalle por moneda abajo.",
+    "kpiGlobal": "Global",
+    "stParcial": "Parcial"
   },
   "notFound": {
     "msg": "Esta página no existe o ha sido movida.",

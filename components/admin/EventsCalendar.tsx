@@ -14,7 +14,7 @@ import { baliToday } from '../../lib/timezone';
 
 type EvType = 'cobro' | 'vacacion';
 interface Ev {
-  date: string; end?: string; type: EvType; title: string; sub?: string; amount?: number; currency?: string;
+  date: string; end?: string; type: EvType; title: string; sub?: string; amount?: number; currency?: string; pending?: boolean;
   // Datos crudos del cobro para los accesos directos (solo eventos 'cobro')
   clientId?: string; clientName?: string; clientEmail?: string; projectName?: string; unitNumber?: string | number | null;
 }
@@ -23,7 +23,7 @@ interface Ev {
 export interface PayRowLite { client_id: string; client_name: string; client_email: string; project_name: string; unit_number: string | number | null; }
 
 const money = (n: number, c: string) => {
-  try { return new Intl.NumberFormat(c === 'IDR' ? 'id-ID' : 'es-ES', { style: 'currency', currency: c || 'EUR', maximumFractionDigits: 0 }).format(n); }
+  try { return new Intl.NumberFormat(c === 'IDR' ? 'id-ID' : 'es-ES', { style: 'currency', currency: c || 'EUR', maximumFractionDigits: 0, useGrouping: 'always' } as any).format(n); }
   catch { return `${c} ${Math.round(n).toLocaleString('es-ES')}`; }
 };
 // Fecha local YYYY-MM-DD SIN pasar por UTC (toISOString desplazaba un día en móviles
@@ -47,6 +47,14 @@ export default function EventsCalendar({ adminUserId, onOpenPayments, onOpenClie
 }) {
   const { t, i18n } = useTranslation();
   const dl = DATE_LOCALE[i18n.language] || 'es-ES';
+  const vacTypeLabel = (ty: string | null) => {
+    const k = String(ty || '').toLowerCase();
+    if (['baja', 'sick', 'sickleave', 'sick_leave'].includes(k)) return t('admin.vac.typeSickLeave');
+    if (k === 'personal') return t('admin.vac.typePersonal');
+    return t('admin.vac.typeVacation');
+  };
+  // Pendiente de aprobar: se distingue de las aprobadas (etiqueta + atenuado).
+  const pendingTag = (e: Ev) => e.pending ? <span className="text-[9px] font-black uppercase px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 shrink-0">{t('admin.vac.statusPending')}</span> : null;
   const typeLabel = (tp: EvType) => t(`admin.agenda.${tp}`, { defaultValue: tp === 'cobro' ? 'Cobro' : 'Vacaciones' });
   const [events, setEvents] = useState<Ev[]>([]);
   const [loading, setLoading] = useState(true);
@@ -78,10 +86,15 @@ export default function EventsCalendar({ adminUserId, onOpenPayments, onOpenClie
       const { data } = await supabase.from('employee_vacations')
         .select('employee_name, start_date, end_date, type, status')
         .in('status', ['aprobada', 'approved', 'pendiente', 'pending']);
+      const today = baliToday();
       for (const v of (data as any[] || [])) {
         if (!v.start_date) continue;
-        evs.push({ date: String(v.start_date).slice(0, 10), end: v.end_date ? String(v.end_date).slice(0, 10) : undefined,
-          type: 'vacacion', title: `${v.employee_name || '—'}`, sub: v.type || 'Vacaciones' });
+        const end = v.end_date ? String(v.end_date).slice(0, 10) : undefined;
+        const pending = v.status === 'pendiente' || v.status === 'pending';
+        // Solicitudes pendientes ya pasadas no son eventos: se aprueban/rechazan en Vacaciones.
+        if (pending && (end || String(v.start_date).slice(0, 10)) < today) continue;
+        evs.push({ date: String(v.start_date).slice(0, 10), end, pending,
+          type: 'vacacion', title: `${v.employee_name || '—'}`, sub: vacTypeLabel(v.type) });
       }
     } catch { /* ignore */ }
     setEvents(evs); setLoading(false);
@@ -111,7 +124,9 @@ export default function EventsCalendar({ adminUserId, onOpenPayments, onOpenClie
   const list = useMemo(() => {
     let l = events.filter((e) => filterType === 'all' || e.type === filterType);
     if (futureOnly) l = l.filter((e) => e.date >= todayStr);
-    l = [...l].sort((a, b) => order === 'asc' ? a.date.localeCompare(b.date) : b.date.localeCompare(a.date));
+    // Misma fecha: orden natural del concepto (Pago 1 antes que Pago 2).
+    l = [...l].sort((a, b) => (order === 'asc' ? a.date.localeCompare(b.date) : b.date.localeCompare(a.date))
+      || a.title.localeCompare(b.title, undefined, { numeric: true }));
     return l;
   }, [events, filterType, order, futureOnly, todayStr]);
 
@@ -122,7 +137,9 @@ export default function EventsCalendar({ adminUserId, onOpenPayments, onOpenClie
     : '', [selectedDay]);
 
   // Rejilla del mes
-  const monthLabel = new Date(cur.y, cur.m, 1).toLocaleDateString(dl, { month: 'long', year: 'numeric' });
+  // Solo la primera letra en mayúscula (la clase capitalize daba "Noviembre De 2026").
+  const cap1 = (x: string) => x.charAt(0).toUpperCase() + x.slice(1);
+  const monthLabel = cap1(new Date(cur.y, cur.m, 1).toLocaleDateString(dl, { month: 'long', year: 'numeric' }));
   const firstDow = (new Date(cur.y, cur.m, 1).getDay() + 6) % 7; // Lunes=0
   const daysInMonth = new Date(cur.y, cur.m + 1, 0).getDate();
   const cells: (number | null)[] = [...Array(firstDow).fill(null), ...Array.from({ length: daysInMonth }, (_, i) => i + 1)];
@@ -138,7 +155,7 @@ export default function EventsCalendar({ adminUserId, onOpenPayments, onOpenClie
         </div>
         <div className="flex items-center justify-center gap-2 shrink-0">
           <button onClick={() => step(-1)} className="p-2 bg-gray-100 rounded-xl hover:bg-gray-200 transition shrink-0"><span translate="no" className="material-symbols-outlined">chevron_left</span></button>
-          <span className="text-base font-bold text-primary capitalize min-w-[130px] text-center">{monthLabel}</span>
+          <span className="text-base font-bold text-primary min-w-[130px] text-center">{monthLabel}</span>
           <button onClick={() => step(1)} className="p-2 bg-gray-100 rounded-xl hover:bg-gray-200 transition shrink-0"><span translate="no" className="material-symbols-outlined">chevron_right</span></button>
         </div>
       </div>
@@ -154,7 +171,7 @@ export default function EventsCalendar({ adminUserId, onOpenPayments, onOpenClie
       {/* Rejilla del mes */}
       <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-3 sm:p-4 mb-4">
         <div className="grid grid-cols-7 text-center text-[10px] font-black uppercase tracking-widest text-gray-300 mb-1">
-          {['L', 'M', 'X', 'J', 'V', 'S', 'D'].map((d, i) => <div key={i} className="py-1">{d}</div>)}
+          {Array.from({ length: 7 }, (_, i) => new Date(2024, 0, 1 + i).toLocaleDateString(dl, { weekday: 'narrow' })).map((d, i) => <div key={i} className="py-1">{d}</div>)}
         </div>
         <div className="grid grid-cols-7 gap-1">
           {cells.map((day, i) => {
@@ -200,7 +217,7 @@ export default function EventsCalendar({ adminUserId, onOpenPayments, onOpenClie
       {selectedDay && (
         <div className="bg-white rounded-2xl border border-primary/20 shadow-sm p-4 sm:p-5 mb-6 animate-in fade-in slide-in-from-top-2 duration-300">
           <div className="flex items-start justify-between gap-3 mb-3">
-            <h3 className="text-base font-bold text-primary capitalize">{selectedLabel}</h3>
+            <h3 className="text-base font-bold text-primary">{selectedLabel.charAt(0).toUpperCase() + selectedLabel.slice(1)}</h3>
             <button onClick={() => setSelectedDay(null)} className="p-1.5 -m-1 text-gray-400 hover:text-primary hover:bg-gray-100 rounded-lg transition shrink-0" aria-label={t('admin.common.close', { defaultValue: 'Cerrar' })}><span translate="no" className="material-symbols-outlined text-xl leading-none">close</span></button>
           </div>
           {selectedEvents.length === 0 ? (
@@ -211,7 +228,8 @@ export default function EventsCalendar({ adminUserId, onOpenPayments, onOpenClie
                 <div key={i} className="rounded-xl border border-gray-100 p-3">
                   <div className="flex items-start gap-2 flex-wrap">
                     <span className={`text-[9px] font-black uppercase px-2 py-0.5 rounded-full ${TYPE_META[e.type].badge} shrink-0`}>{typeLabel(e.type)}</span>
-                    <span className="text-sm font-bold text-primary break-words flex-1 min-w-0">{e.title}</span>
+                    <span className={`text-sm font-bold text-primary break-words flex-1 min-w-0 ${e.pending ? 'opacity-60' : ''}`}>{e.title}</span>
+                    {pendingTag(e)}
                     {e.type === 'cobro' && e.amount != null && (
                       <span className="text-sm font-black text-primary shrink-0 whitespace-nowrap">{money(e.amount, e.currency || 'EUR')}</span>
                     )}
@@ -289,6 +307,9 @@ export default function EventsCalendar({ adminUserId, onOpenPayments, onOpenClie
               const openDay = () => { setSelectedDay(e.date); setCur({ y: Number(e.date.slice(0, 4)), m: Number(e.date.slice(5, 7)) - 1 }); if (typeof window !== 'undefined') window.scrollTo({ top: 0, behavior: 'smooth' }); };
               return (
                 <div key={i} className="py-3">
+                  {(i === 0 || list[i - 1].date.slice(0, 4) !== e.date.slice(0, 4)) && (
+                    <div className="text-[10px] font-black uppercase tracking-widest text-primary/30 mb-2" data-year-sep>{e.date.slice(0, 4)}</div>
+                  )}
                   <div className="flex items-start gap-3">
                     <div className="text-center shrink-0 w-12">
                       <div className="text-lg font-bold text-primary leading-none">{new Date(e.date + 'T00:00:00').getDate()}</div>
@@ -297,7 +318,8 @@ export default function EventsCalendar({ adminUserId, onOpenPayments, onOpenClie
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-2 flex-wrap">
                         <span className={`text-[9px] font-black uppercase px-2 py-0.5 rounded-full ${TYPE_META[e.type].badge}`}>{typeLabel(e.type)}</span>
-                        <span className="text-sm font-bold text-primary break-words">{e.title}</span>
+                        <span className={`text-sm font-bold text-primary break-words ${e.pending ? 'opacity-60' : ''}`}>{e.title}</span>
+                        {pendingTag(e)}
                       </div>
                       {e.sub && <div className="text-xs text-gray-400 break-words">{e.sub}</div>}
                     </div>
