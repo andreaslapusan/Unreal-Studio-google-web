@@ -66,10 +66,17 @@ export default function PageMeta(props: PageMetaOpts) {
 /** Ficha/post inexistente (la SPA responde 200): noindex para que Google no lo marque soft-404. */
 export function NoIndex() {
   useEffect(() => {
-    const el = document.createElement('meta');
+    // Override the existing robots meta (prerendered "index, follow") instead of
+    // appending a second one, so crawlers reading the first tag also see noindex.
+    const existing = document.head.querySelector<HTMLMetaElement>('meta[name="robots"]:not([' + MARK + '])');
+    const prev = existing?.content;
+    const el = existing ?? document.createElement('meta');
     el.name = 'robots'; el.content = 'noindex'; el.setAttribute(MARK, '1');
-    document.head.appendChild(el);
-    return () => el.remove();
+    if (!existing) document.head.appendChild(el);
+    return () => {
+      if (existing) { el.removeAttribute(MARK); if (prev != null) el.content = prev; }
+      else el.remove();
+    };
   }, []);
   return null;
 }
