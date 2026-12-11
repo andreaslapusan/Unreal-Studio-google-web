@@ -114,13 +114,14 @@ export function calendarBody(t: TFn, lang: string, d: { mode: 'calendar' | 'shor
 }
 
 // ---------- comprobante de pago (recibí) ----------
-export function receiptBody(t: TFn, lang: string, d: { name: string; concept: string; unit: string; due: string; received: string; pending: string; pendingPositive: boolean; paidDate?: string; dueDate?: string; number: string; portalUrl: string }) {
+// prevOwed/totalOwed solo si hay deuda de pagos anteriores ya vencidos (si no, el correo queda igual que antes).
+export function receiptBody(t: TFn, lang: string, d: { name: string; concept: string; unit: string; due: string; received: string; pending: string; pendingPositive: boolean; prevOwed?: string; totalOwed?: string; paidDate?: string; dueDate?: string; number: string; portalUrl: string }) {
   const pairs: [string, string][] = [];
   if (d.paidDate) pairs.push([t('emails.recibi.paymentDate'), esc(d.paidDate)]);
   if (d.dueDate) pairs.push([t('emails.recibi.dueDate'), esc(d.dueDate)]);
   pairs.push([t('emails.recibi.number'), esc(d.number)]);
   return eyebrow(tx(lang, 'ey_receipt')) + h(t('emails.recibi.title')) + p(t('emails.recibi.hi', { name: esc(d.name) }))
-    + dark(esc(d.concept), esc(d.unit) || null, [{ label: tx(lang, 'amountDue'), value: d.due }, { label: t('emails.recibi.amountReceived'), value: d.received }, { label: tx(lang, 'pending'), value: d.pending, emph: true, ...(d.pendingPositive ? { color: ALERT_ON_DARK } : {}) }], { top: 24 })
+    + dark(esc(d.concept), esc(d.unit) || null, [{ label: tx(lang, 'amountDue'), value: d.due }, { label: t('emails.recibi.amountReceived'), value: d.received }, { label: tx(lang, 'pending'), value: d.pending, emph: true, ...(d.pendingPositive ? { color: ALERT_ON_DARK } : {}) }], { top: 24, extra: d.prevOwed ? darkLine(tx(lang, 'prevPending'), d.prevOwed) + darkLine(`<b>${tx(lang, 'totalPending')}</b>`, `<b>${d.totalOwed ?? ''}</b>`) : '' })
     + kv(pairs) + p(t('emails.recibi.downloadInstruction'), 18, 14) + btn(t('emails.recibi.cta'), d.portalUrl);
 }
 

@@ -20,6 +20,7 @@ import { useTranslation } from 'react-i18next';
 import { supabase } from '../../lib/supabase';
 import { renderKwitansiHtml, formatFigure } from '../../lib/kwitansi';
 import { receiptBody } from '../../lib/emailTemplates';
+import { prevOwedOf } from '../../lib/paymentBalance';
 import i18n, { preloadAllLocales } from '../../lib/i18n';
 void preloadAllLocales(); // getFixedT(idioma del cliente) necesita los 4 JSON
 import { withLoading } from '../../lib/loading';
@@ -278,9 +279,12 @@ const ClientPaymentsPanel: React.FC<Props> = ({ clientId, clientName, clientEmai
       const dueAmt = Number(kwPay?.amount ?? kw.amount) || 0;
       const credited = (Number(kw.amount) || 0) + Number(kwPay?.bank_fee || 0);
       const pend = Math.max(0, dueAmt - credited);
+      // + lo que aún se debe de pagos ANTERIORES ya vencidos de esta unidad (parciales >5 % y no pagados).
+      const prev = prevOwedOf(kwUnit?.payments || [], kwPay?.id, todayISO(), kw.currency);
       return receiptBody(e2 as any, lg, {
         name: holderNameByEmail(em), concept: kwPay?.label || kw.for_payment, unit: kwUnit ? `${kwUnit.project_name}${kwUnit.unit_number ? ' · ' + kwUnit.unit_number : ''}` : '',
         due: formatFigure(dueAmt, kw.currency), received: formatFigure(credited, kw.currency), pending: formatFigure(pend, kw.currency), pendingPositive: pend > 0.009,
+        ...(prev > 0.009 ? { prevOwed: formatFigure(prev, kw.currency), totalOwed: formatFigure(pend + prev, kw.currency) } : {}),
         paidDate: paidS, dueDate: dueS, number: no, portalUrl: 'https://unrealstudiobali.com/cliente',
       });
     };
