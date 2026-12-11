@@ -16,7 +16,7 @@ const Eyebrow = ({ children, light = false }: { children: React.ReactNode; light
   <p className={`text-[10px] font-black uppercase tracking-[0.25em] ${light ? 'text-almond/50' : 'text-primary/40'}`}>{children}</p>
 );
 const Icon = ({ name, className = '' }: { name: string; className?: string }) => (
-  <span translate="no" aria-hidden="true" className={`material-symbols-outlined ${className}`}>{name}</span>
+  <span translate="no" aria-hidden={true} className={`material-symbols-outlined ${className}`}>{name}</span>
 );
 const focusRing = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-primary';
 

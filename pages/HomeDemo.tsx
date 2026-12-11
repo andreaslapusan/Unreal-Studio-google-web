@@ -91,7 +91,7 @@ export default function HomeDemo() {
               <Reveal delay={600}><p className="text-base md:text-lg text-almond/70 leading-relaxed max-w-lg">Villas and apartments in Uluwatu and Canggu, from a Bali developer with offices in Madrid and Bali.</p></Reveal>
               <Reveal delay={750} className="mt-9 flex flex-col sm:flex-row gap-4">
                 <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer" className="hd-shimmer inline-flex items-center justify-center gap-2 bg-almond text-primary px-9 py-5 rounded-full font-bold shadow-2xl hover:-translate-y-0.5 transition-transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-almond focus-visible:ring-offset-2 focus-visible:ring-offset-primary">
-                  {t('home.ctaMeeting')} <span translate="no" aria-hidden="true" className="material-symbols-outlined">arrow_forward</span>
+                  {t('home.ctaMeeting')} <span translate="no" aria-hidden={true} className="material-symbols-outlined">arrow_forward</span>
                 </a>
                 <Link to={langPath('/proyectos')} className="inline-flex items-center justify-center gap-2 px-9 py-5 rounded-full border border-almond/25 font-bold hover:bg-almond/10 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-almond">
                   {t('home.viewAllProperties')}
