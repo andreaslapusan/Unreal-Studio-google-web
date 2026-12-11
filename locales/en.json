@@ -2968,7 +2968,9 @@
       "popupBlocked": "Allow pop-ups to view/download the receipt.",
       "generating": "Generating…",
       "downloadPdf": "Download PDF",
-      "cancel": "Cancel"
+      "cancel": "Cancel",
+      "prevBalance": "+ {{amount}} outstanding from earlier payments",
+      "totalToPay": "Total to pay: {{amount}}"
     },
     "empd": {
       "passMismatch": "Passwords do not match.",

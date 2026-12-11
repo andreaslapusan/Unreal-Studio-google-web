@@ -2969,7 +2969,9 @@
       "popupBlocked": "Izinkan pop-up untuk melihat/mengunduh bukti pembayaran.",
       "generating": "Membuat…",
       "downloadPdf": "Unduh PDF",
-      "cancel": "Batal"
+      "cancel": "Batal",
+      "prevBalance": "+ {{amount}} sisa pembayaran sebelumnya",
+      "totalToPay": "Total yang harus dibayar: {{amount}}"
     },
     "empd": {
       "passMismatch": "Kata sandi tidak cocok.",

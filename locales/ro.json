@@ -2982,7 +2982,9 @@
       "popupBlocked": "Permite ferestrele pop-up pentru a vizualiza/descărca chitanța.",
       "generating": "Se generează…",
       "downloadPdf": "Descarcă PDF",
-      "cancel": "Anulează"
+      "cancel": "Anulează",
+      "prevBalance": "+ {{amount}} restanțe din plățile anterioare",
+      "totalToPay": "Total de plată: {{amount}}"
     },
     "empd": {
       "passMismatch": "Parolele nu corespund.",

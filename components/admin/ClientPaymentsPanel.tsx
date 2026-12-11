@@ -20,7 +20,7 @@ import { useTranslation } from 'react-i18next';
 import { supabase } from '../../lib/supabase';
 import { renderKwitansiHtml, formatFigure } from '../../lib/kwitansi';
 import { receiptBody } from '../../lib/emailTemplates';
-import { prevOwedOf } from '../../lib/paymentBalance';
+import { prevOwedOf, nextCarryOf } from '../../lib/paymentBalance';
 import i18n, { preloadAllLocales } from '../../lib/i18n';
 void preloadAllLocales(); // getFixedT(idioma del cliente) necesita los 4 JSON
 import { withLoading } from '../../lib/loading';
@@ -380,7 +380,8 @@ const ClientPaymentsPanel: React.FC<Props> = ({ clientId, clientName, clientEmai
 
                 <div className="divide-y divide-gray-50">
                   {u.payments.length === 0 && <p className="px-5 py-4 text-xs text-gray-300 italic">{t('admin.pay.noPayments')}</p>}
-                  {u.payments.map((p) => {
+                  {(() => { const nc = nextCarryOf(u.payments, baliToday(), u.currency); return u.payments.map((p) => {
+                    const carry = p.id === nc.id && nc.carry > 0.009 ? nc.carry : 0; // arrastre de pagos anteriores (como lo ve el cliente)
                     const overdue = !p.received && p.due_date && p.due_date.slice(0, 10) < baliToday();
                     return (
                       // Misma estructura en todas las filas: [check · concepto | importe/balance/estado] y debajo las acciones.
@@ -407,6 +408,8 @@ const ClientPaymentsPanel: React.FC<Props> = ({ clientId, clientName, clientEmai
                                 {showRecv && <span className="block text-[10px] font-bold text-green-700 whitespace-nowrap">{t('admin.pay.receivedAmtLabel', { defaultValue: 'recibido' })}: {fmt(Number(p.received_amount ?? p.amount), p.currency)}</span>}
                                 {fee > 0 && <span className="block text-[10px] font-bold text-amber-700 whitespace-nowrap">{t('fin.fee.short', { amount: fmt(fee, p.currency) })} · {t('fin.fee.credited', { amount: fmt(recvAmt, p.currency) })}</span>}
                                 <span className={`block text-[10px] font-bold whitespace-nowrap ${balance > 0 ? 'text-red-500' : 'text-green-600'}`}>{t('admin.pay.balanceLabel', { defaultValue: 'Balance' })}: {fmt(balance, p.currency)}</span>
+                                {carry > 0 && <span className="block text-[10px] font-bold text-red-500 whitespace-nowrap">{t('fix.pay.prevBalance', { amount: fmt(carry, p.currency) })}</span>}
+                                {carry > 0 && <span className="block text-[10px] font-bold text-primary whitespace-nowrap">{t('fix.pay.totalToPay', { amount: fmt(Number(p.amount) + carry, p.currency) })}</span>}
                               </>
                             );
                           })()}
@@ -437,7 +440,7 @@ const ClientPaymentsPanel: React.FC<Props> = ({ clientId, clientName, clientEmai
                         </div>
                       </div>
                     );
-                  })}
+                  }); })()}
                 </div>
               </div>
             );

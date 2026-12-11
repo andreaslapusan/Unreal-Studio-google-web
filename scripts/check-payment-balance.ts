@@ -1,7 +1,7 @@
 // Autocomprobación: node --experimental-strip-types scripts/check-payment-balance.ts
 import assert from 'node:assert';
-import { outstandingOf, prevOwedOf } from '../lib/paymentBalance.ts';
-import { receiptBody } from '../lib/emailTemplates.ts';
+import { outstandingOf, prevOwedOf, nextCarryOf } from '../lib/paymentBalance.ts';
+import { receiptBody, calendarBody, reminderBody } from '../lib/emailTemplates.ts';
 // Arnuncio DS-20 '2º pago': 23.750 recibidos 20.000 (15,8 %) → pendiente 3.750
 assert.strictEqual(outstandingOf({ received: true, amount: 23750, received_amount: 20000 }), 3750);
 // Pablo García DS-08: 5.000 recibidos 4.757 (4,9 %) → comisión, nada pendiente
@@ -33,5 +33,35 @@ for (const l of ['es', 'en', 'ro', 'id']) {
   assert(!receiptBody((k) => k, l, base).includes('border-top:1px solid #5C4128'));
   const b = receiptBody((k) => k, l, { ...base, prevOwed: '3.750 €', totalOwed: '3.750 €' });
   assert(b.includes('3.750 €') && !b.includes('prevPending') && !b.includes('totalPending'));
+}
+// Arrastre al PRÓXIMO pago (calendario/recordatorios): DS-20 → '3º pago' 19.000 + 3.750 del 2º pago = 22.750
+const ds20 = [
+  { id: 'res', received: true, amount: 5000, received_amount: 5000, due_date: '2026-01-01', currency: 'EUR' },
+  { id: 'p2', received: true, amount: 23750, received_amount: 20000, due_date: '2026-11-15', currency: 'EUR' },
+  { id: 'p3', received: false, amount: 19000, due_date: '2027-02-15', currency: 'EUR' },
+  { id: 'p4', received: false, amount: 9500, due_date: '2027-05-15', currency: 'EUR' },
+];
+assert.deepStrictEqual(nextCarryOf(ds20, '2026-12-11', 'EUR'), { id: 'p3', carry: 3750 }); // solo en p3, no en p4
+assert.deepStrictEqual(nextCarryOf(unit, '2026-12-11', 'EUR'), { id: 'p3', carry: 4750 }); // parcial + vencido sin pagar
+assert.deepStrictEqual(nextCarryOf(ds20.map((x) => ({ ...x, received_amount: x.amount })), '2026-12-11', 'EUR'), { id: 'p3', carry: 0 }); // nada debido → como hoy
+assert.deepStrictEqual(nextCarryOf(unit, '2026-12-11', 'IDR'), { id: 'p3', carry: 0 }); // otra divisa no se mezcla
+assert.deepStrictEqual(nextCarryOf(ds20, '2027-02-15', 'EUR'), { id: 'p3', carry: 3750 }); // día del vencimiento sigue siendo el próximo
+assert.deepStrictEqual(nextCarryOf(ds20, '2027-02-16', 'EUR'), { id: 'p4', carry: 22750 }); // p3 vencido → se arrastra a p4
+assert.deepStrictEqual(nextCarryOf(ds20.slice(0, 2), '2026-12-11', 'EUR'), { id: undefined, carry: 0 });
+const money = (n: number, c: string) => `${n} ${c}`;
+for (const l of ['es', 'en', 'ro', 'id']) {
+  // Calendario: la fila "próximo" lleva el arrastre y el total; sin deuda, igual que antes.
+  const cal = (pays: any[]) => calendarBody((k) => k, l, { mode: 'calendar', name: 'X', units: [{ title: 'DS-20', currency: 'EUR', payments: pays }], portalUrl: 'u', money, today: '2026-12-11', fmtDate: (s) => s });
+  const cp = ds20.map((x) => ({ label: x.id, due_date: x.due_date, amount: x.amount, credited: x.received ? x.received_amount! : 0, received: x.received }));
+  const withCarry = cal(cp);
+  assert(withCarry.includes(': 3750 EUR') && withCarry.includes('22750 EUR') && !withCarry.includes('prevPending'));
+  assert.strictEqual(withCarry.split('22750 EUR').length, 2); // solo una vez (próximo pago)
+  const none = cal(cp.map((x) => ({ ...x, credited: x.received ? x.amount : 0 })));
+  assert(!none.includes('22750') && !none.includes(': 3750'));
+  // Recordatorio manual: carry solo si viene; total = importe + arrastre.
+  const rb = (carry?: number) => reminderBody((k) => k, l, { name: 'X', lead: 'L', portalUrl: 'u', money, items: [{ project: 'DS-20', label: '3º pago', amount: 19000, currency: 'EUR', dueStr: 'd', d: 66, carry }] });
+  assert(rb(3750).includes(': 3750 EUR') && rb(3750).includes('22750 EUR'));
+  assert.strictEqual(rb(), rb(0));
+  assert(!rb().includes('22750'));
 }
 console.log('payment balance ok');

@@ -18,6 +18,7 @@ import { centsDigits } from '../lib/numberFormat';
 import { useTranslation } from 'react-i18next';
 import { supabase } from '../lib/supabase';
 import { renderKwitansiHtml, localizeConcept } from '../lib/kwitansi';
+import { nextCarryOf } from '../lib/paymentBalance';
 
 interface Payment {
   id: string; label: string; amount: number; currency: string;
@@ -202,6 +203,9 @@ const ClientPaymentsSection: React.FC<Props> = ({ clientId, filterName, filterUn
           const total = pays.reduce((s, p) => s + Number(p.amount), 0);
           const recv = pays.reduce((s, p) => s + recvOf(p), 0); // importe REAL recibido (parcial) = coherente con el pie
           const pct = total > 0 ? Math.round((recv / total) * 100) : 0;
+          // Próximo pago: + lo que queda de pagos anteriores y total a pagar (solo si se debe algo).
+          const nc = nextCarryOf(pays, baliToday(), u.currency);
+          const carryOf = (p: Payment) => (p.id === nc.id && nc.carry > 0.009 ? nc.carry : 0);
           return (
             <div key={u.client_project_id}>
               <div className="flex items-center justify-between mb-2">
@@ -237,6 +241,12 @@ const ClientPaymentsSection: React.FC<Props> = ({ clientId, filterName, filterUn
                         <div className="text-primary/50">{t('fix.pay.colBalance')}</div>
                         <div className={`text-right font-bold ${balance > 0 ? 'text-red-600' : 'text-green-700'}`}>{fmt(balance, p.currency)}</div>
                       </div>
+                      {carryOf(p) > 0 && (
+                        <div className="mt-2 pt-2 border-t border-primary/10 text-xs text-right">
+                          <div className="text-red-600 font-medium">{t('fix.pay.prevBalance', { amount: fmt(carryOf(p), p.currency) })}</div>
+                          <div className="font-bold text-primary">{t('fix.pay.totalToPay', { amount: fmt(Number(p.amount) + carryOf(p), p.currency) })}</div>
+                        </div>
+                      )}
                       {/* Acciones. En edición, el campo "referencia" ocupa toda la fila
                           para que se lea bien en móvil (antes iba apretado y cortado). */}
                       {!p.received && claimingId === p.id ? (
@@ -301,7 +311,12 @@ const ClientPaymentsSection: React.FC<Props> = ({ clientId, filterName, filterUn
                         <tr key={p.id} className="border-t border-primary/5">
                           <td className="px-4 py-3 font-medium text-primary">{localizeConcept(p.label, i18n.language)}</td>
                           <td className="px-4 py-3 text-primary/70 whitespace-nowrap">{fmtDate(p.due_date)}</td>
-                          <td className="px-4 py-3 text-right font-bold text-primary whitespace-nowrap">{fmt(Number(p.amount), p.currency)}</td>
+                          <td className="px-4 py-3 text-right font-bold text-primary whitespace-nowrap">{fmt(Number(p.amount), p.currency)}
+                            {carryOf(p) > 0 && (<>
+                              <span className="block text-[11px] font-medium text-red-600">{t('fix.pay.prevBalance', { amount: fmt(carryOf(p), p.currency) })}</span>
+                              <span className="block text-[11px]">{t('fix.pay.totalToPay', { amount: fmt(Number(p.amount) + carryOf(p), p.currency) })}</span>
+                            </>)}
+                          </td>
                           <td className="px-4 py-3 text-right text-green-700 whitespace-nowrap">{received > 0 ? fmt(received, p.currency) : '—'}</td>
                           <td className="px-4 py-3 text-primary/60 whitespace-nowrap">{received > 0 ? fmtDate(p.paid_at) : '—'}</td>
                           <td className={`px-4 py-3 text-right whitespace-nowrap font-bold ${balance > 0 ? 'text-red-600' : 'text-green-700'}`}>{fmt(balance, p.currency)}</td>

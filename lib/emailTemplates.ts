@@ -6,6 +6,7 @@
  * Nunca incluir % de avance de obra.
  */
 import { eyebrow, h, p, small, kv, bullets, dark, darkLine, bigFigure, unitHead, propBlock, ptable, btn, link, tx, esc, ALERT, ALERT_ON_DARK, type PayRow, type PayState } from '../supabase/functions/_shared/emailDesign.ts';
+import { nextCarryOf } from './paymentBalance.ts';
 
 export type TFn = (key: string, vars?: Record<string, unknown>) => string;
 type Money = (n: number, currency: string) => string;
@@ -31,7 +32,10 @@ export function reportBody(t: TFn, lang: string, d: { name: string; project: str
 }
 
 // ---------- recordatorio manual (una o varias propiedades) ----------
-export interface ReminderItem { project: string; label: string; amount: number; currency: string; dueStr: string; d: number }
+// carry = lo que queda de pagos anteriores (solo en el próximo pago, no en uno vencido; ver nextCarryOf)
+export interface ReminderItem { project: string; label: string; amount: number; currency: string; dueStr: string; d: number; carry?: number }
+const carryLine = (lang: string, x: ReminderItem, money: Money) => (x.carry || 0) > 0.009
+  ? `${tx(lang, 'prevPending')}: ${money(x.carry!, x.currency)} · <b>${tx(lang, 'totalPending')}: ${money(x.amount + x.carry!, x.currency)}</b>` : '';
 export function reminderBody(t: TFn, lang: string, d: { name: string; lead: string; items: ReminderItem[]; portalUrl: string; money: Money }) {
   const { items, money } = d;
   const status = (x: ReminderItem) => x.d > 0 ? t('emails.reminder.daysLeft', { n: x.d }) : x.d === 0 ? t('emails.reminder.dueToday') : t('emails.reminder.daysOverdue', { n: Math.abs(x.d) });
@@ -40,15 +44,16 @@ export function reminderBody(t: TFn, lang: string, d: { name: string; lead: stri
   if (items.length === 1) {
     const x = items[0];
     body = p(t('emails.reminder.paymentFor', { project: `<b>${esc(x.project)}</b>`, label: esc(x.label) }), 6)
-      + bigFigure(esc(x.label), money(x.amount, x.currency), t('emails.reminder.deadlineLabel'), esc(x.dueStr), status(x), x.d <= 0);
+      + bigFigure(esc(x.label), money(x.amount, x.currency), t('emails.reminder.deadlineLabel'), esc(x.dueStr), status(x), x.d <= 0)
+      + (carryLine(lang, x, money) ? p(carryLine(lang, x, money), 12, 14) : '');
   } else {
     body = p(tx(lang, 'propsIntro', { n: items.length }), 10)
-      + items.map((x) => propBlock(esc(x.project), `${esc(x.label)} · ${tx(lang, 'due')} ${esc(x.dueStr)}`, money(x.amount, x.currency), status(x), x.d <= 0)).join('');
+      + items.map((x) => propBlock(esc(x.project), `${esc(x.label)} · ${tx(lang, 'due')} ${esc(x.dueStr)}${carryLine(lang, x, money) ? '<br>' + carryLine(lang, x, money) : ''}`, money(x.amount, x.currency), status(x), x.d <= 0)).join('');
     const cur = items[0].currency;
     if (items.every((x) => x.currency === cur)) {
       const sum = (f: (x: ReminderItem) => boolean) => items.filter(f).reduce((s, x) => s + x.amount, 0);
-      const od = sum((x) => x.d <= 0), up = sum((x) => x.d > 0);
-      const stats = [...(od ? [{ label: tx(lang, 'overdue'), value: money(od, cur) }] : []), ...(up ? [{ label: tx(lang, 'upcoming'), value: money(up, cur) }] : []), { label: tx(lang, 'total'), value: money(od + up, cur), emph: true }];
+      const od = sum((x) => x.d <= 0), up = sum((x) => x.d > 0), cr = items.reduce((s, x) => s + (x.carry || 0), 0);
+      const stats = [...(od ? [{ label: tx(lang, 'overdue'), value: money(od, cur) }] : []), ...(up ? [{ label: tx(lang, 'upcoming'), value: money(up, cur) }] : []), ...(cr > 0.009 ? [{ label: tx(lang, 'prevPending'), value: money(cr, cur) }] : []), { label: tx(lang, 'total'), value: money(od + up + cr, cur), emph: true }];
       body += dark(tx(lang, 'totalThese'), null, stats, { top: 18 });
     }
   }
@@ -67,13 +72,18 @@ export function calendarBody(t: TFn, lang: string, d: { mode: 'calendar' | 'shor
   const sums = (u: CalUnit) => { const tA = u.payments.reduce((s, x) => s + Number(x.amount), 0); const tR = u.payments.reduce((s, x) => s + x.credited, 0); return { tA, tR }; };
   const table = (u: CalUnit, top?: number) => {
     let nextSet = false;
-    const rows: PayRow[] = u.payments.map((x) => {
+    // Arrastre al próximo pago: misma regla que el portal (credited = neto + comisión → received_amount).
+    const nc = nextCarryOf(u.payments.map((x, i) => ({ id: String(i), received: x.received, amount: Number(x.amount), received_amount: x.received ? x.credited : null, due_date: x.due_date })), d.today);
+    const rows: PayRow[] = u.payments.map((x, i) => {
       const bal = Number(x.amount) - x.credited;
       let state: PayState = 'future'; let sub = '';
       if (x.received && bal > 0.009) { state = 'short'; sub = tx(lang, 'missing', { x: money(bal, u.currency) }); }
       else if (x.received) { state = 'paid'; sub = x.paid_at ? tx(lang, 'receivedOn', { d: fmtDate(x.paid_at) }) : ''; }
       else if (x.due_date && days(x.due_date) < 0) { state = 'overdue'; sub = tx(lang, 'overdueN', { n: Math.abs(days(x.due_date)) }); }
-      else if (!nextSet) { state = 'next'; sub = tx(lang, 'nextDue'); nextSet = true; }
+      else if (!nextSet) {
+        state = 'next'; sub = tx(lang, 'nextDue'); nextSet = true;
+        if (nc.id === String(i) && nc.carry > 0.009) sub += `<br>${tx(lang, 'prevPending')}: ${money(nc.carry, u.currency)}<br><b>${tx(lang, 'totalPending')}: ${money(Number(x.amount) + nc.carry, u.currency)}</b>`;
+      }
       return { label: esc(x.label), sub, due: x.due_date ? fmtDate(x.due_date) : '—', amount: money(Number(x.amount), u.currency), recv: money(x.credited, u.currency), recvZero: x.credited <= 0.009, bal: money(bal, u.currency), balZero: Math.abs(bal) <= 0.009, state };
     });
     const { tA, tR } = sums(u);

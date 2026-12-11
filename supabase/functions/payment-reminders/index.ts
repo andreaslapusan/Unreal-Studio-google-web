@@ -13,6 +13,9 @@
  * Cada etapa se envía una vez (reminder_stages_sent). Solo a emails reales.
  * PARCIALES (11-dic): también pagos marcados recibidos a los que falta >5 % (is_partial);
  * el correo reclama solo lo que falta (outstanding), no el pago entero.
+ * ARRASTRE (11-dic): en los avisos ANTES del vencimiento del próximo pago, si quedan importes de pagos
+ * anteriores (carry_over del RPC, migración 20261211150000), se muestra "pendiente de pagos anteriores"
+ * + total. Solo informativo: mismas etapas, mismas marcas.
  */
 // @ts-nocheck — runtime Deno
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
@@ -99,10 +102,13 @@ function reminderHtml(r, st, lang) {
   const cur = r.currency || "IDR";
   const shown = fmtMoney(Number(partial ? r.outstanding : r.amount), cur);
   const lead = partial && !BEFORE.has(st.key) ? tr(lang, "partial_lead") : st.lead;
+  // Lo que queda de pagos anteriores (solo en el próximo pago, antes de vencer; el vencido tiene sus propios avisos).
+  const carry = BEFORE.has(st.key) && !partial ? Number(r.carry_over || 0) : 0;
   const inner = h(tr(lang, "hi", { name: esc(r.client_name || "") })) + p(lead)
     + p(tr(lang, "paymentFor", { project: `<b>${esc(r.project_name || "")}${unit}</b>`, label: esc(r.payment_label || "") }), 6)
     + (partial ? p(tr(lang, "partial_note", { received: fmtMoney(Number(r.received_total), cur), amount: fmtMoney(Number(r.amount), cur), left: `<b>${shown}</b>` }), 6) : "")
     + bigFigure(esc(r.payment_label || ""), shown, tr(lang, "deadlineLabel"), fmtDate(r.due_date, lang), st.when, alert && !BEFORE.has(st.key))
+    + (carry > 0.009 ? p(`${tx(lang, "prevPending")}: ${fmtMoney(carry, cur)} · <b>${tx(lang, "totalPending")}: ${fmtMoney(Number(r.amount) + carry, cur)}</b>`, 12, 14) : "")
     + (BEFORE.has(st.key) ? note(tr(lang, "deadlineNote")) : "")
     + small(tr(lang, "recommendation"))
     + (alert ? alertNote(DISCLAIMER[lang] || DISCLAIMER.es) : "")

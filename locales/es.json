@@ -2970,7 +2970,9 @@
       "popupBlocked": "Permite las ventanas emergentes para ver/descargar el recibí.",
       "generating": "Generando…",
       "downloadPdf": "Descargar PDF",
-      "cancel": "Cancelar"
+      "cancel": "Cancelar",
+      "prevBalance": "+ {{amount}} pendiente de pagos anteriores",
+      "totalToPay": "Total a pagar: {{amount}}"
     },
     "empd": {
       "passMismatch": "Las contraseñas no coinciden.",

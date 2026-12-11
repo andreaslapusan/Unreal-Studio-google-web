@@ -45,6 +45,7 @@ import PropertyReportsModal from '../components/admin/PropertyReportsModal';
 import { SOCIAL_NETWORKS } from '../lib/socials';
 import { welcomeEmailHtml } from '../lib/clientEmails';
 import { reminderBody, reportBody, calendarBody } from '../lib/emailTemplates';
+import { nextCarryOf } from '../lib/paymentBalance';
 import { cardHolders, clientSavePayload, reloadedClientCard, withHolders } from '../lib/clientCardDiff';
 import { portalPath } from '../lib/portalUrls';
 import i18n, { preloadAllLocales } from '../lib/i18n';
@@ -1579,7 +1580,12 @@ const sendReminderEmail = async (client: Client) => {
   // Un bloque por propiedad: su pago pendiente más urgente (el vencido más antiguo; si no, el próximo).
   const items = units.flatMap((u) => {
     const ps = (u.payments || []).filter((p: any) => !p.received && p.due_date).sort((a: any, b: any) => daysUntil(a.due_date) - daysUntil(b.due_date));
-    return ps.length ? [{ id: String(u.client_project_id), project: `${u.project_name || ''}${u.unit_number ? ` · ${u.unit_number}` : ''}`, pay: ps[0], d: daysUntil(ps[0].due_date) }] : [];
+    if (!ps.length) return [];
+    const d = daysUntil(ps[0].due_date);
+    // Solo si es el PRÓXIMO pago (no vencido): + lo que queda de pagos anteriores (el vencido ya tiene su propio aviso).
+    const nc = d >= 0 ? nextCarryOf(u.payments || [], new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Makassar' }), u.currency) : null;
+    const carry = nc && nc.id === ps[0].id ? nc.carry : 0;
+    return [{ id: String(u.client_project_id), project: `${u.project_name || ''}${u.unit_number ? ` · ${u.unit_number}` : ''}`, pay: ps[0], d, carry }];
   }).sort((a, b) => a.d - b.d);
   if (!items.length) { alert(t('admin.dash.reminderNoPayments')); return; }
   // Mismo formato de importe que el recordatorio automático (edge fn payment-reminders).
@@ -1594,7 +1600,7 @@ const sendReminderEmail = async (client: Client) => {
     const sel = pick(opts).length ? pick(opts) : items; const d0 = sel[0].d;
     return reminderBody(e2 as any, lg, {
       name: holderNameByEmail(client, em), lead: e2(`emails.reminder.${stageOf(d0)}_lead`, { n: Math.abs(d0) }), portalUrl: clientPortalUrl(lg), money,
-      items: sel.map(({ project, pay, d }) => ({ project, label: pay.label || '', amount: Number(pay.amount), currency: pay.currency || 'IDR', d, dueStr: new Date(pay.due_date + 'T00:00:00').toLocaleDateString(lg, { day: '2-digit', month: 'long', year: 'numeric' }) })),
+      items: sel.map(({ project, pay, d, carry }) => ({ project, label: pay.label || '', amount: Number(pay.amount), currency: pay.currency || 'IDR', d, carry, dueStr: new Date(pay.due_date + 'T00:00:00').toLocaleDateString(lg, { day: '2-digit', month: 'long', year: 'numeric' }) })),
     });
   };
   const options = items.map(({ id, project, pay }) => ({ id, label: `${project} — ${pay.label || ''} · ${money(Number(pay.amount), pay.currency || 'IDR')} · ${new Date(pay.due_date + 'T00:00:00').toLocaleDateString(i18n.language, { day: '2-digit', month: 'short', year: 'numeric' })}` }));

@@ -27,3 +27,10 @@ export function prevOwedOf(ordered: BalPayment[], currentId: string | undefined,
     .filter((x) => x.due_date && String(x.due_date).slice(0, 10) <= today && (!currency || !x.currency || x.currency === currency))
     .reduce((s, x) => s + outstandingOf(x), 0));
 }
+
+// Próximo pago (primer no recibido sin vencer o sin fecha, como "Próximo vencimiento" del calendario)
+// + lo que arrastra de pagos anteriores (prevOwedOf). `ordered` por fecha límite y posición.
+export function nextCarryOf(ordered: BalPayment[], today: string, currency?: string | null): { id?: string; carry: number } {
+  const next = ordered.find((x) => !x.received && (!x.due_date || String(x.due_date).slice(0, 10) >= today));
+  return { id: next?.id, carry: next ? prevOwedOf(ordered, next.id, today, currency) : 0 };
+}
