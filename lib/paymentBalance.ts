@@ -10,6 +10,7 @@ export interface BalPayment { id?: string; received: boolean; amount: number; re
 const r2 = (n: number) => Math.round(n * 100) / 100;
 
 // No recibido = importe entero. Recibido sin importe anotado (received_amount null) = pagado entero.
+// shortcut: un sobrepago (recibido > importe) cuenta 0, no se descuenta como crédito de otros pagos (igual que el SQL); cambiar si hay unidades con sobrepago + hueco.
 export function outstandingOf(p: BalPayment): number {
   const a = Number(p.amount) || 0;
   if (!p.received) return r2(a);

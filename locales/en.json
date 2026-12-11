@@ -1548,6 +1548,8 @@
       "clientNoEmail": "Client has no email. Add it before sending.",
       "confirmSign": "You are about to SIGN and send Kwitansi {{no}} to {{email}}.\nOnce signed, the client will be able to view it in their portal. Continue?",
       "errorCreateKwitansi": "Failed to create Kwitansi.",
+      "confirmTopUpAdd": "This payment already has {{prev}} received. ADD {{amount}} as a top-up (total {{total}})?\n\nOK = add · Cancel = other options",
+      "confirmTopUpReplace": "REPLACE the received amount ({{prev}}) with {{amount}}? (correction)\n\nCancel = save nothing",
       "errorTransport": "Kwitansi #{{no}} created, but hello@ mailbox has no SMTP configured. Inform Andreas to enter the password.",
       "errorSend": "Kwitansi created but sending failed: {{error}}",
       "kwitansiSent": "Kwitansi #{{no}} sent to {{email}} ",

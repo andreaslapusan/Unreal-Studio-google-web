@@ -2070,6 +2070,8 @@
       "clientNoEmail": "Klien tidak memiliki email. Tambahkan sebelum mengirim.",
       "confirmSign": "Anda akan MENANDATANGANI dan mengirim kwitansi {{no}} ke {{email}}.\nSetelah ditandatangani, klien dapat melihatnya di portal mereka. Lanjutkan?",
       "errorCreateKwitansi": "Gagal membuat kwitansi.",
+      "confirmTopUpAdd": "Pembayaran ini sudah diterima {{prev}}. TAMBAHKAN {{amount}} sebagai cicilan (total {{total}})?\n\nOK = tambah · Batal = opsi lain",
+      "confirmTopUpReplace": "GANTI jumlah diterima ({{prev}}) dengan {{amount}}? (koreksi)\n\nBatal = jangan simpan",
       "errorTransport": "Kwitansi #{{no}} dibuat, tetapi kotak surat hello@ belum memiliki SMTP yang dikonfigurasi. Beritahu Andreas untuk memasukkan kata sandi.",
       "errorSend": "Kwitansi dibuat tetapi pengiriman gagal: {{error}}",
       "kwitansiSent": "Kwitansi #{{no}} dikirim ke {{email}} ",

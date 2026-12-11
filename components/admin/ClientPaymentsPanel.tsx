@@ -236,7 +236,17 @@ const ClientPaymentsPanel: React.FC<Props> = ({ clientId, clientName, clientEmai
     // (aunque no esté firmado y se cierre la ventana). Se puede re-marcar para
     // CORREGIR la fecha de cobro. La fecha se ancla a mediodía UTC para que el día
     // se conserve igual en cualquier huso (evita el off-by-one que la movía un día).
-    await supabase.rpc('admin_save_client_payment', { p_user_id: adminUserId, p_payment: { id: kw.payId, client_project_id: '', received: true, received_amount: kw.amount === '' ? null : Number(kw.amount), paid_at: (kw.date ? `${kw.date}T12:00:00.000Z` : new Date().toISOString()) } });
+    let amt: number | null = kw.amount === '' ? null : Number(kw.amount);
+    // Pago ya cobrado EN PARTE y se teclea otro importe: preguntar si es un ABONO (se SUMA) o una corrección
+    // (sustituye). Antes siempre sustituía: 20.000 + abono 3.750 quedaba en 3.750 y los recordatorios reclamaban 20.000.
+    const prevPay = units.flatMap((u) => u.payments || []).find((p) => p?.id === kw.payId);
+    const prevRec = prevPay?.received && prevPay.received_amount != null ? Number(prevPay.received_amount) : null;
+    if (amt != null && prevRec != null && amt !== prevRec) {
+      const v = { prev: fmt(prevRec, kw.currency), amount: fmt(amt, kw.currency), total: fmt(prevRec + amt, kw.currency) };
+      if (window.confirm(t('admin.pay.confirmTopUpAdd', v))) amt = prevRec + amt;
+      else if (!window.confirm(t('admin.pay.confirmTopUpReplace', v))) { setKw({ ...kw, sending: false }); return; }
+    }
+    await supabase.rpc('admin_save_client_payment', { p_user_id: adminUserId, p_payment: { id: kw.payId, client_project_id: '', received: true, received_amount: amt, paid_at: (kw.date ? `${kw.date}T12:00:00.000Z` : new Date().toISOString()) } });
     await load();
     setKw((cur) => cur ? { ...cur, sending: false } : cur);
   };
@@ -277,7 +287,8 @@ const ClientPaymentsPanel: React.FC<Props> = ({ clientId, clientName, clientEmai
       const paidS = kw.date ? new Date(dateOnly(kw.date)).toLocaleDateString(lg) : '';
       // Diseño 2: importe del pago / recibido (neto + comisión que asume Unreal) / pendiente.
       const dueAmt = Number(kwPay?.amount ?? kw.amount) || 0;
-      const credited = (Number(kw.amount) || 0) + Number(kwPay?.bank_fee || 0);
+      // Acumulado del pago (incluye abonos anteriores), no solo el importe de este recibí.
+      const credited = kwPay ? creditedOf(kwPay) : (Number(kw.amount) || 0);
       const pend = Math.max(0, dueAmt - credited);
       // + lo que aún se debe de pagos ANTERIORES ya vencidos de esta unidad (parciales >5 % y no pagados).
       const prev = prevOwedOf(kwUnit?.payments || [], kwPay?.id, todayISO(), kw.currency);

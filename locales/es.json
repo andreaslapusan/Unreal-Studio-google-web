@@ -1548,6 +1548,8 @@
       "clientNoEmail": "El cliente no tiene email. Añádelo antes de enviar.",
       "confirmSign": "Vas a FIRMAR y enviar el recibo {{no}} a {{email}}.\nUna vez firmado, el cliente podrá verlo en su portal. ¿Continuar?",
       "errorCreateKwitansi": "No se pudo crear el recibo.",
+      "confirmTopUpAdd": "Este pago ya tiene {{prev}} recibidos. ¿SUMAR {{amount}} como abono (total {{total}})?\n\nAceptar = sumar · Cancelar = otras opciones",
+      "confirmTopUpReplace": "¿SUSTITUIR lo recibido ({{prev}}) por {{amount}}? (corrección del importe)\n\nCancelar = no guardar nada",
       "errorTransport": "Recibo #{{no}} creado, pero el buzón hello@ aún no tiene SMTP configurado. Avísale a Andreas para meter la contraseña.",
       "errorSend": "Recibo creado pero el envío falló: {{error}}",
       "kwitansiSent": "Recibo #{{no}} enviado a {{email}}",

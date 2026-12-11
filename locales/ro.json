@@ -1553,6 +1553,8 @@
       "clientNoEmail": "Clientul nu are email. Adaugă-l înainte de a trimite.",
       "confirmSign": "Veți SEMNA și trimite kwitansi {{no}} către {{email}}.\nOdată semnat, clientul îl va putea vedea în portalul său. Continuați?",
       "errorCreateKwitansi": "Nu s-a putut crea kwitansi.",
+      "confirmTopUpAdd": "Această plată are deja {{prev}} primiți. ADAUGI {{amount}} ca plată suplimentară (total {{total}})?\n\nOK = adaugă · Anulează = alte opțiuni",
+      "confirmTopUpReplace": "ÎNLOCUIEȘTI suma primită ({{prev}}) cu {{amount}}? (corectare)\n\nAnulează = nu salva nimic",
       "errorTransport": "Kwitansi #{{no}} creat, dar cutia poștală hello@ încă nu are SMTP configurat. Anunțați-l pe Andreas pentru a introduce parola.",
       "errorSend": "Kwitansi creat, dar trimiterea a eșuat: {{error}}",
       "kwitansiSent": "Kwitansi #{{no}} trimis către {{email}} ",

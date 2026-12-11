@@ -11,6 +11,8 @@ assert.strictEqual(outstandingOf({ received: true, amount: 1000, received_amount
 // recibido sin importe anotado = pagado entero (pools IDR históricos)
 assert.strictEqual(outstandingOf({ received: true, amount: 50_000_000, received_amount: null }), 0);
 assert.strictEqual(outstandingOf({ received: false, amount: 19000 }), 19000);
+// abono: 20.000 ya recibidos + 3.750 sumados (markReceived suma) → nada pendiente
+assert.strictEqual(outstandingOf({ received: true, amount: 23750, received_amount: 20000 + 3750 }), 0);
 const unit = [
   { id: 'res', received: true, amount: 5000, received_amount: 5000, due_date: '2026-01-01', currency: 'EUR' },
   { id: 'p1', received: true, amount: 23750, received_amount: 20000, due_date: '2026-11-15', currency: 'EUR' },
