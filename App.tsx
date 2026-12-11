@@ -51,6 +51,7 @@ const BlogDetail = lazyWithReload(() => import('./pages/BlogDetail'));
 const Faq = lazyWithReload(() => import('./pages/Faq'));
 const Booking = lazyWithReload(() => import('./pages/Booking'));
 const LandingGlobalitae = lazyWithReload(() => import('./pages/LandingGlobalitae'));
+const HomeDemo = lazyWithReload(() => import('./pages/HomeDemo'));
 const AgenciasLogin = lazyWithReload(() => import('./pages/AgenciasLogin'));
 const AgenciasPartnership = lazyWithReload(() => import('./pages/AgenciasPartnership'));
 const AgenciasRegistrar = lazyWithReload(() => import('./pages/AgenciasRegistrar'));
@@ -347,6 +348,7 @@ const App: React.FC = () => {
               <Route key={`bare/${r.path}`} path={`/${r.path}`} element={<BareRedirect />} />
             ))}
             <Route path="/lofts-globalitae" element={<LandingGlobalitae />} />
+            <Route path="/demo-home" element={<HomeDemo />} />
             <Route path="/agencias/login" element={<Navigate to={portalPath('agencias')} replace />} />
             <Route path="/agencias/registrar" element={<AgenciasRegistrar />} />
             <Route path="/a/:code" element={<ShortLink />} />
