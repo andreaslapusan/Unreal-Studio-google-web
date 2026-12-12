@@ -408,8 +408,8 @@
     "intro": "Punya agensi real estate? Listing properti kami dan dapatkan komisi 5% per unit terjual. Akses ke render, walkthrough, dossier terbaru, rencana pembayaran lengkap, dan video drone.",
     "agencyName": "Nama agensi *",
     "managerName": "Manajer / kontak utama",
-    "whatsapp": "WhatsApp",
-    "website": "Website agensi",
+    "whatsapp": "WhatsApp *",
+    "website": "Website agensi *",
     "projectsInterested": "Proyek mana yang menarik bagi Anda?",
     "monthlyVolume": "Perkiraan volume bulanan",
     "experience": "Pengalaman sebelumnya dengan Bali / investasi real estate",
@@ -436,7 +436,10 @@
     "howKnow": "Bagaimana Anda mengetahui kami?",
     "submitting": "Mengirim…",
     "submit": "Kirim permintaan",
-    "loginHere": "Masuk di sini"
+    "loginHere": "Masuk di sini",
+    "errEmail": "Masukkan surel yang valid (mis. nama@agensi.com).",
+    "errWhatsapp": "Masukkan nomor WhatsApp dengan kode negara (mis. +62 812 3456 7890).",
+    "errWebsite": "Masukkan website agensi (mis. agensi.com). Wajib diisi."
   },
   "agenciasDashboard": {
     "headerTitle": "Portal Agensi",
@@ -4085,7 +4088,8 @@
       "invalid_email": "Surel tidak valid.",
       "name_required": "Nama agensi belum diisi.",
       "rate_limited": "Terlalu banyak pengiriman dari koneksi ini. Coba lagi dalam satu jam.",
-      "invalid": "Ada kolom yang terlalu panjang atau tidak valid. Mohon periksa."
+      "invalid": "Ada kolom yang terlalu panjang atau tidak valid. Mohon periksa.",
+      "missing_fields": "Ada kolom wajib yang belum diisi: website, WhatsApp, dan surel wajib diisi."
     },
     "err": {
       "generic": "Terjadi kesalahan. Silakan coba lagi sebentar lagi.",

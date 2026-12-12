@@ -407,8 +407,8 @@
     "intro": "Ai o agenție imobiliară în Bali, Spania, Australia sau oriunde? Listează proprietățile noastre în portofoliul tău și vinde clienților tăi. Acces la randări, walkthrough-uri, dosare actualizate, planuri și video-uri cu drona ca să vinzi cu tot materialul și sprijinul echipei noastre. Condițiile programului ți le detaliem după validare.",
     "agencyName": "Nume agenție *",
     "managerName": "Manager / contact principal",
-    "whatsapp": "WhatsApp",
-    "website": "Site-ul agenției",
+    "whatsapp": "WhatsApp *",
+    "website": "Site-ul agenției *",
     "projectsInterested": "Ce proiecte te interesează să listezi?",
     "monthlyVolume": "Volum lunar aproximativ",
     "experience": "Experiență anterioară cu Bali / investiții imobiliare",
@@ -435,7 +435,10 @@
     "howKnow": "Cum ai aflat de noi?",
     "submitting": "Se trimite…",
     "submit": "Trimite cererea",
-    "loginHere": "Autentifică-te aici"
+    "loginHere": "Autentifică-te aici",
+    "errEmail": "Introduceți un e-mail valid (ex. nume@agentie.ro).",
+    "errWhatsapp": "Introduceți un număr de WhatsApp cu prefixul țării (ex. +40 712 345 678).",
+    "errWebsite": "Introduceți site-ul agenției (ex. agentie.ro). Este obligatoriu."
   },
   "agenciasDashboard": {
     "headerTitle": "Portal Agenții",
@@ -4111,7 +4114,8 @@
       "invalid_email": "E-mailul nu este valid.",
       "name_required": "Lipsește numele agenției.",
       "rate_limited": "Prea multe trimiteri de la această conexiune. Încercați din nou peste o oră.",
-      "invalid": "Un câmp este prea lung sau invalid. Verificați-l."
+      "invalid": "Un câmp este prea lung sau invalid. Verificați-l.",
+      "missing_fields": "Lipsesc câmpuri obligatorii: site-ul, WhatsApp și e-mailul sunt obligatorii."
     },
     "err": {
       "generic": "Ceva n-a mers. Încearcă din nou peste puțin timp.",

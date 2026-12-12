@@ -407,8 +407,8 @@
     "intro": "¿Tienes una agencia inmobiliaria en Bali, España, Australia, o donde sea? Lista nuestras propiedades en tu portfolio y vende a tus clientes. Acceso a renders, walkthroughs, dossiers actualizados, planos y videos drone para que vendas con todo el material y el soporte de nuestro equipo. Las condiciones del programa te las detallamos tras validarte.",
     "agencyName": "Nombre agencia *",
     "managerName": "Manager / contacto principal",
-    "whatsapp": "WhatsApp",
-    "website": "Web de la agencia",
+    "whatsapp": "WhatsApp *",
+    "website": "Web de la agencia *",
     "projectsInterested": "¿Qué proyectos te interesan listar?",
     "monthlyVolume": "Volumen mensual aproximado",
     "experience": "Experiencia previa con Bali / inversión inmobiliaria",
@@ -435,7 +435,10 @@
     "howKnow": "¿Cómo nos has conocido?",
     "submitting": "Enviando…",
     "submit": "Enviar solicitud",
-    "loginHere": "Login aquí"
+    "loginHere": "Login aquí",
+    "errEmail": "Pon un email válido (ej. nombre@agencia.com).",
+    "errWhatsapp": "Pon un número de WhatsApp con prefijo internacional (ej. +34 612 345 678).",
+    "errWebsite": "Pon la web de la agencia (ej. agencia.com). Es obligatoria."
   },
   "agenciasDashboard": {
     "headerTitle": "Portal Agencias",
@@ -4086,7 +4089,8 @@
       "invalid_email": "El email no es válido.",
       "name_required": "Falta el nombre de la agencia.",
       "rate_limited": "Demasiados envíos desde esta conexión. Probad de nuevo en una hora.",
-      "invalid": "Algún campo es demasiado largo o no es válido. Revisadlo."
+      "invalid": "Algún campo es demasiado largo o no es válido. Revisadlo.",
+      "missing_fields": "Faltan campos obligatorios: web, WhatsApp y email son obligatorios."
     },
     "err": {
       "generic": "Algo ha fallado. Inténtalo de nuevo en un momento.",

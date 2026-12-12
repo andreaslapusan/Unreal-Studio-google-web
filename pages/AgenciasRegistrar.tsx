@@ -43,6 +43,16 @@ function emailFromRef(ref: string | null): string {
 
 const PRIORITY = ["amante", "deseo", "golf bay lofts"];
 
+// Required contact fields (Andreas 12-dic): website, WhatsApp and email. Same rules as the agency_apply RPC.
+type Req = "email" | "whatsapp" | "website";
+const RULES: Record<Req, (v: string) => boolean> = {
+  email: (v) => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v.trim()) && v.trim().length <= 254,
+  whatsapp: (v) => /^\+[0-9 ()-]+$/.test(v.trim()) && v.replace(/\D/g, "").length >= 8 && v.replace(/\D/g, "").length <= 15,
+  website: (v) => /^(https?:\/\/)?([^\s/@.:]+\.)+[^\s/@.:0-9]{2,}(:[0-9]+)?([/?#]\S*)?$/i.test(v.trim()),
+};
+const normalizeWeb = (v: string) => (/^https?:\/\//i.test(v.trim()) ? v.trim() : `https://${v.trim()}`);
+const ERR_KEY: Record<Req, string> = { email: "errEmail", whatsapp: "errWhatsapp", website: "errWebsite" };
+
 export default function AgenciasRegistrar() {
   const { t, i18n } = useTranslation();
   const [sp] = useSearchParams();
@@ -85,10 +95,17 @@ export default function AgenciasRegistrar() {
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [error, setError] = useState("");
+  const [bad, setBad] = useState<Req[]>([]);
   const navigate = useNavigate();
 
-  const update = <K extends keyof FormState>(key: K, value: FormState[K]) =>
+  const update = <K extends keyof FormState>(key: K, value: FormState[K]) => {
     setForm((p) => ({ ...p, [key]: value }));
+    setBad((b) => b.filter((x) => x !== key));
+    setError("");
+  };
+  const fieldErr = (k: Req) => bad.includes(k)
+    ? <p id={`err-${k}`} role="alert" className="mt-1 text-xs text-red-600">{t(`agenciasRegistrar.${ERR_KEY[k]}`)}</p> : null;
+  const inputCls = (k: Req) => `mt-1 block w-full rounded-lg border px-4 py-2.5 outline-none focus:ring-2 focus:ring-primary/40 ${bad.includes(k) ? "border-red-500" : "border-primary/20"}`;
 
   const toggleProject = (p: string) => {
     setForm((s) => {
@@ -104,7 +121,10 @@ export default function AgenciasRegistrar() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!form.agency_name || !form.email) return;
+    if (!form.agency_name) return;
+    const invalid = (Object.keys(RULES) as Req[]).filter((k) => !RULES[k](form[k]));
+    setBad(invalid);
+    if (invalid.length) { setError(t("agencyFunnel.signup.missing_fields")); return; }
     if (!terms) { setError(t("agencyFunnel.signup.terms_required")); return; }
     setSubmitting(true);
     setError("");
@@ -113,12 +133,14 @@ export default function AgenciasRegistrar() {
         ...form,
         projects_interested: form.projects_interested.map((x) => (x === OTHER ? t("agencyFunnel.signup.other") : x)),
         email: form.email.trim().toLowerCase(),
+        whatsapp: form.whatsapp.trim(), website: normalizeWeb(form.website),
         lang, ref, campaign: sp.get("utm_campaign"),
         utm_source: sp.get("utm_source"), utm_medium: sp.get("utm_medium"), utm_campaign: sp.get("utm_campaign"),
         accept_terms: terms, company_url: honey, elapsed_ms: Date.now() - started.current,
       } });
       if (rpcErr) throw rpcErr;
       const status = (data as { status: string; auto?: boolean })?.status;
+      if (status === "missing_fields") setBad(((data as { fields?: Req[] }).fields ?? []).filter((k) => k in RULES));
       if (status !== "ok") { setError(t(`agencyFunnel.signup.${status}`, { defaultValue: t("agencyFunnel.err.generic") })); return; }
       setAuto(!!(data as { auto?: boolean }).auto);
 
@@ -157,7 +179,7 @@ export default function AgenciasRegistrar() {
         <h1 className="text-4xl md:text-5xl font-serif text-primary leading-[1.05] mb-3">{t('agenciasRegistrar.title')}</h1>
         <p className="text-primary/70 mb-6 md:mb-8 leading-relaxed">{t('agenciasRegistrar.intro')}</p>
 
-        <form onSubmit={handleSubmit} className="space-y-5 bg-white rounded-3xl p-5 md:p-8 shadow-sm border border-primary/5">
+        <form onSubmit={handleSubmit} noValidate className="space-y-5 bg-white rounded-3xl p-5 md:p-8 shadow-sm border border-primary/5">
           <div className="grid sm:grid-cols-2 gap-4">
             <label className="block">
               <span className="text-sm font-medium text-primary">{t('agenciasRegistrar.agencyName')}</span>
@@ -181,19 +203,23 @@ export default function AgenciasRegistrar() {
             <label className="block">
               <span className="text-sm font-medium text-primary">{t('agenciasRegistrar.email')}</span>
               <input
-                type="email" required value={form.email}
+                type="email" required autoComplete="email" value={form.email}
                 onChange={(e) => update("email", e.target.value)}
-                className="mt-1 block w-full rounded-lg border border-primary/20 px-4 py-2.5 outline-none focus:ring-2 focus:ring-primary/40"
+                aria-invalid={bad.includes("email")} aria-describedby={bad.includes("email") ? "err-email" : undefined}
+                className={inputCls("email")}
               />
+              {fieldErr("email")}
             </label>
             <label className="block">
               <span className="text-sm font-medium text-primary">{t('agenciasRegistrar.whatsapp')}</span>
               <input
-                type="tel" value={form.whatsapp}
+                type="tel" required autoComplete="tel" value={form.whatsapp}
                 onChange={(e) => update("whatsapp", e.target.value)}
                 placeholder="+62 812..."
-                className="mt-1 block w-full rounded-lg border border-primary/20 px-4 py-2.5 outline-none focus:ring-2 focus:ring-primary/40"
+                aria-invalid={bad.includes("whatsapp")} aria-describedby={bad.includes("whatsapp") ? "err-whatsapp" : undefined}
+                className={inputCls("whatsapp")}
               />
+              {fieldErr("whatsapp")}
             </label>
           </div>
 
@@ -210,11 +236,13 @@ export default function AgenciasRegistrar() {
             <label className="block">
               <span className="text-sm font-medium text-primary">{t('agenciasRegistrar.website')}</span>
               <input
-                type="url" value={form.website}
+                type="text" inputMode="url" required autoComplete="url" value={form.website}
                 onChange={(e) => update("website", e.target.value)}
-                placeholder="https://"
-                className="mt-1 block w-full rounded-lg border border-primary/20 px-4 py-2.5 outline-none focus:ring-2 focus:ring-primary/40"
+                placeholder="www."
+                aria-invalid={bad.includes("website")} aria-describedby={bad.includes("website") ? "err-website" : undefined}
+                className={inputCls("website")}
               />
+              {fieldErr("website")}
             </label>
           </div>
 
