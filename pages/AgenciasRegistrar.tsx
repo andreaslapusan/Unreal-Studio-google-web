@@ -57,13 +57,16 @@ export default function AgenciasRegistrar() {
   const { t, i18n } = useTranslation();
   const [sp] = useSearchParams();
   const ref = sp.get("ref");
-  const lang = (["es", "en", "ro", "id"].includes(sp.get("lang") ?? "") ? sp.get("lang") : (i18n.language || "es").slice(0, 2)) as string;
+  // Outreach goes out in en/fr/de/it/nl too; an unknown ?lang= falls back to "en" (agency_apply stores fr/de/it/nl as "en").
+  const qLang = sp.get("lang");
+  const urlLang = qLang ? (["es", "en", "ro", "id", "fr", "de", "it", "nl"].includes(qLang) ? qLang : "en") : null;
+  const lang = urlLang ?? (i18n.language || "es").slice(0, 2);
   const started = useRef(Date.now());
   const [honey, setHoney] = useState("");
   const [terms, setTerms] = useState(false);
   const [auto, setAuto] = useState(false);
   const [projects, setProjects] = useState<{ name: string; bd: number | null; price: number | null; cur: string }[]>([]);
-  useEffect(() => { if (sp.get("lang") && sp.get("lang") !== i18n.language) void i18n.changeLanguage(sp.get("lang") as string); }, [sp, i18n]);
+  useEffect(() => { if (urlLang && urlLang !== i18n.language) void i18n.changeLanguage(urlLang); }, [urlLang, i18n]);
   useEffect(() => {
     // Live list = what is for sale on the website (same rule as /proyectos).
     // Order = sales priority (Andreas 16-nov): Amante, Deseo, Golf Bay Lofts, then the rest by price.

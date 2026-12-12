@@ -1,0 +1,141 @@
+{
+  "nav": {
+    "home": "Home",
+    "projects": "Projecten",
+    "blog": "Blog",
+    "faq": "FAQ",
+    "contact": "Contact",
+    "agencies": "Makelaars",
+    "investors": "Investeerders",
+    "scheduleCall": "Plan een gesprek",
+    "scheduleShort": "Plannen"
+  },
+  "fix": {
+    "nav": {
+      "languageAndCurrency": "Taal en valuta",
+      "language": "Taal",
+      "currency": "Valuta"
+    }
+  },
+  "common": {
+    "whatsappFab": "Chat met ons"
+  },
+  "cookies": {
+    "label": "Cookiemelding",
+    "text": "We gebruiken analytische en advertentiecookies om uw ervaring te verbeteren.",
+    "more": "Meer informatie",
+    "accept": "Accepteren",
+    "reject": "Weigeren",
+    "close": "Sluiten"
+  },
+  "footer": {
+    "tagline": "Slim vastgoedbeleggen en premium architectuur op de meest rendabele bestemmingen ter wereld.",
+    "menu": "Menu",
+    "home": "Home",
+    "projects": "Projecten",
+    "blog": "Blog",
+    "contact": "Contact",
+    "scheduleVideocall": "Plan een videogesprek",
+    "offices": "Onze kantoren",
+    "clients": "Klanten",
+    "team": "Team",
+    "admin": "Admin",
+    "agencies": "Makelaars",
+    "rights": "© 2026 Unreal Studio Bali. Alle rechten voorbehouden.",
+    "disclaimer": "*Schatting, niet gegarandeerd. Rendements- en waardestijgingscijfers zijn indicatief.",
+    "privacy": "Privacy",
+    "terms": "Voorwaarden",
+    "days": {
+      "mon": "Ma",
+      "tue": "Di",
+      "wed": "Wo",
+      "thu": "Do",
+      "fri": "Vr",
+      "sat": "Za",
+      "sun": "Zo"
+    },
+    "legalNotice": "Juridische kennisgeving",
+    "cookies": "Cookies"
+  },
+  "agenciasPartnership": {
+    "tag": "Partnerprogramma voor makelaars"
+  },
+  "agenciasRegistrar": {
+    "title": "Word verkooppartner",
+    "intro": "Heeft u een vastgoedkantoor op Bali, in Spanje, Australië of elders? Neem onze objecten op in uw portefeuille en verkoop ze aan uw klanten. U krijgt toegang tot renders, virtuele rondleidingen, actuele dossiers, plattegronden en dronevideo's, zodat u verkoopt met al het materiaal en de ondersteuning van ons team. Na uw validatie lichten we de voorwaarden van het programma toe.",
+    "agencyName": "Naam van het kantoor *",
+    "managerName": "Directeur / hoofdcontactpersoon",
+    "whatsapp": "WhatsApp *",
+    "website": "Website van het kantoor *",
+    "projectsInterested": "Welke projecten interesseren u?",
+    "monthlyVolume": "Geschat maandelijks volume",
+    "experience": "Eerdere ervaring met Bali / vastgoedbeleggingen",
+    "source": "Hoe heeft u ons gevonden?",
+    "notes": "Aanvullende opmerkingen",
+    "submitBtn": "Aanvraag versturen",
+    "successTitle": "Aanvraag ontvangen",
+    "successBody": "We hebben uw aanvraag opgeslagen. Het team van Unreal Studio Bali beoordeelt uw gegevens en neemt binnen 24-48h contact met u op over de volgende stappen.",
+    "alreadyPartner": "Al partner?",
+    "countryPlaceholder": "Indonesië, Spanje, Australië...",
+    "sourcePlaceholder": "Instagram, doorverwijzing, Google-zoekopdracht, beurs...",
+    "backHome": "Terug naar home",
+    "email": "E-mail *",
+    "country": "Land",
+    "projectsInterest": "Welke projecten wilt u graag aanbieden?",
+    "bedrooms": "{{count}} slpk.",
+    "priceFrom": "vanaf {{price}}",
+    "volumeSelect": "— Selecteer —",
+    "vol1": "1-2 units / maand",
+    "vol2": "3-5 units / maand",
+    "vol3": "6-10 units / maand",
+    "vol4": "10+ units / maand",
+    "vol5": "Incidenteel, geen vast volume",
+    "howKnow": "Hoe heeft u over ons gehoord?",
+    "submitting": "Bezig met versturen…",
+    "submit": "Aanvraag versturen",
+    "loginHere": "Log hier in",
+    "errEmail": "Vul een geldig e-mailadres in (bijv. naam@kantoor.nl).",
+    "errWhatsapp": "Vul een WhatsApp-nummer in met landcode (bijv. +31 6 12345678).",
+    "errWebsite": "Vul de website van het kantoor in (bijv. kantoor.nl). Dit veld is verplicht."
+  },
+  "agencyFunnel": {
+    "signup": {
+      "terms_required": "Accepteer de voorwaarden om de aanvraag te versturen.",
+      "acceptPre": "Ik ga akkoord met de",
+      "terms": "voorwaarden",
+      "privacy": "het privacybeleid",
+      "and": "en de",
+      "agreement": "samenwerkingsovereenkomst voor makelaars (commissie per markt; u ontvangt deze per e-mail).",
+      "other": "Overige",
+      "successAuto": "Kijk over een paar minuten in uw inbox: als alles in orde is, ontvangt u uw toegang tot het portaal. Zo niet, dan beoordeelt het team uw aanvraag binnen 24 u.",
+      "already_partner": "Dit e-mailadres hoort al bij een partnerkantoor. Log in via de makelaarslogin (hieronder).",
+      "already_pending": "We hebben uw aanvraag al ontvangen en beoordelen deze. U hoort binnenkort van ons.",
+      "too_fast": "Controleer uw gegevens en verstuur het formulier opnieuw.",
+      "invalid_email": "Het e-mailadres is ongeldig.",
+      "name_required": "De naam van het kantoor ontbreekt.",
+      "rate_limited": "Te veel verzendingen vanaf deze verbinding. Probeer het over een uur opnieuw.",
+      "invalid": "Een veld is te lang of ongeldig. Controleer het alstublieft.",
+      "missing_fields": "Verplichte velden ontbreken: website, WhatsApp en e-mail zijn verplicht."
+    },
+    "err": {
+      "generic": "Er ging iets mis. Probeer het zo meteen opnieuw.",
+      "withDetail": "Kon niet worden voltooid: {{msg}}",
+      "email_in_use": "Dit e-mailadres wordt al door een ander kantoor gebruikt.",
+      "invalid_email": "Het e-mailadres is ongeldig.",
+      "staff_account": "Deze login hoort bij een teamaccount en kan niet worden verplaatst.",
+      "partner_not_active": "Het kantoor is niet actief.",
+      "not_found": "Record niet gevonden.",
+      "duplicate": "Deze gebeurtenis is al geregistreerd voor deze klant.",
+      "demo_partner": "Dit is een demo- of intern kantoor: het ontvangt geen commissie.",
+      "unit_sold": "Deze unit is al verkocht.",
+      "unit_not_found": "Unit niet gevonden.",
+      "invalid": "Ongeldige gegevens.",
+      "transport_not_configured": "Het verzenden van e-mail is niet geconfigureerd.",
+      "forbidden": "U heeft hiervoor geen toestemming.",
+      "unauthorized": "Uw sessie is verlopen. Log opnieuw in.",
+      "not_allowed": "U heeft hiervoor geen toestemming.",
+      "has_history": "Verwijderen niet mogelijk: er is een geschiedenis (commissies of aanvragen).",
+      "pct": "De commissie moet een getal tussen 0 en 50 zijn."
+    }
+  }
+}

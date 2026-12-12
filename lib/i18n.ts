@@ -19,7 +19,13 @@ const LAZY: Record<string, () => Promise<{ default: object }>> = {
   en: () => import("../locales/en.json"),
   ro: () => import("../locales/ro.json"),
   id: () => import("../locales/id.json"),
+  // Parciales: solo el alta de agencias (/agencias/registrar?lang=); lo que falte cae a "en".
+  fr: () => import("../locales/fr.json"),
+  de: () => import("../locales/de.json"),
+  it: () => import("../locales/it.json"),
+  nl: () => import("../locales/nl.json"),
 };
+const FULL_LANGS = ["en", "ro", "id"];
 const lazyLocales: BackendModule = {
   type: "backend",
   init() {},
@@ -63,8 +69,8 @@ const _init = i18n
     resources: { es: { translation: es } },
     partialBundledLanguages: true,
     ...(_storedLng ? { lng: _storedLng } : {}),
-    fallbackLng: "es",
-    supportedLngs: ["es", "en", "ro", "id"],
+    fallbackLng: { fr: ["en"], de: ["en"], it: ["en"], nl: ["en"], default: ["es"] },
+    supportedLngs: ["es", "en", "ro", "id", "fr", "de", "it", "nl"],
     interpolation: { escapeValue: false },
     react: { useSuspense: false },
   });
@@ -74,7 +80,7 @@ const _init = i18n
 // Emails/PDF/kit en el idioma del cliente usan getFixedT(lang): necesitan todos los idiomas.
 // Lo llaman al cargarse los módulos que lo usan; y las rutas sin prefijo (portales) los
 // precargan antes de montar.
-export const preloadAllLocales = () => i18n.loadLanguages(Object.keys(LAZY)).catch(() => undefined);
+export const preloadAllLocales = () => i18n.loadLanguages(FULL_LANGS).catch(() => undefined);
 
 const _first = firstLang();
 const _portal = !["es", ...Object.keys(LAZY)].includes(window.location.pathname.split("/")[1]) && window.location.pathname !== "/";

@@ -1,0 +1,141 @@
+{
+  "nav": {
+    "home": "Startseite",
+    "projects": "Projekte",
+    "blog": "Blog",
+    "faq": "FAQ",
+    "contact": "Kontakt",
+    "agencies": "Agenturen",
+    "investors": "Investoren",
+    "scheduleCall": "Gespräch vereinbaren",
+    "scheduleShort": "Termin"
+  },
+  "fix": {
+    "nav": {
+      "languageAndCurrency": "Sprache und Währung",
+      "language": "Sprache",
+      "currency": "Währung"
+    }
+  },
+  "common": {
+    "whatsappFab": "Schreiben Sie uns"
+  },
+  "cookies": {
+    "label": "Cookie-Hinweis",
+    "text": "Wir verwenden Analyse- und Werbe-Cookies, um Ihr Erlebnis zu verbessern.",
+    "more": "Mehr erfahren",
+    "accept": "Akzeptieren",
+    "reject": "Ablehnen",
+    "close": "Schließen"
+  },
+  "footer": {
+    "tagline": "Intelligente Immobilieninvestments und Premium-Architektur an den renditestärksten Destinationen der Welt.",
+    "menu": "Menü",
+    "home": "Startseite",
+    "projects": "Projekte",
+    "blog": "Blog",
+    "contact": "Kontakt",
+    "scheduleVideocall": "Videocall vereinbaren",
+    "offices": "Unsere Büros",
+    "clients": "Kunden",
+    "team": "Team",
+    "admin": "Admin",
+    "agencies": "Agenturen",
+    "rights": "© 2026 Unreal Studio Bali. Alle Rechte vorbehalten.",
+    "disclaimer": "*Schätzung, keine Garantie. Rendite- und Wertsteigerungsangaben sind unverbindlich.",
+    "privacy": "Datenschutz",
+    "terms": "AGB",
+    "days": {
+      "mon": "Mo",
+      "tue": "Di",
+      "wed": "Mi",
+      "thu": "Do",
+      "fri": "Fr",
+      "sat": "Sa",
+      "sun": "So"
+    },
+    "legalNotice": "Impressum",
+    "cookies": "Cookies"
+  },
+  "agenciasPartnership": {
+    "tag": "Partneragentur-Programm"
+  },
+  "agenciasRegistrar": {
+    "title": "Werden Sie Vertriebspartner",
+    "intro": "Sie führen eine Immobilienagentur auf Bali, in Spanien, Australien oder anderswo? Nehmen Sie unsere Objekte in Ihr Portfolio auf und verkaufen Sie sie an Ihre Kunden. Sie erhalten Zugang zu Renderings, virtuellen Rundgängen, aktuellen Exposés, Grundrissen und Drohnenvideos – so verkaufen Sie mit dem kompletten Material und der Unterstützung unseres Teams. Die Programmkonditionen erläutern wir Ihnen nach Ihrer Freischaltung.",
+    "agencyName": "Name der Agentur *",
+    "managerName": "Geschäftsführer / Hauptansprechpartner",
+    "whatsapp": "WhatsApp *",
+    "website": "Website der Agentur *",
+    "projectsInterested": "Welche Projekte interessieren Sie?",
+    "monthlyVolume": "Ungefähres monatliches Volumen",
+    "experience": "Bisherige Erfahrung mit Bali / Immobilieninvestments",
+    "source": "Wie haben Sie uns gefunden?",
+    "notes": "Weitere Anmerkungen",
+    "submitBtn": "Bewerbung senden",
+    "successTitle": "Bewerbung eingegangen",
+    "successBody": "Wir haben Ihre Bewerbung gespeichert. Das Team von Unreal Studio Bali prüft Ihre Angaben und meldet sich innerhalb von 24-48h mit den nächsten Schritten bei Ihnen.",
+    "alreadyPartner": "Bereits Partner?",
+    "countryPlaceholder": "Indonesien, Spanien, Australien...",
+    "sourcePlaceholder": "Instagram, Empfehlung, Google-Suche, Messe...",
+    "backHome": "Zurück zur Startseite",
+    "email": "E-Mail *",
+    "country": "Land",
+    "projectsInterest": "Welche Projekte möchten Sie vermarkten?",
+    "bedrooms": "{{count}} SZ",
+    "priceFrom": "ab {{price}}",
+    "volumeSelect": "— Auswählen —",
+    "vol1": "1-2 Einheiten / Monat",
+    "vol2": "3-5 Einheiten / Monat",
+    "vol3": "6-10 Einheiten / Monat",
+    "vol4": "10+ Einheiten / Monat",
+    "vol5": "Gelegentlich, kein festes Volumen",
+    "howKnow": "Wie sind Sie auf uns aufmerksam geworden?",
+    "submitting": "Wird gesendet…",
+    "submit": "Bewerbung senden",
+    "loginHere": "Hier anmelden",
+    "errEmail": "Geben Sie eine gültige E-Mail-Adresse ein (z. B. name@agentur.de).",
+    "errWhatsapp": "Geben Sie eine WhatsApp-Nummer mit Ländervorwahl ein (z. B. +49 151 23456789).",
+    "errWebsite": "Geben Sie die Website der Agentur ein (z. B. agentur.de). Dieses Feld ist erforderlich."
+  },
+  "agencyFunnel": {
+    "signup": {
+      "terms_required": "Akzeptieren Sie die Bedingungen, um die Bewerbung zu senden.",
+      "acceptPre": "Ich akzeptiere die",
+      "terms": "AGB",
+      "privacy": "die Datenschutzerklärung",
+      "and": "und die",
+      "agreement": "Kooperationsvereinbarung für Agenturen (Provision je nach Markt; Sie erhalten sie per E-Mail).",
+      "other": "Sonstige",
+      "successAuto": "Sehen Sie in ein paar Minuten in Ihr Postfach: Ist alles in Ordnung, erhalten Sie Ihren Portalzugang. Andernfalls prüft das Team Ihre Bewerbung innerhalb von 24 h.",
+      "already_partner": "Diese E-Mail-Adresse gehört bereits zu einer Partneragentur. Melden Sie sich über den Agentur-Login (unten) an.",
+      "already_pending": "Ihre Bewerbung liegt uns bereits vor und wird geprüft. Wir melden uns in Kürze bei Ihnen.",
+      "too_fast": "Prüfen Sie Ihre Angaben und senden Sie das Formular erneut.",
+      "invalid_email": "Die E-Mail-Adresse ist ungültig.",
+      "name_required": "Der Name der Agentur fehlt.",
+      "rate_limited": "Zu viele Anfragen von dieser Verbindung. Versuchen Sie es in einer Stunde erneut.",
+      "invalid": "Ein Feld ist zu lang oder ungültig. Bitte prüfen Sie es.",
+      "missing_fields": "Pflichtfelder fehlen: Website, WhatsApp und E-Mail sind erforderlich."
+    },
+    "err": {
+      "generic": "Etwas ist schiefgelaufen. Bitte versuchen Sie es gleich noch einmal.",
+      "withDetail": "Vorgang konnte nicht abgeschlossen werden: {{msg}}",
+      "email_in_use": "Diese E-Mail-Adresse wird bereits von einer anderen Agentur verwendet.",
+      "invalid_email": "Die E-Mail-Adresse ist ungültig.",
+      "staff_account": "Dieser Login gehört zu einem Team-Konto und kann nicht übertragen werden.",
+      "partner_not_active": "Die Agentur ist nicht aktiv.",
+      "not_found": "Datensatz nicht gefunden.",
+      "duplicate": "Dieses Ereignis ist für diesen Kunden bereits erfasst.",
+      "demo_partner": "Dies ist eine Demo- oder interne Agentur: Sie erhält keine Provision.",
+      "unit_sold": "Diese Einheit ist bereits verkauft.",
+      "unit_not_found": "Einheit nicht gefunden.",
+      "invalid": "Ungültige Daten.",
+      "transport_not_configured": "Der E-Mail-Versand ist nicht konfiguriert.",
+      "forbidden": "Sie haben dafür keine Berechtigung.",
+      "unauthorized": "Ihre Sitzung ist abgelaufen. Melden Sie sich erneut an.",
+      "not_allowed": "Sie haben dafür keine Berechtigung.",
+      "has_history": "Löschen nicht möglich: Es gibt einen Verlauf (Provisionen oder Anfragen).",
+      "pct": "Die Provision muss eine Zahl zwischen 0 und 50 sein."
+    }
+  }
+}

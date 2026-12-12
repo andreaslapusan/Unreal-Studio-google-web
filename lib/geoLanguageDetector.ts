@@ -138,6 +138,8 @@ export const geoLanguageDetector: LanguageDetectorAsyncModule = {
     return lng;
   },
   cacheUserLanguage: (lng: string) => {
+    // fr/de/it/nl only translate the agency signup: never persist them as the site-wide language.
+    if (["fr", "de", "it", "nl"].includes(lng)) return;
     try {
       localStorage.setItem(STORAGE_KEY, lng);
     } catch {

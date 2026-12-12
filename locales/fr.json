@@ -1,0 +1,141 @@
+{
+  "nav": {
+    "home": "Accueil",
+    "projects": "Projets",
+    "blog": "Blog",
+    "faq": "FAQ",
+    "contact": "Contact",
+    "agencies": "Agences",
+    "investors": "Investisseurs",
+    "scheduleCall": "Planifier un appel",
+    "scheduleShort": "Planifier"
+  },
+  "fix": {
+    "nav": {
+      "languageAndCurrency": "Langue et devise",
+      "language": "Langue",
+      "currency": "Devise"
+    }
+  },
+  "common": {
+    "whatsappFab": "Discutez avec nous"
+  },
+  "cookies": {
+    "label": "Avis sur les cookies",
+    "text": "Nous utilisons des cookies d'analyse et publicitaires pour améliorer votre expérience.",
+    "more": "En savoir plus",
+    "accept": "Accepter",
+    "reject": "Refuser",
+    "close": "Fermer"
+  },
+  "footer": {
+    "tagline": "Investissement immobilier intelligent et architecture haut de gamme dans les destinations les plus rentables du monde.",
+    "menu": "Menu",
+    "home": "Accueil",
+    "projects": "Projets",
+    "blog": "Blog",
+    "contact": "Contact",
+    "scheduleVideocall": "Planifier un appel vidéo",
+    "offices": "Nos bureaux",
+    "clients": "Clients",
+    "team": "Équipe",
+    "admin": "Admin",
+    "agencies": "Agences",
+    "rights": "© 2026 Unreal Studio Bali. Tous droits réservés.",
+    "disclaimer": "*Estimation, non garantie. Les chiffres de rendement et de plus-value sont indicatifs.",
+    "privacy": "Confidentialité",
+    "terms": "Conditions",
+    "days": {
+      "mon": "Lun",
+      "tue": "Mar",
+      "wed": "Mer",
+      "thu": "Jeu",
+      "fri": "Ven",
+      "sat": "Sam",
+      "sun": "Dim"
+    },
+    "legalNotice": "Mentions légales",
+    "cookies": "Cookies"
+  },
+  "agenciasPartnership": {
+    "tag": "Programme d'agences partenaires"
+  },
+  "agenciasRegistrar": {
+    "title": "Devenez partenaire de commercialisation",
+    "intro": "Vous dirigez une agence immobilière à Bali, en Espagne, en Australie ou ailleurs ? Intégrez nos biens à votre portefeuille et proposez-les à vos clients. Vous aurez accès aux rendus, visites virtuelles, dossiers à jour, plans et vidéos par drone pour vendre avec tous les supports et l'accompagnement de notre équipe. Nous vous présentons les conditions du programme après validation de votre candidature.",
+    "agencyName": "Nom de l'agence *",
+    "managerName": "Responsable / contact principal",
+    "whatsapp": "WhatsApp *",
+    "website": "Site web de l'agence *",
+    "projectsInterested": "Quels projets vous intéressent ?",
+    "monthlyVolume": "Volume mensuel approximatif",
+    "experience": "Expérience préalable à Bali / dans l'investissement immobilier",
+    "source": "Comment nous avez-vous trouvés ?",
+    "notes": "Remarques complémentaires",
+    "submitBtn": "Envoyer la candidature",
+    "successTitle": "Candidature reçue",
+    "successBody": "Nous avons bien enregistré votre candidature. L'équipe Unreal Studio Bali va examiner vos informations et vous contactera sous 24-48h pour les prochaines étapes.",
+    "alreadyPartner": "Déjà partenaire ?",
+    "countryPlaceholder": "Indonésie, Espagne, Australie...",
+    "sourcePlaceholder": "Instagram, recommandation, recherche Google, salon...",
+    "backHome": "Retour à l'accueil",
+    "email": "E-mail *",
+    "country": "Pays",
+    "projectsInterest": "Quels projets souhaitez-vous commercialiser ?",
+    "bedrooms": "{{count}} ch.",
+    "priceFrom": "à partir de {{price}}",
+    "volumeSelect": "— Sélectionner —",
+    "vol1": "1-2 biens / mois",
+    "vol2": "3-5 biens / mois",
+    "vol3": "6-10 biens / mois",
+    "vol4": "10+ biens / mois",
+    "vol5": "Ponctuel, sans volume fixe",
+    "howKnow": "Comment avez-vous entendu parler de nous ?",
+    "submitting": "Envoi…",
+    "submit": "Envoyer la candidature",
+    "loginHere": "Connectez-vous ici",
+    "errEmail": "Saisissez un e-mail valide (ex. nom@agence.com).",
+    "errWhatsapp": "Saisissez un numéro WhatsApp avec l'indicatif du pays (ex. +33 6 12 34 56 78).",
+    "errWebsite": "Saisissez le site web de l'agence (ex. agence.com). Ce champ est obligatoire."
+  },
+  "agencyFunnel": {
+    "signup": {
+      "terms_required": "Acceptez les conditions pour envoyer la candidature.",
+      "acceptPre": "J'accepte les",
+      "terms": "conditions générales",
+      "privacy": "la politique de confidentialité",
+      "and": "ainsi que le",
+      "agreement": "contrat de collaboration avec les agences (commission selon le marché ; vous le recevrez par e-mail).",
+      "other": "Autres",
+      "successAuto": "Consultez votre boîte de réception dans quelques minutes : si tout est en ordre, vous recevrez votre accès au portail. Sinon, l'équipe examine votre dossier sous 24 h.",
+      "already_partner": "Cet e-mail correspond déjà à une agence partenaire. Connectez-vous depuis l'espace agences (ci-dessous).",
+      "already_pending": "Nous avons déjà reçu votre candidature et elle est en cours d'examen. Nous vous écrirons très bientôt.",
+      "too_fast": "Vérifiez vos informations et renvoyez le formulaire.",
+      "invalid_email": "L'e-mail n'est pas valide.",
+      "name_required": "Le nom de l'agence est manquant.",
+      "rate_limited": "Trop d'envois depuis cette connexion. Réessayez dans une heure.",
+      "invalid": "Un champ est trop long ou invalide. Veuillez le vérifier.",
+      "missing_fields": "Des champs obligatoires sont manquants : le site web, le WhatsApp et l'e-mail sont requis."
+    },
+    "err": {
+      "generic": "Une erreur s'est produite. Veuillez réessayer dans un instant.",
+      "withDetail": "Impossible de terminer : {{msg}}",
+      "email_in_use": "Cet e-mail est déjà utilisé par une autre agence.",
+      "invalid_email": "L'e-mail n'est pas valide.",
+      "staff_account": "Cet identifiant appartient à un compte de l'équipe ; il ne peut pas être déplacé.",
+      "partner_not_active": "L'agence n'est pas active.",
+      "not_found": "Enregistrement introuvable.",
+      "duplicate": "Cet événement est déjà enregistré pour ce client.",
+      "demo_partner": "Il s'agit d'une agence de démonstration ou interne : elle ne perçoit aucune commission.",
+      "unit_sold": "Ce lot est déjà vendu.",
+      "unit_not_found": "Lot introuvable.",
+      "invalid": "Données invalides.",
+      "transport_not_configured": "L'envoi d'e-mails n'est pas configuré.",
+      "forbidden": "Vous n'avez pas l'autorisation pour cette action.",
+      "unauthorized": "Votre session a expiré. Reconnectez-vous.",
+      "not_allowed": "Vous n'avez pas l'autorisation pour cette action.",
+      "has_history": "Suppression impossible : il existe un historique (commissions ou demandes).",
+      "pct": "La commission doit être un nombre compris entre 0 et 50."
+    }
+  }
+}
