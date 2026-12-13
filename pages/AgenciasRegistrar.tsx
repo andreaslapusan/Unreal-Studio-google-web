@@ -47,9 +47,11 @@ const PRIORITY = ["amante", "deseo", "golf bay lofts"];
 type Req = "email" | "whatsapp" | "website";
 const RULES: Record<Req, (v: string) => boolean> = {
   email: (v) => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v.trim()) && v.trim().length <= 254,
-  whatsapp: (v) => /^\+[0-9 ()-]+$/.test(v.trim()) && v.replace(/\D/g, "").length >= 8 && v.replace(/\D/g, "").length <= 15,
+  whatsapp: (v) => /^\+[0-9 ()-]+$/.test(normWa(v)) && v.replace(/\D/g, "").length >= 8 && v.replace(/\D/g, "").length <= 15,
   website: (v) => /^(https?:\/\/)?([^\s/@.:]+\.)+[^\s/@.:0-9]{2,}(:[0-9]+)?([/?#]\S*)?$/i.test(v.trim()),
 };
+// 13-dic funnel diag: Europeans type "0044 …"; the international 00 prefix is the same as "+", so accept it instead of erroring.
+const normWa = (v: string) => v.trim().replace(/^00(?=\d)/, "+");
 const normalizeWeb = (v: string) => (/^https?:\/\//i.test(v.trim()) ? v.trim() : `https://${v.trim()}`);
 const ERR_KEY: Record<Req, string> = { email: "errEmail", whatsapp: "errWhatsapp", website: "errWebsite" };
 
@@ -138,7 +140,7 @@ export default function AgenciasRegistrar() {
         ...form,
         projects_interested: form.projects_interested.map((x) => (x === OTHER ? t("agencyFunnel.signup.other") : x)),
         email: form.email.trim().toLowerCase(),
-        whatsapp: form.whatsapp.trim(), website: normalizeWeb(form.website),
+        whatsapp: normWa(form.whatsapp), website: normalizeWeb(form.website),
         lang, ref, campaign: sp.get("utm_campaign"),
         utm_source: sp.get("utm_source"), utm_medium: sp.get("utm_medium"), utm_campaign: sp.get("utm_campaign"),
         accept_terms: terms, company_url: honey, elapsed_ms: Date.now() - started.current,
