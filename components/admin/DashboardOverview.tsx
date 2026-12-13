@@ -14,11 +14,11 @@ interface Stats {
   pending_applications: number; unread: number; tasks: number; pending_vacations: number; overdue: number;
 }
 
-const card = "bg-white rounded-2xl p-5 shadow-sm border border-primary/5 text-left w-full hover:border-primary/20 transition";
+const card = "bg-white rounded-2xl p-4 md:p-5 shadow-sm border text-left w-full flex flex-col gap-3 transition hover:shadow-md active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30";
 
 const DashboardOverview: React.FC = () => {
   const navigate = useNavigate();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [s, setS] = useState<Stats | null>(null);
 
   useEffect(() => {
@@ -28,38 +28,44 @@ const DashboardOverview: React.FC = () => {
     })();
   }, []);
 
-  const Stat = ({ icon, label, value, to, alert }: { icon: string; label: string; value: number; to: string; alert?: boolean }) => (
-    <button onClick={() => navigate(to)} className={card}>
-      <div className="flex items-center justify-between">
-        <span translate="no" className={`material-symbols-outlined text-2xl ${alert && value > 0 ? 'text-red-500' : 'text-primary/40'}`}>{icon}</span>
-        <span className={`text-3xl font-black ${alert && value > 0 ? 'text-red-600' : 'text-primary'}`}>{s ? value : '—'}</span>
-      </div>
-      <p className="text-[11px] font-black uppercase tracking-widest text-primary/40 mt-3">{label}</p>
-    </button>
-  );
+  // Rojo solo si hay algo pendiente; un pendiente a 0 se apaga (no compite con lo que sí requiere acción).
+  const Stat = ({ icon, label, value, to, alert }: { icon: string; label: string; value: number; to: string; alert?: boolean }) => {
+    const hot = alert && value > 0, idle = alert && s && value === 0;
+    return (
+      <button onClick={() => navigate(to)} className={`${card} ${hot ? 'border-red-100' : 'border-primary/5'}`}>
+        <span className={`w-10 h-10 rounded-xl flex items-center justify-center ${hot ? 'bg-red-50 text-red-600' : 'bg-almond/70 text-primary/70'}`}><span translate="no" className="material-symbols-outlined text-[22px] leading-none">{icon}</span></span>
+        <span className={`text-3xl md:text-4xl font-black tabular-nums leading-none ${hot ? 'text-red-600' : idle ? 'text-primary/30' : 'text-primary'}`}>{s ? value : '—'}</span>
+        <span className="text-[11px] font-bold uppercase tracking-wider text-primary/60 leading-snug">{label}</span>
+      </button>
+    );
+  };
 
+  const chip = "min-h-[44px] text-sm font-bold bg-white border border-amber-200 text-primary px-4 py-2 rounded-xl text-left hover:bg-amber-100 active:scale-[0.98] transition";
   // "Tareas" = admin_unread_count, mismas reglas que la pestaña Tareas de Notificaciones (incluye vacaciones).
   const attention = s ? ((s.tasks ?? 0) + s.pending_applications) : 0;
 
   return (
     <div className="animate-in fade-in duration-500">
-      <h1 className="text-2xl font-black uppercase tracking-widest text-primary/20 mb-6">{t('admin.overview.title', { defaultValue: 'Resumen' })}</h1>
+      <header className="mb-6 md:mb-8">
+        <h1 className="font-serif text-3xl md:text-4xl text-primary leading-tight">{t('admin.overview.title', { defaultValue: 'Resumen' })}</h1>
+        <p className="text-sm text-primary/60 mt-1 first-letter:uppercase">{new Date().toLocaleDateString(i18n.language, { weekday: 'long', day: 'numeric', month: 'long' })}</p>
+      </header>
 
       {/* Requiere atención */}
       {s && attention > 0 && (
-        <div className="bg-amber-50 border border-amber-200 rounded-2xl p-5 mb-8">
+        <div className="bg-amber-50 border border-amber-200 rounded-2xl p-4 md:p-5 mb-6 md:mb-8">
           <h2 className="text-sm font-black uppercase tracking-widest text-amber-700 mb-3 flex items-center gap-2">
             <span translate="no" className="material-symbols-outlined text-base">priority_high</span> {t('admin.overview.needsAttention', { defaultValue: 'Requiere tu atención' })}
           </h2>
-          <div className="flex flex-wrap gap-2">
-            {(s.tasks ?? 0) > 0 && <button onClick={() => navigate('/admin?view=notifications')} className="text-xs font-bold bg-white border border-amber-200 text-primary px-3 py-1.5 rounded-full hover:bg-amber-100">{t('admin.overview.tasksPendingChip', { defaultValue: '{{n}} tarea(s) pendiente(s) →', n: s.tasks })}</button>}
-            {s.pending_applications > 0 && <button onClick={() => navigate('/admin?view=agencias')} className="text-xs font-bold bg-white border border-amber-200 text-primary px-3 py-1.5 rounded-full hover:bg-amber-100">{t('admin.overview.agenciesReviewChip', { defaultValue: '{{n}} agencia(s) por revisar →', n: s.pending_applications })}</button>}
+          <div className="flex flex-col sm:flex-row sm:flex-wrap gap-2">
+            {(s.tasks ?? 0) > 0 && <button onClick={() => navigate('/admin?view=notifications')} className={chip}>{t('admin.overview.tasksPendingChip', { defaultValue: '{{n}} tarea(s) pendiente(s) →', n: s.tasks })}</button>}
+            {s.pending_applications > 0 && <button onClick={() => navigate('/admin?view=agencias')} className={chip}>{t('admin.overview.agenciesReviewChip', { defaultValue: '{{n}} agencia(s) por revisar →', n: s.pending_applications })}</button>}
           </div>
         </div>
       )}
 
       {/* KPIs */}
-      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
         <Stat icon="home_work" label={t('admin.overview.properties', { defaultValue: 'Propiedades' })} value={s?.properties ?? 0} to="/admin?view=projects" />
         <Stat icon="person" label={t('admin.overview.activeClients')} value={s?.clients ?? 0} to="/admin?view=clients&status=active" />
         <Stat icon="badge" label={t('admin.overview.employees', { defaultValue: 'Empleados' })} value={s?.employees ?? 0} to="/admin?view=employees" />

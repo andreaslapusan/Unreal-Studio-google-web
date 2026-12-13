@@ -457,7 +457,9 @@ const EmpleadosDashboard: React.FC = () => {
         </div>
       )}
       <div className="px-5 py-6 md:py-10">
-      <div className="max-w-md mx-auto">
+      {/* tablet/iPad: 2 columnas (fichaje | calendario y accesos) en vez de una tira estrecha centrada */}
+      <div className="max-w-md md:max-w-5xl mx-auto md:grid md:grid-cols-2 md:gap-8 md:items-start">
+      <div>
         {(() => {
           const q = TEAM_QUOTES[Math.floor(Date.now() / 86400000) % TEAM_QUOTES.length];
           const phrase = q[quoteLang(i18n.language)];
@@ -544,11 +546,13 @@ const EmpleadosDashboard: React.FC = () => {
         <p className="text-center text-xs text-primary/40 mt-5">
           {t('empleados.help')}
         </p>
+      </div>
+      <div>
 
         {/* Calendario de vacaciones del equipo (respeta el permiso view_team_calendar;
             el formulario de solicitar respeta request_vacation). */}
         {employee && canViewCalendar && (
-          <div className="mt-8">
+          <div className="mt-8 md:mt-0">
             <VacationCalendar
               employeeId={employee.id}
               employeeEmail={realEmailOf(user)}
@@ -560,7 +564,7 @@ const EmpleadosDashboard: React.FC = () => {
 
         {/* Hub Team: accesos según permisos (subir reportes de obra, editar fichas) */}
         {(canUploadReports || canEditProperties) && (
-          <div className="mt-8 grid grid-cols-1 gap-3">
+          <div className={`mt-8 grid grid-cols-1 gap-3 ${employee && canViewCalendar ? '' : 'md:mt-0'}`}>
             {canUploadReports && (
               <button
                 onClick={() => setShowReportModal(true)}
@@ -589,6 +593,7 @@ const EmpleadosDashboard: React.FC = () => {
             )}
           </div>
         )}
+      </div>
       </div>
 
       {/* Cámara a pantalla completa — marco moderno de marca Unreal */}
