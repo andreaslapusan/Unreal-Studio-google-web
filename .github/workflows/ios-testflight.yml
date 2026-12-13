@@ -79,6 +79,9 @@ jobs:
             -e "s/PRODUCT_BUNDLE_IDENTIFIER = com.unrealstudio.clientes;/PRODUCT_BUNDLE_IDENTIFIER = $APP_ID;/" \
             -e "s/APP_DISPLAY_NAME = \"Unreal Clientes\";/APP_DISPLAY_NAME = \"$APP_NAME\";/" ios/App/App.xcodeproj/project.pbxproj
           echo "APP_ID=$APP_ID" >> "$GITHUB_ENV"; echo "PROFILE=$PROFILE" >> "$GITHUB_ENV"
+      - name: Sin perfil → compilar sin firmar (para ver errores de código igualmente)
+        if: failure()
+        run: set -o pipefail; xcodebuild build -project ios/App/App.xcodeproj -scheme App -configuration Release -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO | tail -40
       - name: Archive
         run: |
           xcodebuild archive -project ios/App/App.xcodeproj -scheme App -configuration Release \
