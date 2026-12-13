@@ -16,7 +16,11 @@ const DAY_LABEL: Record<string, string> = { mon: 'Lun', tue: 'Mar', wed: 'Mié',
 const Footer: React.FC<{ compact?: boolean }> = ({ compact }) => {
   const { t, i18n } = useTranslation();
   const lp = useLangPath();
-  const guides = ['invertir-en-bali', 'sobre-nosotros'].map((id) => landingLink(id, (i18n.language || 'es').slice(0, 2))).filter((l): l is NonNullable<typeof l> => !!l);
+  // fr/de/it/nl have no landings (link goes to /en/…) but translate the label via footer.guides.<id>; other langs keep the landing crumb.
+  const guides = ['invertir-en-bali', 'sobre-nosotros'].flatMap((id) => {
+    const l = landingLink(id, (i18n.language || 'es').slice(0, 2));
+    return l ? [{ ...l, label: t(`footer.guides.${id}`, { defaultValue: l.label }) }] : [];
+  });
   const [brand, setBrand] = useState<any>(null);
   useEffect(() => {
     void (async () => {

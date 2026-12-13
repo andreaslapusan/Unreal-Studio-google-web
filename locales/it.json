@@ -55,7 +55,11 @@
       "sun": "Dom"
     },
     "legalNotice": "Note legali",
-    "cookies": "Cookie"
+    "cookies": "Cookie",
+    "guides": {
+      "invertir-en-bali": "Investire a Bali",
+      "sobre-nosotros": "Chi siamo"
+    }
   },
   "agenciasPartnership": {
     "tag": "Programma agenzie partner"

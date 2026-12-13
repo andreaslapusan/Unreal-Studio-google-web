@@ -67,6 +67,8 @@ export default function AgenciasRegistrar() {
   const [auto, setAuto] = useState(false);
   const [projects, setProjects] = useState<{ name: string; bd: number | null; price: number | null; cur: string }[]>([]);
   useEffect(() => { if (urlLang && urlLang !== i18n.language) void i18n.changeLanguage(urlLang); }, [urlLang, i18n]);
+  // Not a /<lang>/ route, so LocaleSeo doesn't set <html lang>; index.html ships "en".
+  useEffect(() => { document.documentElement.lang = lang; }, [lang]);
   useEffect(() => {
     // Live list = what is for sale on the website (same rule as /proyectos).
     // Order = sales priority (Andreas 16-nov): Amante, Deseo, Golf Bay Lofts, then the rest by price.

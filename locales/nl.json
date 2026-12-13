@@ -55,7 +55,11 @@
       "sun": "Zo"
     },
     "legalNotice": "Juridische kennisgeving",
-    "cookies": "Cookies"
+    "cookies": "Cookies",
+    "guides": {
+      "invertir-en-bali": "Investeren op Bali",
+      "sobre-nosotros": "Over ons"
+    }
   },
   "agenciasPartnership": {
     "tag": "Partnerprogramma voor makelaars"

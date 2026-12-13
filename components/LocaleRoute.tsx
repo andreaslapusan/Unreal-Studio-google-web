@@ -19,6 +19,8 @@ export const SUPPORTED_LANGS = ['es', 'en', 'ro', 'id'] as const;
 export type Lang = (typeof SUPPORTED_LANGS)[number];
 
 export function currentLang(): Lang {
+  // fr/de/it/nl only exist on the agency signup: its header/footer links go to the English site.
+  if (['fr', 'de', 'it', 'nl'].includes((i18n.language || '').slice(0, 2))) return 'en';
   // Preferencia guardada por el usuario (gana sobre el idioma actual de i18n,
   // que en el primer render puede ser aún el fallback).
   let stored: string | null = null;
