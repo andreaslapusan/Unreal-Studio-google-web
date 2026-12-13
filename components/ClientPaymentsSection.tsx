@@ -18,7 +18,7 @@ import { centsDigits } from '../lib/numberFormat';
 import { useTranslation } from 'react-i18next';
 import { supabase } from '../lib/supabase';
 import { renderKwitansiHtml, localizeConcept } from '../lib/kwitansi';
-import { nextCarryOf } from '../lib/paymentBalance';
+import { nextCarryOf, outstandingOf } from '../lib/paymentBalance';
 
 interface Payment {
   id: string; label: string; amount: number; currency: string;
@@ -88,6 +88,9 @@ const ClientPaymentsSection: React.FC<Props> = ({ clientId, filterName, filterUn
     })();
   }, [clientId]);
 
+  // Lo que queda de ESTE pago tras el cobro (18.000 - 17.652 → 348): fila "Saldo pendiente" del recibí.
+  const pendingOf = (payId: string) => { const p = units.flatMap((u) => u.payments || []).find((x) => x.id === payId); return p ? outstandingOf(p) : 0; };
+
   // Genera el recibí como PDF FIJO A4 dibujado con jsPDF (no captura de pantalla:
   // el método con html2canvas se quedaba en negro en iPhone). Documento físico de
   // dimensiones fijas, igual en todos los dispositivos, que se descarga como archivo.
@@ -98,7 +101,7 @@ const ClientPaymentsSection: React.FC<Props> = ({ clientId, filterName, filterUn
       await downloadRecibiPdf({
         no: kw.display_no || kw.no_seq, receivedFrom: kw.received_from || '', amount: Number(kw.amount || 0),
         currency: kw.currency || 'EUR', forPayment: kw.for_payment || '', place: kw.place || 'Bali',
-        date: kw.kwitansi_date, dueDate: kw.due_date || undefined,
+        date: kw.kwitansi_date, dueDate: kw.due_date || undefined, pending: pendingOf(payId),
         projectName: kw.project_name || undefined, unit: kw.unit_number || undefined,
         lang: i18n.language, html: kw.html,
       });
@@ -132,7 +135,7 @@ const ClientPaymentsSection: React.FC<Props> = ({ clientId, filterName, filterUn
   // HTML del preview: lo RE-RENDERIZAMOS con los datos del recibí (incluida la
   // fecha de vencimiento) en vez de usar el html almacenado, que en recibís
   // antiguos se firmó sin esa línea. Sello/firma = dataURL ya incrustadas.
-  const previewHtml = (pv: { kw: any; imgs?: string[] }): string => {
+  const previewHtml = (pv: { kw: any; payId: string; imgs?: string[] }): string => {
     const kw = pv.kw;
     const srcs: string[] = (pv.imgs && pv.imgs.length) ? pv.imgs : extractSrcs(kw.html || '');
     const hasLogo = srcs.length >= 3; // [logo?, sello, firma]
@@ -145,6 +148,7 @@ const ClientPaymentsSection: React.FC<Props> = ({ clientId, filterName, filterUn
       place: kw.place || 'Bali',
       date: kw.kwitansi_date,
       dueDate: kw.due_date || undefined,
+      pending: pendingOf(pv.payId),
       lang: i18n.language,
       logoUrl: hasLogo ? srcs[0] : undefined,
       stampUrl: hasLogo ? srcs[1] : srcs[0],

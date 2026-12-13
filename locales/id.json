@@ -2973,7 +2973,7 @@
       "generating": "Membuat…",
       "downloadPdf": "Unduh PDF",
       "cancel": "Batal",
-      "prevBalance": "+ {{amount}} sisa pembayaran sebelumnya",
+      "prevBalance": "Sisa saldo sebelumnya: {{amount}}",
       "totalToPay": "Total yang harus dibayar: {{amount}}"
     },
     "empd": {

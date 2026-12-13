@@ -7,7 +7,7 @@
  * manda a la edge function `send-client-email`. Mismo diseño en portal/email/PDF.
  */
 
-import { centsDigits } from './numberFormat';
+import { centsDigits } from './numberFormat.ts';
 
 export interface KwitansiData {
   no: string | number;
@@ -18,6 +18,7 @@ export interface KwitansiData {
   place?: string;
   date?: string;                  // ISO yyyy-mm-dd (fecha del recibí)
   dueDate?: string;               // ISO yyyy-mm-dd — fecha de vencimiento del pago
+  pending?: number;               // lo que queda de ESTE pago tras el cobro (outstandingOf); >0 → línea "Saldo pendiente"
   lang?: string;                  // es | en | ro | id (default es)
   logoUrl?: string;
   signatureUrl?: string;
@@ -200,11 +201,11 @@ function fmtDate(iso: string | undefined, lang: string): string {
 export const esc = (s: string) =>
   String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
 
-const LABELS: Record<string, { title: string; no: string; from: string; amount: string; concept: string; due: string }> = {
-  es: { title: 'Recibí de pago', no: 'Nº', from: 'Recibí de', amount: 'La cantidad de', concept: 'En concepto de', due: 'Fecha de vencimiento del pago' },
-  en: { title: 'Payment receipt', no: 'No.', from: 'Received from', amount: 'The amount of', concept: 'For', due: 'Payment due date' },
-  ro: { title: 'Chitanță de plată', no: 'Nr.', from: 'Primit de la', amount: 'Suma de', concept: 'Pentru', due: 'Data scadenței' },
-  id: { title: 'Tanda terima', no: 'No.', from: 'Telah terima dari', amount: 'Uang sejumlah', concept: 'Untuk pembayaran', due: 'Tanggal jatuh tempo' },
+export const LABELS: Record<string, { title: string; no: string; from: string; amount: string; concept: string; due: string; pending: string }> = {
+  es: { title: 'Recibí de pago', no: 'Nº', from: 'Recibí de', amount: 'La cantidad de', concept: 'En concepto de', due: 'Fecha de vencimiento del pago', pending: 'Saldo pendiente' },
+  en: { title: 'Payment receipt', no: 'No.', from: 'Received from', amount: 'The amount of', concept: 'For', due: 'Payment due date', pending: 'Outstanding balance' },
+  ro: { title: 'Chitanță de plată', no: 'Nr.', from: 'Primit de la', amount: 'Suma de', concept: 'Pentru', due: 'Data scadenței', pending: 'Sold restant' },
+  id: { title: 'Tanda terima', no: 'No.', from: 'Telah terima dari', amount: 'Uang sejumlah', concept: 'Untuk pembayaran', due: 'Tanggal jatuh tempo', pending: 'Sisa saldo' },
 };
 
 /**
@@ -261,6 +262,8 @@ export function renderKwitansiHtml(d: KwitansiData): string {
           <td style="font-style:italic;border-bottom:1px dotted rgba(63,35,5,.35)">${esc(words)}</td></tr>
       <tr><td style="color:rgba(63,35,5,.6);vertical-align:top">${esc(L.concept)}</td>
           <td style="border-bottom:1px dotted rgba(63,35,5,.35)">${esc(localizeConcept(d.forPayment, lang))}</td></tr>
+      ${(d.pending ?? 0) > 0.009 ? `<tr><td style="color:rgba(63,35,5,.6);vertical-align:top">${esc(L.pending)}</td>
+          <td style="font-weight:700;color:#b42318;border-bottom:1px dotted rgba(63,35,5,.35)">${esc(formatFigure(d.pending!, currency))}</td></tr>` : ''}
     </table>
 
     <table style="width:100%;margin-top:30px"><tr>

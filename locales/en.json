@@ -2972,7 +2972,7 @@
       "generating": "Generating…",
       "downloadPdf": "Download PDF",
       "cancel": "Cancel",
-      "prevBalance": "+ {{amount}} outstanding from earlier payments",
+      "prevBalance": "Previous outstanding balance: {{amount}}",
       "totalToPay": "Total to pay: {{amount}}"
     },
     "empd": {

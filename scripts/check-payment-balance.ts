@@ -4,8 +4,10 @@ import { outstandingOf, prevOwedOf, nextCarryOf } from '../lib/paymentBalance.ts
 import { receiptBody, calendarBody, reminderBody } from '../lib/emailTemplates.ts';
 // Arnuncio DS-20 '2º pago': 23.750 recibidos 20.000 (15,8 %) → pendiente 3.750
 assert.strictEqual(outstandingOf({ received: true, amount: 23750, received_amount: 20000 }), 3750);
-// Pablo García DS-08: 5.000 recibidos 4.757 (4,9 %) → comisión, nada pendiente
-assert.strictEqual(outstandingOf({ received: true, amount: 5000, received_amount: 4757 }), 0);
+// Tolerancia 0 (Andreas 13-dic): Pablo García DS-08 5.000 recibidos 4.757 (4,9 %) → 243 pendientes (antes se perdonaban)
+assert.strictEqual(outstandingOf({ received: true, amount: 5000, received_amount: 4757 }), 243);
+assert.strictEqual(outstandingOf({ received: true, amount: 5000, received_amount: 4989.31 }), 10.69); // céntimos exactos
+assert.strictEqual(outstandingOf({ received: true, amount: 0.3, received_amount: 0.1 + 0.2 }), 0); // resto de coma flotante ≠ deuda
 // comisión anotada cubre el hueco
 assert.strictEqual(outstandingOf({ received: true, amount: 1000, received_amount: 800, bank_fee: 200 }), 0);
 // recibido sin importe anotado = pagado entero (pools IDR históricos)
@@ -64,4 +66,23 @@ for (const l of ['es', 'en', 'ro', 'id']) {
   assert.strictEqual(rb(), rb(0));
   assert(!rb().includes('22750'));
 }
+// Juan Carlos (AV): Primer Pago 18.000 recibidos 17.652 (1,9 %, sin bank_fee) → 348 al Segundo Pago (54.000), total 54.348
+const jc = [
+  { id: 'p1', received: true, amount: 18000, received_amount: 17652, bank_fee: null, due_date: '2026-12-01', currency: 'EUR' },
+  { id: 'p2', received: false, amount: 54000, due_date: '2026-12-31', currency: 'EUR' },
+  { id: 'p3', received: false, amount: 45000, due_date: '2027-03-31', currency: 'EUR' },
+];
+assert.strictEqual(outstandingOf(jc[0]), 348);
+assert.deepStrictEqual(nextCarryOf(jc, '2026-12-13', 'EUR'), { id: 'p2', carry: 348 });
+assert.deepStrictEqual(nextCarryOf(jc.map((x) => (x.id === 'p1' ? { ...x, bank_fee: 348 } : x)), '2026-12-13', 'EUR'), { id: 'p2', carry: 0 }); // bank_fee = lo perdonamos
+for (const l of ['es', 'en', 'ro', 'id']) {
+  const r = reminderBody((k) => k, l, { name: 'JC', lead: 'L', portalUrl: 'u', money, items: [{ project: 'AV', label: 'Segundo Pago', amount: 54000, currency: 'EUR', dueStr: 'd', d: 14, carry: 348 }] });
+  assert(r.includes('54000 EUR') && r.includes(': 348 EUR') && r.includes('54348 EUR'));
+}
+// Recibí (HTML) con fila "Saldo pendiente" solo si queda algo.
+const { renderKwitansiHtml } = await import('../lib/kwitansi.ts');
+const kw = (pending?: number, lang = 'es') => renderKwitansiHtml({ no: 'AV-01', receivedFrom: 'JC', amount: 17652, currency: 'EUR', forPayment: 'Primer Pago', lang, pending });
+assert(kw(348).includes('Saldo pendiente') && kw(348).includes('348'));
+assert(!kw(0).includes('Saldo pendiente') && !kw().includes('Saldo pendiente'));
+for (const [l, w] of [['en', 'Outstanding balance'], ['ro', 'Sold restant'], ['id', 'Sisa saldo']]) assert(kw(348, l).includes(w));
 console.log('payment balance ok');

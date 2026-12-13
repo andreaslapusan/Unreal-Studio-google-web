@@ -20,7 +20,7 @@ import { useTranslation } from 'react-i18next';
 import { supabase } from '../../lib/supabase';
 import { renderKwitansiHtml, formatFigure } from '../../lib/kwitansi';
 import { receiptBody } from '../../lib/emailTemplates';
-import { prevOwedOf, nextCarryOf } from '../../lib/paymentBalance';
+import { prevOwedOf, nextCarryOf, outstandingOf } from '../../lib/paymentBalance';
 import i18n, { preloadAllLocales } from '../../lib/i18n';
 void preloadAllLocales(); // getFixedT(idioma del cliente) necesita los 4 JSON
 import { withLoading } from '../../lib/loading';
@@ -212,9 +212,16 @@ const ClientPaymentsPanel: React.FC<Props> = ({ clientId, clientName, clientEmai
     });
   };
 
+  // Saldo pendiente de ESTE pago para el recibí: ya marcado recibido → lo guardado (incl. abonos y bank_fee);
+  // aún no → importe del pago menos lo tecleado en el recibí.
+  const kwPending = () => {
+    const p = kw?.payId ? units.flatMap((u) => u.payments || []).find((x) => x?.id === kw.payId) : undefined;
+    if (!p || kw?.amount === '') return 0;
+    return outstandingOf(p.received ? p : { ...p, received: true, received_amount: Number(kw!.amount) });
+  };
   const kwitansiHtml = (no: string | number, withSignature = true) => kw && renderKwitansiHtml({
     no, receivedFrom: kw.received_from, amount: Number(kw.amount) || 0, currency: kw.currency,
-    forPayment: kw.for_payment, place: kw.place, date: kw.date, dueDate: kw.dueDate, lang: clientLang || 'es',
+    forPayment: kw.for_payment, place: kw.place, date: kw.date, dueDate: kw.dueDate, pending: kwPending(), lang: clientLang || 'es',
     logoUrl: brand?.logo || undefined,
     signatureUrl: withSignature ? (adminSignature || undefined) : undefined,
     stampUrl: brand?.stamp || undefined,

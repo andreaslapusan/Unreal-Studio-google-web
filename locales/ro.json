@@ -2986,7 +2986,7 @@
       "generating": "Se generează…",
       "downloadPdf": "Descarcă PDF",
       "cancel": "Anulează",
-      "prevBalance": "+ {{amount}} restanțe din plățile anterioare",
+      "prevBalance": "Sold restant anterior: {{amount}}",
       "totalToPay": "Total de plată: {{amount}}"
     },
     "empd": {

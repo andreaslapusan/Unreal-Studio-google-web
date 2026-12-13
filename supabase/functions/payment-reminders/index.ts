@@ -9,7 +9,7 @@
  *   cron caído), se envía ya un aviso tipo b10 con los días reales y se marca b10.
  *   Un "b7" marcado por la versión anterior cuenta como b10 (sin duplicados).
  *   Body opcional: {test_to, payment_id?, lang?} = envía UN b10 de prueba solo a
- *   test_to sin marcar nada; {dry_run:true, today?} = lista lo que se enviaría.
+ *   test_to sin marcar nada; {dry_run:true, today?, render?} = lista lo que se enviaría (render: + texto del correo).
  * Cada etapa se envía una vez (reminder_stages_sent). Solo a emails reales.
  * PARCIALES (11-dic): también pagos marcados recibidos a los que falta >5 % (is_partial);
  * el correo reclama solo lo que falta (outstanding), no el pago entero.
@@ -35,6 +35,7 @@ function tr(lang, key, vars) {
   return s;
 }
 
+const toPlain = (h) => String(h || "").replace(/<style[\s\S]*?<\/style>/gi, "").replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/&[a-z]+;/g, " ").replace(/\s+/g, " ").trim();
 function smtpConfigured() { return Boolean(Deno.env.get("SMTP_HOST") && Deno.env.get("SMTP_USER") && Deno.env.get("SMTP_PASS")); }
 async function sendMail(msg) {
   const host = Deno.env.get("SMTP_HOST"); const user = Deno.env.get("SMTP_USER"); const pass = Deno.env.get("SMTP_PASS");
@@ -42,9 +43,8 @@ async function sendMail(msg) {
   const port = Number(Deno.env.get("SMTP_PORT") ?? "465");
   const from = Deno.env.get("MAIL_FROM") ?? FROM_DEFAULT;
   const UNSUB = { "List-Unsubscribe": "<mailto:hello@unrealstudiobali.com?subject=unsubscribe>", "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" };
-  const toText = (h) => String(h || "").replace(/<style[\s\S]*?<\/style>/gi, "").replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/&[a-z]+;/g, " ").replace(/\s+/g, " ").trim();
   const client = new SMTPClient({ connection: { hostname: host, port, tls: port === 465, auth: { username: user, password: pass } } });
-  try { await client.send({ from, to: msg.to, replyTo: "hello@unrealstudiobali.com", subject: msg.subject, content: toText(msg.html) || msg.subject, html: msg.html, headers: UNSUB }); await logMail("payment-reminders", msg.to, msg.subject, "sent"); }
+  try { await client.send({ from, to: msg.to, replyTo: "hello@unrealstudiobali.com", subject: msg.subject, content: toPlain(msg.html) || msg.subject, html: msg.html, headers: UNSUB }); await logMail("payment-reminders", msg.to, msg.subject, "sent"); }
   catch (e) { await logMail("payment-reminders", msg.to, msg.subject, "failed", e); throw e; }
   finally { await client.close(); }
 }
@@ -163,7 +163,9 @@ Deno.serve(async (req) => {
     for (const r of candidates) {
       const d = daysBetween(day, String(r.due_date).slice(0, 10));
       const pl = planFor(d, r.reminder_stages_sent || []);
-      if (pl) plan.push({ payment_id: r.payment_id, client: r.client_name, project: r.project_name, unit: r.unit_number, label: r.payment_label, amount: r.amount, outstanding: r.outstanding, is_partial: r.is_partial, due_date: r.due_date, days_until: d, marks: pl.marks, subject: pl.stage(r.lang || "es").subject, recipients: titularsOf(r).map((t) => t.email) });
+      // render:true → además el texto del correo tal cual saldría (sin enviar ni marcar nada).
+      const text = pl && body.render === true ? Object.fromEntries(titularsOf(r).map((t) => { const l = ["es","en","ro","id"].includes(t.lang) ? t.lang : (r.lang || "es"); return [t.email, toPlain(reminderHtml({ ...r, client_name: t.name }, pl.stage(l), l))]; })) : undefined;
+      if (pl) plan.push({ payment_id: r.payment_id, client: r.client_name, project: r.project_name, unit: r.unit_number, label: r.payment_label, amount: r.amount, outstanding: r.outstanding, is_partial: r.is_partial, carry_over: r.carry_over, due_date: r.due_date, days_until: d, marks: pl.marks, subject: pl.stage(r.lang || "es").subject, recipients: titularsOf(r).map((t) => t.email), text });
     }
     return json({ success: true, dry_run: true, today: day, plan });
   }

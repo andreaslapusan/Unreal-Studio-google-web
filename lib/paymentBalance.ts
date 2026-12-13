@@ -1,9 +1,10 @@
 /**
  * Lo que de verdad queda por pagar de un pago y de los pagos anteriores de la misma unidad.
  * Misma regla que el SQL de payment_reminders_candidates (migración 20261211130000):
- * un pago RECIBIDO solo cuenta como pendiente si falta MÁS del 5 % (huecos menores = comisión bancaria).
+ * un pago RECIBIDO con menos de su importe deja SIEMPRE pendiente la diferencia (Andreas 13-dic: 18.000 - 17.652 → 348 al
+ * siguiente pago). Lo que Unreal perdona/absorbe se anota explícito en bank_fee (antes se perdonaba solo hasta un 5 %).
  */
-export const SHORTFALL_TOLERANCE = 0.05; // = 0.05 en payment_reminders_candidates (SQL); cambiar ambos a la vez
+export const SHORTFALL_TOLERANCE = 0; // = 0 en el arrastre de payment_reminders_candidates (SQL, migración 20261213120000); cambiar ambos a la vez
 
 export interface BalPayment { id?: string; received: boolean; amount: number; received_amount?: number | null; bank_fee?: number | null; due_date?: string | null; currency?: string | null }
 
@@ -16,7 +17,7 @@ export function outstandingOf(p: BalPayment): number {
   if (!p.received) return r2(a);
   if (p.received_amount == null) return 0;
   const o = a - Number(p.received_amount) - Number(p.bank_fee || 0);
-  return o > SHORTFALL_TOLERANCE * a ? r2(o) : 0;
+  return r2(o) > SHORTFALL_TOLERANCE * a ? r2(o) : 0; // r2: restos de coma flotante no son deuda
 }
 
 // Deuda de los pagos ANTERIORES (en el orden de la unidad) ya vencidos a `today` (YYYY-MM-DD), misma divisa.

@@ -10,7 +10,7 @@
  * "Fecha de vencimiento del pago" cuando viene informada.
  */
 import { jsPDF } from 'jspdf';
-import { amountInWords, formatFigure, localizeConcept } from './kwitansi';
+import { amountInWords, formatFigure, localizeConcept, LABELS as LBL } from './kwitansi';
 
 export interface RecibiPdfData {
   no: string | number;
@@ -21,6 +21,7 @@ export interface RecibiPdfData {
   place?: string;
   date?: string;       // ISO o YYYY-MM-DD (fecha del recibí)
   dueDate?: string;    // fecha de vencimiento del pago (calendario) — solo nuevos
+  pending?: number;    // lo que queda de ESTE pago tras el cobro; >0 → fila "Saldo pendiente"
   projectName?: string;// para el nombre de archivo
   unit?: string;       // nº de unidad (p.ej. "DS-02") para el nombre de archivo
   lang?: string;
@@ -32,13 +33,7 @@ const MUTE: [number, number, number] = [120, 95, 65];
 const CREAM: [number, number, number] = [243, 229, 216];
 const LINE: [number, number, number] = [210, 190, 160];
 
-// Etiquetas por idioma — mismas que renderKwitansiHtml (marca ES por defecto).
-const LBL: Record<string, { title: string; no: string; from: string; amount: string; concept: string; due: string }> = {
-  es: { title: 'Recibí de pago', no: 'Nº', from: 'Recibí de', amount: 'La cantidad de', concept: 'En concepto de', due: 'Fecha de vencimiento del pago' },
-  en: { title: 'Payment receipt', no: 'No.', from: 'Received from', amount: 'The amount of', concept: 'For', due: 'Payment due date' },
-  ro: { title: 'Chitanță de plată', no: 'Nr.', from: 'Primit de la', amount: 'Suma de', concept: 'Pentru', due: 'Data scadenței' },
-  id: { title: 'Tanda terima', no: 'No.', from: 'Telah terima dari', amount: 'Uang sejumlah', concept: 'Untuk pembayaran', due: 'Tanggal jatuh tempo' },
-};
+// Etiquetas por idioma = las de renderKwitansiHtml (LABELS de kwitansi.ts, marca ES por defecto).
 
 function fmtDate(iso: string | undefined, lang: string): string {
   if (!iso) return '';
@@ -118,6 +113,7 @@ export async function downloadRecibiPdf(d: RecibiPdfData): Promise<void> {
   row(L.from, d.receivedFrom, 'bold');
   row(L.amount, amountInWords(d.amount, d.currency, lang), 'italic');
   row(L.concept, localizeConcept(d.forPayment, lang), 'normal');
+  if ((d.pending ?? 0) > 0.009) row(L.pending, formatFigure(d.pending!, d.currency), 'bold');
 
   // ---- Lugar + fecha + vencimiento (derecha, centrado sobre la firma) ----
   const SCX = 134; // centro de la columna derecha (firma)

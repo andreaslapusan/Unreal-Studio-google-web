@@ -2974,7 +2974,7 @@
       "generating": "Generando…",
       "downloadPdf": "Descargar PDF",
       "cancel": "Cancelar",
-      "prevBalance": "+ {{amount}} pendiente de pagos anteriores",
+      "prevBalance": "Saldo pendiente anterior: {{amount}}",
       "totalToPay": "Total a pagar: {{amount}}"
     },
     "empd": {
