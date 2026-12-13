@@ -84,7 +84,8 @@ async function verifyRef(token, email) {
     return p;
   } catch { return null; }
 }
-const TIERS = { world: { market: "world" }, es5: { market: "es", close_pct: 5, referral_pct: 3 }, es3: { market: "es", close_pct: 3, referral_pct: 3 } };
+// 13-dic (Andreas TG23144): agencies that were promised 10 % keep 10 % (token tier world10, set by agency_signup_link.py from legacy10)
+const TIERS = { world: { market: "world" }, world10: { market: "world", close_pct: 10 }, es5: { market: "es", close_pct: 5, referral_pct: 3 }, es3: { market: "es", close_pct: 3, referral_pct: 3 } };
 
 // ───────── auto-approval rules (item 6) ─────────
 const FREE = new Set("gmail.com googlemail.com yahoo.com yahoo.es yahoo.co.uk yahoo.fr ymail.com hotmail.com hotmail.es hotmail.co.uk hotmail.fr outlook.com outlook.es live.com live.co.uk msn.com icloud.com me.com mac.com aol.com gmx.com gmx.de gmx.net gmx.es web.de mail.com mail.ru yandex.com yandex.ru proton.me protonmail.com zoho.com libero.it orange.fr free.fr laposte.net wanadoo.fr t-online.de qq.com 163.com 126.com terra.com.br uol.com.br bol.com.br yahoo.co.id rocketmail.com tutanota.com".split(" "));
