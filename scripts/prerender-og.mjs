@@ -628,6 +628,9 @@ ${blogs.map((b) => `- [${b.title}](${ORIGIN}/es/blog/${b.slug})`).join("\n")}
       ];
       let html = renderPage(template, { code, tail, title, desc, main, ld, ogType: "article", image: img, canonical });
       html = setMeta(html, "og:locale", L.ogLocale);
+      // Preload del hero (LCP) con el mismo srcset/sizes que el <img> de ProjectDetail.tsx. Si cambias uno, cambia el otro.
+      const heroSet = renderSrcSet(img, [600, 1000, 1400, 1800]);
+      if (heroSet) html = html.replace(/<\/head>/i, `    <link rel="preload" as="image" imagesrcset="${esc(heroSet)}" imagesizes="100vw" fetchpriority="high">\n  </head>`);
 
       for (const slug of slugs) {
         const url = `${ORIGIN}${L.prefix ? "/" + L.prefix : ""}/proyecto/${slug}`;
