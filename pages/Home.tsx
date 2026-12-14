@@ -333,9 +333,9 @@ const Home: React.FC = () => {
           
           <div className="flex items-center gap-4 pl-1">
              <div className="flex -space-x-3">
-               <img loading="lazy" src="https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&q=80&w=150&h=150" className="w-10 h-10 rounded-full border-2 border-almond object-cover shadow-sm" alt="Investor 1" />
-               <img loading="lazy" src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&q=80&w=150&h=150" className="w-10 h-10 rounded-full border-2 border-almond object-cover shadow-sm" alt="Investor 2" />
-               <img loading="lazy" src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&q=80&w=150&h=150" className="w-10 h-10 rounded-full border-2 border-almond object-cover shadow-sm" alt="Investor 3" />
+               <img loading="lazy" src="https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&q=80&w=80&h=80" srcSet="https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&q=80&w=40&h=40 1x, https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&q=80&w=80&h=80 2x, https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&q=80&w=120&h=120 3x" width={40} height={40} className="w-10 h-10 rounded-full border-2 border-almond object-cover shadow-sm" alt="Investor 1" />
+               <img loading="lazy" src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&q=80&w=80&h=80" srcSet="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&q=80&w=40&h=40 1x, https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&q=80&w=80&h=80 2x, https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&q=80&w=120&h=120 3x" width={40} height={40} className="w-10 h-10 rounded-full border-2 border-almond object-cover shadow-sm" alt="Investor 2" />
+               <img loading="lazy" src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&q=80&w=80&h=80" srcSet="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&q=80&w=40&h=40 1x, https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&q=80&w=80&h=80 2x, https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&q=80&w=120&h=120 3x" width={40} height={40} className="w-10 h-10 rounded-full border-2 border-almond object-cover shadow-sm" alt="Investor 3" />
              </div>
              <p className="text-[11px] font-black uppercase tracking-widest text-primary/40">{t('home.investorsCount')}</p>
           </div>
@@ -509,8 +509,10 @@ const Home: React.FC = () => {
                 <img
                   loading="lazy"
                   src={imgSrc(getImageUrl(proj.image), 600)}
-                  srcSet={imgSrcSet(getImageUrl(proj.image), [320, 600, 900, 1200])}
-                  sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                  srcSet={imgSrcSet(getImageUrl(proj.image), [320, 480, 600, 720, 900, 1200])}
+                  sizes="(max-width: 640px) calc(100vw - 48px), (max-width: 1024px) 50vw, 33vw"
+                  width={600}
+                  height={400}
                   className="w-full h-full object-cover group-hover:scale-110 transition duration-700"
                   onError={imgFallback(getImageUrl(proj.image))}
                   alt={proj.name}
