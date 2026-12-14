@@ -131,7 +131,7 @@ export default function AdminMarketing() {
       const body = (await res.json()) as DashboardResponse;
       setData(body);
     } catch (err) {
-      setError(err instanceof Error ? err.message : String(err));
+      setError(err instanceof Error ? err.message : ((err as { message?: string })?.message ?? String(err)));
     } finally {
       setLoading(false);
     }

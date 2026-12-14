@@ -194,7 +194,7 @@ export default function AdminPortalManager() {
       events.sort((a, b) => (b.ts > a.ts ? 1 : -1));
       setActivity(events.slice(0, 30));
     } catch (err) {
-      setError(err instanceof Error ? err.message : String(err));
+      setError(err instanceof Error ? err.message : ((err as { message?: string })?.message ?? String(err)));
     } finally {
       setLoading(false);
     }
@@ -227,7 +227,7 @@ export default function AdminPortalManager() {
     const { data, error } = await supabase.functions.invoke('agency-hub', { body: { action: 'approve', application_id: app.id } });
     await reloadAll();
     const r = data as { ok?: boolean; partner_id?: string; error?: string } | null;
-    if (error || !r?.ok) { alert(t('fix.apm.errorPrefix') + (r?.error ?? (error instanceof Error ? error.message : String(error)))); return; }
+    if (error || !r?.ok) { alert(t('fix.apm.errorPrefix') + (r?.error ?? (error instanceof Error ? error.message : ((error as { message?: string })?.message ?? String(error))))); return; }
     alert(t('fix.apm.approvedMagicLinkSent'));
   };
 
@@ -919,7 +919,7 @@ function FaqEditor({ faq, onClose, onSaved }: { faq: Faq; onClose: () => void; o
       }
       await onSaved();
     } catch (e) {
-      setErr(e instanceof Error ? e.message : String(e));
+      setErr(e instanceof Error ? e.message : ((e as { message?: string })?.message ?? String(e)));
     } finally {
       setSaving(false);
     }
@@ -1143,7 +1143,7 @@ function TimelineEditor({ project, onClose, onSaved }: { project: ProjectRow; on
       await saveTimeline(cleaned);
       await onSaved();
     } catch (e) {
-      setErr(e instanceof Error ? e.message : String(e));
+      setErr(e instanceof Error ? e.message : ((e as { message?: string })?.message ?? String(e)));
     } finally {
       setSaving(false);
     }
@@ -1157,7 +1157,7 @@ function TimelineEditor({ project, onClose, onSaved }: { project: ProjectRow; on
       await saveTimeline([]);
       await onSaved();
     } catch (e) {
-      setErr(e instanceof Error ? e.message : String(e));
+      setErr(e instanceof Error ? e.message : ((e as { message?: string })?.message ?? String(e)));
     } finally {
       setSaving(false);
     }

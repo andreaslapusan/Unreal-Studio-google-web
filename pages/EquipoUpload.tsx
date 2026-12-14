@@ -235,7 +235,7 @@ export default function EquipoUpload() {
       void loadUploads();
     } catch (err) {
       setSubmitState("error");
-      setSubmitError(err instanceof Error ? err.message : String(err));
+      setSubmitError(err instanceof Error ? err.message : ((err as { message?: string })?.message ?? String(err)));
     }
   };
 

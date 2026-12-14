@@ -78,7 +78,7 @@ export default function AgencyProfile({ data, email }: { data: AgencyData; email
       const logoUrl = await uploadPartnerLogo(partner.id, file);
       setPartner({ ...partner, logo_url: logoUrl });
     } catch (err) {
-      setUploadError(err instanceof Error ? err.message : String(err));
+      setUploadError(err instanceof Error ? err.message : ((err as { message?: string })?.message ?? String(err)));
     } finally {
       setUploading(false);
     }
