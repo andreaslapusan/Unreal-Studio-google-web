@@ -19,6 +19,7 @@
 declare global {
   interface Window {
     dataLayer?: unknown[];
+    gtag?: (...args: unknown[]) => void;
   }
 }
 
@@ -31,6 +32,13 @@ function push(event: string, params?: Params): void {
   }
   try {
     window.dataLayer.push({ event, ...(params ?? {}) });
+    // GTM-NHNQM6VG is published empty, so also send to GA4 directly. page_view is excluded:
+    // gtag config + enhanced measurement already send it (sending it here would double pageviews).
+    // Only once index.html's __loadTracking ran (same gate: admin/portals/native app stay untracked).
+    // shortcut: events fired before tracking loads (~1.5 s after window.load) reach only the dataLayer.
+    if (event !== "page_view" && window.__trackingLoaded && typeof window.gtag === "function") {
+      window.gtag("event", event, (params?.ecommerce as Params | undefined) ?? params);
+    }
   } catch {
     // never let analytics throw
   }
