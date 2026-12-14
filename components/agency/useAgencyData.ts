@@ -381,7 +381,7 @@ export function useAgencyData(userId: string | undefined, notLinkedMsg: string):
         for (const r of [...web, ...propRows]) { nm[r.id] = r.name; if (r.slug) nm[r.slug] = r.name; }
         setNames(nm);
       } catch (err) {
-        if (!cancelled) setError(err instanceof Error ? err.message : String(err));
+        if (!cancelled) setError(err instanceof Error ? err.message : ((err as { message?: string })?.message ?? String(err))); // PostgrestError no es Error → antes salía «[object Object]» (Kirill 14-dic)
       } finally {
         if (!cancelled) setLoading(false);
       }
