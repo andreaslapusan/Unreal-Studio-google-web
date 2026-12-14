@@ -41,8 +41,10 @@
     <meta name="color-scheme" content="light"/>
     <!-- Fondo crema + spinner de arranque desde el primer pintado. color-scheme:light
          evita que el navegador/WebView en modo oscuro pinte NEGRO mientras el HTML
-         aún carga (conexión lenta): se ve crema con la ruedecita desde el inicio. -->
-    <style>html{color-scheme:light}html,body{background:#F3E5D8;margin:0}@keyframes appspin{to{transform:rotate(360deg)}}#app-boot{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#F3E5D8;z-index:2147483647;transition:opacity .25s ease}#app-boot>div{width:42px;height:42px;border:4px solid rgba(63,35,5,.15);border-top-color:#3F2305;border-radius:50%;animation:appspin .8s linear infinite}</style>
+         aún carga (conexión lenta): se ve crema con la ruedecita desde el inicio.
+         [data-prerender] oculto y fuera del flujo: ya lo tapa #app-boot, pero al llegar el CSS
+         diferido se movía (CLS 0,124 en Lighthouse móvil). Sin JS lo re-muestra el <noscript>. -->
+    <style>html{color-scheme:light}html,body{background:#F3E5D8;margin:0}#root>[data-prerender]{visibility:hidden;position:absolute}@keyframes appspin{to{transform:rotate(360deg)}}#app-boot{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#F3E5D8;z-index:2147483647;transition:opacity .25s ease}#app-boot>div{width:42px;height:42px;border:4px solid rgba(63,35,5,.15);border-top-color:#3F2305;border-radius:50%;animation:appspin .8s linear infinite}</style>
     <meta name="apple-mobile-web-app-capable" content="yes"/>
     <meta name="apple-mobile-web-app-status-bar-style" content="default"/>
     <meta name="apple-mobile-web-app-title" content="Unreal Bali"/>
@@ -77,6 +79,10 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="preconnect" href="https://storage.googleapis.com" crossorigin>
+    <!-- DM Serif Display ITALIC (latin): la cursiva del H1 de la home solo se pedía al pintar React
+         y al llegar movía el hero (CLS 0,048). shortcut: URL con versión (v17) copiada de la CSS de
+         Google Fonts; si Google la cambia, esta precarga sobra (17 KB) → actualizarla. -->
+    <link rel="preload" as="font" type="font/woff2" href="https://fonts.gstatic.com/s/dmserifdisplay/v17/-nFhOHM81r4j6k0gjAW3mujVU2B2G_VB0PD2xWr53A.woff2" crossorigin>
 
     <link rel="preconnect" href="https://rnielxgackkshnatvagj.supabase.co">
     <link rel="preconnect" href="https://rnielxgackkshnatvagj.supabase.co" crossorigin>

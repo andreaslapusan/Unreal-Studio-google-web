@@ -63,8 +63,10 @@ const Home: React.FC = () => {
     // Only flip into a blocking loading state when there's no cached data
     // to render. With SWR, repeat visitors render instantly from
     // localStorage and we silently refresh in the background.
-    const fetchData = async () => {
-      try {
+    // Las 3 consultas van EN PARALELO (antes en serie config → projects → blogs = 3 viajes de red
+    // antes de pintar la home → LCP ~10 s en Lighthouse móvil). El loader solo espera a config +
+    // projects (el H1 y el hero salen de ahí); los blogs (al final de la página) llegan después.
+    const loadConfig = async () => {
         const { data: configRows } = await supabase.from('app_config').select('*');
         if (configRows && configRows.length > 0) {
             const configObj: Record<string, any> = {};
@@ -75,7 +77,9 @@ const Home: React.FC = () => {
             setConfig(next);
             writeSWR('home_config', next);
         }
+    };
 
+    const loadProjects = async () => {
         const { data: projectsData } = await supabase
             .from('projects')
             .select(PUBLIC_PROJECT_COLS)
@@ -90,7 +94,9 @@ const Home: React.FC = () => {
             setProjects(safeProjects);
             writeSWR('home_projects', safeProjects);
         }
+    };
 
+    const loadBlogs = async () => {
         const { data: blogsData } = await supabase
             .from('blogs')
             .select('*')
@@ -103,15 +109,11 @@ const Home: React.FC = () => {
             setBlogs(fresh);
             writeSWR('home_blogs', fresh);
         }
-
-      } catch (error) {
-        console.error('Error loading data from Supabase:', error);
-      } finally {
-        setLoading(false);
-      }
     };
 
-    void fetchData();
+    const logError = (error: unknown) => console.error('Error loading data from Supabase:', error);
+    void Promise.all([loadConfig().catch(logError), loadProjects().catch(logError)]).finally(() => setLoading(false));
+    void loadBlogs().catch(logError);
   }, []);
 
   const featuredProject = useMemo(() => {

@@ -187,7 +187,7 @@ function breadcrumb(items) {
 function setBody(html, inner) {
   return html.replace(
     '<div id="root"></div>',
-    `<div id="root"><div data-prerender="1">${inner}</div></div><noscript><style>#app-boot{display:none}</style></noscript>`
+    `<div id="root"><div data-prerender="1">${inner}</div></div><noscript><style>#app-boot{display:none}#root>[data-prerender]{visibility:visible;position:static}</style></noscript>`
   );
 }
 function sanitize(h) {
