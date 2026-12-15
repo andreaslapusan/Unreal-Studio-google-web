@@ -4318,6 +4318,9 @@
     "initials": "Your initials",
     "signature": "Your signature",
     "modeStyle": "Choose style",
-    "modeDraw": "Draw"
+    "modeDraw": "Draw",
+    "you": "you",
+    "signerSigned": "Signed {{date}}",
+    "signerPending": "Pending signature"
   }
 }

@@ -2,7 +2,7 @@
 // Body: { doc_id, name, initials: <PNG base64>, signature: <PNG base64>, seen_sha256, consent: true }.
 // La BD decide si quien llama puede firmar (esign_can_sign con SU sesión: titular requerido, sobre 'ready',
 // no firmado aún). seen_sha256 = hash del PDF que el portal le mostró: si no coincide con el original, 409.
-// Escribe con service role (no hay policy de insert). Cuando firman todos → 'sealing' (el worker sella).
+// Escribe con service role (no hay policy de insert). Tras cada firma pide resellar (PDF parcial); cuando firman todos → 'sealing'.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { withCors } from "../_shared/cors.ts";
 
@@ -58,7 +58,10 @@ Deno.serve(withCors(async (req) => {
   const { data: evs } = await admin.from("client_sign_events").select("signer_email").eq("doc_id", b.doc_id);
   const done = new Set((evs ?? []).map((e: { signer_email: string }) => e.signer_email));
   const complete = Array.isArray(required) && required.length > 0 && required.every((e: string) => done.has(e));
-  if (complete) await admin.from("client_sign_docs").update({ status: "sealing" }).eq("id", b.doc_id).eq("status", "ready");
+  // Cada firma pide resellar: el worker regenera el PDF con las firmas que haya («1 of 2») y lo sube a Drive.
+  const { error: updErr } = await admin.from("client_sign_docs").update(complete ? { status: "sealing", seal_requested_at: new Date().toISOString() } : { seal_requested_at: new Date().toISOString() })
+    .eq("id", b.doc_id).eq("status", "ready");
+  if (updErr) console.error("esign-submit: seal request failed", b.doc_id, updErr.message);
   await admin.rpc("notify", {
     p_type: "client_esign", p_title: complete ? "Cliente firmó (sellando PDF)" : "Un titular firmó", p_body: `${name} · ${can.title}`,
     p_severity: "info", p_entity_type: "client_sign_doc", p_entity_id: b.doc_id, p_actor_name: name, p_actor_email: can.email, p_metadata: {},

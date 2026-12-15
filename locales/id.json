@@ -4319,6 +4319,9 @@
     "initials": "Inisial Anda",
     "signature": "Tanda tangan Anda",
     "modeStyle": "Pilih gaya",
-    "modeDraw": "Gambar"
+    "modeDraw": "Gambar",
+    "you": "Anda",
+    "signerSigned": "Ditandatangani {{date}}",
+    "signerPending": "Menunggu tanda tangan"
   }
 }

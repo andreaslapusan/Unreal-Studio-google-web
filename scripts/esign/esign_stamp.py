@@ -44,7 +44,8 @@ def signature_rect(page, i):
     return pymupdf.Rect(x0, y1 - SIG_H, x0 + SIG_W, y1)
 
 
-def seal(src: bytes, signers: list, envelope: str, title: str):
+def seal(src: bytes, signers: list, envelope: str, title: str, pending: list = ()):
+    """pending = nombres de titulares que aún no han firmado → certificado «IN PROGRESS (n of total)»."""
     if not signers:
         raise ValueError("no signers")
     sha_in = hashlib.sha256(src).hexdigest()
@@ -72,10 +73,12 @@ def seal(src: bytes, signers: list, envelope: str, title: str):
 
     c = d.new_page(width=d[0].rect.width, height=d[0].rect.height)
     W = c.rect.width
-    c.insert_text((48, 70), "SIGNATURE CERTIFICATE", fontsize=16, fontname="hebo")
+    c.insert_text((48, 70), "SIGNATURE CERTIFICATE" + (" - IN PROGRESS" if pending else ""), fontsize=16, fontname="hebo")
     c.draw_line((48, 80), (W - 48, 80), color=(0, 0, 0), width=0.6)
     rows = [("Envelope ID", envelope), ("Document", title), ("Pages (excl. certificate)", str(n)),
-            ("Document SHA-256 (original)", sha_in), ("Verification code", code)]
+            ("Document SHA-256 (original)", sha_in), ("Verification code", code),
+            ("Status", f"{len(signers)} of {len(signers) + len(pending)} signed · awaiting: {', '.join(pending)}" if pending
+             else f"Completed · signed by all {len(signers)} signer(s)")]
     y = 110
     for k, v in rows:
         c.insert_text((48, y), k, fontsize=8.5, fontname="hebo")

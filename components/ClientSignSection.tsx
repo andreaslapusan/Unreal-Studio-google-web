@@ -63,7 +63,7 @@ export default function ClientDocumentsModal({ title, subtitle, driveUrl, docs, 
             <ul className="space-y-3">
               {docs.map((d) => {
                 const canSign = d.status === 'ready' && d.i_must_sign && !d.i_signed;
-                const which = d.status === 'signed' ? 'signed' : 'source';
+                const which = d.status === 'signed' || (d.signed_count ?? 0) > 0 ? 'signed' : 'source'; // parcial: PDF con las firmas que haya
                 return (
                   <li key={d.id} className="flex flex-col sm:flex-row sm:items-center gap-3 border border-gray-100 rounded-2xl p-4" data-testid="esign-doc">
                     <div className="flex-1 min-w-0">
@@ -74,6 +74,18 @@ export default function ClientDocumentsModal({ title, subtitle, driveUrl, docs, 
                           : d.i_signed ? t('esign.stWaitingOthers', { done: d.signed_by.length, total: d.required.length })
                           : t('esign.stPending')}
                       </p>
+                      {(d.signers?.length ?? 0) > 1 && (
+                        <ul className="mt-2 space-y-1" data-testid="esign-signers">
+                          {d.signers!.map((s) => (
+                            <li key={s.email} className={`text-xs flex items-center gap-1.5 ${s.signed_at ? 'text-green-700' : 'text-primary/50'}`}>
+                              <span translate="no" className="material-symbols-outlined text-sm" aria-hidden="true">{s.signed_at ? 'check_circle' : 'schedule'}</span>
+                              <span className="break-words">{s.name}{s.me ? ` (${t('esign.you')})` : ''} · {s.signed_at
+                                ? t('esign.signerSigned', { date: new Date(s.signed_at).toLocaleDateString() })
+                                : t('esign.signerPending')}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
                     </div>
                     <div className="flex gap-2 flex-wrap">
                       {canSign ? (
@@ -97,7 +109,7 @@ export default function ClientDocumentsModal({ title, subtitle, driveUrl, docs, 
           </div>
         )}
       </div>
-      {signing && <SignModal doc={signing} defaultName={defaultName} onClose={() => setSigning(null)} onDone={() => { setSigning(null); onChanged(); }} />}
+      {signing && <SignModal doc={signing} defaultName={signing.my_name || defaultName} onClose={() => setSigning(null)} onDone={() => { setSigning(null); onChanged(); }} />}
     </div>
   );
 }

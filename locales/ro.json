@@ -4345,6 +4345,9 @@
     "initials": "Inițialele tale",
     "signature": "Semnătura ta",
     "modeStyle": "Alege stilul",
-    "modeDraw": "Desenează"
+    "modeDraw": "Desenează",
+    "you": "tu",
+    "signerSigned": "Semnat pe {{date}}",
+    "signerPending": "Semnătură în așteptare"
   }
 }
