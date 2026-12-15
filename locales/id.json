@@ -4275,7 +4275,7 @@
     "stWaitingOthers": "Anda sudah menandatangani · {{done}}/{{total}} pemegang",
     "stSealing": "Ditandatangani semua · membuat PDF bertanda tangan…",
     "stSigned": "Ditandatangani · kode {{code}}",
-    "stepAdopt": "Langkah 1 dari 2 · Tetapkan nama, paraf, dan tanda tangan",
+    "stepAdopt": "Langkah 1 dari 2 · Buat inisial dan tanda tangan Anda (cukup sekali)",
     "stepSign": "Langkah 2 dari 2 · {{done}}/{{total}} kolom selesai",
     "fullName": "Nama lengkap",
     "drawInitials": "Gambar paraf Anda",
@@ -4290,7 +4290,7 @@
     "back": "Kembali",
     "finish": "Selesai dan tanda tangani",
     "placeAll": "Tersisa {{left}} kolom",
-    "errAdopt": "Isi nama dan gambar paraf serta tanda tangan Anda.",
+    "errAdopt": "Tulis nama lengkap Anda dan buat inisial serta tanda tangan Anda.",
     "errOpen": "Dokumen tidak dapat dibuka. Coba lagi.",
     "errSubmit": "Tanda tangan tidak dapat dicatat. Coba lagi.",
     "errConflict": "Dokumen berubah atau sudah ditandatangani. Muat ulang halaman.",
@@ -4311,6 +4311,14 @@
       "st_signed": "Ditandatangani",
       "st_failed": "Galat",
       "st_void": "Dibatalkan"
-    }
+    },
+    "folder": "Lihat folder dokumen",
+    "viewShort": "Lihat",
+    "download": "Unduh",
+    "pendingBadge": "{{n}} perlu ditandatangani",
+    "initials": "Inisial Anda",
+    "signature": "Tanda tangan Anda",
+    "modeStyle": "Pilih gaya",
+    "modeDraw": "Gambar"
   }
 }

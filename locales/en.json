@@ -4274,7 +4274,7 @@
     "stWaitingOthers": "You signed · {{done}}/{{total}} holders",
     "stSealing": "Signed by everyone · generating the signed PDF…",
     "stSigned": "Signed · code {{code}}",
-    "stepAdopt": "Step 1 of 2 · Adopt your name, initials and signature",
+    "stepAdopt": "Step 1 of 2 · Create your initials and signature (just once)",
     "stepSign": "Step 2 of 2 · {{done}}/{{total}} fields completed",
     "fullName": "Full name",
     "drawInitials": "Draw your initials",
@@ -4289,7 +4289,7 @@
     "back": "Back",
     "finish": "Finish and sign",
     "placeAll": "{{left}} fields left",
-    "errAdopt": "Enter your name and draw your initials and signature.",
+    "errAdopt": "Enter your full name and create your initials and signature.",
     "errOpen": "Could not open the document. Please try again.",
     "errSubmit": "Could not record your signature. Please try again.",
     "errConflict": "The document changed or is already signed. Please reload the page.",
@@ -4310,6 +4310,14 @@
       "st_signed": "Signed",
       "st_failed": "Error",
       "st_void": "Void"
-    }
+    },
+    "folder": "View documents folder",
+    "viewShort": "View",
+    "download": "Download",
+    "pendingBadge": "{{n}} to sign",
+    "initials": "Your initials",
+    "signature": "Your signature",
+    "modeStyle": "Choose style",
+    "modeDraw": "Draw"
   }
 }

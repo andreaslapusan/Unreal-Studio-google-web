@@ -1,12 +1,13 @@
-/** Portal de clientes: contrato y anexos para firmar (botones separados) + modal de firma tipo DocuSign:
- * 1) el titular adopta nombre, iniciales y firma; 2) ve el PDF y pone sus iniciales en cada página
- * menos la última y la firma completa abajo de la última; 3) acepta y envía (esign-submit).
- * El PDF sellado (con Envelope ID y certificado) se ve/descarga aquí cuando han firmado todos. */
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+/** Portal de clientes: botón «Documentación» de cada propiedad → ventana con «Ver carpeta de documentación» (Drive)
+ * + contrato y anexos, cada uno con «Firmar» (tipo DocuSign) y, una vez firmado, «Ver» y «Descargar».
+ * Firma: 1) crea UNA vez sus iniciales y su firma (dibujadas o un estilo cursivo con su nombre); 2) pulsa en cada
+ * página para poner las iniciales y en la última para firmar; 3) acepta y envía (esign-submit).
+ * Andreas 15-dic TG23861/64/65: todo en un mismo botón para no liar a la gente. */
+import React, { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import AsyncButton from './AsyncButton';
 import SignatureCanvas, { type SignatureCanvasHandle } from './SignatureCanvas';
-import { listMySignDocs, openSignDoc, sha256Hex, signDocUrl, submitSignature, type SignDoc } from '../lib/esign';
+import { downloadSignDoc, initialsOf, openSignDoc, sha256Hex, signDocUrl, submitSignature, type SignDoc } from '../lib/esign';
 // @ts-ignore — sufijo Vite `?url` (mismo worker que lib/compressPdf)
 import pdfWorkerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
 
@@ -15,43 +16,56 @@ const INI = { w: 62, h: 30, right: 36, bottom: 26, gap: 8 };
 const SIG = { w: 160, h: 48, left: 36, bottom: 40, gap: 16, row: 28 }; // filas: misma cuenta que signature_rect en esign_stamp.py
 const btnPrimary = 'flex items-center justify-center gap-2 px-5 py-3 min-h-[48px] rounded-xl bg-primary text-white text-xs font-bold uppercase tracking-widest hover:bg-black transition disabled:opacity-40';
 const btnOutline = 'flex items-center justify-center gap-2 px-5 py-3 min-h-[48px] rounded-xl border border-primary/20 text-primary text-xs font-bold uppercase tracking-widest hover:bg-primary hover:text-white transition';
+// Estilos «prediseñados» (Google Fonts, se cargan solo al abrir la firma)
+const FONTS = ['Great Vibes', 'Dancing Script', 'Allura'];
+const FONTS_HREF = 'https://fonts.googleapis.com/css2?family=Allura&family=Dancing+Script:wght@600&family=Great+Vibes&display=swap';
 
 type T = (k: string, o?: Record<string, unknown>) => string;
 const docLabel = (d: SignDoc, t: T) => (d.kind === 'contract' ? t('esign.contract') : t('esign.annex', { n: d.seq || '' }).trim());
+export const pendingToSign = (docs: SignDoc[]) => docs.filter((d) => d.status === 'ready' && d.i_must_sign && !d.i_signed).length;
 
-export default function ClientSignSection({ defaultName }: { defaultName?: string }) {
+/** Ventana del botón «Documentación»: carpeta Drive + contrato/anexos con Firmar → Ver/Descargar. */
+export default function ClientDocumentsModal({ title, subtitle, driveUrl, docs, defaultName, onClose, onChanged }: {
+  title: string; subtitle?: string; driveUrl?: string | null; docs: SignDoc[]; defaultName?: string; onClose: () => void; onChanged: () => void;
+}) {
   const { t } = useTranslation();
-  const [docs, setDocs] = useState<SignDoc[]>([]);
   const [signing, setSigning] = useState<SignDoc | null>(null);
   const [err, setErr] = useState('');
-  const load = useCallback(() => listMySignDocs().then(setDocs).catch(() => setDocs([])), []);
-  useEffect(() => { void load(); }, [load]);
-  if (!docs.length) return null;
+  // Tras firmar, el worker sella el PDF en ~2 min: refrescar solo mientras haya alguno «sellando».
+  const sealing = docs.some((d) => d.status === 'sealing');
+  useEffect(() => {
+    if (!sealing) return;
+    const id = window.setInterval(onChanged, 20000);
+    return () => window.clearInterval(id);
+  }, [sealing, onChanged]);
 
-  const open = async (d: SignDoc, which: 'source' | 'signed') => {
-    setErr('');
-    try { await openSignDoc(d.id, which); } catch { setErr(t('esign.errOpen')); }
-  };
-  const groups = docs.reduce<Record<string, SignDoc[]>>((g, d) => {
-    const k = [d.project_name, d.unit_number].filter(Boolean).join(' · ');
-    (g[k] ||= []).push(d);
-    return g;
-  }, {});
+  const act = async (fn: () => Promise<void>) => { setErr(''); try { await fn(); } catch { setErr(t('esign.errOpen')); } };
 
   return (
-    <section className="mt-12 md:mt-16" data-testid="esign-section" aria-labelledby="esign-title">
-      <h2 id="esign-title" className="text-xl md:text-2xl font-serif text-primary mb-2">{t('esign.title')}</h2>
-      <p className="text-sm text-primary/50 mb-6">{t('esign.subtitle')}</p>
-      {err && <p className="text-red-700 text-sm mb-4" role="alert">{err}</p>}
-      <div className="space-y-6">
-        {(Object.entries(groups) as [string, SignDoc[]][]).map(([k, list]) => (
-          <article key={k} className="bg-white rounded-2xl border border-gray-100 p-5 md:p-7">
-            {k && <h3 className="text-[10px] font-black uppercase tracking-widest text-primary/40 mb-4">{k}</h3>}
+    <div className="fixed inset-0 z-[150] flex items-center justify-center bg-black/50 backdrop-blur-sm p-4" onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>
+      <div className="bg-white ust-modal rounded-3xl p-6 md:p-8 shadow-2xl" role="dialog" aria-modal="true" aria-labelledby="docs-modal-title" data-testid="docs-modal">
+        <div className="flex items-start justify-between gap-4 mb-6">
+          <div className="min-w-0">
+            <h2 id="docs-modal-title" className="text-xl font-serif text-primary">{t('admin.clientDash.btnDrive', { defaultValue: 'Documentación' })}</h2>
+            <p className="text-sm text-primary/50 break-words">{[title, subtitle].filter(Boolean).join(' · ')}</p>
+          </div>
+          <button onClick={onClose} aria-label={t('admin.common.close')} className="p-2 -m-2 text-primary/40 hover:text-primary"><span translate="no" className="material-symbols-outlined">close</span></button>
+        </div>
+        {driveUrl && (
+          <a href={driveUrl} target="_blank" rel="noopener noreferrer" data-testid="docs-folder" className={`w-full ${btnOutline}`}>
+            <span translate="no" className="material-symbols-outlined text-sm">folder_open</span> {t('esign.folder')}
+          </a>
+        )}
+        {docs.length > 0 && (
+          <div className={driveUrl ? 'mt-6' : ''}>
+            <h3 className="text-[10px] font-black uppercase tracking-widest text-primary/40 mb-3">{t('esign.title')}</h3>
+            {err && <p className="text-red-700 text-sm mb-3" role="alert">{err}</p>}
             <ul className="space-y-3">
-              {list.map((d) => {
+              {docs.map((d) => {
                 const canSign = d.status === 'ready' && d.i_must_sign && !d.i_signed;
+                const which = d.status === 'signed' ? 'signed' : 'source';
                 return (
-                  <li key={d.id} className="flex flex-col sm:flex-row sm:items-center gap-3 border-b border-gray-100 last:border-0 pb-3 last:pb-0" data-testid="esign-doc">
+                  <li key={d.id} className="flex flex-col sm:flex-row sm:items-center gap-3 border border-gray-100 rounded-2xl p-4" data-testid="esign-doc">
                     <div className="flex-1 min-w-0">
                       <p className="font-bold text-primary break-words">{docLabel(d, t)} <span className="font-normal text-primary/60">· {d.title}</span></p>
                       <p className={`text-xs mt-0.5 ${d.status === 'signed' ? 'text-green-700' : canSign ? 'text-amber-700' : 'text-primary/50'}`}>
@@ -62,33 +76,89 @@ export default function ClientSignSection({ defaultName }: { defaultName?: strin
                       </p>
                     </div>
                     <div className="flex gap-2 flex-wrap">
-                      {canSign && (
+                      {canSign ? (
                         <button onClick={() => setSigning(d)} data-testid="esign-sign-btn" className={btnPrimary}>
                           <span translate="no" className="material-symbols-outlined text-sm">draw</span>
                           {d.kind === 'contract' ? t('esign.signContract') : t('esign.signAnnex', { n: d.seq || '' })}
                         </button>
-                      )}
-                      {d.status === 'signed' ? (
-                        <AsyncButton onClick={() => open(d, 'signed')} className={btnOutline} data-testid="esign-download">
-                          <span translate="no" className="material-symbols-outlined text-sm">download</span>{t('esign.downloadSigned')}
+                      ) : (<>
+                        <AsyncButton onClick={() => act(() => openSignDoc(d.id, which))} className={btnOutline} data-testid="esign-view">
+                          <span translate="no" className="material-symbols-outlined text-sm">visibility</span>{t('esign.viewShort')}
                         </AsyncButton>
-                      ) : (
-                        <AsyncButton onClick={() => open(d, 'source')} className={btnOutline}>
-                          <span translate="no" className="material-symbols-outlined text-sm">visibility</span>{t('esign.view')}
+                        <AsyncButton onClick={() => act(() => downloadSignDoc(d.id, which, `${docLabel(d, t)} - ${d.title}`))} className={btnOutline} data-testid="esign-download">
+                          <span translate="no" className="material-symbols-outlined text-sm">download</span>{t('esign.download')}
                         </AsyncButton>
-                      )}
+                      </>)}
                     </div>
                   </li>
                 );
               })}
             </ul>
-          </article>
-        ))}
+          </div>
+        )}
       </div>
-      {signing && <SignModal doc={signing} defaultName={defaultName} onClose={() => setSigning(null)} onDone={() => { setSigning(null); void load(); }} />}
-    </section>
+      {signing && <SignModal doc={signing} defaultName={defaultName} onClose={() => setSigning(null)} onDone={() => { setSigning(null); onChanged(); }} />}
+    </div>
   );
 }
+
+/** Iniciales o firma: dibujada a mano o un estilo cursivo prediseñado con el texto (iniciales / nombre completo). */
+interface MarkHandle { toDataURL: () => Promise<string | null> }
+const MarkPicker = React.forwardRef<MarkHandle, { kind: 'initials' | 'signature'; text: string }>(({ kind, text }, ref) => {
+  const { t } = useTranslation();
+  const [mode, setMode] = useState<'type' | 'draw'>('type');
+  const [font, setFont] = useState(FONTS[0]);
+  const [dirty, setDirty] = useState(false);
+  const pad = useRef<SignatureCanvasHandle>(null);
+  const big = kind === 'signature';
+  React.useImperativeHandle(ref, () => ({
+    toDataURL: async () => {
+      if (mode === 'draw') return dirty ? pad.current!.toDataURL() : null;
+      if (!text.trim()) return null;
+      const W = big ? 900 : 360, H = big ? 270 : 180;
+      const css = `${big ? 120 : 110}px "${font}"`;
+      await document.fonts.load(css).catch(() => {});
+      const c = document.createElement('canvas'); c.width = W; c.height = H;
+      const ctx = c.getContext('2d')!;
+      let size = big ? 120 : 110;
+      ctx.font = `${size}px "${font}", cursive`;
+      while (ctx.measureText(text).width > W * 0.92 && size > 20) { size -= 4; ctx.font = `${size}px "${font}", cursive`; }
+      ctx.fillStyle = '#1f2937'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(text, W / 2, H / 2);
+      return c.toDataURL('image/png');
+    },
+  }), [mode, dirty, text, font, big]);
+  const tab = (m: 'type' | 'draw', label: string) => (
+    <button type="button" onClick={() => setMode(m)} aria-pressed={mode === m} data-testid={`esign-${kind}-mode-${m}`}
+      className={`px-4 min-h-[40px] rounded-lg text-[11px] font-bold uppercase tracking-widest transition ${mode === m ? 'bg-primary text-white' : 'bg-primary/5 text-primary'}`}>{label}</button>
+  );
+  return (
+    <div>
+      <div className="flex items-center justify-between gap-3 mb-2 flex-wrap">
+        <span className="text-[10px] font-black uppercase text-gray-400">{big ? t('esign.signature') : t('esign.initials')}</span>
+        <div className="flex gap-2">{tab('type', t('esign.modeStyle'))}{tab('draw', t('esign.modeDraw'))}</div>
+      </div>
+      {mode === 'draw' ? (
+        <>
+          <SignatureCanvas ref={pad} onDirty={setDirty} testId={big ? 'esign-signature-canvas' : 'esign-initials-canvas'}
+            className={`${big ? 'w-full aspect-[10/3]' : 'w-48 h-24'} bg-white border-2 border-dashed border-gray-300 rounded-2xl touch-none`} />
+          <button type="button" onClick={() => pad.current?.clear()} className="text-xs text-primary/50 underline mt-1 py-2">{t('esign.clear')}</button>
+        </>
+      ) : (
+        <div role="radiogroup" className={`grid gap-2 ${big ? 'grid-cols-1 sm:grid-cols-3' : 'grid-cols-3'}`}>
+          {FONTS.map((f) => (
+            <button key={f} type="button" role="radio" aria-checked={font === f} onClick={() => setFont(f)} data-testid={`esign-${kind}-style`}
+              style={{ fontFamily: `"${f}", cursive` }}
+              className={`min-h-[64px] px-3 rounded-2xl bg-white border-2 text-primary truncate ${big ? 'text-3xl' : 'text-2xl'} ${font === f ? 'border-primary' : 'border-gray-200'}`}>
+              {text || '—'}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+});
+MarkPicker.displayName = 'MarkPicker';
 
 interface PageInfo { w: number; h: number; url: string }
 
@@ -96,10 +166,8 @@ function SignModal({ doc, defaultName, onClose, onDone }: { doc: SignDoc; defaul
   const { t } = useTranslation();
   const [step, setStep] = useState<'adopt' | 'sign'>('adopt');
   const [name, setName] = useState(defaultName || '');
-  const [iniDirty, setIniDirty] = useState(false);
-  const [sigDirty, setSigDirty] = useState(false);
-  const iniPad = useRef<SignatureCanvasHandle>(null);
-  const sigPad = useRef<SignatureCanvasHandle>(null);
+  const iniPad = useRef<MarkHandle>(null);
+  const sigPad = useRef<MarkHandle>(null);
   const [marks, setMarks] = useState<{ initials: string; signature: string } | null>(null);
   const [pages, setPages] = useState<PageInfo[] | null>(null);
   const [sha, setSha] = useState('');
@@ -135,10 +203,17 @@ function SignModal({ doc, defaultName, onClose, onDone }: { doc: SignDoc; defaul
     return () => { dead = true; };
   }, [doc.id, t]);
 
-  const adopt = () => {
+  // Fuentes de los estilos prediseñados: una sola vez por página
+  useEffect(() => {
+    if (document.querySelector('link[data-esign-fonts]')) return;
+    const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = FONTS_HREF; l.dataset.esignFonts = '1';
+    document.head.appendChild(l);
+  }, []);
+  const adopt = async () => {
     setErr('');
-    if (name.trim().length < 2 || !iniDirty || !sigDirty) { setErr(t('esign.errAdopt')); return; }
-    setMarks({ initials: iniPad.current!.toDataURL(), signature: sigPad.current!.toDataURL() });
+    const [initials, signature] = await Promise.all([iniPad.current!.toDataURL(), sigPad.current!.toDataURL()]);
+    if (name.trim().length < 2 || !initials || !signature) { setErr(t('esign.errAdopt')); return; }
+    setMarks({ initials, signature });
     setStep('sign');
   };
   const total = pages?.length ?? 0;
@@ -190,16 +265,8 @@ function SignModal({ doc, defaultName, onClose, onDone }: { doc: SignDoc; defaul
             <div className="space-y-5 max-w-xl mx-auto">
               <label className="block"><span className="block text-[10px] font-black uppercase text-gray-400 mb-2">{t('esign.fullName')}</span>
                 <input value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" data-testid="esign-name" className="w-full px-5 py-4 bg-white border border-gray-200 rounded-2xl font-bold" /></label>
-              <div>
-                <span className="block text-[10px] font-black uppercase text-gray-400 mb-2">{t('esign.drawInitials')}</span>
-                <SignatureCanvas ref={iniPad} onDirty={setIniDirty} testId="esign-initials-canvas" className="w-48 h-24 bg-white border-2 border-dashed border-gray-300 rounded-2xl touch-none" />
-                <button type="button" onClick={() => iniPad.current?.clear()} className="text-xs text-primary/50 underline mt-1 py-2">{t('esign.clear')}</button>
-              </div>
-              <div>
-                <span className="block text-[10px] font-black uppercase text-gray-400 mb-2">{t('esign.drawSignature')}</span>
-                <SignatureCanvas ref={sigPad} onDirty={setSigDirty} testId="esign-signature-canvas" className="w-full aspect-[10/3] bg-white border-2 border-dashed border-gray-300 rounded-2xl touch-none" />
-                <button type="button" onClick={() => sigPad.current?.clear()} className="text-xs text-primary/50 underline mt-1 py-2">{t('esign.clear')}</button>
-              </div>
+              <MarkPicker ref={iniPad} kind="initials" text={initialsOf(name)} />
+              <MarkPicker ref={sigPad} kind="signature" text={name.trim()} />
             </div>
           ) : !pages ? (
             <p className="text-center text-primary/50 py-20">{t('esign.loading')}</p>
@@ -218,7 +285,7 @@ function SignModal({ doc, defaultName, onClose, onDone }: { doc: SignDoc; defaul
 
         <footer className="p-5 md:p-7 border-t border-gray-100 flex flex-col gap-3">
           {step === 'adopt' ? (
-            <button onClick={adopt} data-testid="esign-adopt" className={`w-full ${btnPrimary}`}>{t('esign.adopt')}</button>
+            <AsyncButton onClick={adopt} data-testid="esign-adopt" className={`w-full ${btnPrimary}`}>{t('esign.adopt')}</AsyncButton>
           ) : (
             <>
               <label className="flex items-start gap-3 text-xs text-primary/70">
