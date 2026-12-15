@@ -13,6 +13,7 @@ import PortalHeader from '../components/PortalHeader';
 import { useLanguagePicked } from '../components/LanguageSwitcher';
 import ClientUnitsSection from '../components/ClientUnitsSection';
 import ClientPaymentsSection from '../components/ClientPaymentsSection';
+import ClientSignSection from '../components/ClientSignSection';
 import { reportHref, reportPath } from '../lib/reportFiles';
 
 // Keys for the client onboarding guide. Titles/texts live in i18n
@@ -884,6 +885,8 @@ const ClientDashboard: React.FC = () => {
             ))}
           </div>
         )}
+
+        {clientId && feat('sign') && <ClientSignSection defaultName={(clientData as any)?.client?.name} />}
 
         {/* Contacto */}
         <div className="mt-12 md:mt-16 bg-primary text-white rounded-2xl p-7 md:p-10 text-center">

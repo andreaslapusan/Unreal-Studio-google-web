@@ -51,6 +51,7 @@ import { portalPath } from '../lib/portalUrls';
 import i18n, { preloadAllLocales } from '../lib/i18n';
 void preloadAllLocales(); // getFixedT(idioma del cliente) necesita los 4 JSON
 import BrandLogo from '../components/BrandLogo';
+import AdminSignDocs from '../components/admin/AdminSignDocs';
 import { fuzzyIncludes } from '../lib/fold';
 
 type AdminView = 'dashboard' | 'projects' | 'intakes' | 'blogs' | 'config' | 'users' | 'clients' | 'contacts' | 'cobros' | 'gastos' | 'calendar' | 'agenda' | 'employees' | 'notifications' | 'faqs' | 'agencias' | 'arquitectura' | 'timelines' | 'pi' | 'prensa' | 'emails' | 'qc';
@@ -2698,7 +2699,7 @@ const openWhatsAppTemplate = (client: Client, message: string) => {
                <h3 className="text-xl font-serif text-primary mb-2">{t('fix.adm.clientFeaturesTitle')}</h3>
                <p className="text-xs text-gray-400 mb-6">{t('fix.adm.clientFeaturesHint')}</p>
                <div className="grid sm:grid-cols-2 gap-2">
-                 {([['calculator',t('fix.adm.featCalculator')],['construction',t('fix.adm.featConstruction')],['constructionProgress',t('fix.adm.featConstructionProgress',{defaultValue:'Progreso de obra'})],['brochure',t('fix.adm.featBrochure')],['viewProject',t('fix.adm.featViewProject')],['drive',t('fix.adm.featDrive')]] as [string,string][]).map(([k,label]) => {
+                 {([['calculator',t('fix.adm.featCalculator')],['construction',t('fix.adm.featConstruction')],['constructionProgress',t('fix.adm.featConstructionProgress',{defaultValue:'Progreso de obra'})],['brochure',t('fix.adm.featBrochure')],['viewProject',t('fix.adm.featViewProject')],['drive',t('fix.adm.featDrive')],['sign',t('esign.feature')]] as [string,string][]).map(([k,label]) => {
                    const feats = ((config as any).brand?.client_features) || {};
                    const on = feats[k] !== false;
                    return (
@@ -3861,7 +3862,7 @@ const openWhatsAppTemplate = (client: Client, message: string) => {
           <p className="text-[10px] font-black uppercase text-primary/60 mb-1">{t('admin.dash.clientPermsTitle')}</p>
           <p className="text-[10px] text-gray-400 mb-3">{t('admin.dash.clientPermsHint')}</p>
           <div className="grid grid-cols-1 gap-2">
-            {([['calculator', t('fix.adm.featCalculator')], ['construction', t('fix.adm.featConstruction')], ['constructionProgress', t('fix.adm.featConstructionProgress', { defaultValue: 'Progreso de obra' })], ['brochure', t('fix.adm.featBrochure')], ['viewProject', t('fix.adm.featViewProject')], ['drive', t('fix.adm.featDrive')]] as [string, string][]).map(([k, label]) => {
+            {([['calculator', t('fix.adm.featCalculator')], ['construction', t('fix.adm.featConstruction')], ['constructionProgress', t('fix.adm.featConstructionProgress', { defaultValue: 'Progreso de obra' })], ['brochure', t('fix.adm.featBrochure')], ['viewProject', t('fix.adm.featViewProject')], ['drive', t('fix.adm.featDrive')], ['sign', t('esign.feature')]] as [string, string][]).map(([k, label]) => {
               const globalOn = ((((config as any).brand?.client_features) || {})[k]) !== false;
               const ov = ((currentClient as any).feature_overrides) || {};
               const clientOn = ov[k] !== false;
@@ -3941,6 +3942,7 @@ const openWhatsAppTemplate = (client: Client, message: string) => {
                     <label className="block text-[10px] font-black uppercase text-gray-400 mb-2">{t('admin.dash.driveFolderLabel', { defaultValue: 'Carpeta de documentación (Drive) de este proyecto' })}</label>
                     <input type="url" value={(editingAssignment.assignment as any).drive_folder_url || ''} onChange={(e) => setEditingAssignment({...editingAssignment, assignment: {...editingAssignment.assignment, drive_folder_url: e.target.value} as any})} placeholder="https://drive.google.com/drive/folders/..." className="w-full px-5 py-4 bg-gray-50 border border-gray-200 rounded-2xl font-medium" />
                 </div>
+                {(editingAssignment.assignment as any).id && <AdminSignDocs cpId={(editingAssignment.assignment as any).id} hasDrive={!!(editingAssignment.assignment as any).drive_folder_url} />}
                 <div>
                     <label className="block text-[10px] font-black uppercase text-gray-400 mb-2">{t('admin.dash.investmentType', { defaultValue: 'Tipo de inversión' })}</label>
                     <select value={(editingAssignment.assignment as any).investment_type || 'compra'} onChange={(e) => setEditingAssignment({...editingAssignment, assignment: {...editingAssignment.assignment, investment_type: e.target.value} as any})} className="w-full px-5 py-4 bg-gray-50 border border-gray-200 rounded-2xl font-bold">
