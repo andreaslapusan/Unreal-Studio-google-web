@@ -93,6 +93,8 @@ export class Player {
     this._seg = new THREE.Line3();
     this._box = new THREE.Box3();
     this._v1 = new THREE.Vector3(); this._v2 = new THREE.Vector3(); this._v3 = new THREE.Vector3();
+    this._m = new THREE.Matrix4();
+    this.doors = [];                        // moving door leaves: Object3D with .bvh built in its own (unrotated) frame
   }
 
   setSpawn(pos, yaw) { this.spawn.pos.copy(pos); this.spawn.yaw = yaw; this.respawn(); }
@@ -143,20 +145,27 @@ export class Player {
     const seg = this._seg;
     seg.start.set(this.position.x, this.position.y + HEAD - RADIUS, this.position.z);
     seg.end.set(this.position.x, this.position.y - EYE + RADIUS, this.position.z);
-    const box = this._box.makeEmpty().expandByPoint(seg.start).expandByPoint(seg.end);
-    box.min.addScalar(-RADIUS); box.max.addScalar(RADIUS);
-    const triPoint = new THREE.Vector3(), capPoint = new THREE.Vector3();
-    this.collider.boundsTree.shapecast({
-      intersectsBounds: b => b.intersectsBox(box),
-      intersectsTriangle: tri => {
-        const d = tri.closestPointToSegment(seg, triPoint, capPoint);
-        if (d < RADIUS) {
-          const dir = capPoint.sub(triPoint).normalize();
-          seg.start.addScaledVector(dir, RADIUS - d);
-          seg.end.addScaledVector(dir, RADIUS - d);
-        }
-      },
-    });
+    const box = this._box, triPoint = new THREE.Vector3(), capPoint = new THREE.Vector3();
+    const push = bvh => {
+      box.makeEmpty().expandByPoint(seg.start).expandByPoint(seg.end);
+      box.min.addScalar(-RADIUS); box.max.addScalar(RADIUS);
+      bvh.shapecast({
+        intersectsBounds: b => b.intersectsBox(box),
+        intersectsTriangle: tri => {
+          const d = tri.closestPointToSegment(seg, triPoint, capPoint);
+          if (d < RADIUS) {
+            const dir = capPoint.sub(triPoint).normalize();
+            seg.start.addScaledVector(dir, RADIUS - d);
+            seg.end.addScaledVector(dir, RADIUS - d);
+          }
+        },
+      });
+    };
+    push(this.collider.boundsTree);
+    for (const d of this.doors) {   // collide in the leaf's frame (rotation/translation only, so distances hold)
+      if (Math.hypot(d.position.x - this.position.x, d.position.z - this.position.z) > 3) continue;
+      seg.applyMatrix4(this._m.copy(d.matrixWorld).invert()); push(d.bvh); seg.applyMatrix4(d.matrixWorld);
+    }
     const newPos = this._v2.set(seg.start.x, seg.start.y - HEAD + RADIUS, seg.start.z);
     const delta = newPos.sub(this.position);
     this.onGround = delta.y > Math.abs(dt * this.velocity.y * 0.25);

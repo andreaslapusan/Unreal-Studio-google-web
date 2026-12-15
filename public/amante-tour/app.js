@@ -52,7 +52,7 @@ function tex(url, size, srgb = true) {
 }
 const gltfLoader = new GLTFLoader(manager).setDRACOLoader(new DRACOLoader(manager).setDecoderPath(BASE + 'vendor/three/addons/libs/draco/'));
 
-let player, input, water = [], started = false;
+let player, input, water = [], started = false, doors = [], target = null;
 async function init() {
   const M = await (await fetch(BASE + 'manifest.json')).json();
   const atlasNames = Object.keys(M.S).filter(k => k.startsWith('BAKE_'));
@@ -101,7 +101,17 @@ async function init() {
   for (const [o, t] of tints) o.add(t);
   scene.add(gltf.scene);
 
+  // Door leaves (DOOR_* nodes cut out by scripts/web/doors/split.mjs) collide on their own, so they can move.
+  gltf.scene.traverse(o => { if (o.userData.door) doors.push(o); });
+  for (const d of doors) d.removeFromParent();
   player = new Player(buildCollider(gltf.scene));
+  for (const d of doors) {
+    const pivot = d.position.clone(); d.position.set(0, 0, 0);
+    const g = buildCollider(d); d.bvh = g.boundsTree; g.computeBoundingBox();
+    d.position.copy(pivot); gltf.scene.add(d); d.updateMatrixWorld(true);
+    Object.assign(d.userData, { t: 0, goal: 0, base: pivot, centre: g.boundingBox.getCenter(new THREE.Vector3()).add(pivot) });
+  }
+  player.doors = doors;
   player.killY = -6;
   const S = M.spawn || [0.13, 0.06, 0.46, -27];   // glTF metres: bedroom, bed + pendants + terracotta wall in view
   player.setSpawn(new THREE.Vector3(S[0], S[1] + EYE, S[2]), S[3] * Math.PI / 180);
@@ -110,9 +120,10 @@ async function init() {
 
   input = new Input(canvas, $('stick'), $('knob'));
   input.onPause = () => { if (started) $('pause').hidden = false; };
+  input.onTap = () => { if (started && target) toggleDoor(target); };
   $('bar').style.width = '100%'; $('pct').textContent = 'Listo';
   $('go').disabled = false;
-  window.__tour = { ready: true, renderer, scene, camera, player, M, big };
+  window.__tour = { ready: true, renderer, scene, camera, player, M, big, doors, toggleDoor };
 }
 
 // Pool water: physical, see-through to the baked mosaic, with two scrolling procedural normal maps for ripples.
@@ -140,13 +151,46 @@ function enter() {
   $('cross').hidden = touch; $('touch').hidden = !touch;
   input.lock();
   const hint = $('hint'); hint.hidden = false;
-  hint.textContent = touch ? 'Pulgar izquierdo: andar · derecha: mirar' : 'W A S D: andar · ratón: mirar · Mayús: correr';
+  hint.textContent = touch ? 'Pulgar izquierdo: andar · derecha: mirar' : 'W A S D: andar · ratón: mirar · Mayús: correr · E: puertas';
   setTimeout(() => { hint.style.opacity = 0; }, 5000);
 }
 $('go').onclick = enter;
 $('resume').onclick = enter;
 $('full').onclick = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.().catch(() => {});
-addEventListener('keydown', e => { if (e.code === 'KeyR' && player) player.respawn(); });
+addEventListener('keydown', e => {
+  if (e.code === 'KeyR' && player) player.respawn();
+  if (e.code === 'KeyE' && started && target) toggleDoor(target);
+});
+
+// Doors: open/close the targeted leaf together with its pair (double entrance door, centre sliders).
+function toggleDoor(d) {
+  const goal = d.userData.goal ? 0 : 1;
+  for (const o of doors) if (o.userData.centre.distanceTo(d.userData.centre) < 0.9) o.userData.goal = goal;
+}
+const OPEN_S = 0.8, REACH = 1.8, view = new THREE.Vector3(), to = new THREE.Vector3();
+function updateDoors(dt) {
+  for (const d of doors) {
+    const u = d.userData;
+    if (u.t === u.goal) continue;
+    u.t = THREE.MathUtils.clamp(u.t + Math.sign(u.goal - u.t) * dt / OPEN_S, 0, 1);
+    const e = u.t * u.t * (3 - 2 * u.t);   // ease in-out
+    if (u.door.kind === 'hinge') d.rotation.y = u.door.angle * e;
+    else d.position.set(u.base.x + u.door.offset[0] * e, u.base.y, u.base.z + u.door.offset[2] * e);
+  }
+  // target = nearest doorway within reach that is roughly in front of the camera
+  target = null;
+  if (!started) return;
+  camera.getWorldDirection(view).setY(0).normalize();
+  let best = REACH;
+  for (const d of doors) {
+    to.subVectors(d.userData.centre, player.position).setY(0);
+    const dist = to.length();
+    if (dist < best && view.dot(to.normalize()) > 0.4) { best = dist; target = d; }
+  }
+  const h = $('door');
+  h.hidden = !target;
+  if (target) h.textContent = (touch ? 'Toca la pantalla: ' : 'E o clic: ') + (target.userData.goal ? 'cerrar' : 'abrir') + ' puerta';
+}
 
 // Eye adaptation (as in games / a photographer metering the room): every few frames render a 48x27 linear HDR frame,
 // take the log-average luminance and ease the exposure towards KEY/avg. Interiors open up, the sunny court stops down.
@@ -182,7 +226,7 @@ renderer.setAnimationLoop(() => {
     player.applyTo(camera);
   }
   for (const w of water) w.material.userData.tick(t);
-  if (player) meterExposure(dt);
+  if (player) { updateDoors(dt); meterExposure(dt); }
   renderer.render(scene, camera);
 });
 
