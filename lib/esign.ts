@@ -4,7 +4,7 @@ import { supabase } from './supabase';
 
 export interface SignDoc {
   id: string; client_project_id: string; kind: 'contract' | 'annex'; seq: number; title: string;
-  project_name: string | null; unit_number: string | null;
+  project_name: string | null; unit_number: string | null; drive_folder_url?: string | null;
   status: 'ready' | 'sealing' | 'signed'; signed_at: string | null; cert_code: string | null; signed_sha256: string | null;
   page_count: number | null; required: string[]; signed_by: { email: string; name: string; at: string }[];
   i_signed: boolean; i_must_sign: boolean;
@@ -43,3 +43,17 @@ export async function openSignDoc(docId: string, which: 'source' | 'signed') {
     if (w) { w.opener = null; w.location.href = url; } else window.location.assign(url);
   } catch (e) { w?.close(); throw e; }
 }
+
+/** Descarga el PDF (original o firmado) con nombre legible; el enlace firmado es de otro origen, por eso vía blob. */
+export async function downloadSignDoc(docId: string, which: 'source' | 'signed', name: string) {
+  const res = await fetch(await signDocUrl(docId, which));
+  if (!res.ok) throw new Error('download');
+  const href = URL.createObjectURL(await res.blob());
+  const a = Object.assign(document.createElement('a'), { href, download: `${name.replace(/[\\/:*?"<>|]+/g, ' ').trim()}.pdf` });
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(href), 10000);
+}
+
+/** «Andreas Lapusan Pérez» → «ALP» (máx. 3 letras) para las iniciales prediseñadas. */
+export const initialsOf = (name: string) =>
+  name.trim().split(/\s+/).filter(Boolean).slice(0, 3).map((w) => w[0].toUpperCase()).join('');

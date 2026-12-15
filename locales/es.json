@@ -4276,7 +4276,7 @@
     "stWaitingOthers": "Has firmado · {{done}}/{{total}} titulares",
     "stSealing": "Firmado por todos · generando el PDF firmado…",
     "stSigned": "Firmado · código {{code}}",
-    "stepAdopt": "Paso 1 de 2 · Adopta tu nombre, iniciales y firma",
+    "stepAdopt": "Paso 1 de 2 · Crea tus iniciales y tu firma (una sola vez)",
     "stepSign": "Paso 2 de 2 · {{done}}/{{total}} campos completados",
     "fullName": "Nombre completo",
     "drawInitials": "Dibuja tus iniciales",
@@ -4291,7 +4291,7 @@
     "back": "Atrás",
     "finish": "Finalizar y firmar",
     "placeAll": "Faltan {{left}} campos",
-    "errAdopt": "Escribe tu nombre y dibuja tus iniciales y tu firma.",
+    "errAdopt": "Escribe tu nombre completo y crea tus iniciales y tu firma.",
     "errOpen": "No se pudo abrir el documento. Inténtalo de nuevo.",
     "errSubmit": "No se pudo registrar la firma. Inténtalo de nuevo.",
     "errConflict": "El documento ha cambiado o ya está firmado. Recarga la página.",
@@ -4312,6 +4312,14 @@
       "st_signed": "Firmado",
       "st_failed": "Error",
       "st_void": "Anulado"
-    }
+    },
+    "folder": "Ver carpeta de documentación",
+    "viewShort": "Ver",
+    "download": "Descargar",
+    "pendingBadge": "{{n}} por firmar",
+    "initials": "Tus iniciales",
+    "signature": "Tu firma",
+    "modeStyle": "Elegir estilo",
+    "modeDraw": "Dibujar"
   }
 }

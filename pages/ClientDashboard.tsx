@@ -13,7 +13,8 @@ import PortalHeader from '../components/PortalHeader';
 import { useLanguagePicked } from '../components/LanguageSwitcher';
 import ClientUnitsSection from '../components/ClientUnitsSection';
 import ClientPaymentsSection from '../components/ClientPaymentsSection';
-import ClientSignSection from '../components/ClientSignSection';
+import ClientDocumentsModal, { pendingToSign } from '../components/ClientSignSection';
+import { listMySignDocs, type SignDoc } from '../lib/esign';
 import { reportHref, reportPath } from '../lib/reportFiles';
 
 // Keys for the client onboarding guide. Titles/texts live in i18n
@@ -380,6 +381,10 @@ const ClientDashboard: React.FC = () => {
   const [propSort, setPropSort] = useState<'recent' | 'oldest' | 'az' | 'za' | 'invhigh' | 'invlow'>('recent');
   const [calculatorProject, setCalculatorProject] = useState<any>(null);
   const [paymentsProj, setPaymentsProj] = useState<any>(null);
+  // Botón «Documentación»: carpeta Drive + contrato/anexos para firmar, todo en una ventana (Andreas 15-dic TG23864)
+  const [docsFor, setDocsFor] = useState<{ title: string; subtitle?: string; driveUrl?: string | null; key: string } | null>(null);
+  const [signDocs, setSignDocs] = useState<SignDoc[]>([]);
+  const loadSignDocs = useCallback(() => { void listMySignDocs().then(setSignDocs).catch(() => setSignDocs([])); }, []);
   // Funciones visibles del portal (admin las activa/desactiva en Configuración).
   const [features, setFeatures] = useState<Record<string, boolean>>({});
   useEffect(() => {
@@ -391,6 +396,12 @@ const ClientDashboard: React.FC = () => {
   // Visible si está ON globalmente Y no está desactivada específicamente para este
   // cliente (override por cliente solo puede RESTRINGIR, nunca activar lo global-OFF).
   const feat = (k: string) => features[k] !== false && ((clientData as any)?.client?.feature_overrides?.[k] !== false);
+  useEffect(() => { if (clientId) loadSignDocs(); }, [clientId, loadSignDocs]);
+  // shortcut: une documento↔propiedad por proyecto+unidad (client_get_dashboard no da el id de client_project).
+  const signKey = (name?: string | null, unit?: string | null) => `${name || ''}|${unit || ''}`;
+  const docsByKey = (feat('sign') ? signDocs : []).reduce<Record<string, SignDoc[]>>((g, d) => {
+    (g[signKey(d.project_name, d.unit_number)] ||= []).push(d); return g;
+  }, {});
 
   // Etiqueta traducida del estado del proyecto (el badge salía en español crudo
   // aunque el portal estuviera en otro idioma). El color sigue usando el valor crudo.
@@ -872,10 +883,9 @@ const ClientDashboard: React.FC = () => {
                             <span translate="no" className="material-symbols-outlined text-sm">event</span> {t('fix.cld.paymentCalendar')}
                           </button>
                         )}
-                        {proj.drive_folder_url && feat('drive') && (
-                          <a href={proj.drive_folder_url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 px-5 py-3 rounded-xl border border-primary/20 text-primary text-xs font-bold uppercase tracking-widest hover:bg-primary hover:text-white transition">
-                            <span translate="no" className="material-symbols-outlined text-sm">folder</span> {t('admin.clientDash.btnDrive', { defaultValue: 'Documentación' })}
-                          </a>
+                        {((proj.drive_folder_url && feat('drive')) || docsByKey[signKey(proj.project_name, proj.unit_number)]) && (
+                          <DocsButton docs={docsByKey[signKey(proj.project_name, proj.unit_number)] || []}
+                            onClick={() => setDocsFor({ key: signKey(proj.project_name, proj.unit_number), title: proj.project_name, subtitle: proj.unit_number, driveUrl: feat('drive') ? proj.drive_folder_url : null })} />
                         )}
                       </div>
                     )}
@@ -886,7 +896,24 @@ const ClientDashboard: React.FC = () => {
           </div>
         )}
 
-        {clientId && feat('sign') && <ClientSignSection defaultName={(clientData as any)?.client?.name} />}
+        {/* Documentos de otra ficha a la que este email también tiene acceso (sin tarjeta de propiedad aquí) */}
+        {(() => {
+          const shown = new Set(projects.map((p: any) => signKey(p.project_name, p.unit_number)));
+          const orphans = (Object.entries(docsByKey) as [string, SignDoc[]][]).filter(([k]) => !shown.has(k));
+          return orphans.length > 0 && (
+            <section className="mt-12 md:mt-16" data-testid="esign-section" aria-labelledby="esign-title">
+              <h2 id="esign-title" className="text-xl md:text-2xl font-serif text-primary mb-6">{t('esign.title')}</h2>
+              <div className="space-y-4">
+                {orphans.map(([k, list]) => (
+                  <div key={k} className="bg-white rounded-2xl border border-gray-100 p-5 md:p-7 flex flex-col sm:flex-row sm:items-center gap-4">
+                    <p className="flex-1 font-bold text-primary break-words">{[list[0].project_name, list[0].unit_number].filter(Boolean).join(' · ')}</p>
+                    <DocsButton docs={list} onClick={() => setDocsFor({ key: k, title: list[0].project_name || '', subtitle: list[0].unit_number || undefined, driveUrl: feat('drive') ? list[0].drive_folder_url : null })} />
+                  </div>
+                ))}
+              </div>
+            </section>
+          );
+        })()}
 
         {/* Contacto */}
         <div className="mt-12 md:mt-16 bg-primary text-white rounded-2xl p-7 md:p-10 text-center">
@@ -901,6 +928,12 @@ const ClientDashboard: React.FC = () => {
       </main>
 
       {calculatorProject && <CalculatorModal project={calculatorProject} onClose={() => setCalculatorProject(null)} />}
+
+      {docsFor && (
+        <ClientDocumentsModal title={docsFor.title} subtitle={docsFor.subtitle} driveUrl={docsFor.driveUrl}
+          docs={docsByKey[docsFor.key] || []} defaultName={(clientData as any)?.client?.name}
+          onClose={() => setDocsFor(null)} onChanged={loadSignDocs} />
+      )}
 
       {paymentsProj && clientId && (
         <div className="fixed inset-0 z-[150] flex items-center justify-center bg-black/50 backdrop-blur-sm p-4" onClick={(e) => { if (e.target === e.currentTarget) setPaymentsProj(null); }}>
@@ -943,3 +976,15 @@ const ClientDashboard: React.FC = () => {
 };
 
 export default ClientDashboard;
+
+/** Botón «Documentación» de una propiedad, con aviso de cuántos documentos faltan por firmar. */
+function DocsButton({ docs, onClick }: { docs: SignDoc[]; onClick: () => void }) {
+  const { t } = useTranslation();
+  const n = pendingToSign(docs);
+  return (
+    <button onClick={onClick} data-testid="docs-btn" className="flex items-center gap-2 px-5 py-3 rounded-xl border border-primary/20 text-primary text-xs font-bold uppercase tracking-widest hover:bg-primary hover:text-white transition">
+      <span translate="no" className="material-symbols-outlined text-sm">folder</span> {t('admin.clientDash.btnDrive', { defaultValue: 'Documentación' })}
+      {n > 0 && <span className="ml-1 px-2 py-0.5 rounded-full bg-amber-400 text-primary text-[10px] normal-case tracking-normal">{t('esign.pendingBadge', { n })}</span>}
+    </button>
+  );
+}

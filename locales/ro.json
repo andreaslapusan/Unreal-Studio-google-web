@@ -4301,7 +4301,7 @@
     "stWaitingOthers": "Ai semnat · {{done}}/{{total}} titulari",
     "stSealing": "Semnat de toți · se generează PDF-ul semnat…",
     "stSigned": "Semnat · cod {{code}}",
-    "stepAdopt": "Pasul 1 din 2 · Adoptă numele, inițialele și semnătura",
+    "stepAdopt": "Pasul 1 din 2 · Creează-ți inițialele și semnătura (o singură dată)",
     "stepSign": "Pasul 2 din 2 · {{done}}/{{total}} câmpuri completate",
     "fullName": "Nume complet",
     "drawInitials": "Desenează inițialele",
@@ -4316,7 +4316,7 @@
     "back": "Înapoi",
     "finish": "Finalizează și semnează",
     "placeAll": "Mai sunt {{left}} câmpuri",
-    "errAdopt": "Introdu numele și desenează inițialele și semnătura.",
+    "errAdopt": "Scrie-ți numele complet și creează-ți inițialele și semnătura.",
     "errOpen": "Documentul nu a putut fi deschis. Încearcă din nou.",
     "errSubmit": "Semnătura nu a putut fi înregistrată. Încearcă din nou.",
     "errConflict": "Documentul s-a schimbat sau este deja semnat. Reîncarcă pagina.",
@@ -4337,6 +4337,14 @@
       "st_signed": "Semnat",
       "st_failed": "Eroare",
       "st_void": "Anulat"
-    }
+    },
+    "folder": "Vezi dosarul cu documente",
+    "viewShort": "Vezi",
+    "download": "Descarcă",
+    "pendingBadge": "{{n}} de semnat",
+    "initials": "Inițialele tale",
+    "signature": "Semnătura ta",
+    "modeStyle": "Alege stilul",
+    "modeDraw": "Desenează"
   }
 }
