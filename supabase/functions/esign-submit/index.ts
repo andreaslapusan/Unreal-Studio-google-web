@@ -25,9 +25,9 @@ Deno.serve(withCors(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   if (req.method !== "POST") return json({ error: "method" }, 405);
   const b = await req.json().catch(() => ({}));
-  const name = typeof b.name === "string" ? b.name.trim().slice(0, 120) : "";
+  const typedName = typeof b.name === "string" ? b.name.trim().slice(0, 120) : "";
   const initials = png(b.initials), signature = png(b.signature);
-  if (typeof b.doc_id !== "string" || !UUID.test(b.doc_id) || name.length < 2 || !initials || !signature
+  if (typeof b.doc_id !== "string" || !UUID.test(b.doc_id) || typedName.length < 2 || !initials || !signature
       || b.consent !== true || typeof b.seen_sha256 !== "string" || !/^[0-9a-f]{64}$/.test(b.seen_sha256)) return json({ error: "bad request" }, 400);
 
   const url = Deno.env.get("SUPABASE_URL")!;
@@ -39,6 +39,9 @@ Deno.serve(withCors(async (req) => {
   if (can.source_sha256 !== b.seen_sha256) return json({ error: "document changed" }, 409);
 
   const admin = createClient(url, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
+  // El nombre del certificado lo fija la ficha (holders[]/titular), no el body: Pepe no puede firmar como «María».
+  const { data: holderName } = await admin.rpc("esign_holder_name", { p_cp: can.client_project_id, p_email: can.email });
+  const name = typeof holderName === "string" && holderName.length >= 2 && !holderName.includes("@") ? holderName.slice(0, 120) : typedName;
   const tag = Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(can.email)))).slice(0, 6).map((x) => x.toString(16).padStart(2, "0")).join("");
   const base = `${can.client_project_id}/${b.doc_id}/events/${tag}`;
   for (const [p, bytes] of [[`${base}-initials.png`, initials], [`${base}-signature.png`, signature]] as const) {

@@ -2,6 +2,7 @@
   1 de 2 firmó → PDF parcial «(1 of 2)» en storage + Drive, el doc SIGUE 'ready' para el otro titular, no 'signed'.
   2 de 2 ('sealing') → «(complete)», status 'signed'.  Un parcial que falla no bloquea (no pasa a 'failed').
 Ejecutar: ~/jobs/client-esign/venv/bin/python scripts/esign/test_esign_seal_flow.py"""
+import urllib.parse
 import hashlib, os, sys
 sys.path.insert(0, os.path.dirname(__file__))
 import esign_worker as w
@@ -40,7 +41,7 @@ def run(doc, events, seal_fails=False):
     w.rest, w.seal = rest, seal
     w.get_obj = lambda p: SRC
     w.put_obj = lambda p, data, ct: uploads.append(p)
-    w.drive_put = lambda folder, name, pdf: drive.append((folder, name))
+    w.drive_put = lambda folder, name, pdf, doc_id: drive.append((folder, name))
     w.notify = lambda title, body, eid, sev="info": notes.append((title, sev))
     w.seal_pending()
     return patches, uploads, drive, notes, sealed
@@ -93,3 +94,15 @@ print("OK drive down: still signed in portal, admin warned")
 assert w.drive_name("Annex 1 · Plans", 1, 2) == "Annex 1 · Plans - signed (1 of 2).pdf"
 assert w.drive_name("Contract", 2, 2) == "Contract - signed (complete).pdf"
 print("OK esign seal flow")
+
+# Drive: solo se buscan/actualizan ficheros creados por el worker (appProperties), nunca uno de una persona
+seen = []
+def _gget(at, url):
+    seen.append(urllib.parse.unquote(url)); raise RuntimeError("stop")
+w.gget = _gget
+try:
+    w.drive_put_with("tok", "FOLDER", "Contract - signed (1 of 2).pdf", b"%PDF", "1226d846-fae9-4e46-a972-f8fdefcdd9dc")
+except RuntimeError:
+    pass
+assert "appProperties has { key='esign_doc' and value='1226d846-fae9-4e46-a972-f8fdefcdd9dc' }" in seen[0], seen
+print("OK drive only touches its own files")

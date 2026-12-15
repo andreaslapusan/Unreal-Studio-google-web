@@ -76,5 +76,6 @@ language sql stable security definer set search_path=public as $$
   where public.can_read_sign_doc(d.id) and not public.is_admin();
 $$;
 
-revoke all on function public.esign_enabled_for(uuid), public.esign_holder_name(uuid,text) from public, anon;
-grant execute on function public.esign_enabled_for(uuid), public.esign_holder_name(uuid,text) to service_role;  -- los usan funciones security definer
+-- authenticated también fuera: Supabase les da EXECUTE por defecto y son security definer (nombres/emails de otras fichas).
+revoke all on function public.esign_enabled_for(uuid), public.esign_holder_name(uuid,text), public.sign_required_emails(uuid) from public, anon, authenticated;
+grant execute on function public.esign_enabled_for(uuid), public.esign_holder_name(uuid,text), public.sign_required_emails(uuid) to service_role;  -- los usan funciones security definer

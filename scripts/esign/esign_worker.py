@@ -148,22 +148,25 @@ def detect_project(cp):
            cp["id"], "warning" if failed else "info")
 
 
-def drive_put(folder, name, pdf):
+def drive_put(folder, name, pdf, doc_id):
     """Sube/actualiza el PDF firmado en la carpeta Drive con el primer token que pueda (como detect)."""
     err = None
     for tok in TOKENS:
         try:
-            return drive_put_with(drive_token(tok), folder, name, pdf)
+            return drive_put_with(drive_token(tok), folder, name, pdf, doc_id)
         except Exception as e:
             err = e
     raise err
 
 
-def drive_put_with(at, folder, name, pdf):
-    """Mismo nombre = misma versión: si ya existe se actualiza (idempotente si el cron reintenta)."""
-    q = urllib.parse.quote(f"'{folder}' in parents and name='{name.replace(chr(92), '').replace(chr(39), chr(92) + chr(39))}' and trashed=false")
+def drive_put_with(at, folder, name, pdf, doc_id):
+    """Mismo nombre = misma versión: si ya existe se actualiza (idempotente si el cron reintenta).
+    Solo se actualizan ficheros que creó ESTE worker (appProperties esign_doc=<id>): nunca se pisa un fichero de una persona."""
+    assert re.fullmatch(r"[0-9a-f-]{36}", doc_id), doc_id
+    q = urllib.parse.quote(f"'{folder}' in parents and name='{name.replace(chr(92), '').replace(chr(39), chr(92) + chr(39))}' and trashed=false"
+                           f" and appProperties has {{ key='esign_doc' and value='{doc_id}' }}")
     hit = gget(at, f"https://www.googleapis.com/drive/v3/files?q={q}&fields=files(id)&supportsAllDrives=true&includeItemsFromAllDrives=true")["files"]
-    meta = {} if hit else {"name": name, "parents": [folder], "mimeType": "application/pdf"}
+    meta = {} if hit else {"name": name, "parents": [folder], "mimeType": "application/pdf", "appProperties": {"esign_doc": doc_id}}
     b = "esign-boundary-7f3a"
     body = (f"--{b}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n{json.dumps(meta)}\r\n"
             f"--{b}\r\nContent-Type: application/pdf\r\n\r\n").encode() + pdf + f"\r\n--{b}--".encode()
@@ -210,7 +213,7 @@ def seal_pending():
                 cp = (rest("GET", f"client_projects?select=drive_folder_url&id=eq.{d['client_project_id']}") or [{}])[0]
                 fid = folder_id(cp.get("drive_folder_url"))
                 if fid:
-                    drive_put(fid, drive_name(label, n, n + len(pending)), out)
+                    drive_put(fid, drive_name(label, n, n + len(pending)), out, d["id"])
             except Exception as e:
                 notify("Firma: no pude subir el PDF firmado a Drive", f"{label}: {e}"[:500], d["id"], "warning")
             if complete:

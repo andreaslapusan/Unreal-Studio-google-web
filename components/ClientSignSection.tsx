@@ -276,7 +276,7 @@ function SignModal({ doc, defaultName, onClose, onDone }: { doc: SignDoc; defaul
           {step === 'adopt' ? (
             <div className="space-y-5 max-w-xl mx-auto">
               <label className="block"><span className="block text-[10px] font-black uppercase text-gray-400 mb-2">{t('esign.fullName')}</span>
-                <input value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" data-testid="esign-name" className="w-full px-5 py-4 bg-white border border-gray-200 rounded-2xl font-bold" /></label>
+                <input value={name} onChange={(e) => setName(e.target.value)} readOnly={!!doc.my_name && !doc.my_name.includes('@')} autoComplete="name" data-testid="esign-name" className="w-full px-5 py-4 bg-white border border-gray-200 rounded-2xl font-bold" /></label>
               <MarkPicker ref={iniPad} kind="initials" text={initialsOf(name)} />
               <MarkPicker ref={sigPad} kind="signature" text={name.trim()} />
             </div>

@@ -51,5 +51,7 @@ begin
   -- holder_participants manda sobre holders
   update client_projects set holder_participants='[{"email":"Pepe@test.local"}]' where id=cp;
   assert sign_required_emails(cp) = array['pepe@test.local'], 'holder_participants restricts signers';
+  assert not has_function_privilege('authenticated','public.esign_holder_name(uuid,text)','execute')
+     and not has_function_privilege('authenticated','public.sign_required_emails(uuid)','execute'), 'helpers not callable by clients';
   raise notice 'OK sql: required=Pepe+María, wrong user blocked, no double/proxy signing, partial stays ready, names per signer, gate blocks real clients';
 end $$;
