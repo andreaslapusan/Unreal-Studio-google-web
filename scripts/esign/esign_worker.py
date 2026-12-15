@@ -2,10 +2,11 @@
   detect: client_projects con sign_detect_requested_at → lista su carpeta Drive (y subcarpetas, 2 niveles),
           identifica contrato y anexos por el nombre, copia el PDF al bucket privado client-contracts y crea
           filas client_sign_docs 'detected' (el admin las revisa y las marca 'ready').
-  seal:   client_sign_docs 'sealing' (ya firmaron todos) → esign_stamp.seal → signed.pdf + status 'signed'.
+  seal:   tras cada firma → PDF sellado parcial («1 of 2») en storage + Drive; 'sealing' (ya firmaron todos) →
+          signed.pdf + «<doc> - signed (complete).pdf» en la carpeta Drive del cliente + status 'signed'.
 Uso: ~/jobs/client-esign/venv/bin/python esign_worker.py [detect|seal|all]
 Env: ~/.config/unreal_sr.env (SUPABASE_URL, SUPABASE_SERVICE_ROLE). Drive: token del bot y, si no, el de andreas.
-Solo LEE Drive (nunca cambia ficheros ni permisos)."""
+Drive: lee la carpeta y solo AÑADE/actualiza los «- signed (…).pdf» (Andreas TG24073); nunca toca otros ficheros ni permisos."""
 import datetime, hashlib, json, os, re, sys, urllib.parse, urllib.request
 import pymupdf
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -147,30 +148,92 @@ def detect_project(cp):
            cp["id"], "warning" if failed else "info")
 
 
+def drive_put(folder, name, pdf, doc_id):
+    """Sube/actualiza el PDF firmado en la carpeta Drive con el primer token que pueda (como detect)."""
+    err = None
+    for tok in TOKENS:
+        try:
+            return drive_put_with(drive_token(tok), folder, name, pdf, doc_id)
+        except Exception as e:
+            err = e
+    raise err
+
+
+def drive_put_with(at, folder, name, pdf, doc_id):
+    """Mismo nombre = misma versión: si ya existe se actualiza (idempotente si el cron reintenta).
+    Solo se actualizan ficheros que creó ESTE worker (appProperties esign_doc=<id>): nunca se pisa un fichero de una persona."""
+    assert re.fullmatch(r"[0-9a-f-]{36}", doc_id), doc_id
+    q = urllib.parse.quote(f"'{folder}' in parents and name='{name.replace(chr(92), '').replace(chr(39), chr(92) + chr(39))}' and trashed=false"
+                           f" and appProperties has {{ key='esign_doc' and value='{doc_id}' }}")
+    hit = gget(at, f"https://www.googleapis.com/drive/v3/files?q={q}&fields=files(id)&supportsAllDrives=true&includeItemsFromAllDrives=true")["files"]
+    meta = {} if hit else {"name": name, "parents": [folder], "mimeType": "application/pdf", "appProperties": {"esign_doc": doc_id}}
+    b = "esign-boundary-7f3a"
+    body = (f"--{b}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n{json.dumps(meta)}\r\n"
+            f"--{b}\r\nContent-Type: application/pdf\r\n\r\n").encode() + pdf + f"\r\n--{b}--".encode()
+    url = (f"https://www.googleapis.com/upload/drive/v3/files/{hit[0]['id']}" if hit else "https://www.googleapis.com/upload/drive/v3/files") \
+        + "?uploadType=multipart&supportsAllDrives=true&fields=id"
+    req = urllib.request.Request(url, data=body, method="PATCH" if hit else "POST",
+                                 headers={"Authorization": f"Bearer {at}", "Content-Type": f"multipart/related; boundary={b}"})
+    with urllib.request.urlopen(req, timeout=120) as r:
+        return json.load(r)["id"]
+
+
+def drive_name(label, n, total):
+    return f"{label} - signed ({'complete' if n >= total else f'{n} of {total}'}).pdf"
+
+
 def seal_pending():
-    for d in rest("GET", "client_sign_docs?select=*&status=eq.sealing") or []:
+    """Tras CADA firma: PDF sellado con las firmas que haya (parcial «1 of 2», el doc sigue 'ready' para los demás)
+    → storage + carpeta Drive del cliente. Cuando firman todos ('sealing') → signed.pdf «complete» y status 'signed'."""
+    for d in rest("GET", "client_sign_docs?select=*&or=(status.eq.sealing,and(status.eq.ready,seal_requested_at.not.is.null))") or []:
+        complete = d["status"] == "sealing"
         try:
             src = get_obj(d["source_path"])
             if hashlib.sha256(src).hexdigest() != d["source_sha256"]:
                 raise ValueError("source changed in storage")
             evs = rest("GET", f"client_sign_events?select=*&doc_id=eq.{d['id']}&order=signed_at")
+            required = rest("POST", "rpc/sign_required_emails", {"p_cp": d["client_project_id"]}) or []
+            done = {e["signer_email"] for e in evs}
+            if not evs:
+                raise ValueError("no signatures")
+            pending = [] if complete else [rest("POST", "rpc/esign_holder_name", {"p_cp": d["client_project_id"], "p_email": r}) or r
+                                           for r in required if r not in done]
             signers = [dict(name=e["signer_name"], email=e["signer_email"], ip=e["ip"], seen_sha256=e["seen_sha256"],
                             consent=e["consent_text"],
                             signed_at=datetime.datetime.fromisoformat(e["signed_at"]).astimezone(datetime.UTC).strftime("%Y-%m-%d %H:%M:%S UTC"),
                             initials_png=get_obj(e["initials_path"]), signature_png=get_obj(e["signature_path"])) for e in evs]
             label = f"{'Annex ' + str(d['seq']) + ' · ' if d['kind'] == 'annex' else ''}{d['title']}"
-            out, code = seal(src, signers, d["id"].upper(), label)
-            path = f"{d['client_project_id']}/{d['id']}/signed.pdf"
+            n = len(signers)
+            out, code = seal(src, signers, d["id"].upper(), label, pending=pending)
+            path = f"{d['client_project_id']}/{d['id']}/{'signed' if complete else f'partial-{n}'}.pdf"
             put_obj(path, out, "application/pdf")
-            rest("PATCH", f"client_sign_docs?id=eq.{d['id']}&status=eq.sealing",
-                 {"status": "signed", "signed_path": path, "signed_sha256": hashlib.sha256(out).hexdigest(), "cert_code": code,
-                  "signed_at": datetime.datetime.now(datetime.UTC).isoformat(), "error": None}, prefer="return=minimal")
-            notify("Documento firmado por el cliente", f"{label} · código {code}", d["id"])
-            print("signed", d["id"], code)
+            # Drive: no bloquea el sellado (el PDF ya está en el portal); se avisa al admin si falla.
+            # shortcut: sin reintento automático de Drive; si falla, el siguiente sellado (o «Reintentar») lo vuelve a subir.
+            try:
+                cp = (rest("GET", f"client_projects?select=drive_folder_url&id=eq.{d['client_project_id']}") or [{}])[0]
+                fid = folder_id(cp.get("drive_folder_url"))
+                if fid:
+                    drive_put(fid, drive_name(label, n, n + len(pending)), out, d["id"])
+            except Exception as e:
+                notify("Firma: no pude subir el PDF firmado a Drive", f"{label}: {e}"[:500], d["id"], "warning")
+            if complete:
+                rest("PATCH", f"client_sign_docs?id=eq.{d['id']}&status=eq.sealing",
+                     {"status": "signed", "signed_path": path, "signed_sha256": hashlib.sha256(out).hexdigest(), "cert_code": code,
+                      "signed_count": n, "seal_requested_at": None,
+                      "signed_at": datetime.datetime.now(datetime.UTC).isoformat(), "error": None}, prefer="return=minimal")
+                notify("Documento firmado por todos los titulares", f"{label} · código {code}", d["id"])
+            else:  # si entró otra firma mientras sellaba, seal_requested_at cambió y el próximo cron resella
+                rest("PATCH", f"client_sign_docs?id=eq.{d['id']}&status=eq.ready", {"signed_path": path, "signed_count": n, "error": None}, prefer="return=minimal")
+                rest("PATCH", f"client_sign_docs?id=eq.{d['id']}&seal_requested_at=eq.{urllib.parse.quote(d['seal_requested_at'])}",
+                     {"seal_requested_at": None}, prefer="return=minimal")
+            print("sealed", d["id"], f"{n}/{n + len(pending)}", code)
         except Exception as e:
             try:
-                rest("PATCH", f"client_sign_docs?id=eq.{d['id']}", {"status": "failed", "error": str(e)[:500]}, prefer="return=minimal")
-            except Exception as e2:  # si Supabase cae, sigue 'sealing' y el próximo cron lo reintenta
+                if complete:
+                    rest("PATCH", f"client_sign_docs?id=eq.{d['id']}", {"status": "failed", "error": str(e)[:500]}, prefer="return=minimal")
+                else:  # un parcial roto no bloquea al resto de titulares: sigue 'ready'; el sello final se hace igual
+                    rest("PATCH", f"client_sign_docs?id=eq.{d['id']}", {"seal_requested_at": None, "error": str(e)[:500]}, prefer="return=minimal")
+            except Exception as e2:  # si Supabase cae, se queda como estaba y el próximo cron lo reintenta
                 print("mark failed failed:", d["id"], e2, file=sys.stderr)
             notify("Firma: fallo al sellar", f"{d['title']}: {e}", d["id"], "error")
 

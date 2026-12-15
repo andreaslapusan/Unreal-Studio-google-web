@@ -24,7 +24,7 @@ Deno.serve(withCors(async (req) => {
 
   const admin = createClient(url, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
   const { data: doc } = await admin.from("client_sign_docs").select("source_path, signed_path, status, title").eq("id", doc_id).maybeSingle();
-  const path = which === "signed" ? (doc?.status === "signed" ? doc.signed_path : null) : doc?.source_path;
+  const path = which === "signed" ? doc?.signed_path : doc?.source_path;  // signed_path = parcial («1 of 2») hasta que firman todos
   if (!path) return json({ error: "not found" }, 404);
   const name = `${doc!.title}${which === "signed" ? " - signed" : ""}.pdf`.replace(/[\\/:*?"<>|]/g, "_");
   const { data, error: signErr } = await admin.storage.from("client-contracts").createSignedUrl(path, TTL, which === "signed" ? { download: name } : undefined);

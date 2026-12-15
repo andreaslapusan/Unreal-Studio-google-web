@@ -8,6 +8,9 @@ export interface SignDoc {
   status: 'ready' | 'sealing' | 'signed'; signed_at: string | null; cert_code: string | null; signed_sha256: string | null;
   page_count: number | null; required: string[]; signed_by: { email: string; name: string; at: string }[];
   i_signed: boolean; i_must_sign: boolean;
+  /** Estado por titular: cada copropietario firma con SU login (Andreas TG24073). */
+  signers?: { email: string; name: string; signed_at: string | null; signed_name: string | null; me: boolean }[];
+  my_name?: string | null; signed_count?: number;
 }
 
 export async function listMySignDocs(): Promise<SignDoc[]> {

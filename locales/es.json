@@ -4320,6 +4320,9 @@
     "initials": "Tus iniciales",
     "signature": "Tu firma",
     "modeStyle": "Elegir estilo",
-    "modeDraw": "Dibujar"
+    "modeDraw": "Dibujar",
+    "you": "tú",
+    "signerSigned": "Firmado el {{date}}",
+    "signerPending": "Pendiente de firma"
   }
 }

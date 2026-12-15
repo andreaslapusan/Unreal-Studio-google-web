@@ -84,3 +84,11 @@ for b in boxes:
     assert last.rect.contains(b), (b, last.rect)
 assert all(not (a & b).get_area() for i, a in enumerate(boxes) for b in boxes[i + 1:]), boxes
 print("6 signers: all signatures on page")
+
+# Parcial (1 de 2, falta María): certificado «IN PROGRESS» con quién falta; completo dice «Completed»
+part = pymupdf.open(stream=seal(src, signers[:1], env, "Partial", pending=["Maria Test"])[0], filetype="pdf")
+pc = part[4].get_text()
+assert "IN PROGRESS" in pc and "1 of 2 signed" in pc and "Maria Test" in pc, pc
+assert len(part[0].get_images()) == 1 and "Second Holder" not in part[3].get_text()  # solo la firma de quien firmó
+assert "Completed" in cert and "IN PROGRESS" not in cert
+print("OK partial seal: IN PROGRESS 1 of 2 + awaiting name; complete says Completed")
