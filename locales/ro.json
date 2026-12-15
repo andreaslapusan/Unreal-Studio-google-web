@@ -4295,6 +4295,7 @@
     "annex": "Anexa {{n}}",
     "signContract": "Semnează contractul",
     "signAnnex": "Semnează anexa {{n}}",
+    "signDocs": "Semnează documentele",
     "view": "Vezi documentul",
     "downloadSigned": "Descarcă semnat",
     "stPending": "Așteaptă semnătura ta",

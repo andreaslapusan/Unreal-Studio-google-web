@@ -1,5 +1,6 @@
 /** Portal de clientes: botón «Documentación» de cada propiedad → ventana con «Ver carpeta de documentación» (Drive)
- * + contrato y anexos, cada uno con «Firmar» (tipo DocuSign) y, una vez firmado, «Ver» y «Descargar».
+ * + contrato y anexos y UN solo botón «Firmar documentos» que los firma todos seguidos; una vez firmados, «Ver» y «Descargar».
+ * Andreas 15-dic TG23950: «Tiene que ser 1 botón solo, no 2».
  * Firma: 1) crea UNA vez sus iniciales y su firma (dibujadas o un estilo cursivo con su nombre); 2) pulsa en cada
  * página para poner las iniciales y en la última para firmar; 3) acepta y envía (esign-submit).
  * Andreas 15-dic TG23861/64/65: todo en un mismo botón para no liar a la gente. */
@@ -29,7 +30,8 @@ export default function ClientDocumentsModal({ title, subtitle, driveUrl, docs, 
   title: string; subtitle?: string; driveUrl?: string | null; docs: SignDoc[]; defaultName?: string; onClose: () => void; onChanged: () => void;
 }) {
   const { t } = useTranslation();
-  const [signing, setSigning] = useState<SignDoc | null>(null);
+  const [signing, setSigning] = useState(false);
+  const toSign = docs.filter((d) => d.status === 'ready' && d.i_must_sign && !d.i_signed); // contrato primero, luego anexos (orden de la lista)
   const [err, setErr] = useState('');
   // Tras firmar, el worker sella el PDF en ~2 min: refrescar solo mientras haya alguno «sellando».
   const sealing = docs.some((d) => d.status === 'sealing');
@@ -75,29 +77,31 @@ export default function ClientDocumentsModal({ title, subtitle, driveUrl, docs, 
                           : t('esign.stPending')}
                       </p>
                     </div>
+                    {!canSign && (
                     <div className="flex gap-2 flex-wrap">
-                      {canSign ? (
-                        <button onClick={() => setSigning(d)} data-testid="esign-sign-btn" className={btnPrimary}>
-                          <span translate="no" className="material-symbols-outlined text-sm">draw</span>
-                          {d.kind === 'contract' ? t('esign.signContract') : t('esign.signAnnex', { n: d.seq || '' })}
-                        </button>
-                      ) : (<>
+                      <>
                         <AsyncButton onClick={() => act(() => openSignDoc(d.id, which))} className={btnOutline} data-testid="esign-view">
                           <span translate="no" className="material-symbols-outlined text-sm">visibility</span>{t('esign.viewShort')}
                         </AsyncButton>
                         <AsyncButton onClick={() => act(() => downloadSignDoc(d.id, which, `${docLabel(d, t)} - ${d.title}`))} className={btnOutline} data-testid="esign-download">
                           <span translate="no" className="material-symbols-outlined text-sm">download</span>{t('esign.download')}
                         </AsyncButton>
-                      </>)}
+                      </>
                     </div>
+                    )}
                   </li>
                 );
               })}
             </ul>
+            {toSign.length > 0 && (
+              <button onClick={() => setSigning(true)} data-testid="esign-sign-btn" className={`w-full mt-4 ${btnPrimary}`}>
+                <span translate="no" className="material-symbols-outlined text-sm">draw</span>{t('esign.signDocs')}
+              </button>
+            )}
           </div>
         )}
       </div>
-      {signing && <SignModal doc={signing} defaultName={defaultName} onClose={() => setSigning(null)} onDone={() => { setSigning(null); onChanged(); }} />}
+      {signing && toSign.length > 0 && <SignModal docs={toSign} defaultName={defaultName} onClose={() => { setSigning(false); onChanged(); }} onDone={() => { setSigning(false); onChanged(); }} />}
     </div>
   );
 }
@@ -161,47 +165,54 @@ const MarkPicker = React.forwardRef<MarkHandle, { kind: 'initials' | 'signature'
 MarkPicker.displayName = 'MarkPicker';
 
 interface PageInfo { w: number; h: number; url: string }
+interface DocPages { sha: string; pages: PageInfo[] }
 
-function SignModal({ doc, defaultName, onClose, onDone }: { doc: SignDoc; defaultName?: string; onClose: () => void; onDone: () => void }) {
+/** Firma de TODOS los documentos pendientes de la propiedad de una vez: iniciales y firma se crean una vez y se
+ * reutilizan en cada página de cada documento; un solo «Finalizar» envía cada documento (esign-submit, uno a uno). */
+function SignModal({ docs: initialDocs, defaultName, onClose, onDone }: { docs: SignDoc[]; defaultName?: string; onClose: () => void; onDone: () => void }) {
   const { t } = useTranslation();
+  const [docs] = useState(initialDocs); // congelada: el refresco de la lista mientras firma no reinicia la carga
   const [step, setStep] = useState<'adopt' | 'sign'>('adopt');
   const [name, setName] = useState(defaultName || '');
   const iniPad = useRef<MarkHandle>(null);
   const sigPad = useRef<MarkHandle>(null);
   const [marks, setMarks] = useState<{ initials: string; signature: string } | null>(null);
-  const [pages, setPages] = useState<PageInfo[] | null>(null);
-  const [sha, setSha] = useState('');
-  const [placed, setPlaced] = useState<Set<number>>(new Set());
+  const [loaded, setLoaded] = useState<Record<string, DocPages> | null>(null);
+  const [placed, setPlaced] = useState<Set<string>>(new Set()); // `${docId}:${página}`
+  const [sent, setSent] = useState<Set<string>>(new Set()); // ya enviados: un reintento tras fallo parcial no los repite
   const [consent, setConsent] = useState(false);
   const [err, setErr] = useState('');
-  const slot = doc.signed_by.length; // posición de este titular en el sello (mismo orden que el worker: por hora de firma)
 
-  // Carga y pinta el PDF original: el hash de ESTOS bytes es lo que firma el titular (esign-submit lo compara).
+  // Carga y pinta cada PDF original: el hash de ESTOS bytes es lo que firma el titular (esign-submit lo compara).
   useEffect(() => {
     let dead = false;
     void (async () => {
       try {
-        const buf = await (await fetch(await signDocUrl(doc.id, 'source'))).arrayBuffer();
-        const hash = await sha256Hex(buf);
         const pdfjs: any = await import('pdfjs-dist');
         pdfjs.GlobalWorkerOptions.workerSrc = pdfWorkerUrl;
-        const pdf = await pdfjs.getDocument({ data: new Uint8Array(buf) }).promise;
-        const out: PageInfo[] = [];
-        for (let i = 1; i <= pdf.numPages; i++) {
-          const page = await pdf.getPage(i);
-          const base = page.getViewport({ scale: 1 });
-          const vp = page.getViewport({ scale: Math.min(2, 1400 / base.width) });
-          const c = document.createElement('canvas');
-          c.width = Math.floor(vp.width); c.height = Math.floor(vp.height);
-          await page.render({ canvasContext: c.getContext('2d')!, viewport: vp }).promise;
-          out.push({ w: base.width, h: base.height, url: c.toDataURL('image/jpeg', 0.85) });
-          page.cleanup();
+        const all: Record<string, DocPages> = {};
+        for (const doc of docs) {
+          const buf = await (await fetch(await signDocUrl(doc.id, 'source'))).arrayBuffer();
+          const sha = await sha256Hex(buf);
+          const pdf = await pdfjs.getDocument({ data: new Uint8Array(buf) }).promise;
+          const out: PageInfo[] = [];
+          for (let i = 1; i <= pdf.numPages; i++) {
+            const page = await pdf.getPage(i);
+            const base = page.getViewport({ scale: 1 });
+            const vp = page.getViewport({ scale: Math.min(2, 1400 / base.width) });
+            const c = document.createElement('canvas');
+            c.width = Math.floor(vp.width); c.height = Math.floor(vp.height);
+            await page.render({ canvasContext: c.getContext('2d')!, viewport: vp }).promise;
+            out.push({ w: base.width, h: base.height, url: c.toDataURL('image/jpeg', 0.85) });
+            page.cleanup();
+          }
+          all[doc.id] = { sha, pages: out };
         }
-        if (!dead) { setSha(hash); setPages(out); }
+        if (!dead) setLoaded(all);
       } catch { if (!dead) setErr(t('esign.errOpen')); }
     })();
     return () => { dead = true; };
-  }, [doc.id, t]);
+  }, [docs, t]);
 
   // Fuentes de los estilos prediseñados: una sola vez por página
   useEffect(() => {
@@ -216,30 +227,38 @@ function SignModal({ doc, defaultName, onClose, onDone }: { doc: SignDoc; defaul
     setMarks({ initials, signature });
     setStep('sign');
   };
-  const total = pages?.length ?? 0;
+  const total = loaded ? docs.reduce((n, d) => n + loaded[d.id].pages.length, 0) : 0;
   const allPlaced = total > 0 && placed.size === total;
 
   const finish = async () => {
     setErr('');
-    if (!marks || !allPlaced || !consent || !sha) return;
+    if (!marks || !allPlaced || !consent || !loaded) return;
+    const done = new Set(sent);
     try {
-      await submitSignature({ doc_id: doc.id, name: name.trim(), initials: marks.initials, signature: marks.signature, seen_sha256: sha });
+      for (const doc of docs) {
+        if (done.has(doc.id)) continue;
+        await submitSignature({ doc_id: doc.id, name: name.trim(), initials: marks.initials, signature: marks.signature, seen_sha256: loaded[doc.id].sha });
+        done.add(doc.id);
+      }
       onDone();
     } catch (e) { setErr((e as Error).message === 'conflict' ? t('esign.errConflict') : t('esign.errSubmit')); }
+    finally { setSent(done); }
   };
 
-  const tag = (p: PageInfo, i: number) => {
-    const last = i === total - 1;
+  const tag = (doc: SignDoc, p: PageInfo, i: number, count: number) => {
+    const slot = doc.signed_by.length; // posición de este titular en el sello (mismo orden que el worker: por hora de firma)
+    const last = i === count - 1;
     const perRow = Math.max(1, Math.floor((p.w - 2 * SIG.left + SIG.gap) / (SIG.w + SIG.gap)));
     const row = Math.floor(slot / perRow), col = slot % perRow;
     const box = last
       ? { left: (SIG.left + col * (SIG.w + SIG.gap)) / p.w, bottom: (SIG.bottom + row * (SIG.h + SIG.row)) / p.h, w: SIG.w / p.w, h: SIG.h / p.h }
       : { left: (p.w - INI.right - slot * (INI.w + INI.gap) - INI.w) / p.w, bottom: INI.bottom / p.h, w: INI.w / p.w, h: INI.h / p.h };
-    const done = placed.has(i);
+    const key = `${doc.id}:${i}`;
+    const done = placed.has(key);
     return (
       <button type="button" data-testid={last ? 'esign-tag-signature' : 'esign-tag-initials'}
         aria-label={last ? t('esign.tagSign') : t('esign.tagInitial')} aria-pressed={done}
-        onClick={() => setPlaced((s) => new Set(s).add(i))}
+        onClick={() => setPlaced((s) => new Set(s).add(key))}
         style={{ left: `${box.left * 100}%`, bottom: `${box.bottom * 100}%`, width: `${box.w * 100}%`, minWidth: last ? 120 : 56, height: `${box.h * 100}%`, minHeight: 28 }}
         className={`absolute rounded-md flex items-center justify-center text-[10px] font-black uppercase tracking-wider transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary ${done ? 'bg-white/70 border border-primary/20' : 'bg-amber-300/90 border-2 border-amber-500 text-primary motion-safe:animate-pulse'}`}>
         {done && marks ? <img src={last ? marks.signature : marks.initials} alt="" className="max-w-full max-h-full object-contain" />
@@ -254,7 +273,10 @@ function SignModal({ doc, defaultName, onClose, onDone }: { doc: SignDoc; defaul
       <div className="bg-white w-full md:max-w-4xl md:rounded-3xl shadow-2xl flex flex-col max-h-full">
         <header className="flex items-start justify-between gap-4 p-5 md:p-7 border-b border-gray-100">
           <div className="min-w-0">
-            <h2 id="esign-modal-title" className="text-xl font-serif text-primary break-words">{docLabel(doc, t)} · {doc.title}</h2>
+            <h2 id="esign-modal-title" className="text-xl font-serif text-primary break-words">
+              {docs.length === 1 ? `${docLabel(docs[0], t)} · ${docs[0].title}` : t('esign.signDocs')}
+            </h2>
+            {docs.length > 1 && <p className="text-xs text-primary/70 mt-1 break-words">{docs.map((d) => docLabel(d, t)).join(' · ')}</p>}
             <p className="text-xs text-primary/50 mt-1">{step === 'adopt' ? t('esign.stepAdopt') : t('esign.stepSign', { done: placed.size, total })}</p>
           </div>
           <button onClick={onClose} aria-label={t('admin.common.close')} className="p-2 -m-2 text-primary/40 hover:text-primary"><span translate="no" className="material-symbols-outlined">close</span></button>
@@ -268,16 +290,24 @@ function SignModal({ doc, defaultName, onClose, onDone }: { doc: SignDoc; defaul
               <MarkPicker ref={iniPad} kind="initials" text={initialsOf(name)} />
               <MarkPicker ref={sigPad} kind="signature" text={name.trim()} />
             </div>
-          ) : !pages ? (
+          ) : !loaded ? (
             <p className="text-center text-primary/50 py-20">{t('esign.loading')}</p>
           ) : (
             <div className="space-y-6 max-w-3xl mx-auto">
-              {pages.map((p, i) => (
-                <div key={i} className="relative shadow-md bg-white" style={{ aspectRatio: `${p.w} / ${p.h}` }}>
-                  <img src={p.url} alt={t('esign.page', { n: i + 1, total })} width={p.w} height={p.h} loading={i > 1 ? 'lazy' : 'eager'} className="w-full h-full" />
-                  {tag(p, i)}
-                </div>
-              ))}
+              {docs.map((doc) => {
+                const { pages } = loaded[doc.id];
+                return (
+                  <section key={doc.id} className="space-y-6" data-testid="esign-sign-doc">
+                    {docs.length > 1 && <h3 className="font-bold text-primary break-words pt-2">{docLabel(doc, t)} · {doc.title}</h3>}
+                    {pages.map((p, i) => (
+                      <div key={i} className="relative shadow-md bg-white" style={{ aspectRatio: `${p.w} / ${p.h}` }}>
+                        <img src={p.url} alt={t('esign.page', { n: i + 1, total: pages.length })} width={p.w} height={p.h} loading={i > 1 ? 'lazy' : 'eager'} className="w-full h-full" />
+                        {tag(doc, p, i, pages.length)}
+                      </div>
+                    ))}
+                  </section>
+                );
+              })}
             </div>
           )}
           {err && <p className="text-red-700 text-sm mt-4 text-center" role="alert">{err}</p>}
@@ -293,7 +323,7 @@ function SignModal({ doc, defaultName, onClose, onDone }: { doc: SignDoc; defaul
                 <span>{t('esign.consent')}</span>
               </label>
               <div className="flex gap-3">
-                <button onClick={() => setStep('adopt')} className="px-5 min-h-[48px] rounded-xl bg-primary/5 text-primary font-bold uppercase tracking-widest text-xs">{t('esign.back')}</button>
+                <button onClick={() => setStep('adopt')} disabled={sent.size > 0} className="px-5 min-h-[48px] rounded-xl bg-primary/5 text-primary font-bold uppercase tracking-widest text-xs disabled:opacity-40">{t('esign.back')}</button>
                 <AsyncButton onClick={finish} disabled={!allPlaced || !consent} data-testid="esign-finish" className={`flex-1 ${btnPrimary}`}>
                   {allPlaced ? t('esign.finish') : t('esign.placeAll', { left: total - placed.size })}
                 </AsyncButton>

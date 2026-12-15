@@ -4268,6 +4268,7 @@
     "annex": "Annex {{n}}",
     "signContract": "Sign contract",
     "signAnnex": "Sign annex {{n}}",
+    "signDocs": "Sign documents",
     "view": "View document",
     "downloadSigned": "Download signed",
     "stPending": "Awaiting your signature",
