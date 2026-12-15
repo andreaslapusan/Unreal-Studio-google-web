@@ -4,7 +4,7 @@ import { supabase } from './supabase';
 
 export interface SignDoc {
   id: string; client_project_id: string; kind: 'contract' | 'annex'; seq: number; title: string;
-  project_name: string | null; unit_number: string | null;
+  project_name: string | null; unit_number: string | null; drive_folder_url?: string | null;
   status: 'ready' | 'sealing' | 'signed'; signed_at: string | null; cert_code: string | null; signed_sha256: string | null;
   page_count: number | null; required: string[]; signed_by: { email: string; name: string; at: string }[];
   i_signed: boolean; i_must_sign: boolean;

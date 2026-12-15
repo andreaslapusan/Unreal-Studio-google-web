@@ -907,7 +907,7 @@ const ClientDashboard: React.FC = () => {
                 {orphans.map(([k, list]) => (
                   <div key={k} className="bg-white rounded-2xl border border-gray-100 p-5 md:p-7 flex flex-col sm:flex-row sm:items-center gap-4">
                     <p className="flex-1 font-bold text-primary break-words">{[list[0].project_name, list[0].unit_number].filter(Boolean).join(' · ')}</p>
-                    <DocsButton docs={list} onClick={() => setDocsFor({ key: k, title: list[0].project_name || '', subtitle: list[0].unit_number || undefined })} />
+                    <DocsButton docs={list} onClick={() => setDocsFor({ key: k, title: list[0].project_name || '', subtitle: list[0].unit_number || undefined, driveUrl: feat('drive') ? list[0].drive_folder_url : null })} />
                   </div>
                 ))}
               </div>
