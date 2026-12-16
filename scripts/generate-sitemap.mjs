@@ -155,6 +155,56 @@ ${entries.join("\n")}
   console.log(`[sitemap] wrote ${entries.length} URLs to ${OUT}`);
 }
 
+// Feed Trovit/Mitula (formato Trovit Homes): solo proyectos visibles y disponibles, precio = investor_price
+// (el «Desde» de la web). Si la consulta falla se conserva el trovit.xml que ya hubiera.
+const TROVIT_OUT = resolve(__dirname, "..", "public", "trovit.xml");
+const cdata = (s) => `<![CDATA[${String(s ?? "").replace(/]]>/g, "]]]]><![CDATA[>")}]]>`;
+const imgUrl = (p) => (/^https?:/.test(p) ? p : `${SUPABASE_URL}/storage/v1/object/public/images/${p}`);
+const plain = (s) => String(s ?? "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+
+function trovitAd(p) {
+  const [area, city = area] = (p.location ?? "").split(",").map((x) => x.trim());
+  const pics = [...new Set([p.image, ...(Array.isArray(p.gallery) ? p.gallery : [])].filter((x) => typeof x === "string" && x))].slice(0, 20);
+  const d = new Date(p.updated_at || Date.now());
+  const date = `${String(d.getUTCDate()).padStart(2, "0")}/${String(d.getUTCMonth() + 1).padStart(2, "0")}/${d.getUTCFullYear()}`;
+  const opt = (tag, v, attr = "") => (v ? `\n    <${tag}${attr}>${v}</${tag}>` : "");
+  return `  <ad>
+    <id>${cdata(p.slug)}</id>
+    <url>${cdata(`${ORIGIN}/es/proyecto/${seoSlug(p)}`)}</url>
+    <title>${cdata(`${p.name} · ${p.location}`)}</title>
+    <type>${cdata("For Sale")}</type>
+    <content>${cdata(plain(p.description))}</content>
+    <price>${Math.round(Number(p.investor_price))}</price>
+    <property_type>${cdata(p.property_type || "Villa")}</property_type>${opt("floor_area", Number(p.area_m2) || 0, ' unit="meters"')}${opt("plot_area", Number(p.land_size_m2) || 0, ' unit="meters"')}${opt("rooms", Number(p.bedrooms) || 0)}${opt("bathrooms", Number(p.bathrooms) || 0)}
+    <city>${cdata(city)}</city>
+    <city_area>${cdata(area)}</city_area>
+    <region>${cdata("Bali")}</region>
+    <is_new>1</is_new>
+    <date>${date}</date>
+    <pictures>
+${pics.map((x) => `      <picture><picture_url>${cdata(imgUrl(x))}</picture_url></picture>`).join("\n")}
+    </pictures>
+  </ad>`;
+}
+
+async function writeTrovit() {
+  try {
+    const { data, error } = await sb
+      .from("projects")
+      .select("slug, name, location, property_type, description, investor_price, area_m2, land_size_m2, bedrooms, bathrooms, image, gallery, updated_at, is_hidden, visibility_status")
+      .order("sort_order", { ascending: true });
+    if (error) throw error;
+    const ads = (data ?? []).filter((p) => !p.is_hidden && p.slug && p.visibility_status !== "sold_out" && Number(p.investor_price) > 0);
+    if (!ads.length) return console.warn("[trovit] 0 ads; preserving existing file");
+    writeFileSync(TROVIT_OUT, `<?xml version="1.0" encoding="UTF-8"?>\n<trovit>\n${ads.map(trovitAd).join("\n")}\n</trovit>\n`, "utf8");
+    console.log(`[trovit] wrote ${ads.length} ads to ${TROVIT_OUT}`);
+  } catch (err) {
+    console.warn("[trovit] could not build feed:", err.message ?? err);
+  }
+}
+
+await writeTrovit();
+
 main().catch((err) => {
   console.error("[sitemap] fatal:", err);
   process.exit(0); // never break the build
