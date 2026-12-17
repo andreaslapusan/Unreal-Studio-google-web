@@ -129,9 +129,9 @@
       "realPhotos": "Fotos reales",
       "delivery": "Entrega",
       "tenure": {
-        "leasehold": "Leasehold",
+        "leasehold": "Arrendamiento",
         "freehold": "Freehold",
-        "freehold / leasehold": "Freehold / Leasehold"
+        "freehold / leasehold": "Freehold / Arrendamiento"
       },
       "deliveryFrom": "a partir de",
       "marketPrice": "Precio de mercado",
@@ -142,7 +142,7 @@
     "clearFilters": "Limpiar filtros",
     "soldTitle": "Proyectos Vendidos",
     "statusSold": "VENDIDO",
-    "metaDescription": "Villas, lofts y apartamentos en venta en Bali a precio de promotor: Uluwatu, Canggu-Pererenan y Tabanan. Leasehold notarial y pagos por hitos.",
+    "metaDescription": "Villas, lofts y apartamentos en venta en Bali a precio de promotor: Uluwatu, Canggu-Pererenan y Tabanan. Arrendamiento notarial y pagos por hitos.",
     "soldOutBadge": "Sold out",
     "soldOutTitle": "Sold out",
     "soldOutNotice": "Esta propiedad está agotada (sold out). Ya no hay unidades disponibles."
@@ -261,7 +261,7 @@
     "kpiInvestorPrice": "Precio Inversor",
     "kpiMarketPrice": "Precio Mercado",
     "labelDistanceBeach": "Distancia Playa",
-    "labelYearsContract": "Contrato Leasehold",
+    "labelYearsContract": "Contrato de arrendamiento",
     "labelAvailableUnits": "Unidades Disponibles",
     "labelConstructionProgress": "Progreso de Obra",
     "yearsExtValue": "{{base}} años + {{ext}} ext.",
@@ -304,7 +304,7 @@
     "categories": {
       "all": "Todas",
       "compra": "Compra",
-      "leasehold": "Leasehold",
+      "leasehold": "Arrendamiento",
       "construccion": "Construcción",
       "alquiler": "Alquiler",
       "fiscalidad": "Fiscalidad",
@@ -314,7 +314,7 @@
     "ctaTitle": "¿Tu pregunta no está aquí?",
     "ctaBody": "30 minutos por videollamada con nuestro equipo. Te respondemos cualquier duda sin compromiso.",
     "ctaBtn": "Hablar con un asesor →",
-    "metaDescription": "¿Puede un español comprar en Bali? ¿Qué es el leasehold? ¿Cómo se paga? ¿Qué rentabilidad se proyecta? Respuestas claras de una promotora en Bali."
+    "metaDescription": "¿Puede un español comprar en Bali? ¿Qué es el arrendamiento? ¿Cómo se paga? ¿Qué rentabilidad se proyecta? Respuestas claras de una promotora en Bali."
   },
   "blog": {
     "title": "Guías para invertir en Bali desde España | Unreal Studio",
@@ -332,7 +332,7 @@
     "articleNotFound": "Artículo no encontrado",
     "shareTitle": "¿Te ha gustado este artículo?",
     "shareBody": "Compártelo con otros inversores interesados en el mercado internacional.",
-    "metaDescription": "Guías para invertir en Bali: leasehold, impuestos en España, zonas, rentabilidad proyectada y compra a distancia. Escritas por una promotora en Bali.",
+    "metaDescription": "Guías para invertir en Bali: arrendamiento, impuestos en España, zonas, rentabilidad proyectada y compra a distancia. Escritas por una promotora en Bali.",
     "copyLink": "Copiar enlace",
     "share": "Compartir",
     "cat": {

@@ -129,9 +129,9 @@
       "realPhotos": "Poze reale",
       "delivery": "Predare",
       "tenure": {
-        "leasehold": "Leasehold",
+        "leasehold": "Drept de închiriere",
         "freehold": "Freehold",
-        "freehold / leasehold": "Freehold / Leasehold"
+        "freehold / leasehold": "Freehold / Drept de închiriere"
       },
       "deliveryFrom": "începând cu",
       "marketPrice": "Preț de piață",
@@ -142,7 +142,7 @@
     "clearFilters": "Șterge filtrele",
     "soldTitle": "Proiecte Vândute",
     "statusSold": "VÂNDUT",
-    "metaDescription": "Vile, lofturi și apartamente de vânzare în Bali la preț de dezvoltator: Uluwatu, Canggu-Pererenan și Tabanan. Leasehold notarial și plăți pe etape.",
+    "metaDescription": "Vile, lofturi și apartamente de vânzare în Bali la preț de dezvoltator: Uluwatu, Canggu-Pererenan și Tabanan. Contract de închiriere autentificat și plăți pe etape.",
     "soldOutBadge": "Sold out",
     "soldOutTitle": "Sold out",
     "soldOutNotice": "Această proprietate este vândută integral (sold out). Nu mai sunt unități disponibile."
@@ -261,7 +261,7 @@
     "kpiInvestorPrice": "Preț Investitor",
     "kpiMarketPrice": "Preț Piață",
     "labelDistanceBeach": "Distanță până la Plajă",
-    "labelYearsContract": "Contract Leasehold",
+    "labelYearsContract": "Contract de închiriere",
     "labelAvailableUnits": "Unități Disponibile",
     "labelConstructionProgress": "Progres Construcție",
     "yearsExtValue": "{{base}} ani + {{ext}} ext.",
@@ -304,7 +304,7 @@
     "categories": {
       "all": "Toate",
       "compra": "Achiziție",
-      "leasehold": "Leasehold",
+      "leasehold": "Drept de închiriere",
       "construccion": "Construcție",
       "alquiler": "Închiriere",
       "fiscalidad": "Fiscalitate",
@@ -314,7 +314,7 @@
     "ctaTitle": "Întrebarea ta nu este aici?",
     "ctaBody": "30 de minute prin videoconferință cu echipa noastră. Răspundem la orice întrebare fără obligații.",
     "ctaBtn": "Vorbește cu un consultant →",
-    "metaDescription": "Poate un străin să cumpere în Bali? Ce este leasehold-ul? Cum funcționează plata pe etape? Răspunsuri clare de la un dezvoltator din Bali."
+    "metaDescription": "Poate un străin să cumpere în Bali? Ce este dreptul de închiriere? Cum funcționează plata pe etape? Răspunsuri clare de la un dezvoltator din Bali."
   },
   "blog": {
     "title": "Ghiduri pentru investiții în Bali | Unreal Studio Bali",
@@ -332,7 +332,7 @@
     "articleNotFound": "Articolul nu a fost găsit",
     "shareTitle": "Ți-a plăcut acest articol?",
     "shareBody": "Distribuie-l altor investitori interesați de piața internațională.",
-    "metaDescription": "Ghiduri pentru investiții imobiliare în Bali din România/UE: leasehold, zone, randament estimat și cumpărare la distanță, scrise de un dezvoltator din Bali.",
+    "metaDescription": "Ghiduri pentru investiții imobiliare în Bali din România/UE: drept de închiriere, zone, randament estimat și cumpărare la distanță, scrise de un dezvoltator din Bali.",
     "copyLink": "Copiază linkul",
     "share": "Distribuie",
     "cat": {

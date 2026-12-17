@@ -129,9 +129,9 @@
       "realPhotos": "Real photos",
       "delivery": "Delivery",
       "tenure": {
-        "leasehold": "Leasehold",
+        "leasehold": "Tenancy",
         "freehold": "Freehold",
-        "freehold / leasehold": "Freehold / Leasehold"
+        "freehold / leasehold": "Freehold / Tenancy"
       },
       "deliveryFrom": "from",
       "marketPrice": "Market price",
@@ -142,7 +142,7 @@
     "clearFilters": "Clear filters",
     "soldTitle": "Sold projects",
     "statusSold": "SOLD",
-    "metaDescription": "Off-plan and completed villas, lofts and apartments for sale in Uluwatu, Canggu and Tabanan. Notarised leasehold and staged payments.",
+    "metaDescription": "Off-plan and completed villas, lofts and apartments for sale in Uluwatu, Canggu and Tabanan. Notarised tenancy and staged payments.",
     "soldOutBadge": "Sold out",
     "soldOutTitle": "Sold out",
     "soldOutNotice": "This property is sold out. There are no units available."
@@ -261,7 +261,7 @@
     "kpiInvestorPrice": "Investor Price",
     "kpiMarketPrice": "Market Price",
     "labelDistanceBeach": "Distance to Beach",
-    "labelYearsContract": "Leasehold Contract",
+    "labelYearsContract": "Tenancy Agreement",
     "labelAvailableUnits": "Available Units",
     "labelConstructionProgress": "Construction Progress",
     "yearsExtValue": "{{base}} yrs + {{ext}} ext.",
@@ -304,7 +304,7 @@
     "categories": {
       "all": "All",
       "compra": "Purchase",
-      "leasehold": "Leasehold",
+      "leasehold": "Tenancy",
       "construccion": "Construction",
       "alquiler": "Rental",
       "fiscalidad": "Taxation",
@@ -314,7 +314,7 @@
     "ctaTitle": "Question not here?",
     "ctaBody": "30-minute video call with our team. Free, no commitment, just clear answers.",
     "ctaBtn": "Talk to an advisor →",
-    "metaDescription": "Can foreigners buy property in Bali? What is leasehold? How do staged payments work? Clear answers from a Bali developer."
+    "metaDescription": "Can foreigners buy property in Bali? What is tenancy? How do staged payments work? Clear answers from a Bali developer."
   },
   "blog": {
     "title": "Bali Property Investment Guides | Unreal Studio Bali",
@@ -332,7 +332,7 @@
     "articleNotFound": "Article not found",
     "shareTitle": "Enjoyed this article?",
     "shareBody": "Share it with other investors interested in international real estate.",
-    "metaDescription": "Guides to investing in Bali property: leasehold, taxes, areas, projected yields and buying remotely, written by a Bali developer.",
+    "metaDescription": "Guides to investing in Bali property: tenancy, taxes, areas, projected yields and buying remotely, written by a Bali developer.",
     "copyLink": "Copy link",
     "share": "Share",
     "cat": {

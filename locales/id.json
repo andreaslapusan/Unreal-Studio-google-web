@@ -142,7 +142,7 @@
     "clearFilters": "Hapus filter",
     "soldTitle": "Proyek Terjual",
     "statusSold": "TERJUAL",
-    "metaDescription": "Vila, loft, dan apartemen dijual di Bali dengan harga pengembang: Uluwatu, Canggu-Pererenan, dan Tabanan. Leasehold notaris dan pembayaran bertahap.",
+    "metaDescription": "Vila, loft, dan apartemen dijual di Bali dengan harga pengembang: Uluwatu, Canggu-Pererenan, dan Tabanan. Hak sewa notaris dan pembayaran bertahap.",
     "soldOutBadge": "Sold out",
     "soldOutTitle": "Sold out",
     "soldOutNotice": "Properti ini sudah habis terjual (sold out). Tidak ada unit tersedia."
@@ -261,7 +261,7 @@
     "kpiInvestorPrice": "Harga Investor",
     "kpiMarketPrice": "Harga Pasar",
     "labelDistanceBeach": "Jarak Pantai",
-    "labelYearsContract": "Kontrak Leasehold",
+    "labelYearsContract": "Kontrak sewa",
     "labelAvailableUnits": "Unit Tersedia",
     "labelConstructionProgress": "Progres Konstruksi",
     "yearsExtValue": "{{base}} tahun + {{ext}} perpanjangan.",
@@ -304,7 +304,7 @@
     "categories": {
       "all": "Semua",
       "compra": "Pembelian",
-      "leasehold": "Leasehold",
+      "leasehold": "Hak sewa",
       "construccion": "Konstruksi",
       "alquiler": "Sewa",
       "fiscalidad": "Pajak",
@@ -314,7 +314,7 @@
     "ctaTitle": "Pertanyaan Anda tidak ada di sini?",
     "ctaBody": "Panggilan video 30 menit dengan tim kami. Gratis, tanpa komitmen.",
     "ctaBtn": "Bicara dengan penasihat →",
-    "metaDescription": "Bisakah orang asing membeli properti di Bali? Apa itu leasehold? Bagaimana pembayaran bertahap? Jawaban jelas dari pengembang di Bali."
+    "metaDescription": "Bisakah orang asing membeli properti di Bali? Apa itu hak sewa? Bagaimana pembayaran bertahap? Jawaban jelas dari pengembang di Bali."
   },
   "blog": {
     "title": "Panduan Investasi Properti di Bali | Unreal Studio Bali",
@@ -332,7 +332,7 @@
     "articleNotFound": "Artikel tidak ditemukan",
     "shareTitle": "Suka artikel ini?",
     "shareBody": "Bagikan dengan investor lain yang tertarik pada real estate internasional.",
-    "metaDescription": "Panduan investasi properti di Bali: leasehold, pajak, area, proyeksi imbal hasil, dan pembelian jarak jauh, ditulis oleh pengembang di Bali.",
+    "metaDescription": "Panduan investasi properti di Bali: hak sewa, pajak, area, proyeksi imbal hasil, dan pembelian jarak jauh, ditulis oleh pengembang di Bali.",
     "copyLink": "Salin tautan",
     "share": "Bagikan",
     "cat": {
