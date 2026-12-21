@@ -17,5 +17,6 @@ RUN npm run build
 FROM nginx:1.27-alpine
 COPY nginx.conf /etc/nginx/conf.d/default.conf
 COPY nginx-headers.conf /etc/nginx/snippets/headers.conf
+COPY nginx-headers-portal.conf /etc/nginx/snippets/headers-portal.conf
 COPY --from=build /app/dist /usr/share/nginx/html
 EXPOSE 80
