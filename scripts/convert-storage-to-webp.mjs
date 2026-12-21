@@ -172,7 +172,7 @@ async function pgUpdate(query) {
     {
       method: 'POST',
       headers: {
-        Authorization: 'Bearer sbp_e57f27e43526cb7b86ae0c2c86bbdf1953bb73b7',
+        Authorization: `Bearer ${process.env.SUPABASE_ACCESS_TOKEN}`,
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({ query }),
