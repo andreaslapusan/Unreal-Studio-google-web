@@ -27,10 +27,11 @@ Deno.serve(withCors(async (req) => {
   else if (allowed === false) return json({ success:false, error:"rate_limited" }, 429);
   const portal = String(p.portal||"").toLowerCase();
   let linkEmail = email;
+  // .eq, no .ilike: el email del usuario no debe actuar como patrón (%, _, *); en la BD están en minúsculas y sin espacios (comprobado 21-dic).
   const member = await (async () => { try {
-    if (portal==="cliente"){ const {data}=await supabase.from("clients").select("id").ilike("email",email).limit(1); return !!(data&&data.length); }
-    if (["empleados","equipo","manager"].includes(portal)){ const {data}=await supabase.from("employees").select("id").ilike("email",email).eq("active",true).limit(1); return !!(data&&data.length); }
-    if (portal==="admin"){ const {data}=await supabase.from("admin_users").select("id").ilike("username",email).eq("is_active",true).limit(1); return !!(data&&data.length); }
+    if (portal==="cliente"){ const {data}=await supabase.from("clients").select("id").eq("email",email).limit(1); return !!(data&&data.length); }
+    if (["empleados","equipo","manager"].includes(portal)){ const {data}=await supabase.from("employees").select("id").eq("email",email).eq("active",true).limit(1); return !!(data&&data.length); }
+    if (portal==="admin"){ const {data}=await supabase.from("admin_users").select("id").eq("username",email).eq("is_active",true).limit(1); return !!(data&&data.length); }
     // Solo agencias aprobadas y no borradas; el login va con la cuenta vinculada (email sintético +ust-agencias).
     if (portal==="agencias"){ const {data}=await supabase.from("listing_partners").select("id, user_id").eq("email",email).eq("status","approved").is("deleted_at",null).limit(1); if (!(data&&data.length)) return false; if (data[0].user_id){ const {data:u}=await supabase.auth.admin.getUserById(data[0].user_id); if (u?.user?.email) linkEmail=u.user.email; } return true; }
     return false; } catch { return false; } })();
