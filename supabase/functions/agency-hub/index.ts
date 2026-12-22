@@ -107,7 +107,9 @@ async function autoCheck(app) {
   if (dup) reasons.push("already_partner");
   if (!app.accepted_terms_at) reasons.push("terms_not_accepted");
   const ref = await verifyRef(app.ref_token, email);
-  if (ref) return { ok: reasons.length === 0, instant: true, reasons, ref };
+  // owner TG25007/TG25529: approve every agency automatically; only these block (soft reasons are kept for info)
+  const hard = reasons.length;
+  if (ref) return { ok: hard === 0, instant: true, reasons, ref };
   if (app.ref_token) reasons.push("invalid_or_expired_token");
   if (FREE.has(domain)) reasons.push("free_email_domain");
   if (DISPOSABLE.test(domain)) reasons.push("disposable_email");
@@ -116,7 +118,7 @@ async function autoCheck(app) {
   try { host = app.website ? new URL(/^https?:\/\//i.test(app.website) ? app.website : `https://${app.website}`).hostname : ""; } catch { host = ""; }
   if (!host) reasons.push("no_website");
   else if (!(await dnsHas(host, "A")) && !(await dnsHas(host, "AAAA")) && !(await dnsHas(host, "CNAME"))) reasons.push("website_not_resolving");
-  return { ok: reasons.length === 0, instant: false, reasons, ref: null };
+  return { ok: hard === 0, instant: false, reasons, ref: null };
 }
 
 // ───────── account ─────────
@@ -213,7 +215,7 @@ async function approve(appId, mode, opts, by) {
     const chk = await autoCheck(app);
     await db.from("listing_partner_applications").update({ auto_check: { ...chk, ref: chk.ref ? { src: chk.ref.src, tier: chk.ref.tier, campaign: chk.ref.campaign } : null, at: new Date().toISOString() } }).eq("id", appId);
     if (!chk.ok) {
-      const sent = await tg(`🟡 Agencia pendiente de revisión (no se aprobó sola)\n\n${app.agency_name} · ${app.email}\n${app.country ?? "—"} · ${app.website ?? "sin web"}\nMotivo: ${chk.reasons.join(", ")}\n\nAdmin → Agencias → Solicitudes.`, app.agency_name);
+      const sent = await tg(`⛔ Agencia NO aprobada (bloqueo)\n\n${app.agency_name} · ${app.email}\n${app.country ?? "—"} · ${app.website ?? "sin web"}\nMotivo: ${chk.reasons.join(", ")}\n\nAdmin → Agencias → Solicitudes.`, app.agency_name);
       if (sent) await db.from("listing_partner_applications").update({ notified_at: new Date().toISOString() }).eq("id", appId);
       return { ok: true, status: "pending", reasons: chk.reasons };
     }
