@@ -381,7 +381,7 @@ async function main() {
     }
   };
   const projects = await fetchRows("projects", sb.from("projects")
-    .select("slug,name,location,description,description_en,description_ro,description_id,image,gallery,status,tenure,years_contract,is_hidden,is_featured,visibility_status,sort_order,property_type,bedrooms,bathrooms,area_m2,area_m2_label,investor_price,price_currency,created_at,updated_at")
+    .select("slug,name,location,description,description_en,description_ro,description_id,image,gallery,status,tenure,years_contract,is_hidden,is_featured,visibility_status,sort_order,property_type,bedrooms,bathrooms,area_m2,area_m2_label,investor_price,market_price,price_currency,created_at,updated_at")
     .order("sort_order", { ascending: true }));
   const allBlogs = (await fetchRows("blogs", sb.from("blogs")
     .select("slug,title,title_en,title_ro,title_id,description,description_en,description_ro,description_id,content,content_en,content_ro,content_id,image,tag,published_date,updated_at")
@@ -617,9 +617,9 @@ ${blogs.map((b) => `- [${b.title}](${ORIGIN}/es/blog/${b.slug})`).join("\n")}
             floorSize: floorSize(p),
             address: { "@type": "PostalAddress", addressLocality: p.location || "Bali", addressRegion: "Bali", addressCountry: "ID" },
           },
-          offers: p.investor_price > 0 ? {
+          offers: (sold ? p.market_price : p.investor_price) > 0 ? { // sold out: never expose the investor price
             "@type": "Offer",
-            price: Number(p.investor_price),
+            price: Number(sold ? p.market_price : p.investor_price),
             priceCurrency: (p.price_currency || "EUR").toUpperCase(),
             availability: `https://schema.org/${sold ? "SoldOut" : /sobre plano/i.test(p.status || "") ? "PreOrder" : "InStock"}`,
             url: canonical,

@@ -91,7 +91,7 @@ const BlogDetail: React.FC = () => {
       tagLabel={blogTagLabel(post.tag, t)}
       dateText={formatDate(post.published_date)}
       html={post.content}
-      backTo="/blog"
+      backTo={langPath("/blog")}
       backLabel={t('blog.backToBlog')}
     />
   );

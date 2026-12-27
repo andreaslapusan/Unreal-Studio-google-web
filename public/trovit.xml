@@ -1,44 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <trovit>
   <ad>
-    <id><![CDATA[deseo-studio-1bd]]></id>
-    <url><![CDATA[https://unrealstudiobali.com/es/proyecto/deseo-studio-1bd-melasti-uluwatu]]></url>
-    <title><![CDATA[Deseo Studio - 1bd · Melasti, Uluwatu, Bali]]></title>
-    <type><![CDATA[Overseas]]></type>
-    <country>ID</country>
-    <content><![CDATA[Deseo Studio es un diálogo silencioso entre material, luz y proporción. En Melasti, Uluwatu, cada estudio se abre a su propia piscina privada con deck, en un entorno de privacidad, naturaleza y mar a pocos minutos. Una paleta cálida, espacios enmarcados con precisión y la calma de una de las zonas más exclusivas de Bali. Para quienes valoran la belleza que no necesita hacer ruido.]]></content>
-    <price currency="EUR">90000</price>
-    <property_type><![CDATA[Villa]]></property_type>
-    <floor_area unit="meters">50</floor_area>
-    <plot_area unit="meters">70</plot_area>
-    <rooms>1</rooms>
-    <bathrooms>1</bathrooms>
-    <city><![CDATA[Uluwatu]]></city>
-    <city_area><![CDATA[Melasti]]></city_area>
-    <region><![CDATA[Bali]]></region>
-    <is_new>1</is_new>
-    <agency><![CDATA[Unreal Studio]]></agency>
-    <date>15/03/2026</date>
-    <pictures>
-      <picture><picture_url><![CDATA[https://rnielxgackkshnatvagj.supabase.co/storage/v1/object/public/images/projects/1773610757538-gi4aaewvc.webp]]></picture_url></picture>
-      <picture><picture_url><![CDATA[https://rnielxgackkshnatvagj.supabase.co/storage/v1/object/public/images/projects/1773610689609-q6rpn9806.webp]]></picture_url></picture>
-      <picture><picture_url><![CDATA[https://rnielxgackkshnatvagj.supabase.co/storage/v1/object/public/images/projects/1773610696757-f98c3ppkm.webp]]></picture_url></picture>
-      <picture><picture_url><![CDATA[https://rnielxgackkshnatvagj.supabase.co/storage/v1/object/public/images/projects/1773610675652-uangbxu4o.webp]]></picture_url></picture>
-      <picture><picture_url><![CDATA[https://rnielxgackkshnatvagj.supabase.co/storage/v1/object/public/images/projects/1773610714387-6ftbxaw3z.webp]]></picture_url></picture>
-      <picture><picture_url><![CDATA[https://rnielxgackkshnatvagj.supabase.co/storage/v1/object/public/images/projects/1773610681267-6a8yrzg54.webp]]></picture_url></picture>
-      <picture><picture_url><![CDATA[https://rnielxgackkshnatvagj.supabase.co/storage/v1/object/public/images/projects/1773610649073-6lce8pqua.webp]]></picture_url></picture>
-      <picture><picture_url><![CDATA[https://rnielxgackkshnatvagj.supabase.co/storage/v1/object/public/images/projects/1773610654133-paunjpid4.webp]]></picture_url></picture>
-      <picture><picture_url><![CDATA[https://rnielxgackkshnatvagj.supabase.co/storage/v1/object/public/images/projects/1773610659116-3l5u38v36.webp]]></picture_url></picture>
-      <picture><picture_url><![CDATA[https://rnielxgackkshnatvagj.supabase.co/storage/v1/object/public/images/projects/1773610707525-w2gtjtaja.webp]]></picture_url></picture>
-      <picture><picture_url><![CDATA[https://rnielxgackkshnatvagj.supabase.co/storage/v1/object/public/images/projects/1773610767460-gfjcupjnm.webp]]></picture_url></picture>
-      <picture><picture_url><![CDATA[https://rnielxgackkshnatvagj.supabase.co/storage/v1/object/public/images/projects/1773610724533-ontkxajb5.webp]]></picture_url></picture>
-      <picture><picture_url><![CDATA[https://rnielxgackkshnatvagj.supabase.co/storage/v1/object/public/images/projects/1773610739733-o8jo8ntfa.webp]]></picture_url></picture>
-      <picture><picture_url><![CDATA[https://rnielxgackkshnatvagj.supabase.co/storage/v1/object/public/images/projects/1773610702600-3660rc6u0.webp]]></picture_url></picture>
-      <picture><picture_url><![CDATA[https://rnielxgackkshnatvagj.supabase.co/storage/v1/object/public/images/projects/1773610751829-28r6x11hz.webp]]></picture_url></picture>
-      <picture><picture_url><![CDATA[https://rnielxgackkshnatvagj.supabase.co/storage/v1/object/public/images/projects/1773610746038-czwyqpe1j.webp]]></picture_url></picture>
-    </pictures>
-  </ad>
-  <ad>
     <id><![CDATA[vista-mar-villas-2bd]]></id>
     <url><![CDATA[https://unrealstudiobali.com/es/proyecto/vista-mar-villas-2bd-karma-beach-uluwatu]]></url>
     <title><![CDATA[Vista Mar Villas - 2bd · Karma Beach, Uluwatu, Bali]]></title>
@@ -142,6 +104,44 @@
       <picture><picture_url><![CDATA[https://rnielxgackkshnatvagj.supabase.co/storage/v1/render/image/public/intake-uploads/da02e0a3bd504681a62fb206ee42cbc10759ef76658c4f268592e707ae754818/drive/1790958346808-9-18.png?width=640]]></picture_url></picture>
       <picture><picture_url><![CDATA[https://rnielxgackkshnatvagj.supabase.co/storage/v1/render/image/public/intake-uploads/da02e0a3bd504681a62fb206ee42cbc10759ef76658c4f268592e707ae754818/drive/1790958352393-10-19.png?width=640]]></picture_url></picture>
       <picture><picture_url><![CDATA[https://rnielxgackkshnatvagj.supabase.co/storage/v1/render/image/public/intake-uploads/da02e0a3bd504681a62fb206ee42cbc10759ef76658c4f268592e707ae754818/drive/1790958360196-12-20.png?width=640]]></picture_url></picture>
+    </pictures>
+  </ad>
+  <ad>
+    <id><![CDATA[deseo-studio-1bd]]></id>
+    <url><![CDATA[https://unrealstudiobali.com/es/proyecto/deseo-studio-1bd-melasti-uluwatu]]></url>
+    <title><![CDATA[Deseo Studio - 1bd · Melasti, Uluwatu, Bali]]></title>
+    <type><![CDATA[Overseas]]></type>
+    <country>ID</country>
+    <content><![CDATA[Deseo Studio es un diálogo silencioso entre material, luz y proporción. En Melasti, Uluwatu, cada estudio se abre a su propia piscina privada con deck, en un entorno de privacidad, naturaleza y mar a pocos minutos. Una paleta cálida, espacios enmarcados con precisión y la calma de una de las zonas más exclusivas de Bali. Para quienes valoran la belleza que no necesita hacer ruido.]]></content>
+    <price currency="EUR">90000</price>
+    <property_type><![CDATA[Villa]]></property_type>
+    <floor_area unit="meters">50</floor_area>
+    <plot_area unit="meters">70</plot_area>
+    <rooms>1</rooms>
+    <bathrooms>1</bathrooms>
+    <city><![CDATA[Uluwatu]]></city>
+    <city_area><![CDATA[Melasti]]></city_area>
+    <region><![CDATA[Bali]]></region>
+    <is_new>1</is_new>
+    <agency><![CDATA[Unreal Studio]]></agency>
+    <date>15/03/2026</date>
+    <pictures>
+      <picture><picture_url><![CDATA[https://rnielxgackkshnatvagj.supabase.co/storage/v1/object/public/images/projects/1773610757538-gi4aaewvc.webp]]></picture_url></picture>
+      <picture><picture_url><![CDATA[https://rnielxgackkshnatvagj.supabase.co/storage/v1/object/public/images/projects/1773610689609-q6rpn9806.webp]]></picture_url></picture>
+      <picture><picture_url><![CDATA[https://rnielxgackkshnatvagj.supabase.co/storage/v1/object/public/images/projects/1773610696757-f98c3ppkm.webp]]></picture_url></picture>
+      <picture><picture_url><![CDATA[https://rnielxgackkshnatvagj.supabase.co/storage/v1/object/public/images/projects/1773610675652-uangbxu4o.webp]]></picture_url></picture>
+      <picture><picture_url><![CDATA[https://rnielxgackkshnatvagj.supabase.co/storage/v1/object/public/images/projects/1773610714387-6ftbxaw3z.webp]]></picture_url></picture>
+      <picture><picture_url><![CDATA[https://rnielxgackkshnatvagj.supabase.co/storage/v1/object/public/images/projects/1773610681267-6a8yrzg54.webp]]></picture_url></picture>
+      <picture><picture_url><![CDATA[https://rnielxgackkshnatvagj.supabase.co/storage/v1/object/public/images/projects/1773610649073-6lce8pqua.webp]]></picture_url></picture>
+      <picture><picture_url><![CDATA[https://rnielxgackkshnatvagj.supabase.co/storage/v1/object/public/images/projects/1773610654133-paunjpid4.webp]]></picture_url></picture>
+      <picture><picture_url><![CDATA[https://rnielxgackkshnatvagj.supabase.co/storage/v1/object/public/images/projects/1773610659116-3l5u38v36.webp]]></picture_url></picture>
+      <picture><picture_url><![CDATA[https://rnielxgackkshnatvagj.supabase.co/storage/v1/object/public/images/projects/1773610707525-w2gtjtaja.webp]]></picture_url></picture>
+      <picture><picture_url><![CDATA[https://rnielxgackkshnatvagj.supabase.co/storage/v1/object/public/images/projects/1773610767460-gfjcupjnm.webp]]></picture_url></picture>
+      <picture><picture_url><![CDATA[https://rnielxgackkshnatvagj.supabase.co/storage/v1/object/public/images/projects/1773610724533-ontkxajb5.webp]]></picture_url></picture>
+      <picture><picture_url><![CDATA[https://rnielxgackkshnatvagj.supabase.co/storage/v1/object/public/images/projects/1773610739733-o8jo8ntfa.webp]]></picture_url></picture>
+      <picture><picture_url><![CDATA[https://rnielxgackkshnatvagj.supabase.co/storage/v1/object/public/images/projects/1773610702600-3660rc6u0.webp]]></picture_url></picture>
+      <picture><picture_url><![CDATA[https://rnielxgackkshnatvagj.supabase.co/storage/v1/object/public/images/projects/1773610751829-28r6x11hz.webp]]></picture_url></picture>
+      <picture><picture_url><![CDATA[https://rnielxgackkshnatvagj.supabase.co/storage/v1/object/public/images/projects/1773610746038-czwyqpe1j.webp]]></picture_url></picture>
     </pictures>
   </ad>
   <ad>
