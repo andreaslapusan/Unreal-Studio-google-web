@@ -57,7 +57,7 @@
     "type": "Article",
     "zone": "Uluwatu",
     "image": "https://rnielxgackkshnatvagj.supabase.co/storage/v1/object/public/intake-uploads/1966bd4afef14edcb4a407162ce466d712c316dbe5b14f7889bd9c5558acef0d/photos/1791014695027-iqj1wy.jpg",
-    "dateModified": "2026-10-29",
+    "dateModified": "2026-12-27",
     "slugs": {
       "es": "zonas/uluwatu",
       "en": "areas/uluwatu"
@@ -187,7 +187,7 @@
     "type": "AboutPage",
     "zone": null,
     "image": "projects/real/golf-bay-lofts-1bd-real/013.webp",
-    "dateModified": "2026-10-29",
+    "dateModified": "2026-12-27",
     "slugs": {
       "es": "sobre-nosotros",
       "en": "about-us"
