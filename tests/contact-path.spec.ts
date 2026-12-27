@@ -378,3 +378,22 @@ test.describe("owner's listing form", () => {
     await expect(page.getByRole("button", { name: "Retry" })).toBeVisible();
   });
 });
+
+for (const [name, path, isAgency] of [["agency", "/en/agencies", true], ["client", "/en/clients", false]] as const) {
+  test(`${name} login: forgotten password${isAgency ? " is asked once and shows the typed address" : " is unchanged"}`, async ({ page }) => {
+    let sent = 0;
+    await intercept(page);
+    await page.route(/functions\/v1\/send-password-reset/, async (r) => {
+      sent++;
+      await new Promise((ok) => setTimeout(ok, 500));
+      await r.fulfill({ json: { success: true } });
+    });
+    await page.goto(BASE + path);
+    await page.locator("input[type=email]").fill("X@y.con");
+    await page.getByRole("button", { name: "Forgot your password?" }).dblclick();
+    const info = page.getByText(/If an account exists/);
+    await expect(info).toBeVisible();
+    if (isAgency) { await expect(info).toContainText("x@y.con"); expect(sent).toBe(1); }
+    else await expect(info).not.toContainText("x@y.con");
+  });
+}

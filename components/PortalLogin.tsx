@@ -44,6 +44,8 @@ const PortalLogin: React.FC<{ portal: PortalKey; dark?: boolean }> = ({ portal, 
   const navigate = useNavigate();
   const { user, loading } = useAuth();
   const portalLabel = t(`auth.portal_${portal}`);
+  // Agencies only: show the typed address, so a mistyped one (….con) is noticed. It does not reveal whether an account exists.
+  const shownEmail = () => (portal === 'agencias' ? `${email.trim().toLowerCase()} · ` : '');
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -258,7 +260,7 @@ const PortalLogin: React.FC<{ portal: PortalKey; dark?: boolean }> = ({ portal, 
       if (err) throw err;
       if (!data?.success) {
         setError(data?.error === 'no_account' ? t('fix.login.noAccountForEmail', { portal: portalLabel }) : t('auth.genericError'));
-      } else setInfo(t('auth.magicSent'));
+      } else setInfo(shownEmail() + t('auth.magicSent'));
     } catch {
       setError(t('auth.genericError'));
     } finally {
@@ -284,7 +286,7 @@ const PortalLogin: React.FC<{ portal: PortalKey; dark?: boolean }> = ({ portal, 
       if (err) throw err;
       if (!data?.success) {
         setError(data?.error === 'no_account' ? t('fix.login.noAccountForEmail', { portal: portalLabel }) : t('auth.genericError'));
-      } else setInfo(t('auth.recoverSent'));
+      } else setInfo(shownEmail() + t('auth.recoverSent'));
     } catch {
       setError(t('auth.genericError'));
     } finally {
@@ -389,7 +391,7 @@ const PortalLogin: React.FC<{ portal: PortalKey; dark?: boolean }> = ({ portal, 
               <input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} className="rounded border-gray-300" />
               {t('auth.remember')}
             </label>
-            <button type="button" onClick={handleRecover} className="text-primary/60 hover:text-primary underline">
+            <button type="button" onClick={handleRecover} disabled={busy && portal === 'agencias'} className="text-primary/60 hover:text-primary underline disabled:opacity-50">
               {t('auth.forgot')}
             </button>
           </div>
