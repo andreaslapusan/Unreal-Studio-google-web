@@ -504,3 +504,15 @@ for (const [name, path, login] of [
     await expect(page.locator("#login-password")).toBeVisible();
   });
 }
+
+test("contact form on a phone: the card does not slide sideways when the email field gets the focus", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await intercept(page);
+  await page.goto(BASE + "/en/contacto");
+  const form = page.locator("form").filter({ has: page.locator("input[type=email]") }).first();
+  const x = (await form.boundingBox())!.x;
+  await form.locator("input").first().fill("Test");
+  await form.locator("button[type=submit]").click();
+  await expect(page.getByText(/at least an email or a phone/)).toBeVisible();
+  expect((await form.boundingBox())!.x).toBe(x);
+});
