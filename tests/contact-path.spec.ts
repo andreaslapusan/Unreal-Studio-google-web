@@ -101,7 +101,7 @@ test("agency signup: the language menu works on a ?lang= link and is the one sto
   await expect.poll(() => calls.find((c) => c.rpc === "agency_apply")?.p.lang).toBe("es");
 });
 
-test("ads landing on a phone: the cookie notice does not cover the dossier button", async ({ page }) => {
+test("ads landing on a phone: the cookie notice does not cover the dossier button, nor the button the price", async ({ page }) => {
   await intercept(page);
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(`${BASE}/lofts-globalitae`);
@@ -113,6 +113,9 @@ test("ads landing on a phone: the cookie notice does not cover the dossier butto
     return [0.1, 0.5, 0.9].every((x) => el.contains(document.elementFromPoint(r.left + r.width * x, r.top + r.height / 2)));
   });
   expect(reachable).toBe(true);
+  // …and the button does not cover the price behind it.
+  const price = await page.locator("section").first().locator("p").last().boundingBox();
+  expect(price!.y + price!.height).toBeLessThanOrEqual((await button.boundingBox())!.y);
 });
 
 test("nginx redirects to a language page keep the campaign and agency parameters", () => {

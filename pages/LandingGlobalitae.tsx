@@ -210,7 +210,7 @@ const LandingGlobalitae: React.FC = () => {
       </div>
 
       {/* HERO */}
-      <section className="relative h-screen min-h-[600px] flex items-end pb-24 pt-40 px-6 md:px-12">
+      <section className="relative h-screen min-h-[600px] flex items-end pb-24 max-sm:pb-44 pt-40 px-6 md:px-12">
         <div className="absolute inset-0 z-0">
           <img 
             src={getImageUrl(project.image)}
