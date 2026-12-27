@@ -313,12 +313,13 @@ async function handleAttributionInsert(row: AttributionRow) {
 
   // Find or create GHL contact
   let contactId: string | undefined;
+  let existingId: string | undefined;
   if (row.contact_email) {
     const search = await ghl(
       `/contacts/search/duplicate?locationId=${GHL_LOC}&email=${encodeURIComponent(row.contact_email)}`
     );
     const sd = await search.json();
-    contactId = sd?.contact?.id as string | undefined;
+    existingId = contactId = sd?.contact?.id as string | undefined;
   }
 
   const tags = [
@@ -344,7 +345,11 @@ async function handleAttributionInsert(row: AttributionRow) {
     });
     const cd = await created.json();
     contactId = cd?.contact?.id ?? cd?.id;
-  } else {
+    // Phone already in the CRM: GHL answers 400 with the existing contact in meta. Without this the lead was lost.
+    existingId = contactId ? undefined : cd?.meta?.contactId;
+    contactId ??= existingId;
+  }
+  if (existingId) {
     // Existing contact — append tags
     await ghl(`/contacts/${contactId}/tags`, {
       method: "POST",

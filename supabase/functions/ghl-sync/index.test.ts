@@ -10,8 +10,12 @@ registerHooks({
 let handler: (r: Request) => Promise<Response>;
 (globalThis as any).Deno = { env: { get: (k: string) => (k === "WEBHOOK_SECRET" ? "test" : "") }, serve: (h: typeof handler) => { handler = h; } };
 const notes: string[] = [];
+const tagged: string[] = [];
+let phoneTaken = false;
 globalThis.fetch = (async (url: string, init?: RequestInit) => {
   if (String(url).endsWith("/notes")) notes.push(JSON.parse(String(init!.body)).body);
+  if (String(url).endsWith("/tags")) tagged.push(String(url));
+  if (phoneTaken && String(url).endsWith("/contacts/")) return Response.json({ statusCode: 400, message: "This location does not allow duplicated contacts.", meta: { contactId: "c9", matchingField: "phone" } }, { status: 400 });
   return Response.json({ contact: { id: "c1" } });
 }) as typeof fetch;
 await import("./index.ts");
@@ -29,4 +33,7 @@ assert.ok(before.endsWith("campaign=—"));
 assert.equal(await lead({ contact_message: null }), before);
 assert.equal(await lead({ contact_message: "Motivo: ROI\nMensaje: hola" }), before + "\n\nMotivo: ROI\nMensaje: hola");
 assert.ok((await lead({ contact_message: "x".repeat(4000) })).endsWith("x".repeat(4000)));
+phoneTaken = true; // only a phone, and the CRM already has it: the note goes to that contact
+assert.ok((await lead({ contact_email: null, contact_phone: "+34600000000", contact_message: "Mensaje: hola" })).endsWith("Mensaje: hola"));
+assert.ok(tagged.at(-1)!.includes("/contacts/c9/tags"));
 console.log("ghl-sync self-test PASS");
