@@ -70,7 +70,10 @@ const Projects: React.FC = () => {
   useEffect(() => {
     const loadData = async () => {
       try {
-        const { data: configRows } = await supabase.from('app_config').select('*');
+        const [{ data: configRows }, { data, error }] = await Promise.all([
+          supabase.from('app_config').select('*'),
+          supabase.from('projects').select(PUBLIC_PROJECT_COLS).order('sort_order', { ascending: true }),
+        ]);
         if (configRows && configRows.length > 0) {
              const configObj: any = {};
              configRows.forEach((row: any) => {
@@ -80,11 +83,6 @@ const Projects: React.FC = () => {
              setConfig(next);
              writeSWR('home_config', next);
         }
-
-        const { data, error } = await supabase
-          .from('projects')
-          .select(PUBLIC_PROJECT_COLS)
-          .order('sort_order', { ascending: true });
 
         if (data) {
           const safeProjects = data.map((p: any) => ({

@@ -1,4 +1,5 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useLayoutEffect, useRef } from 'react';
+import { flushSync } from 'react-dom';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useCurrency } from '../App';
@@ -64,10 +65,27 @@ const Navbar: React.FC = () => {
     return () => { document.body.style.overflow = 'unset'; };
   }, [isMenuOpen]);
 
+  // Con el menú abierto, el resto de la página queda inerte (Tab no sale del menú). Si la pantalla
+  // pasa a escritorio, donde el menú no se ve, se cierra.
+  const menuRef = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    if (!isMenuOpen) return;
+    const rest = [...menuRef.current!.parentElement!.children].filter((el) => el !== menuRef.current) as HTMLElement[];
+    rest.forEach((el) => { el.inert = true; });
+    const desktop = window.matchMedia('(min-width: 1024px)');
+    const onDesktop = () => setIsMenuOpen(false);
+    desktop.addEventListener('change', onDesktop);
+    return () => {
+      rest.forEach((el) => { el.inert = false; });
+      desktop.removeEventListener('change', onDesktop);
+    };
+  }, [isMenuOpen]);
+
   const settingsRef = useRef<HTMLDivElement>(null);
   const settingsBtnRef = useRef<HTMLButtonElement>(null);
   const menuBtnRef = useRef<HTMLButtonElement>(null);
-  const closeMenu = () => { setIsMenuOpen(false); menuBtnRef.current?.focus(); };
+  // flushSync: el botón sigue inerte (no enfocable) hasta que el menú se cierra de verdad.
+  const closeMenu = () => { flushSync(() => setIsMenuOpen(false)); menuBtnRef.current?.focus(); };
 
   // Escape cierra el menú o el panel abierto; el panel también se cierra al pulsar fuera.
   useEffect(() => {
@@ -189,7 +207,7 @@ const Navbar: React.FC = () => {
 
       {/* Menú Móvil / Tablet - Se muestra hasta LG */}
       {isMenuOpen && (
-        <div className="fixed inset-0 z-[80] bg-[#F3E5D8] lg:hidden flex flex-col animate-in fade-in duration-300">
+        <div ref={menuRef} className="fixed inset-0 z-[80] bg-[#F3E5D8] lg:hidden flex flex-col animate-in fade-in duration-300">
           {/* Cabecera del Menú Móvil - Alineada exactamente con el Navbar */}
           <div className="flex justify-between items-center px-4 py-4 md:px-12 border-b border-primary/5 shrink-0">
               <Link to={lp("/")} onClick={() => setIsMenuOpen(false)} className="flex items-center shrink-0">

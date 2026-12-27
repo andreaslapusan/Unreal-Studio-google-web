@@ -99,6 +99,14 @@ const ProjectDetail: React.FC = () => {
     setPhotoIdx(index);
     navigate(location.pathname + location.search, { state: { lightbox: true } });
   };
+  // X del visor: durante 400 ms se descartan los clics, para que el 2.º de un doble toque no caiga en
+  // lo que hay debajo (el botón del menú del móvil).
+  const closeLightbox = () => {
+    const swallow = (e: MouseEvent) => { e.stopPropagation(); e.preventDefault(); };
+    window.addEventListener('click', swallow, true);
+    setTimeout(() => window.removeEventListener('click', swallow, true), 400);
+    lightboxRef.current?.close();
+  };
   // Title/meta/subtítulo del H1: mismo JSON que el prerender (content/seo/projects.json).
   const lang2 = (i18n.language || 'es').slice(0, 2);
   const seoEntry = project ? (seoMap as Record<string, Record<string, { title: string; description: string; h1sub: string }>>)[project.slug] : undefined;
@@ -346,7 +354,7 @@ const ProjectDetail: React.FC = () => {
       >
         {lightboxOpen && (
           <>
-            <button type="button" aria-label={t('common.close')} onClick={() => lightboxRef.current?.close()} className="absolute top-8 right-8 text-white z-[110] hover:scale-110 transition focus-visible:outline-white">
+            <button type="button" aria-label={t('common.close')} onClick={closeLightbox} className="absolute top-8 right-8 text-white z-[110] hover:scale-110 transition focus-visible:outline-white">
               <span translate="no" className="material-symbols-outlined text-4xl">close</span>
             </button>
             <button type="button" aria-label={t('admin.common.previous')} onClick={prevSlide} className="absolute left-4 md:left-8 text-white z-[110] bg-white/10 p-4 rounded-full hover:bg-white/20 transition focus-visible:outline-white">
