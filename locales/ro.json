@@ -2172,6 +2172,14 @@
     }
   },
   "footer": {
+    "guides": {
+      "invertir-en-bali": "Investiții în Bali",
+      "comprar-sobre-plano-bali": "Achiziție off-plan",
+      "zonas-canggu-pererenan": "Canggu și Pererenan",
+      "mercado-inmobiliario-bali": "Piața imobiliară",
+      "rentabilidad-inversion-bali": "Randamente",
+      "sobre-nosotros": "Despre noi"
+    },
     "tagline": "Investiții imobiliare inteligente și arhitectură premium în cele mai profitabile destinații din lume.",
     "menu": "Meniu",
     "home": "Acasă",
@@ -2181,7 +2189,7 @@
     "scheduleVideocall": "Programează un apel video",
     "offices": "Birourile noastre",
     "clients": "Clienți",
-    "team": "Team",
+    "team": "Echipă",
     "admin": "Admin",
     "agencies": "Agenții",
     "rights": "© 2026 Unreal Studio Bali. Toate drepturile rezervate.",
@@ -3521,7 +3529,20 @@
     "errorTitle": "Ceva nu a mers bine",
     "errorBody": "Linkul a expirat sau a fost deja folosit."
   },
+  "whatsappText": {
+    "welcome": "Bună, caut opțiuni de investiții în Bali și aș vrea să aflu mai multe despre oportunitățile disponibile acum la Unreal Studio",
+    "project": "Bună, aș vrea să aflu mai multe despre proiectul {{project}} de pe site-ul vostru",
+    "contactIntro": "Bună, sunt {{name}}. Mă interesează să investesc în Bali cu Unreal Studio.",
+    "phone": "Telefon",
+    "reason": "Motiv",
+    "budget": "Buget",
+    "timeframe": "Termen",
+    "message": "Mesaj"
+  },
   "errorBoundary": {
+    "title": "Ceva nu a mers bine.",
+    "home": "Mergi la pagina principală",
+    "retry": "Încearcă din nou",
     "msg": "Această pagină a avut o eroare. Poți reveni la pagina principală și continua.",
     "waPrefix": "Dacă se repetă, scrie-ne pe"
   },

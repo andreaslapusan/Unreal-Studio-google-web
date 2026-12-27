@@ -9,7 +9,7 @@ import { langPath } from '../LocaleRoute';
 import { translateStatus } from '../../lib/statusI18n';
 import { localizeFields, blogTagLabel } from '../../lib/projectTerms';
 import { useCurrency } from '../../App';
-import { WHATSAPP_URL } from '../../constants';
+import { whatsappUrl } from '../../constants';
 import { Reveal, WordReveal, Spotlight, BorderBeam, Marquee, AuroraCanvas, reducedMotion } from './effects';
 
 const Eyebrow = ({ children, light = false }: { children: React.ReactNode; light?: boolean }) => (
@@ -267,7 +267,7 @@ export function FinalCta() {
           </h2>
           <Reveal delay={300}><p className="text-base md:text-xl text-almond/70 leading-relaxed max-w-xl mx-auto">{t('home.ctaSectionBody')}</p></Reveal>
           <Reveal delay={450} className="mt-10 flex flex-col sm:flex-row gap-4 justify-center">
-            <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer" className={`hd-shimmer inline-flex items-center justify-center gap-2 bg-almond text-primary px-9 py-5 rounded-full font-black text-xs uppercase tracking-[0.15em] shadow-2xl hover:-translate-y-0.5 transition-transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-almond focus-visible:ring-offset-2 focus-visible:ring-offset-primary`}>
+            <a href={whatsappUrl()} target="_blank" rel="noopener noreferrer" className={`hd-shimmer inline-flex items-center justify-center gap-2 bg-almond text-primary px-9 py-5 rounded-full font-black text-xs uppercase tracking-[0.15em] shadow-2xl hover:-translate-y-0.5 transition-transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-almond focus-visible:ring-offset-2 focus-visible:ring-offset-primary`}>
               {t('home.ctaWhatsapp')} <Icon name="chat" className="text-base" />
             </a>
             <Link to={langPath('/proyectos')} className="inline-flex items-center justify-center gap-2 border border-almond/30 text-almond px-9 py-5 rounded-full font-black text-xs uppercase tracking-[0.15em] hover:bg-almond/10 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-almond">

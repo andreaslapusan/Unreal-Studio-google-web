@@ -2686,6 +2686,14 @@
     }
   },
   "footer": {
+    "guides": {
+      "invertir-en-bali": "Investasi di Bali",
+      "comprar-sobre-plano-bali": "Beli off-plan",
+      "zonas-canggu-pererenan": "Canggu dan Pererenan",
+      "mercado-inmobiliario-bali": "Pasar properti",
+      "rentabilidad-inversion-bali": "Imbal hasil",
+      "sobre-nosotros": "Tentang kami"
+    },
     "tagline": "Investasi properti cerdas dan arsitektur premium di destinasi paling menguntungkan di dunia.",
     "menu": "Menu",
     "home": "Beranda",
@@ -3505,7 +3513,20 @@
     "errorTitle": "Terjadi kesalahan",
     "errorBody": "Tautan telah kedaluwarsa atau sudah digunakan."
   },
+  "whatsappText": {
+    "welcome": "Halo, saya sedang mencari pilihan investasi di Bali dan ingin tahu lebih banyak tentang peluang yang saat ini tersedia di Unreal Studio",
+    "project": "Halo, saya ingin tahu lebih banyak tentang proyek {{project}} di website Anda",
+    "contactIntro": "Halo, saya {{name}}. Saya tertarik berinvestasi di Bali bersama Unreal Studio.",
+    "phone": "Telepon",
+    "reason": "Tujuan",
+    "budget": "Anggaran",
+    "timeframe": "Jangka waktu",
+    "message": "Pesan"
+  },
   "errorBoundary": {
+    "title": "Terjadi kesalahan.",
+    "home": "Ke beranda",
+    "retry": "Coba lagi",
     "msg": "Halaman ini mengalami kesalahan. Anda bisa kembali ke beranda dan melanjutkan.",
     "waPrefix": "Jika terjadi lagi, hubungi kami melalui"
   },

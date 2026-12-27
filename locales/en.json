@@ -3504,7 +3504,20 @@
     "errorTitle": "Something went wrong",
     "errorBody": "The link has expired or has already been used."
   },
+  "whatsappText": {
+    "welcome": "Hi, I'm looking at investment options in Bali and I'd like to know more about the opportunities you have available at Unreal Studio right now",
+    "project": "Hi, I'd like to know more about the {{project}} project on your website",
+    "contactIntro": "Hi, I'm {{name}}. I'm interested in investing in Bali with Unreal Studio.",
+    "phone": "Phone",
+    "reason": "Reason",
+    "budget": "Budget",
+    "timeframe": "Timeframe",
+    "message": "Message"
+  },
   "errorBoundary": {
+    "title": "Something went wrong.",
+    "home": "Go to the home page",
+    "retry": "Try again",
     "msg": "This page had an error. You can go back home and keep using the site.",
     "waPrefix": "If it happens again, message us on"
   },

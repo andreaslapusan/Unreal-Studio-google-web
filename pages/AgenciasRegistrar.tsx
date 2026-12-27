@@ -89,6 +89,7 @@ export default function AgenciasRegistrar() {
           .sort((a, b) => rank(a.name) - rank(b.name) || (a.price ?? 0) - (b.price ?? 0)));
       });
   }, []);
+  useEffect(() => { document.title = `${t('agenciasRegistrar.title')} | Unreal Studio Bali`; }, [t]);
   const prefillEmail = useMemo(() => emailFromRef(ref), [ref]);
   const [form, setForm] = useState<FormState>({
     agency_name: "",

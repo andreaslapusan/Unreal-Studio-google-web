@@ -193,7 +193,7 @@ const Layout = ({ children }: { children?: React.ReactNode }) => {
       <main className="flex-grow">{children}</main>
       {showFooter && <Footer compact={isHiddenPath} />}
       {/* FloatingWhatsApp: activado por Andreas (2026-08-09). Bottom-right, no colisiona
-          con el CTA "Agendar" (bottom-center). Manda al +34 625710770 (WHATSAPP_URL). */}
+          con el CTA "Agendar" (bottom-center). Manda al WHATSAPP_NUMBER. */}
       {!isHiddenPath && <FloatingWhatsApp />}
       {/* Aviso de cookies: también en la landing de anuncios (carga su propio Pixel). */}
       {(!isHiddenPath || location.pathname === '/lofts-globalitae') && <CookieNotice />}

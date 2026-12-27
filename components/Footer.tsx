@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { WHATSAPP_URL } from '../constants';
 import { APP_VERSION } from '../lib/version';
 import { supabase } from '../lib/supabase';
 import { SocialIcon, networkClass } from '../lib/socials';
@@ -16,7 +15,7 @@ const DAY_LABEL: Record<string, string> = { mon: 'Lun', tue: 'Mar', wed: 'Mié',
 const Footer: React.FC<{ compact?: boolean }> = ({ compact }) => {
   const { t, i18n } = useTranslation();
   const lp = useLangPath();
-  // fr/de/it/nl have no landings (link goes to /en/…) but translate the label via footer.guides.<id>; other langs keep the landing crumb.
+  // ro/id/fr/de/it/nl have no landings (link goes to /en/…) but translate the label via footer.guides.<id>; es/en keep the landing crumb.
   const guides = ['invertir-en-bali', 'sobre-nosotros'].flatMap((id) => {
     const l = landingLink(id, (i18n.language || 'es').slice(0, 2));
     return l ? [{ ...l, label: t(`footer.guides.${id}`, { defaultValue: l.label }) }] : [];

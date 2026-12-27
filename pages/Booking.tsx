@@ -10,7 +10,7 @@ import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import { langPath } from "../components/LocaleRoute";
 import { usePageMeta } from "../components/PageMeta";
-import { WHATSAPP_URL } from "../constants";
+import { whatsappUrl } from "../constants";
 import { gtmWhatsappClick } from "../lib/gtm";
 
 export default function Booking() {
@@ -37,7 +37,7 @@ export default function Booking() {
 
       <div className="max-w-xl mx-auto px-6 flex flex-col items-center">
         <a
-          href={WHATSAPP_URL}
+          href={whatsappUrl()}
           target="_blank"
           rel="noopener noreferrer"
           onClick={() => gtmWhatsappClick({ source: 'booking_page' })}

@@ -8,7 +8,11 @@ const IDS = ['invertir-en-bali', 'comprar-sobre-plano-bali', 'zonas-uluwatu', 'z
 
 export default function LandingLinks({ className = '' }: { className?: string }) {
   const { t, i18n } = useTranslation();
-  const links = IDS.map((id) => landingLink(id, (i18n.language || 'es').slice(0, 2))).filter((l): l is NonNullable<typeof l> => !!l);
+  // ro/id have no landings (the link opens the English page) but their label is translated, as in Footer.
+  const links = IDS.flatMap((id) => {
+    const l = landingLink(id, (i18n.language || 'es').slice(0, 2));
+    return l ? [{ ...l, label: t(`footer.guides.${id}`, { defaultValue: l.label }) }] : [];
+  });
   if (!links.length) return null;
   return (
     <nav aria-label={t('landings.guidesTitle')} className={`text-xs text-primary/50 ${className}`}>

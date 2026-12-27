@@ -14,7 +14,7 @@
 import React from "react";
 import { supabase } from "../lib/supabase";
 import i18n from "../lib/i18n";
-import { WHATSAPP_URL } from "../constants";
+import { whatsappUrl } from "../constants";
 
 interface Props {
   children: React.ReactNode;
@@ -116,12 +116,12 @@ export default class ErrorBoundary extends React.Component<Props, State> {
           <div className="max-w-md">
             <div className="mb-4"><span translate="no" className="material-symbols-outlined text-5xl text-primary/30">sentiment_dissatisfied</span></div>
             <h1 className="font-serif text-3xl text-primary mb-4">
-              Algo no fue como esperábamos.
+              {i18n.t('errorBoundary.title', { defaultValue: 'Algo no fue como esperábamos.' })}
             </h1>
             <p className="text-primary/70 mb-8">
               {i18n.t('errorBoundary.msg', { defaultValue: 'Esta página tuvo un error. Puedes volver al inicio y seguir usando la web.' })}
               {" "}{i18n.t('errorBoundary.waPrefix', { defaultValue: 'Si vuelve a pasar, escríbenos por' })}{" "}
-              <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer" className="underline">
+              <a href={whatsappUrl()} target="_blank" rel="noopener noreferrer" className="underline">
                 WhatsApp
               </a>
               .
@@ -131,13 +131,13 @@ export default class ErrorBoundary extends React.Component<Props, State> {
                 onClick={this.goHome}
                 className="bg-primary text-white px-8 py-4 rounded-full font-bold hover:translate-y-[-2px] transition shadow-lg"
               >
-                Ir al inicio
+                {i18n.t('errorBoundary.home', { defaultValue: 'Ir al inicio' })}
               </button>
               <button
                 onClick={this.retry}
                 className="bg-white text-primary border border-primary/20 px-8 py-4 rounded-full font-bold hover:translate-y-[-2px] transition"
               >
-                Reintentar
+                {i18n.t('errorBoundary.retry', { defaultValue: 'Reintentar' })}
               </button>
             </div>
           </div>

@@ -1,30 +1,25 @@
 import { AppConfig } from './types';
+import i18n from './lib/i18n';
 import { withWhatsappRef } from './lib/utm-tracking';
 
 // Número de WhatsApp del asesor (Globalitae, 2026-10-13). Todos los CTAs de la web
 // apuntan aquí. Formato internacional sin + ni espacios para wa.me.
 export const WHATSAPP_NUMBER = "34684733361";
 
-// Copy de bienvenida genérico para todos los CTAs que NO son de un proyecto concreto.
-export const WHATSAPP_WELCOME_TEXT =
-  "Hola, estoy buscando opciones de inversión en Bali y me interesa conocer más sobre las oportunidades que tenéis disponibles ahora en Unreal Studio";
-
-// Construye un enlace de WhatsApp con texto pre-rellenado.
-export const whatsappUrl = (text: string = WHATSAPP_WELCOME_TEXT): string =>
+// Construye un enlace de WhatsApp con texto pre-rellenado (sin texto: la bienvenida genérica).
+// Llamar al renderizar, nunca guardar en una constante de módulo: el texto va en el idioma de la página.
+export const whatsappUrl = (text: string = i18n.t('whatsappText.welcome')): string =>
   `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(withWhatsappRef(text))}`;
 
 // Enlace de WhatsApp con copy específico de un proyecto.
 export const whatsappProjectUrl = (projectName: string): string =>
-  whatsappUrl(`Hola, me interesa saber más sobre el proyecto de ${projectName} que tenéis en vuestra web`);
+  whatsappUrl(i18n.t('whatsappText.project', { project: projectName }));
 
 // Contacto para AGENCIAS (17-nov): mercado 'es' → Emma (WhatsApp de la web) + hello@; resto del mundo → Chloe (+62).
 export const agencyContact = (market?: string | null): { wa: string; email: string } =>
   market === 'es' ? { wa: WHATSAPP_NUMBER, email: 'hello@unrealstudiobali.com' } : { wa: '6285128128767', email: 'chloe@unrealstudiobali.com' };
 export const agencyWhatsappUrl = (market: string | null | undefined, text: string): string =>
   `https://wa.me/${agencyContact(market).wa}?text=${encodeURIComponent(text)}`;
-
-// CTA genérico (bienvenida). Se mantiene el nombre WHATSAPP_URL por compatibilidad.
-export const WHATSAPP_URL = whatsappUrl();
 
 export const DEFAULT_CONFIG: AppConfig = {
   labels: {

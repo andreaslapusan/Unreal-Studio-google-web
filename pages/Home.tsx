@@ -3,7 +3,7 @@ import { uiLocale } from '../lib/dateLocale';
 import { dateOnly } from '../lib/timezone';
 import { Link, useNavigate } from 'react-router-dom';
 import { Trans, useTranslation } from 'react-i18next';
-import { CURRENCIES, DEFAULT_CONFIG, WHATSAPP_URL, PUBLIC_PROJECT_COLS } from '../constants';
+import { CURRENCIES, DEFAULT_CONFIG, whatsappUrl, PUBLIC_PROJECT_COLS } from '../constants';
 import { Project, AppConfig, BlogPost } from '../types';
 import { useCurrency } from '../App';
 import { supabase, getImageUrl, parseJsonField } from '../lib/supabase';
@@ -319,7 +319,7 @@ const Home: React.FC = () => {
             </p>
             <div className="flex flex-col sm:flex-row gap-5">
               <a 
-                href={WHATSAPP_URL} 
+                href={whatsappUrl()} 
                 target="_blank" 
                 rel="noopener noreferrer" 
                 className="bg-primary text-white border border-primary px-10 py-5 rounded-full font-bold shadow-xl hover:bg-almond hover:text-primary transition flex items-center justify-center gap-2"
@@ -339,9 +339,9 @@ const Home: React.FC = () => {
           
           <div className="flex items-center gap-4 pl-1">
              <div className="flex -space-x-3">
-               <img loading="lazy" src="https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&q=80&w=80&h=80" srcSet="https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&q=80&w=40&h=40 1x, https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&q=80&w=80&h=80 2x, https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&q=80&w=120&h=120 3x" width={40} height={40} className="w-10 h-10 rounded-full border-2 border-almond object-cover shadow-sm" alt="Investor 1" />
-               <img loading="lazy" src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&q=80&w=80&h=80" srcSet="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&q=80&w=40&h=40 1x, https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&q=80&w=80&h=80 2x, https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&q=80&w=120&h=120 3x" width={40} height={40} className="w-10 h-10 rounded-full border-2 border-almond object-cover shadow-sm" alt="Investor 2" />
-               <img loading="lazy" src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&q=80&w=80&h=80" srcSet="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&q=80&w=40&h=40 1x, https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&q=80&w=80&h=80 2x, https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&q=80&w=120&h=120 3x" width={40} height={40} className="w-10 h-10 rounded-full border-2 border-almond object-cover shadow-sm" alt="Investor 3" />
+               <img loading="lazy" src="https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&q=80&w=80&h=80" srcSet="https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&q=80&w=40&h=40 1x, https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&q=80&w=80&h=80 2x, https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&q=80&w=120&h=120 3x" width={40} height={40} className="w-10 h-10 rounded-full border-2 border-almond object-cover shadow-sm" alt="" />
+               <img loading="lazy" src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&q=80&w=80&h=80" srcSet="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&q=80&w=40&h=40 1x, https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&q=80&w=80&h=80 2x, https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&q=80&w=120&h=120 3x" width={40} height={40} className="w-10 h-10 rounded-full border-2 border-almond object-cover shadow-sm" alt="" />
+               <img loading="lazy" src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&q=80&w=80&h=80" srcSet="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&q=80&w=40&h=40 1x, https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&q=80&w=80&h=80 2x, https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&q=80&w=120&h=120 3x" width={40} height={40} className="w-10 h-10 rounded-full border-2 border-almond object-cover shadow-sm" alt="" />
              </div>
              <p className="text-[11px] font-black uppercase tracking-widest text-primary/40">{t('home.investorsCount')}</p>
           </div>
@@ -615,7 +615,7 @@ const Home: React.FC = () => {
                   srcSet={imgSrcSet("/img/The%20Nook/1-04.webp", [400, 800, 1200])}
                   sizes="(max-width: 1024px) 100vw, 50vw"
                   className="w-full h-full object-cover"
-                  alt="Interior Architecture"
+                  alt="The Nook, Pererenan, Bali"
                 />
                 <div className="absolute inset-0 bg-black/10"></div>
               </div>
@@ -744,7 +744,7 @@ const Home: React.FC = () => {
           
           <div className="flex flex-col items-center justify-center gap-6 mt-16 px-4">
             <a 
-              href={WHATSAPP_URL}
+              href={whatsappUrl()}
               target="_blank"
               rel="noopener noreferrer"
               className="w-full max-w-sm bg-[#25D366] hover:bg-[#20bd5a] text-white px-6 md:px-12 py-5 rounded-full font-black text-xs uppercase tracking-[0.12em] md:tracking-[0.2em] whitespace-nowrap transition-all duration-300 shadow-2xl flex items-center justify-center gap-3"

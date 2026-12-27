@@ -40,11 +40,11 @@ const Contact: React.FC = () => {
       return;
     }
 
-    const enquiry =
-      `Motivo: ${t(`contact.reasons.${formData.reason}`)}\n` +
-      `Presupuesto: ${t(`contact.budgets.${formData.budget}`)}\n` +
-      `Plazo: ${t(`contact.tf.${formData.timeframe}`)}` +
-      (formData.message ? `\nMensaje: ${formData.message}` : '');
+    const enquiry = (reason: string, budget: string, timeframe: string, message: string) =>
+      `${reason}: ${t(`contact.reasons.${formData.reason}`)}\n` +
+      `${budget}: ${t(`contact.budgets.${formData.budget}`)}\n` +
+      `${timeframe}: ${t(`contact.tf.${formData.timeframe}`)}` +
+      (formData.message ? `\n${message}: ${formData.message}` : '');
 
     // Sync to GHL via lead_attributions → ghl-sync trigger. Always writes
     // (not just when UTM stored), so direct form fills also create a
@@ -54,7 +54,7 @@ const Contact: React.FC = () => {
       name,
       email: formData.email || null,
       phone: formData.phone.trim() || null,
-      message: enquiry,
+      message: enquiry('Motivo', 'Presupuesto', 'Plazo', 'Mensaje'), // CRM note: the team reads the same labels for every language
       defaultSource: 'web_form_contacto',
     });
 
@@ -66,11 +66,10 @@ const Contact: React.FC = () => {
     gtmWhatsappClick({ source: 'contact_form' });
 
     const text =
-      `Hola, soy ${name}. ` +
-      `Me interesa invertir en Bali con Unreal Studio.\n` +
+      `${t('whatsappText.contactIntro', { name })}\n` +
       (formData.email ? `Email: ${formData.email}\n` : '') +
-      (formData.phone ? `Teléfono: ${formData.phone}\n` : '') +
-      enquiry;
+      (formData.phone ? `${t('whatsappText.phone')}: ${formData.phone}\n` : '') +
+      enquiry(t('whatsappText.reason'), t('whatsappText.budget'), t('whatsappText.timeframe'), t('whatsappText.message'));
 
     const url = whatsappUrl(text);
 

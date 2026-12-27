@@ -112,11 +112,11 @@ test("ads landing on a phone: the cookie notice does not cover the dossier butto
   const button = page.locator("button").filter({ hasText: "arrow_downward" }).first();
   await expect(button).toBeVisible();
   await expect(page.locator("[role=region]").first()).toBeVisible();
-  const reachable = await button.evaluate((el) => {
+  // poll: on a production build the loading veil is still fading out.
+  await expect.poll(() => button.evaluate((el) => {
     const r = el.getBoundingClientRect();
     return [0.1, 0.5, 0.9].every((x) => el.contains(document.elementFromPoint(r.left + r.width * x, r.top + r.height / 2)));
-  });
-  expect(reachable).toBe(true);
+  })).toBe(true);
   // …and the button does not cover the price behind it.
   const price = await page.locator("section").first().locator("p").last().boundingBox();
   expect(price!.y + price!.height).toBeLessThanOrEqual((await button.boundingBox())!.y);
@@ -135,7 +135,8 @@ test("the contact form saves the reason, budget, timeframe and message, not only
   await expect.poll(() => calls.at(-1)?.p.event_type).toBe("form_submit");
   const enquiry = "Motivo: Vacation home\nPresupuesto: 250k - 500k\nPlazo: Within 3 months\nMensaje: Two bedrooms\nnear the sea";
   expect(calls.at(-1)?.p.message).toBe(enquiry);
-  expect(await waText(page)).toContain(enquiry); // the WhatsApp text is still the same
+  // The visitor's own message has its labels in the language of the page.
+  expect(await waText(page)).toContain("Reason: Vacation home\nBudget: 250k - 500k\nTimeframe: Within 3 months\nMessage: Two bedrooms\nnear the sea");
 });
 
 test("agency portal: the shared project and catalogue links open in the language of the portal", async ({ page }) => {
@@ -395,5 +396,97 @@ for (const [name, path, isAgency] of [["agency", "/en/agencies", true], ["client
     await expect(info).toBeVisible();
     if (isAgency) { await expect(info).toContainText("x@y.con"); expect(sent).toBe(1); }
     else await expect(info).not.toContainText("x@y.con");
+  });
+}
+
+/** First words of every message in the language of the page. */
+const WA = {
+  es: { welcome: /^Hola, estoy buscando opciones de inversión en Bali /, project: "Hola, me interesa saber más sobre el proyecto de Test Lofts que tenéis en vuestra web", form: "Hola, soy Ana $& {{x}}. Me interesa invertir en Bali con Unreal Studio.\nEmail: test@example.com\nTeléfono: +34600000000\nMotivo: Diversificar patrimonio\nPresupuesto: 50k - 100k\nPlazo: Lo antes posible\nMensaje: abc", error: "Algo no fue como esperábamos." },
+  en: { welcome: /^Hi, I'm looking at investment options in Bali /, project: "Hi, I'd like to know more about the Test Lofts project on your website", form: "Hi, I'm Ana $& {{x}}. I'm interested in investing in Bali with Unreal Studio.\nEmail: test@example.com\nPhone: +34600000000\nReason: Diversify wealth\nBudget: 50k - 100k\nTimeframe: As soon as possible\nMessage: abc", error: "Something went wrong." },
+  ro: { welcome: /^Bună, caut opțiuni de investiții în Bali /, project: "Bună, aș vrea să aflu mai multe despre proiectul Test Lofts de pe site-ul vostru", form: "Bună, sunt Ana $& {{x}}. Mă interesează să investesc în Bali cu Unreal Studio.\nEmail: test@example.com\nTelefon: +34600000000\nMotiv: Diversificare patrimoniu\nBuget: 50k - 100k\nTermen: Cât mai curând posibil\nMesaj: abc", error: "Ceva nu a mers bine." },
+  id: { welcome: /^Halo, saya sedang mencari pilihan investasi di Bali /, project: "Halo, saya ingin tahu lebih banyak tentang proyek Test Lofts di website Anda", form: "Halo, saya Ana $& {{x}}. Saya tertarik berinvestasi di Bali bersama Unreal Studio.\nEmail: test@example.com\nTelepon: +34600000000\nTujuan: Diversifikasi aset\nAnggaran: 50k - 100k\nJangka waktu: Secepat mungkin\nPesan: abc", error: "Terjadi kesalahan." },
+};
+const waLinks = (page: Page) => page.locator("a[href*='wa.me']").evaluateAll((as) => as.map((a) => { const u = new URL((a as HTMLAnchorElement).href); return { to: u.pathname, text: u.searchParams.get("text")! }; }));
+
+for (const [lang, want] of Object.entries(WA)) {
+  test(`${lang}: every WhatsApp link opens with a message in the language of the page`, async ({ page }) => {
+    await intercept(page);
+    for (const path of ["", "/faq", "/agendar", "/contacto"]) {
+      await page.goto(`${BASE}/${lang}${path}`);
+      await expect.poll(async () => (await waLinks(page)).length).toBeGreaterThan(path === "/faq" ? 0 : 1);
+      for (const l of await waLinks(page)) { expect(l.text).toMatch(want.welcome); expect(l.to).toBe("/34684733361"); }
+    }
+  });
+
+  test(`${lang}: the project message has the project name and the agency's code, and the next page forgets the project`, async ({ page }) => {
+    await intercept(page);
+    await page.route(/supabase\.co\/rest\/v1\/projects\?.*slug=in\./, (r) => r.fulfill({ json: [PROJECT] }));
+    await page.goto(`${BASE}/${lang}/proyecto/golf-bay-lofts-1bd-test?utm_source=lister&utm_partner=agency-a`);
+    await page.locator("a[href*='wa.me']").filter({ hasNot: page.locator("svg") }).last().click();
+    expect(await waText(page)).toBe(`${want.project}\n\nRef: AGENCY-A`);
+    await page.evaluate(() => { (window as any).__wa = ""; });
+    await page.locator('a[aria-label="WhatsApp"]').click();
+    expect(await waText(page)).toBe(`${want.project}\n\nRef: AGENCY-A`);
+    await page.evaluate(() => window.scrollTo(0, 0)); // the header hides on scroll
+    await page.locator(`nav a[href="/${lang}/faq"]`).first().click();
+    await expect(page).toHaveURL(`${BASE}/${lang}/faq`);
+    await page.evaluate(() => { (window as any).__wa = ""; });
+    await page.locator('a[aria-label="WhatsApp"]').click();
+    const text = await waText(page);
+    expect(text).toMatch(want.welcome);
+    expect(text).toMatch(/\n\nRef: AGENCY-A$/);
+  });
+
+  test(`${lang}: the contact form writes the whole WhatsApp message in the language of the page; the CRM note keeps its labels`, async ({ page }) => {
+    const calls = await intercept(page);
+    await page.goto(`${BASE}/${lang}/contacto?utm_source=lister&utm_partner=agency-a`);
+    await page.locator("#contact-name").fill("Ana $& {{x}}");
+    await page.locator("#contact-email").fill("test@example.com");
+    await page.locator("#contact-phone").fill("+34600000000");
+    await page.locator("#contact-message").fill("abc");
+    await page.locator("form button[type=submit]").click();
+    expect(await waText(page)).toBe(`${want.form}\n\nRef: AGENCY-A`);
+    await expect.poll(() => calls.at(-1)?.p.event_type).toBe("form_submit");
+    expect(calls.at(-1)?.p.message).toMatch(/^Motivo: .+\nPresupuesto: .+\nPlazo: .+\nMensaje: abc$/);
+    expect(calls.at(-1)?.p.partner).toBe("agency-a");
+  });
+}
+
+test("changing the language on the page changes the WhatsApp message too", async ({ page }) => {
+  await intercept(page);
+  await page.goto(`${BASE}/en/faq`);
+  await expect.poll(async () => (await waLinks(page))[0]?.text ?? "").toMatch(WA.en.welcome);
+  await page.locator("nav button[aria-expanded]").first().click();
+  await page.getByRole("button", { name: "RO", exact: true }).first().click();
+  await expect.poll(async () => (await waLinks(page))[0]?.text ?? "").toMatch(WA.ro.welcome);
+});
+
+// Texts that used to stay in another language on the public pages.
+const LABELS = {
+  es: { about: "Sobre nosotros", team: "Equipo", offPlan: "Comprar sobre plano", signup: "Conviértete en Listing Partner" },
+  en: { about: "About us", team: "Team", offPlan: "Buying off-plan", signup: "Become a Listing Partner" },
+  ro: { about: "Despre noi", team: "Echipă", offPlan: "Achiziție off-plan", signup: "Devino Listing Partner" },
+  id: { about: "Tentang kami", team: "Tim", offPlan: "Beli off-plan", signup: "Jadilah Mitra Listing" },
+};
+for (const [lang, want] of Object.entries(LABELS)) {
+  test(`${lang}: guide links, team link and agency signup title are in the language of the page`, async ({ page }) => {
+    await intercept(page);
+    await page.goto(`${BASE}/${lang}`);
+    await expect(page.locator("footer a[href$='/about-us'], footer a[href$='/sobre-nosotros']")).toHaveText(want.about);
+    await expect(page.locator("footer a[href='/empleados']")).toContainText(want.team);
+    await expect(page.locator("main a[href$='/buy-off-plan-bali'], main a[href$='/comprar-sobre-plano-bali']")).toHaveText(want.offPlan);
+    await expect(page.locator("img[alt^='Investor'], img[alt='Interior Architecture']")).toHaveCount(0);
+    await page.goto(`${BASE}/agencias/registrar?lang=${lang}`);
+    await expect(page).toHaveTitle(`${want.signup} | Unreal Studio Bali`);
+  });
+
+  test(`${lang}: the error screen and its WhatsApp link are in the language of the page`, async ({ page }) => {
+    await intercept(page);
+    // A broken setting makes the footer crash.
+    await page.route(/supabase\.co\/rest\/v1\/app_config/, (r) => r.fulfill({ json: [{ key: "brand", value: { socials: "broken" } }] }));
+    await page.goto(`${BASE}/${lang}/faq`);
+    await expect(page.locator("h1")).toHaveText(WA[lang as keyof typeof WA].error);
+    await expect(page.locator("button").filter({ hasText: /Reintentar|Ir al inicio/ })).toHaveCount(lang === "es" ? 2 : 0);
+    expect((await waLinks(page))[0].text).toMatch(WA[lang as keyof typeof WA].welcome);
   });
 }
