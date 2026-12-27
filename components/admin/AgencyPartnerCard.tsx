@@ -9,6 +9,7 @@ import React, { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { supabase } from '../../lib/supabase';
 import { uiLocale } from '../../lib/dateLocale';
+import { writeFailed } from '../../lib/writeFailed';
 import { SheetModal, StateSwitch, Toast, closeBtnCls, fieldCls, labelCls, saveBtnCls, useErrText } from './agencyAdminUi';
 import AgencyMailCenter from './AgencyMailCenter';
 import { AgencyLeadsPanel, AgencyRequestsPanel } from './AgencyActivityPanels';
@@ -75,7 +76,8 @@ const AgencyPartnerCard: React.FC<Props> = ({ partner: p, stats: s, projects, ac
     await onSaved();
   };
 
-  // contrato firmado: bucket privado agency-contracts/<partner_id>/…; sustituir borra el anterior
+  // contrato firmado: bucket privado agency-contracts/<partner_id>/…; sustituir borra el anterior SOLO con la fila ya cambiada
+  // (ruta única por subida: con el mismo nombre, el upsert pisaría el archivo vigente antes de guardar)
   const viewContract = async (path: string) => {
     const w = window.open('', '_blank'); // abrir antes del await: iOS bloquea popups tras una promesa
     const { data, error } = await supabase.storage.from('agency-contracts').createSignedUrl(path, 600);
@@ -89,12 +91,12 @@ const AgencyPartnerCard: React.FC<Props> = ({ partner: p, stats: s, projects, ac
     if (file.type !== 'application/pdf' || file.size > 20 * 1024 * 1024) { toast(t('admin.agencyCard.contractBadFile'), false); return; }
     setBusy(true);
     const safe = file.name.normalize('NFD').replace(/[^\w.-]+/g, '-').replace(/-+/g, '-').slice(-120);
-    const path = `${p.id}/${new Date().toISOString().slice(0, 10)}-${safe}`;
+    const path = `${p.id}/${new Date().toISOString().replace(/[:.]/g, '-')}-${safe}`;
     const up = await supabase.storage.from('agency-contracts').upload(path, file, { upsert: true, contentType: 'application/pdf' });
     if (up.error) { setBusy(false); toast(errText(up.error), false); return; }
-    const { error } = await supabase.from('listing_partners').update({ signed_contract_path: path, signed_contract_uploaded_at: new Date().toISOString() }).eq('id', p.id);
-    if (error) { setBusy(false); toast(errText(error), false); return; }
-    if (p.signed_contract_path && p.signed_contract_path !== path) await supabase.storage.from('agency-contracts').remove([p.signed_contract_path]);
+    const res = await supabase.from('listing_partners').update({ signed_contract_path: path, signed_contract_uploaded_at: new Date().toISOString() }).eq('id', p.id).select('id');
+    if (writeFailed(res)) { setBusy(false); toast(res.error ? errText(res.error) : t('admin.common.actionFailed'), false); return; }
+    if (p.signed_contract_path) await supabase.storage.from('agency-contracts').remove([p.signed_contract_path]);
     setBusy(false);
     toast(t('admin.agencyCard.contractUploaded'));
     await onSaved();
@@ -108,12 +110,13 @@ const AgencyPartnerCard: React.FC<Props> = ({ partner: p, stats: s, projects, ac
     if (file.type !== 'application/pdf' || file.size > 20 * 1024 * 1024) { toast(t('admin.agencyCard.contractBadFile'), false); return; }
     setBusy(true);
     const safe = file.name.normalize('NFD').replace(/[^\w.-]+/g, '-').replace(/-+/g, '-').slice(-100);
-    const path = `${p.id}/requests/${r.id}/template-${safe}`;
+    const path = `${p.id}/requests/${r.id}/template-${new Date().toISOString().replace(/[:.]/g, '-')}-${safe}`;
     const up = await supabase.storage.from('agency-contracts').upload(path, file, { upsert: true, contentType: 'application/pdf' });
-    const { error } = up.error ? { error: up.error } : await supabase.from('agency_requests').update({ template_path: path, template_uploaded_at: new Date().toISOString() }).eq('id', r.id);
-    if (!error && r.template_path && r.template_path !== path) await supabase.storage.from('agency-contracts').remove([r.template_path]);
+    if (up.error) { setBusy(false); toast(errText(up.error), false); return; }
+    const res = await supabase.from('agency_requests').update({ template_path: path, template_uploaded_at: new Date().toISOString() }).eq('id', r.id).select('id');
+    if (writeFailed(res)) { setBusy(false); toast(res.error ? errText(res.error) : t('admin.common.actionFailed'), false); return; }
+    if (r.template_path) await supabase.storage.from('agency-contracts').remove([r.template_path]);
     setBusy(false);
-    if (error) { toast(errText(error), false); return; }
     toast(t('admin.agencyCard.templateUploaded'));
     await onSaved();
   };

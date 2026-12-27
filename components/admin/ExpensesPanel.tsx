@@ -12,6 +12,7 @@ import { baliToday } from '../../lib/timezone';
 import { uiLocale } from '../../lib/dateLocale';
 import NumberInput from '../NumberInput';
 import { fuzzyIncludes } from '../../lib/fold';
+import { writeFailed } from '../../lib/writeFailed';
 
 interface Expense {
   id?: string; kind: 'constructor' | 'terreno' | 'otro'; project_id: string | null; service_contact_id: string | null;
@@ -90,15 +91,15 @@ const ExpensesPanel: React.FC = () => {
     const { id, ...rest } = editing;
     const payload = { ...rest, amount: Number(editing.amount), attachment_path, payee: editing.payee || null, notes: editing.notes || null,
       paid_date: editing.status === 'pagado' ? (editing.paid_date || today) : editing.paid_date, updated_at: new Date().toISOString() };
-    const res = id ? await supabase.from('expenses').update(payload).eq('id', id) : await supabase.from('expenses').insert(payload);
+    const res = id ? await supabase.from('expenses').update(payload).eq('id', id).select('id') : await supabase.from('expenses').insert(payload);
     setSaving(false);
-    if (res.error) { alert(t('fin.exp.errorSave', { error: res.error.message })); return; }
+    if (writeFailed(res)) { alert(res.error ? t('fin.exp.errorSave', { error: res.error.message }) : t('admin.common.actionFailed')); return; }
     setEditing(null); setFile(null); await load();
   };
   const del = async (r: Expense) => {
     if (!r.id || !window.confirm(t('fin.exp.confirmDelete'))) return;
-    const { error } = await supabase.from('expenses').delete().eq('id', r.id);
-    if (error) { alert(t('fin.exp.errorSave', { error: error.message })); return; }
+    const res = await supabase.from('expenses').delete().eq('id', r.id).select('id');
+    if (writeFailed(res)) { alert(res.error ? t('fin.exp.errorSave', { error: res.error.message }) : t('admin.common.actionFailed')); return; }
     if (r.attachment_path) await supabase.storage.from('expenses').remove([r.attachment_path]);
     await load();
   };

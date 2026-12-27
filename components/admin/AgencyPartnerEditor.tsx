@@ -7,6 +7,7 @@ import React, { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { supabase } from '../../lib/supabase';
 import { uiLocale } from '../../lib/dateLocale';
+import { writeFailed } from '../../lib/writeFailed';
 import { logoFileError, uploadPartnerLogo } from '../agency/partnerLogo';
 import { SheetModal, Toast, closeBtnCls, fieldCls, labelCls, saveBtnCls, useErrText } from './agencyAdminUi';
 
@@ -60,8 +61,8 @@ const AgencyPartnerEditor: React.FC<Props> = ({ partner, account, onClose, onSav
     }
     const patch: Record<string, unknown> = Object.fromEntries(TEXT_FIELDS.filter((k) => k !== 'email').map((k) => [k, form[k].trim() || null]));
     Object.assign(patch, { market: form.market, lang: form.lang, notes: form.notes.trim() || null, commission_close_pct: close, commission_referral_pct: referral });
-    const { error } = await supabase.from('listing_partners').update(patch).eq('id', partner.id);
-    if (error) { setBusy(false); setErr(errText(error)); return; }
+    const res = await supabase.from('listing_partners').update(patch).eq('id', partner.id).select('id');
+    if (writeFailed(res)) { setBusy(false); setErr(res.error ? errText(res.error) : t('admin.common.actionFailed')); return; }
     if (form.status !== initial.status) {
       const { data, error: se } = await supabase.rpc('admin_set_partner_status', { p_id: partner.id, p_status: form.status, p_reason: null });
       if (se || (data as any)?.status !== 'ok') { setBusy(false); setErr(errText(se ?? (data as any)?.status)); return; }

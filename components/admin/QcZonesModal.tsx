@@ -6,6 +6,7 @@ import { supabase } from '../../lib/supabase';
 import { loadQcZones, type QcProject } from '../../lib/qcData';
 import { zonesFor, QC_COMMON, QC_ROOM_TYPES, type QcRoomType, type QcZone } from '../../lib/qc';
 import { qcUnitTypes, QC_FLOORS } from '../../lib/qcPlans';
+import { writeFailed } from '../../lib/writeFailed';
 import AsyncButton from '../AsyncButton';
 import QcModal, { qcBtn, qcBtnText, qcChip, qcField, qcLabel } from '../qc/QcModal';
 
@@ -36,8 +37,10 @@ export default function QcZonesModal({ projects, onClose }: { projects: QcProjec
     await reload();
   };
   const remove = async (id: string) => {
-    const { error } = await supabase.from('qc_zones').delete().eq('id', id);
-    if (error) setErr(error.message); else await reload();
+    setErr('');
+    const res = await supabase.from('qc_zones').delete().eq('id', id).select('id');
+    if (writeFailed(res)) setErr(res.error?.message || t('admin.common.actionFailed'));
+    await reload();
   };
 
   return (

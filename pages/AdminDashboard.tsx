@@ -892,7 +892,7 @@ const AMENITIES_LIST = [
     setFloorPlanUrl('');
   };
 
-  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>, type: 'project_main' | 'project_gallery' | 'blog_main' | 'project_brochure' | 'project_construction_update' | 'project_construction_gallery' | 'project_floor_plans') => {
+  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>, type: 'project_main' | 'project_gallery' | 'blog_main' | 'project_construction_update' | 'project_construction_gallery' | 'project_floor_plans') => {
       const file = e.target.files?.[0];
       if (!file) return;
 
@@ -929,20 +929,6 @@ const AMENITIES_LIST = [
               setCurrentProject(prev => ({ ...prev, floor_plans: [...currentPlans, path] }));
           } else if (type === 'blog_main') {
               setCurrentBlog(prev => ({ ...prev, image: path }));
-          } else if (type === 'project_brochure') {
-              const oldUrl = currentProject.brochure_url;
-              if (oldUrl && oldUrl.includes('/storage/v1/object/public/')) {
-                  try {
-                      const oldPath = oldUrl.split('/storage/v1/object/public/')[1];
-                      if (oldPath) {
-                          const bucketAndPath = oldPath.split('/');
-                          const bucket = bucketAndPath[0];
-                          const filePath = bucketAndPath.slice(1).join('/');
-                          await supabase.storage.from(bucket).remove([filePath]);
-                      }
-                  } catch (err) { console.warn('No se pudo borrar archivo anterior:', err); }
-              }
-              setCurrentProject(prev => ({ ...prev, brochure_url: getImageUrl(path) }));
           }
       } catch (error) {
           console.error(error);
