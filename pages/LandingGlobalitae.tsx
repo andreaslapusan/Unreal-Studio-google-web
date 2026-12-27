@@ -20,6 +20,14 @@ const LandingGlobalitae: React.FC = () => {
   const [lightbox, setLightbox] = useState<{ open: boolean, index: number }>({ open: false, index: 0 });
 
   const slug = "golf-bay-lofts-1bd";
+  const [formInView, setFormInView] = useState(false);
+  useEffect(() => {
+    const form = document.getElementById('ghl-form');
+    if (!form) return;
+    const obs = new IntersectionObserver(([e]) => setFormInView(e.isIntersecting));
+    obs.observe(form);
+    return () => obs.disconnect();
+  }, [project]);
 
   const formatDate = (s: string | undefined) => formatProjectDate(s, uiLocale());
 
@@ -213,11 +221,12 @@ const LandingGlobalitae: React.FC = () => {
       </header>
 
       {/* En móvil, por encima del aviso de cookies (CookieNotice), que lo tapaba en la primera visita. */}
-      <div className="fixed bottom-6 max-sm:bottom-24 left-0 right-0 z-50 flex justify-center pointer-events-none px-6">
+      {/* Con el formulario a la vista sobra, y tapaba sus campos. */}
+      {!formInView && <div className="fixed bottom-6 max-sm:bottom-24 left-0 right-0 z-50 flex justify-center pointer-events-none px-6">
         <button onClick={() => document.getElementById('inline-sJULfOixnegP6pWUFDy1')?.scrollIntoView({behavior: 'smooth'})} className="pointer-events-auto bg-primary text-white px-6 py-4 rounded-full font-bold text-xs md:text-sm uppercase tracking-widest shadow-2xl hover:bg-black transition flex items-center gap-2">
           {t('fix.lg.downloadDossier')} <span translate="no" className="material-symbols-outlined text-sm">arrow_downward</span>
         </button>
-      </div>
+      </div>}
 
       {/* HERO */}
       <section className="relative h-screen min-h-[600px] flex items-end pb-24 max-sm:pb-44 pt-40 px-6 md:px-12">
@@ -459,6 +468,7 @@ const LandingGlobalitae: React.FC = () => {
                 src="https://api.leadconnectorhq.com/widget/form/sJULfOixnegP6pWUFDy1"
                 style={{width: '100%', height: '735px', border: 'none', borderRadius: '0px'}}
                 id="inline-sJULfOixnegP6pWUFDy1"
+                className="scroll-mt-28"
                 data-layout="{'id':'INLINE'}"
                 data-trigger-type="alwaysShow"
                 data-trigger-value=""

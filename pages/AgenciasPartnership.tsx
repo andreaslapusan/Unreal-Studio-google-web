@@ -7,7 +7,7 @@
  * salen REALES de la BD (tabla projects), no hardcodeados.
  */
 import React, { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { supabase, getImageUrl } from "../lib/supabase";
 import { fetchAgencyProjectFilter } from "../components/agency/useAgencyData";
@@ -29,6 +29,7 @@ interface Step { title: string; body: string }
 
 export default function AgenciasPartnership() {
   const { t } = useTranslation();
+  const { search } = useLocation(); // ?ref= (invitation) and utm_* belong to the application
   usePageMeta({ title: t("agenciasPartnership.title"), description: t("agenciasPartnership.metaDescription") });
   // Estado público del proyecto (Sobre Plano / En Construcción / Obra Finalizada…): mismo traductor que /proyectos.
   const statusLabel = (st?: string) => translateStatus(st, t);
@@ -70,7 +71,7 @@ export default function AgenciasPartnership() {
             {t("agenciasPartnership.heroBody")}
           </p>
           <div className="grid grid-cols-1 sm:flex sm:flex-wrap gap-3">
-            <Link to="/agencias/registrar" className="inline-flex justify-center sm:min-w-[15rem] bg-primary text-white border border-primary px-8 py-4 rounded-full font-semibold hover:bg-almond hover:text-primary transition shadow-lg">
+            <Link to={`/agencias/registrar${search}`} className="inline-flex justify-center sm:min-w-[15rem] bg-primary text-white border border-primary px-8 py-4 rounded-full font-semibold hover:bg-almond hover:text-primary transition shadow-lg">
               {t("agenciasPartnership.ctaApply")}
             </Link>
             <Link to="/agencias/login" className="inline-flex justify-center sm:min-w-[15rem] bg-white/60 text-primary border border-primary/20 px-8 py-4 rounded-full font-semibold hover:bg-primary hover:text-white transition">
@@ -146,7 +147,7 @@ export default function AgenciasPartnership() {
           <p className="text-white/80 mb-8 max-w-xl mx-auto leading-relaxed">
             {t("agenciasPartnership.ctaFinalBody")}
           </p>
-          <Link to="/agencias/registrar" className="inline-block bg-white text-primary px-8 py-4 rounded-full font-semibold hover:translate-y-[-2px] transition shadow-xl">
+          <Link to={`/agencias/registrar${search}`} className="inline-block bg-white text-primary px-8 py-4 rounded-full font-semibold hover:translate-y-[-2px] transition shadow-xl">
             {t("agenciasPartnership.ctaApply")}
           </Link>
         </div>

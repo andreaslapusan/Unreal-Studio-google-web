@@ -13,17 +13,19 @@ test.use({ viewport: { width: 1440, height: 900 } });
 
 type Call = { rpc: string; p: Record<string, unknown> };
 
-/** Blocks analytics and WhatsApp, answers every Supabase write locally and returns the captured calls. */
+const PROJECT = { id: "w1", slug: "golf-bay-lofts-1bd", name: "Test Lofts", location: "Test", image: "x.jpg", investor_price: 1, market_price: 2, price_currency: "EUR", bedrooms: 1, bathrooms: 1, status: "En Construcción" };
+
+/** Nothing leaves this machine: analytics, WhatsApp and the CRM are blocked, Supabase is answered locally. Returns the captured calls. */
 async function intercept(page: Page): Promise<Call[]> {
   const calls: Call[] = [];
-  await page.route(/googletagmanager|google-analytics|facebook|clarity|wa\.me/, (r) => r.abort());
+  await page.route((url) => url.origin !== new URL(BASE).origin, (r) => r.abort());
   await page.route(/ipapi\.co/, async (r) => {
     await new Promise((ok) => setTimeout(ok, 1500));
     await r.fulfill({ json: { country_code: "ES" } });
   });
   await page.route(/supabase\.co/, (r) => {
     const req = r.request();
-    if (req.method() !== "POST") return ["GET", "HEAD", "OPTIONS"].includes(req.method()) ? r.continue() : r.abort();
+    if (req.method() !== "POST") return r.fulfill({ json: /\/projects\?.*slug=eq\.golf-bay/.test(req.url()) ? [PROJECT] : [] });
     calls.push({ rpc: req.url().split("/").pop()!, p: req.postDataJSON()?.p ?? {} });
     return r.fulfill({ json: { status: "ok", auto: false } });
   });
@@ -54,6 +56,7 @@ test("an agency link counts one visit, not one per page browsed", async ({ page 
     await expect(page).toHaveURL(BASE + path);
   }
   await page.locator("#contact-name").fill("Test");
+  await page.locator("#contact-email").fill("test@example.com");
   await page.locator("form button[type=submit]").click();
   await expect.poll(() => calls.at(-1)?.p.event_type).toBe("form_submit");
   expect(calls.at(-1)?.p.partner).toBe("agency-a");
@@ -76,6 +79,7 @@ test("a visitor who writes 'Ref: …' does not remove the agency's code", async 
   await intercept(page);
   await page.goto(`${BASE}/en/contacto?utm_source=lister&utm_partner=agency-a`);
   await page.locator("#contact-name").fill("Test");
+  await page.locator("#contact-email").fill("test@example.com");
   await page.locator("#contact-message").fill("My Ref: 1234 villa");
   await page.locator("form button[type=submit]").click();
   expect(await waText(page)).toMatch(/My Ref: 1234 villa\n\nRef: AGENCY-A$/);
@@ -122,6 +126,7 @@ test("the contact form saves the reason, budget, timeframe and message, not only
   const calls = await intercept(page);
   await page.goto(`${BASE}/en/contacto`);
   await page.locator("#contact-name").fill("Test");
+  await page.locator("#contact-email").fill("test@example.com");
   await page.locator("#contact-reason").selectOption("Vacation home");
   await page.locator("#contact-budget").selectOption("250k - 500k");
   await page.locator("#contact-timeframe").selectOption("Within 3 months");
@@ -193,4 +198,183 @@ test("nginx redirects to a language page keep the campaign and agency parameters
   const targets = [...conf.matchAll(/^[^#\n]*return 301 (\S+);/gm)].map((m) => m[1]);
   expect(targets.length).toBeGreaterThan(5);
   expect(targets.filter((t) => !/\$is_args\$args$|\$request_uri$/.test(t))).toEqual([]);
+});
+
+const FORM: Record<string, RegExp> = {
+  es: /al menos un email o un teléfono/, en: /at least an email or a phone/, ro: /cel puțin un email sau un număr de telefon/, id: /setidaknya email atau nomor telepon/,
+};
+for (const [lang, message] of Object.entries(FORM)) {
+  test(`contact form (${lang}): without email or phone it asks for one, sends nothing and keeps what was typed`, async ({ page }) => {
+    const calls = await intercept(page);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(`${BASE}/${lang}/contacto`);
+    await page.locator("#contact-name").fill("Test");
+    await page.locator("#contact-phone").fill("12"); // not a phone number
+    await page.locator("#contact-message").fill("Two bedrooms");
+    await page.locator("form button[type=submit]").click();
+    const alert = page.locator("form [role=alert]");
+    await expect(alert).toHaveText(message);
+    await expect(alert).toBeInViewport();
+    await expect(page.locator("#contact-email")).toBeFocused();
+    for (const id of ["#contact-email", "#contact-phone"]) {
+      await expect(page.locator(id)).toHaveAttribute("aria-invalid", "true");
+      await expect(page.locator(id)).toHaveAccessibleDescription(message);
+    }
+    expect(calls).toHaveLength(0);
+    expect(await page.evaluate(() => (window as any).__wa)).toBe("");
+    await expect(page.locator("#contact-name")).toHaveValue("Test");
+    await expect(page.locator("#contact-message")).toHaveValue("Two bedrooms");
+    await page.locator("#contact-phone").fill("+34 600 000 000");
+    await expect(alert).toHaveCount(0);
+    await page.locator("form button[type=submit]").click();
+    await expect.poll(() => calls.at(-1)?.p.phone).toBe("+34 600 000 000");
+    expect(calls).toHaveLength(1);
+  });
+}
+
+test("contact form: an unfinished email address is not accepted", async ({ page }) => {
+  const calls = await intercept(page);
+  await page.goto(`${BASE}/en/contacto`);
+  await page.locator("#contact-name").fill("Test");
+  await page.locator("#contact-email").fill("ana@gmail"); // valid for the browser, useless to reply to
+  await page.locator("form button[type=submit]").click();
+  await expect(page.locator("#contact-email")).toBeFocused();
+  expect(calls).toHaveLength(0);
+  expect(await page.evaluate(() => (window as any).__wa)).toBe("");
+});
+
+test("contact form: what is saved is what the menus show, also after changing the language", async ({ page }) => {
+  const calls = await intercept(page);
+  await page.goto(`${BASE}/en/contacto`);
+  await page.locator("#contact-name").fill("Test");
+  await page.locator("#contact-email").fill("test@example.com");
+  const shown = () => page.evaluate(() => ["reason", "budget", "timeframe"].map((n) => (document.getElementById(`contact-${n}`) as HTMLSelectElement).selectedOptions[0].text));
+  const saved = async (n: number) => {
+    await page.locator("form button[type=submit]").click();
+    await expect.poll(() => calls.length).toBe(n);
+    return String(calls.at(-1)!.p.message).split("\n").map((l) => l.replace(/^\w+: /, ""));
+  };
+  expect(await saved(1)).toEqual(await shown());
+  await page.locator("#contact-budget").selectOption("Over 500k");
+  await page.evaluate(() => window.scrollTo(0, 0)); // the header hides while scrolling down
+  await page.locator("nav button[aria-expanded]").first().click();
+  await page.getByRole("button", { name: "ES", exact: true }).first().click();
+  await expect(page.locator("h1")).toContainText("Contacta con");
+  await expect(page.locator("#contact-name")).toHaveValue("Test");
+  expect((await shown())[1]).toBe("Más de 500k");
+  expect(await saved(2)).toEqual(await shown());
+});
+
+test("agency page: the invitation and the campaign reach the application", async ({ page }) => {
+  const calls = await intercept(page);
+  const ref = Buffer.from(JSON.stringify({ email: "agency@example.com" })).toString("base64url") + ".sig";
+  await page.goto(`${BASE}/en/agencias?ref=${ref}&utm_source=outreach&utm_campaign=world`);
+  for (const link of await page.locator('a[href^="/agencias/registrar"]').all()) expect(await link.getAttribute("href")).toContain(`ref=${ref}`);
+  await page.locator('a[href^="/agencias/registrar"]').first().click();
+  await expect(page.locator("[name=email]")).toHaveValue("agency@example.com");
+  await page.locator("form input[type=text]").first().fill("Test Agency");
+  await page.locator("[name=whatsapp]").fill("+34600000000");
+  await page.locator("[name=website]").fill("example.com");
+  await page.locator("form input[type=checkbox]").check();
+  await page.locator("form button[type=submit]").click();
+  await expect.poll(() => calls.find((c) => c.rpc === "agency_apply")?.p).toMatchObject({ ref, utm_source: "outreach", utm_campaign: "world", lang: "en" });
+});
+
+test("agency signup on a phone: the confirmation is on screen after sending", async ({ page }) => {
+  await intercept(page);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(`${BASE}/agencias/registrar?lang=en`);
+  await page.locator("form input[type=text]").first().fill("Test Agency");
+  await page.locator("[name=email]").fill("test@example.com");
+  await page.locator("[name=whatsapp]").fill("+34600000000");
+  await page.locator("[name=website]").fill("example.com");
+  await page.locator("form input[type=checkbox]").check();
+  await page.locator("form button[type=submit]").click();
+  await expect(page.locator("h1")).toHaveText("Application received");
+  await expect(page.locator("h1")).toBeInViewport();
+});
+
+test("ads landing on a phone: the dossier button leads to the whole form and then gets out of its way", async ({ page }) => {
+  await intercept(page);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(`${BASE}/lofts-globalitae`);
+  await page.locator("button").filter({ hasText: "arrow_downward" }).first().click();
+  const form = page.locator("iframe#inline-sJULfOixnegP6pWUFDy1");
+  await expect(form).toBeInViewport({ ratio: 0.6 });
+  await expect.poll(() => form.evaluate(async (el) => { // the smooth scroll has stopped
+    const y = el.getBoundingClientRect().top;
+    await new Promise((ok) => setTimeout(ok, 200));
+    return el.getBoundingClientRect().top === y;
+  })).toBe(true);
+  const covered = await form.evaluate((el) => {
+    const r = el.getBoundingClientRect();
+    const out: string[] = [];
+    for (let y = Math.max(0, r.top) + 4; y < Math.min(innerHeight, r.bottom); y += 20) {
+      const top = document.elementFromPoint(r.left + r.width / 2, y);
+      if (top !== el && !top?.closest("[role=region]")) out.push(`${Math.round(y)}: ${top?.tagName} ${top?.textContent?.trim().slice(0, 30)}`); // region = cookie notice
+    }
+    if (r.top < 0) out.push(`starts ${r.top}`);
+    return out;
+  });
+  expect(covered).toEqual([]);
+});
+
+test("project page: the construction report window closes with Escape and gives the focus back", async ({ page }) => {
+  await intercept(page);
+  await page.goto(`${BASE}/lofts-globalitae`);
+  const open = page.locator("button").filter({ hasText: "construction" });
+  await open.focus();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(open).toBeFocused();
+});
+
+test.describe("owner's listing form", () => {
+  const photo = { name: "a.png", mimeType: "image/png", buffer: Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==", "base64") };
+  const open = async (page: Page, storage: number) => {
+    await intercept(page);
+    await page.addInitScript(() => localStorage.setItem("_unreal_lang", "en"));
+    await page.route(/rpc\/intake_get/, (r) => r.fulfill({ json: { property_title: "Test", payload: {} } }));
+    await page.route(/\/storage\/v1\/object/, (r) => r.fulfill({ status: storage, json: storage === 200 ? { Key: "k" } : { message: "down" } }));
+    await page.goto(`${BASE}/listing/tok`);
+  };
+
+  test("a photo that does not upload is said, and the same file can be chosen again", async ({ page }) => {
+    const said: string[] = [];
+    page.on("dialog", (d) => { said.push(d.message()); void d.accept(); });
+    await open(page, 500);
+    const input = page.locator("input[type=file][multiple]").first();
+    await input.setInputFiles(photo);
+    await expect.poll(() => said).toEqual(["Error uploading file: a.png"]);
+    expect(await input.evaluate((el: HTMLInputElement) => el.value)).toBe("");
+  });
+
+  test("it cannot be sent while the Drive photos are still arriving", async ({ page }) => {
+    await open(page, 200);
+    await page.route(/rpc\/request_drive_import/, () => { /* never answers */ });
+    await page.locator("input[type=url]").first().fill("https://drive.google.com/drive/folders/x");
+    await page.getByRole("button", { name: /Import from Drive/ }).click();
+    const send = page.getByRole("button", { name: /Importing/ }).last(); // the send button says why it is off
+    await expect(send).toHaveClass(/w-full/);
+    await expect(send).toBeDisabled();
+  });
+
+  test("on a phone the confirmation is on screen after sending", async ({ page }) => {
+    await open(page, 200);
+    await page.route(/rpc\/intake_submit/, (r) => r.fulfill({ json: { ok: true } }));
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.getByRole("button", { name: "Submit property" }).click();
+    await expect(page.locator("h1")).toHaveText("Received, thank you!");
+    await expect(page.locator("h1")).toBeInViewport();
+  });
+
+  test("a connection failure is not an 'invalid link'", async ({ page }) => {
+    await open(page, 200);
+    await page.route(/rpc\/intake_get/, (r) => r.fulfill({ status: 503, json: { message: "down" } }));
+    await page.reload();
+    await expect(page.locator("h1")).toHaveText("Connection error.");
+    await expect(page.getByRole("button", { name: "Retry" })).toBeVisible();
+  });
 });

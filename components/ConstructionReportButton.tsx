@@ -2,12 +2,14 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { portalPath } from '../lib/portalUrls';
+import { useEscapeKey } from '../lib/useEscapeKey';
 
 /** Botón público "Último reporte de obra": el reporte es privado, así que abre un
  *  popup con acceso al portal de clientes o un mailto a hello@ para pedir acceso. */
 const ConstructionReportButton: React.FC<{ projectName: string; className?: string }> = ({ projectName, className }) => {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
+  useEscapeKey(() => setOpen(false), open);
   const mailto = `mailto:hello@unrealstudiobali.com?subject=${encodeURIComponent(t('projectDetail.reportMailSubject', { project: projectName }))}&body=${encodeURIComponent(t('projectDetail.reportMailBody', { project: projectName }))}`;
 
   return (

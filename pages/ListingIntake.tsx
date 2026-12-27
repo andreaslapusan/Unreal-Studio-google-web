@@ -38,11 +38,14 @@ export default function ListingIntake() {
   const { t } = useTranslation();
   const [loading, setLoading] = useState(true);
   const [valid, setValid] = useState(false);
+  const [failed, setFailed] = useState(false);
   const [published, setPublished] = useState(false);
   const [title, setTitle] = useState("");
   const [saving, setSaving] = useState(false);
   const [done, setDone] = useState(false);
-  const [uploading, setUploading] = useState(false);
+  const [uploading, setUploading] = useState(0); // batches in progress (photos and plans can overlap)
+  // The form is much longer than the confirmation: on a phone the page stayed scrolled below it.
+  useEffect(() => { if (done) window.scrollTo(0, 0); }, [done]);
   const [openSection, setOpenSection] = useState<string>("media");
 
   const [form, setForm] = useState<Record<string, any>>({
@@ -80,8 +83,8 @@ export default function ListingIntake() {
 
   useEffect(() => {
     (async () => {
-      const { data, error } = await supabase.rpc("intake_get", { p_token: token });
-      if (error || !data) { setValid(false); setLoading(false); return; }
+      const { data, error, status } = await supabase.rpc("intake_get", { p_token: token });
+      if (error || !data) { setFailed(!!error && (!status || status >= 500)); setLoading(false); return; }
       setValid(true);
       setTitle(data.property_title || "");
       setPublished(!!data.published);
@@ -126,24 +129,33 @@ export default function ListingIntake() {
   const updExtension = (i: number, k: "years" | "price", v: string) => setForm((f) => ({ ...f, extensions: (f.extensions || []).map((e: any, idx: number) => (idx === i ? { ...e, [k]: v } : e)) }));
   const rmExtension = (i: number) => setForm((f) => ({ ...f, extensions: (f.extensions || []).filter((_: any, idx: number) => idx !== i) }));
 
-  const uploadFiles = useCallback(async (files: FileList, kind: "photos" | "plans") => {
-    setUploading(true);
+  const uploadFiles = useCallback(async (files: File[], kind: "photos" | "plans") => {
+    setUploading((n) => n + 1);
     const added: Asset[] = [];
-    for (const file of Array.from(files)) {
+    const lost: string[] = [];
+    for (const file of files) {
       try {
         const isImg = file.type.startsWith("image/");
         const blob: Blob = isImg ? await compressImage(file, { maxDim: 1920, quality: 0.82 }) : file;
         const ext = (file.name.split(".").pop() || "bin").toLowerCase();
         const path = `${token}/${kind}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
         const { error } = await supabase.storage.from(BUCKET).upload(path, blob, { upsert: false, contentType: file.type || undefined });
-        if (error) { console.error(error); continue; }
+        if (error) throw error;
         added.push({ url: `${SUPABASE_URL}/storage/v1/object/public/${BUCKET}/${path}`, name: file.name });
-      } catch (e) { console.error(e); }
+      } catch (e) { console.error(e); lost.push(file.name); }
     }
     if (kind === "photos") setPhotos((prev) => [...prev, ...added]);
     else setPlans((prev) => [...prev, ...added]);
-    setUploading(false);
-  }, [token]);
+    setUploading((n) => n - 1);
+    if (lost.length) alert(`${t("admin.dash.uploadError")}: ${lost.join(", ")}`);
+  }, [token, t]);
+
+  // Emptied after reading it: otherwise choosing the same file again (after a failure) does nothing.
+  const pick = (input: HTMLInputElement, kind: "photos" | "plans") => {
+    const files = Array.from(input.files ?? []);
+    input.value = "";
+    void uploadFiles(files, kind);
+  };
 
   const removeAsset = (kind: "photos" | "plans", idx: number) => {
     if (kind === "photos") setPhotos((p) => p.filter((_, i) => i !== idx));
@@ -181,6 +193,14 @@ export default function ListingIntake() {
 
   if (loading) {
     return <div className="min-h-screen bg-almond flex items-center justify-center"><div className="w-12 h-12 border-4 border-primary/20 border-t-primary rounded-full animate-spin" /></div>;
+  }
+  if (failed) {
+    return (
+      <div className="min-h-screen bg-almond text-primary flex flex-col items-center justify-center text-center px-6">
+        <h1 className="text-2xl font-serif mb-4">{t("fix.pd.connectionError")}</h1>
+        <button type="button" onClick={() => window.location.reload()} className="text-xs font-bold uppercase tracking-widest border-b border-primary">{t("fix.empd.retry")}</button>
+      </div>
+    );
   }
   if (!valid) {
     return (
@@ -242,7 +262,7 @@ export default function ListingIntake() {
               <span translate="no" className="material-symbols-outlined">add_photo_alternate</span>{t("listingIntake.add")}
             </button>
           </div>
-          <input ref={photoInput} type="file" accept="image/*" multiple className="hidden" onChange={(e) => e.target.files && uploadFiles(e.target.files, "photos")} />
+          <input ref={photoInput} type="file" accept="image/*" multiple className="hidden" onChange={(e) => pick(e.target, "photos")} />
 
           {/* Import from a Google Drive folder */}
           <div className="bg-almond/60 rounded-2xl p-4 mb-5 border border-primary/5">
@@ -281,7 +301,7 @@ export default function ListingIntake() {
               <span translate="no" className="material-symbols-outlined text-lg">upload_file</span><span className="text-xs font-bold">{t("listingIntake.add")}</span>
             </button>
           </div>
-          <input ref={planInput} type="file" accept="image/*,application/pdf" multiple className="hidden" onChange={(e) => e.target.files && uploadFiles(e.target.files, "plans")} />
+          <input ref={planInput} type="file" accept="image/*,application/pdf" multiple className="hidden" onChange={(e) => pick(e.target, "plans")} />
           {field(t("listingIntake.videoUrl"), <input type="url" value={form.video_url} onChange={(e) => set("video_url", e.target.value)} placeholder="https://…" className={inputCls} />)}
         </Section>
 
@@ -391,8 +411,8 @@ export default function ListingIntake() {
           <textarea value={form.details} onChange={(e) => set("details", e.target.value)} rows={6} placeholder={t("listingIntake.detailsPh")} className={inputCls} />
         </Section>
 
-        <button onClick={submit} disabled={saving || uploading} className="w-full bg-primary text-white font-black uppercase tracking-widest py-4 rounded-2xl shadow-xl hover:brightness-110 disabled:opacity-50 transition flex items-center justify-center gap-2 mt-4">
-          {uploading ? t("listingIntake.uploading") : saving ? t("listingIntake.sending") : t("listingIntake.submit")}
+        <button onClick={submit} disabled={saving || !!uploading || driveBusy} className="w-full bg-primary text-white font-black uppercase tracking-widest py-4 rounded-2xl shadow-xl hover:brightness-110 disabled:opacity-50 transition flex items-center justify-center gap-2 mt-4">
+          {uploading ? t("listingIntake.uploading") : driveBusy ? t("listingIntake.driveImporting") : saving ? t("listingIntake.sending") : t("listingIntake.submit")}
         </button>
         <p className="text-center text-[11px] text-primary/40 mt-3">{t("listingIntake.canEditLater")}</p>
       </div>

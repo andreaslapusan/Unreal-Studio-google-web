@@ -13,29 +13,37 @@ const Contact: React.FC = () => {
     name: '',
     email: '',
     phone: '',
-    reason: 'Diversificar patrimonio',
-    budget: '50k - 100k',
-    timeframe: 'Lo antes posible',
+    // Translation keys, not texts: the menus show the same choice after a language change.
+    reason: 'diversify',
+    budget: 'b50to100',
+    timeframe: 'asap',
     message: ''
   });
   // Tras enviar: guardamos la URL de WhatsApp para (a) confirmar al usuario y
   // (b) ofrecer un enlace manual si el navegador bloqueó la pestaña emergente.
   // saved: null = guardando, true = lead guardado, false = no se guardó (se puede reintentar).
   const [sent, setSent] = useState<{ url: string; blocked: boolean; saved: boolean | null } | null>(null);
+  const [noContact, setNoContact] = useState(false);
   const locked = !!sent && sent.saved !== false;
   // El aviso está encima del formulario: en móvil quedaba fuera de pantalla al pulsar el botón.
   const noticeRef = useRef<HTMLDivElement>(null);
   useEffect(() => { if (sent) noticeRef.current?.scrollIntoView({ block: 'center' }); }, [sent]);
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const name = formData.name.trim();
     if (locked || !name) return;
+    // Without either of them nobody can answer and ghl-sync skips the lead (the email format is checked by the input).
+    if (!formData.email && formData.phone.replace(/\D/g, '').length < 7) {
+      setNoContact(true);
+      (e.currentTarget.elements.namedItem('email') as HTMLElement).focus();
+      return;
+    }
 
     const enquiry =
-      `Motivo: ${formData.reason}\n` +
-      `Presupuesto: ${formData.budget}\n` +
-      `Plazo: ${formData.timeframe}` +
+      `Motivo: ${t(`contact.reasons.${formData.reason}`)}\n` +
+      `Presupuesto: ${t(`contact.budgets.${formData.budget}`)}\n` +
+      `Plazo: ${t(`contact.tf.${formData.timeframe}`)}` +
       (formData.message ? `\nMensaje: ${formData.message}` : '');
 
     // Sync to GHL via lead_attributions → ghl-sync trigger. Always writes
@@ -76,6 +84,7 @@ const Contact: React.FC = () => {
       ...formData,
       [e.target.name]: e.target.value
     });
+    if (e.target.name === 'email' || e.target.name === 'phone') setNoContact(false);
     // Datos distintos = envío nuevo: se retira el aviso anterior y se desbloquea el botón.
     setSent((s) => (s?.saved === null ? s : null));
   };
@@ -149,6 +158,10 @@ const Contact: React.FC = () => {
                         type="email"
                         id="contact-email"
                         name="email"
+                        pattern="[^@\s]+@[^@\s]+\.[^@\s]+"
+                        title={t('agencyFunnel.signup.invalid_email')}
+                        aria-invalid={noContact}
+                        aria-describedby="contact-either"
                         value={formData.email}
                         onChange={handleChange}
                         placeholder={t('fix.contact.emailPlaceholder')}
@@ -157,6 +170,9 @@ const Contact: React.FC = () => {
                     </div>
                   </div>
 
+                  {/* key: a new node, so screen readers announce the alert. */}
+                  <p id="contact-either" key={String(noContact)} role={noContact ? 'alert' : undefined} className={`text-sm ml-1 ${noContact ? 'text-red-600 font-bold' : 'text-gray-500'}`}>{t('contact.emailOrPhone')}</p>
+
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div className="space-y-2">
                       <label htmlFor="contact-phone" className="text-[10px] font-black uppercase tracking-widest text-primary/60 ml-1">{t('contact.phoneLabel')}</label>
@@ -164,6 +180,8 @@ const Contact: React.FC = () => {
                         type="tel"
                         id="contact-phone"
                         name="phone"
+                        aria-invalid={noContact}
+                        aria-describedby="contact-either"
                         value={formData.phone}
                         onChange={handleChange}
                         placeholder={t('fix.contact.phonePlaceholder')}
@@ -180,10 +198,10 @@ const Contact: React.FC = () => {
                             onChange={handleChange}
                             className="w-full bg-gray-50 border border-gray-100 rounded-xl px-4 py-3 text-primary font-bold focus:ring-2 focus:ring-primary/20 outline-none transition appearance-none cursor-pointer bg-none"
                         >
-                          <option>{t('contact.reasons.diversify')}</option>
-                          <option>{t('contact.reasons.roi')}</option>
-                          <option>{t('contact.reasons.vacation')}</option>
-                          <option>{t('contact.reasons.retirement')}</option>
+                          <option value="diversify">{t('contact.reasons.diversify')}</option>
+                          <option value="roi">{t('contact.reasons.roi')}</option>
+                          <option value="vacation">{t('contact.reasons.vacation')}</option>
+                          <option value="retirement">{t('contact.reasons.retirement')}</option>
                         </select>
                         <span translate="no" className="material-symbols-outlined absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none">expand_more</span>
                       </div>
@@ -201,11 +219,11 @@ const Contact: React.FC = () => {
                             onChange={handleChange}
                             className="w-full bg-gray-50 border border-gray-100 rounded-xl px-4 py-3 text-primary font-bold focus:ring-2 focus:ring-primary/20 outline-none transition appearance-none cursor-pointer bg-none"
                          >
-                           <option>{t('contact.budgets.under50')}</option>
-                           <option>{t('contact.budgets.b50to100')}</option>
-                           <option>{t('contact.budgets.b100to250')}</option>
-                           <option>{t('contact.budgets.b250to500')}</option>
-                           <option>{t('contact.budgets.over500')}</option>
+                           <option value="under50">{t('contact.budgets.under50')}</option>
+                           <option value="b50to100">{t('contact.budgets.b50to100')}</option>
+                           <option value="b100to250">{t('contact.budgets.b100to250')}</option>
+                           <option value="b250to500">{t('contact.budgets.b250to500')}</option>
+                           <option value="over500">{t('contact.budgets.over500')}</option>
                          </select>
                          <span translate="no" className="material-symbols-outlined absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none">expand_more</span>
                        </div>
@@ -220,10 +238,10 @@ const Contact: React.FC = () => {
                             onChange={handleChange}
                             className="w-full bg-gray-50 border border-gray-100 rounded-xl px-4 py-3 text-primary font-bold focus:ring-2 focus:ring-primary/20 outline-none transition appearance-none cursor-pointer bg-none"
                          >
-                           <option>{t('contact.tf.asap')}</option>
-                           <option>{t('contact.tf.m1')}</option>
-                           <option>{t('contact.tf.m3')}</option>
-                           <option>{t('contact.tf.exploring')}</option>
+                           <option value="asap">{t('contact.tf.asap')}</option>
+                           <option value="m1">{t('contact.tf.m1')}</option>
+                           <option value="m3">{t('contact.tf.m3')}</option>
+                           <option value="exploring">{t('contact.tf.exploring')}</option>
                          </select>
                          <span translate="no" className="material-symbols-outlined absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none">expand_more</span>
                        </div>

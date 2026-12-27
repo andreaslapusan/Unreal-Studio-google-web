@@ -147,6 +147,8 @@ interface PartnerRow {
   id: string;
   agency_name: string;
   email: string | null;
+  phone?: string | null;
+  whatsapp?: string | null;
   status: string;
   market?: string | null;
   ghl_contact_id?: string | null;
@@ -166,17 +168,22 @@ async function handlePartnerStatusActive(row: PartnerRow) {
   let contactId = sd?.contact?.id ?? row.ghl_contact_id;
 
   if (!contactId) {
-    const created = await ghl("/contacts/", {
-      method: "POST",
-      body: JSON.stringify({
-        locationId: GHL_LOC,
-        firstName: row.agency_name,
-        email: row.email,
-        tags: ["agencia_listing", "active_partner", ...agencyTags],
-      }),
-    });
-    const cd = await created.json();
-    contactId = cd?.contact?.id ?? cd?.id;
+    const create = async (phone: string | null) => {
+      const created = await ghl("/contacts/", {
+        method: "POST",
+        body: JSON.stringify({
+          locationId: GHL_LOC,
+          firstName: row.agency_name,
+          email: row.email,
+          phone,
+          tags: ["agencia_listing", "active_partner", ...agencyTags],
+        }),
+      });
+      const cd = await created.json();
+      return cd?.contact?.id ?? cd?.id ?? cd?.meta?.contactId; // meta: that phone is already in the CRM
+    };
+    // A phone the CRM refuses must not lose the agency.
+    contactId = (await create(row.whatsapp ?? row.phone ?? null)) ?? (await create(null));
   }
   if (!contactId) return { ok: false };
   await ghl(`/contacts/${contactId}/tags`, { method: "POST", body: JSON.stringify({ tags: ["agencia_listing", "active_partner", ...agencyTags] }) });
@@ -361,6 +368,8 @@ async function handleAttributionInsert(row: AttributionRow) {
   // Note with full attribution context for the sales team
   const noteBody = [
     `🔗 Form submit web con atribución`,
+    // An existing contact keeps its old email/phone: what this visitor typed is only here.
+    `Contacto: ${[row.contact_name, row.contact_email, row.contact_phone].filter(Boolean).join(" · ")}`,
     `Partner: ${agencyName ?? "—"} (${partnerSlug ?? "n/a"})`,
     `Property slug: ${row.property_slug ?? "—"}`,
     `UTM: source=${row.utm_source ?? "—"} medium=${row.utm_medium ?? "—"} campaign=${row.utm_campaign ?? "—"}`,

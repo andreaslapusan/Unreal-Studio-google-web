@@ -106,6 +106,9 @@ export default function AgenciasRegistrar() {
   });
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  // The form is much longer than the confirmation: on a phone the page stayed scrolled below it.
+  const doneRef = useRef<HTMLHeadingElement>(null);
+  useEffect(() => { if (submitted) { window.scrollTo(0, 0); doneRef.current?.focus({ preventScroll: true }); } }, [submitted]);
   const [error, setError] = useState("");
   const [bad, setBad] = useState<Req[]>([]);
   const navigate = useNavigate();
@@ -187,7 +190,7 @@ export default function AgenciasRegistrar() {
       <div className="min-h-screen flex items-center justify-center bg-almond px-6 py-16">
         <div className="max-w-md text-center glass-card rounded-2xl p-10 shadow-xl">
           <span translate="no" className="material-symbols-outlined text-5xl text-green-600 mb-3">check_circle</span>
-          <h1 className="text-3xl font-serif text-primary mb-3">{t('agenciasRegistrar.successTitle')}</h1>
+          <h1 ref={doneRef} tabIndex={-1} className="text-3xl font-serif text-primary mb-3 outline-none">{t('agenciasRegistrar.successTitle')}</h1>
           <p className="text-primary/70 mb-6">{auto ? t('agencyFunnel.signup.successAuto') : t('agenciasRegistrar.successBody')}</p>
           <button
             onClick={() => navigate("/")}

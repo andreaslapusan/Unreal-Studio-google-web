@@ -199,6 +199,7 @@
     },
     "metaDescription": "Talk to Unreal Studio Bali, with offices in Madrid and Bali. Phone and email to answer your questions about investing in a villa in Bali.",
     "nameRequired": "Enter your name.",
+    "emailOrPhone": "Leave us at least an email or a phone number so we can reply.",
     "savingTitle": "Saving your details…",
     "saveFailedTitle": "We couldn't save your details. Send us the WhatsApp message so they reach us.",
     "successTitle": "Great! We've received your details.",
