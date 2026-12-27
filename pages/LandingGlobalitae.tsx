@@ -202,7 +202,8 @@ const LandingGlobalitae: React.FC = () => {
         </div>
       </header>
 
-      <div className="fixed bottom-6 left-0 right-0 z-50 flex justify-center pointer-events-none px-6">
+      {/* En móvil, por encima del aviso de cookies (CookieNotice), que lo tapaba en la primera visita. */}
+      <div className="fixed bottom-6 max-sm:bottom-24 left-0 right-0 z-50 flex justify-center pointer-events-none px-6">
         <button onClick={() => document.getElementById('inline-sJULfOixnegP6pWUFDy1')?.scrollIntoView({behavior: 'smooth'})} className="pointer-events-auto bg-primary text-white px-6 py-4 rounded-full font-bold text-xs md:text-sm uppercase tracking-widest shadow-2xl hover:bg-black transition flex items-center gap-2">
           {t('fix.lg.downloadDossier')} <span translate="no" className="material-symbols-outlined text-sm">arrow_downward</span>
         </button>

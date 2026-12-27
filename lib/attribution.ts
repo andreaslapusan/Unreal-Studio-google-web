@@ -29,6 +29,7 @@ import {
   Attribution,
   captureAttributionFromUrl,
   readStoredAttribution,
+  urlHasAttribution,
 } from "./utm-tracking";
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -74,11 +75,14 @@ async function resolvePartnerUuid(ref: string | undefined): Promise<string | nul
   }
 }
 
+let lastVisit = "";
+
 /**
- * Called once on app boot (or on hash-route change) to:
+ * Called on app boot and on every route change to:
  *   - capture URL utm params into localStorage
  *   - resolve partner ref to UUID
- *   - record a visit row in lead_attributions if the URL had attribution
+ *   - record ONE visit row in lead_attributions if the URL had attribution (not one per page browsed:
+ *     that inflated the agency's visits and used up the per-IP limit that the contact form shares)
  */
 export async function trackPageVisit(): Promise<ResolvedAttribution | null> {
   const captured = captureAttributionFromUrl();
@@ -86,7 +90,10 @@ export async function trackPageVisit(): Promise<ResolvedAttribution | null> {
 
   // No utm_source means no attribution to record — captureAttributionFromUrl
   // already handled storage logic, just exit.
-  if (!captured.source) return captured;
+  if (!captured.source || !urlHasAttribution()) return captured;
+  const visit = [captured.source, captured.partner_id, captured.property_slug, captured.campaign, captured.medium].join("|");
+  if (visit === lastVisit) return captured; // same link: slug or language redirect, filters
+  lastVisit = visit;
 
   const partner_uuid = await resolvePartnerUuid(captured.partner_id);
   // Best-effort: record a visit. The RPC resolves the partner server-side (a forged partner_id is impossible).

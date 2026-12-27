@@ -21,9 +21,7 @@ export interface Attribution {
   capturedAt: number;
 }
 
-export function captureAttributionFromUrl(): Attribution | null {
-  if (typeof window === "undefined") return null;
-
+function urlParams(): URLSearchParams {
   // BrowserRouter: query string is now in location.search. Legacy hash-based
   // URLs (e.g. /#/proyecto/foo?utm_source=...) are still handled as a fallback
   // for old shared links.
@@ -33,6 +31,15 @@ export function captureAttributionFromUrl(): Attribution | null {
     const queryStart = hash.indexOf("?");
     if (queryStart >= 0) params = new URLSearchParams(hash.slice(queryStart + 1));
   }
+  return params;
+}
+
+/** True only on the tagged URL itself, not on later pages that reuse the stored attribution. */
+export const urlHasAttribution = (): boolean => typeof window !== "undefined" && !!urlParams().get("utm_source");
+
+export function captureAttributionFromUrl(): Attribution | null {
+  if (typeof window === "undefined") return null;
+  const params = urlParams();
   const source = params.get("utm_source");
   if (!source) return readStoredAttribution();
   const stored = readStoredAttribution();
@@ -89,8 +96,10 @@ const PRIVATE_PATH = /^\/(?:[a-z]{2}\/)?(?:admin|agencias\/|cliente|empleados|po
 export function withWhatsappRef(text: string): string {
   if (typeof window === "undefined" || PRIVATE_PATH.test(window.location.pathname)) return text;
   const code = refCode(readStoredAttribution());
-  if (!code || /\bRef: /.test(text)) return text;
-  return text ? `${text}\n\nRef: ${code}` : `Ref: ${code}`;
+  if (!code || text.endsWith(`Ref: ${code}`)) return text;
+  // A link built before a newer agency link arrived still ends with the previous agency's code: replace it.
+  const base = text.replace(/(^|\n\n)Ref: \S+$/, "");
+  return base ? `${base}\n\nRef: ${code}` : `Ref: ${code}`;
 }
 
 /** Every public wa.me / api.whatsapp link a visitor clicks gets the ref (bubble phase: runs after React handlers that set the href). */

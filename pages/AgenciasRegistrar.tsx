@@ -64,13 +64,16 @@ export default function AgenciasRegistrar() {
   // Outreach goes out in en/fr/de/it/nl too; an unknown ?lang= falls back to "en" (agency_apply stores fr/de/it/nl as "en").
   const qLang = sp.get("lang");
   const urlLang = qLang ? (["es", "en", "ro", "id", "fr", "de", "it", "nl"].includes(qLang) ? qLang : "en") : null;
-  const lang = urlLang ?? (i18n.language || "es").slice(0, 2);
+  const lang = (i18n.language || "es").slice(0, 2);
   const started = useRef(Date.now());
   const [honey, setHoney] = useState("");
   const [terms, setTerms] = useState(false);
   const [auto, setAuto] = useState(false);
   const [projects, setProjects] = useState<{ name: string; bd: number | null; price: number | null; cur: string }[]>([]);
-  useEffect(() => { if (urlLang && urlLang !== i18n.language) void i18n.changeLanguage(urlLang); }, [urlLang, i18n]);
+  // Only when the link's ?lang= arrives: useTranslation returns a new i18n on every change, and with it as a
+  // dependency the visitor's own choice in the menu was undone at once.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => { if (urlLang && urlLang !== i18n.language) void i18n.changeLanguage(urlLang); }, [urlLang]);
   // Not a /<lang>/ route, so LocaleSeo doesn't set <html lang>; index.html ships "en".
   useEffect(() => { document.documentElement.lang = lang; }, [lang]);
   useEffect(() => {
