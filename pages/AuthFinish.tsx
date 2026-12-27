@@ -13,6 +13,7 @@ import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../lib/auth-context";
 import { supabase } from "../lib/supabase";
+import { portalPath } from "../lib/portalUrls";
 
 function extractOAuthTokens(href: string): { access_token: string; refresh_token: string } | null {
   const hashIdx = href.indexOf("#");
@@ -134,7 +135,7 @@ export default function AuthFinish() {
           <>
             <h1 className="text-3xl font-serif text-primary mb-4">{t('authFinish.errorTitle', { defaultValue: 'Algo no va bien' })}</h1>
             <p className="text-red-700">{t('authFinish.errorBody', { defaultValue: 'El enlace ha expirado o ya se usó.' })}</p>
-            <a href="/agencias" className="inline-block mt-4 underline text-primary">
+            <a href={preferredPortal === "agencias" ? portalPath("agencias") : "/agencias"} className="inline-block mt-4 underline text-primary">
               {t('authFinish.backLogin', { defaultValue: 'Volver al login' })}
             </a>
           </>
