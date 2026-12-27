@@ -14,12 +14,10 @@ const tagged: string[] = [];
 const created: any[] = [];
 let known = true; // the CRM already has a contact with that email
 let phoneTaken = false;
-let phoneRefused = false;
 globalThis.fetch = (async (url: string, init?: RequestInit) => {
   if (String(url).endsWith("/notes")) notes.push(JSON.parse(String(init!.body)).body);
   if (String(url).endsWith("/tags")) tagged.push(String(url));
   if (String(url).endsWith("/contacts/")) created.push(JSON.parse(String(init!.body)));
-  if (phoneRefused && String(url).endsWith("/contacts/") && created.at(-1).phone) return Response.json({ statusCode: 422, message: ["phone is invalid"] }, { status: 422 });
   if (!known && String(url).includes("/search/duplicate")) return Response.json({ contact: null });
   if (phoneTaken && String(url).endsWith("/contacts/")) return Response.json({ statusCode: 400, message: "This location does not allow duplicated contacts.", meta: { contactId: "c9", matchingField: "phone" } }, { status: 400 });
   return Response.json({ contact: { id: "c1" } });
@@ -46,7 +44,7 @@ assert.ok(tagged.at(-1)!.includes("/contacts/c9/tags"));
 const both = await lead({ contact_phone: "+34611111111" });
 assert.ok(both.includes("a@example.com") && both.includes("+34611111111"), "the note has the contact data of this form");
 
-// An approved agency: its WhatsApp (a required field) goes to the CRM, also when that number is already there.
+// An approved agency is created without its phone (CRM automations write to phones).
 const agency = async () => {
   const r = await handler(new Request("https://f.example/", {
     method: "POST", headers: { "x-webhook-secret": "test" },
@@ -56,12 +54,5 @@ const agency = async () => {
 };
 known = phoneTaken = false;
 assert.equal((await agency()).ok, true);
-assert.equal(created.at(-1).phone, "+34622222222");
-phoneTaken = true;
-assert.equal((await agency()).ok, true);
-assert.ok(tagged.at(-1)!.includes("/contacts/c9/tags"));
-phoneTaken = false;
-phoneRefused = true; // the CRM does not accept the number: the agency is still created, without it
-assert.equal((await agency()).ok, true);
-assert.equal(created.at(-1).phone, null);
+assert.ok(!("phone" in created.at(-1)) && !JSON.stringify(created.at(-1)).includes("622222222"), "no agency phone in the CRM");
 console.log("ghl-sync self-test PASS");
