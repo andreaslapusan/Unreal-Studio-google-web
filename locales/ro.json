@@ -3868,7 +3868,7 @@
         "years": "{{n}} ani",
         "whatsapp": "Bună, îți trimit {{name}}, în {{area}}.\n{{facts}}.\nProiectat și construit de Unreal Studio, arhitect și dezvoltator direct în Bali.\nDetalii complete: {{link}}",
         "instagram": "{{name}} · {{area}}\n{{facts}}.\nArhitectură Unreal Studio, proiectată și construită fără intermediari.\nMai multe informații: {{link}}\n#Bali #Uluwatu #InvestitiiImobiliare #UnrealStudio",
-        "email": "Subiect: {{name}}, {{area}}\n\nBună ziua,\n\nVă trimit fișa {{name}}, un proiect Unreal Studio în {{area}}.\n{{facts}}.\n\nUnreal Studio proiectează și construiește propriile proiecte în Bali, fără intermediari, și se ocupă de toată partea legală a cumpărării.\n\nFotografii, planuri și mai multe informații: {{link}}\n\nRămân la dispoziție pentru orice întrebare.\n{{agency}}",
+        "email": "Subiect: {{name}}, {{area}}\n\nBună ziua,\n\nVă trimit fișa {{name}}, un proiect Unreal Studio în {{area}}.\n{{facts}}.\n\nUnreal Studio proiectează și dezvoltă propriile proiecte în Bali și conduce lucrările, fără intermediari, și se ocupă de toată partea legală a cumpărării.\n\nFotografii, planuri și mai multe informații: {{link}}\n\nRămân la dispoziție pentru orice întrebare.\n{{agency}}",
         "beds_one": "1 dormitor",
         "beds_other": "{{count}} de dormitoare",
         "beds_few": "{{count}} dormitoare"
@@ -3935,8 +3935,8 @@
     "training": {
       "sub": "Ghid rapid pentru a prezenta proiectele Unreal clienților tăi.",
       "pitchTitle": "De ce Unreal Studio",
-      "pitch1": "Arhitect și constructor direct, fără intermediari, cu peste 70 de proiecte realizate în Bali și birouri în Bali și Madrid.",
-      "pitch2": "Preț sub piață: cumpărăm terenul sub valoarea pieței și proiectăm și construim noi înșine.",
+      "pitch1": "Arhitect și dezvoltator direct, fără intermediari, cu peste 70 de proiecte realizate în Bali și birouri în Bali și Madrid.",
+      "pitch2": "Preț sub piață: cumpărăm terenul sub valoarea pieței și proiectăm și conducem lucrările noi înșine.",
       "pitch3": "Produs la cheie gândit pentru închiriere, în zone cu cerere turistică dovedită (Uluwatu, Pandawa, Melasti).",
       "pitch4": "Unreal se ocupă mereu de partea legală și de formalizarea vânzării; tu te concentrezi pe client.",
       "objTitle": "Obiecții tipice și cum să răspunzi",

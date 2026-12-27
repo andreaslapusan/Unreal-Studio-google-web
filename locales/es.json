@@ -3844,7 +3844,7 @@
         "years": "{{n}} años",
         "whatsapp": "Hola, te comparto {{name}}, en {{area}}.\n{{facts}}.\nDiseñado y construido por Unreal Studio, arquitecto y promotor directo en Bali.\nFicha completa: {{link}}",
         "instagram": "{{name}} · {{area}}\n{{facts}}.\nArquitectura de Unreal Studio, diseñada y construida sin intermediarios.\nMás información: {{link}}\n#Bali #Uluwatu #InversionInmobiliaria #UnrealStudio",
-        "email": "Asunto: {{name}}, {{area}}\n\nHola:\n\nTe envío la ficha de {{name}}, un proyecto de Unreal Studio en {{area}}.\n{{facts}}.\n\nUnreal Studio diseña y construye sus propios proyectos en Bali, sin intermediarios, y se encarga de toda la parte legal de la compra.\n\nFotos, planos y más información: {{link}}\n\nQuedo a tu disposición para cualquier duda.\n{{agency}}",
+        "email": "Asunto: {{name}}, {{area}}\n\nHola:\n\nTe envío la ficha de {{name}}, un proyecto de Unreal Studio en {{area}}.\n{{facts}}.\n\nUnreal Studio diseña, desarrolla y dirige las obras de sus propios proyectos en Bali, sin intermediarios, y se encarga de toda la parte legal de la compra.\n\nFotos, planos y más información: {{link}}\n\nQuedo a tu disposición para cualquier duda.\n{{agency}}",
         "beds_one": "1 dormitorio",
         "beds_other": "{{count}} dormitorios"
       },
@@ -3910,8 +3910,8 @@
     "training": {
       "sub": "Guía rápida para presentar los proyectos de Unreal a tus clientes.",
       "pitchTitle": "Por qué Unreal Studio",
-      "pitch1": "Arquitecto y constructor directos, sin intermediarios, con más de 70 proyectos realizados en Bali y oficinas en Bali y Madrid.",
-      "pitch2": "Precio por debajo de mercado: compramos el terreno por debajo de mercado y diseñamos y construimos nosotros mismos.",
+      "pitch1": "Arquitecto y promotor directos, sin intermediarios, con más de 70 proyectos realizados en Bali y oficinas en Bali y Madrid.",
+      "pitch2": "Precio por debajo de mercado: compramos el terreno por debajo de mercado y diseñamos y dirigimos la obra nosotros mismos.",
       "pitch3": "Producto llave en mano pensado para alquilar, en zonas de demanda turística probada (Uluwatu, Pandawa, Melasti).",
       "pitch4": "Unreal lleva siempre la parte legal y la formalización de la venta; tú te centras en el cliente.",
       "objTitle": "Objeciones típicas y cómo responder",

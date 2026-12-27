@@ -29,7 +29,7 @@ const LIMIT: Record<string, string> = {
 const FORBIDDEN = /(andreas|marcelino|sergio|emma|\broi\b|rentabilidad|yield|abogad|lawyer|due diligence|diligen|avocat|pengacara|units? (left|available)|unidades (disponibles|quedan)|\d+\s*%\s*(-|–|to|a)\s*\d+\s*%)/i;
 
 const KNOWLEDGE = `
-ABOUT: Unreal Studio is an architecture studio and developer with its operational base in Bali (Uluwatu) and an office in Madrid. It designs, builds and sells its own turnkey villas, lofts and studios for foreign buyers who buy to rent out. Direct architect and builder, not an intermediary.
+ABOUT: Unreal Studio is an architecture studio and developer with its operational base in Bali (Uluwatu) and an office in Madrid. It designs, develops and sells its own turnkey villas, lofts and studios for foreign buyers who buy to rent out. Direct architect and developer, not an intermediary; it directs the works and contractors build them.
 OFFER TO AGENCIES: only the projects listed under PROJECTS (all in the Uluwatu area of Bali). Many other finished Unreal projects are sold out; photos at unrealstudiobali.com.
 PRICES: always the website price; fixed price. Any discount or price variation is decided by the team (hand off).
 COMMISSION: the agency's own commission is in its agreement (given below as AGENCY_TERMS). It is calculated on the agreed sale price. Unreal pays the full commission within 14 days of receiving at least 30% initial payment from the buyer, also when the rest is paid in instalments. Never quote ranges or other agencies' terms; negotiation of commission → hand off.

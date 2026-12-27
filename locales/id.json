@@ -3843,7 +3843,7 @@
         "years": "{{n}} tahun",
         "whatsapp": "Halo, saya bagikan {{name}} di {{area}}.\n{{facts}}.\nDidesain dan dibangun oleh Unreal Studio, arsitek dan pengembang langsung di Bali.\nDetail lengkap: {{link}}",
         "instagram": "{{name}} · {{area}}\n{{facts}}.\nArsitektur Unreal Studio, didesain dan dibangun tanpa perantara.\nInfo lengkap: {{link}}\n#Bali #Uluwatu #InvestasiProperti #UnrealStudio",
-        "email": "Subjek: {{name}}, {{area}}\n\nHalo,\n\nBerikut informasi {{name}}, proyek Unreal Studio di {{area}}.\n{{facts}}.\n\nUnreal Studio mendesain dan membangun proyeknya sendiri di Bali tanpa perantara, serta menangani seluruh sisi hukum pembelian.\n\nFoto, denah, dan info lengkap: {{link}}\n\nSilakan hubungi saya jika ada pertanyaan.\n{{agency}}",
+        "email": "Subjek: {{name}}, {{area}}\n\nHalo,\n\nBerikut informasi {{name}}, proyek Unreal Studio di {{area}}.\n{{facts}}.\n\nUnreal Studio mendesain dan mengembangkan proyeknya sendiri di Bali serta mengarahkan pembangunannya, tanpa perantara, serta menangani seluruh sisi hukum pembelian.\n\nFoto, denah, dan info lengkap: {{link}}\n\nSilakan hubungi saya jika ada pertanyaan.\n{{agency}}",
         "beds_one": "1 kamar tidur",
         "beds_other": "{{count}} kamar tidur"
       },
@@ -3909,8 +3909,8 @@
     "training": {
       "sub": "Panduan singkat untuk mempresentasikan proyek Unreal kepada klien Anda.",
       "pitchTitle": "Mengapa Unreal Studio",
-      "pitch1": "Arsitek dan kontraktor langsung tanpa perantara, dengan 70+ proyek di Bali serta kantor di Bali dan Madrid.",
-      "pitch2": "Harga di bawah pasar: kami membeli tanah di bawah harga pasar serta mendesain dan membangun sendiri.",
+      "pitch1": "Arsitek dan pengembang langsung tanpa perantara, dengan 70+ proyek di Bali serta kantor di Bali dan Madrid.",
+      "pitch2": "Harga di bawah pasar: kami membeli tanah di bawah harga pasar serta mendesain dan mengarahkan pembangunannya sendiri.",
       "pitch3": "Produk siap pakai untuk disewakan, di area dengan permintaan wisata yang terbukti (Uluwatu, Pandawa, Melasti).",
       "pitch4": "Unreal selalu menangani sisi hukum dan formalisasi penjualan; Anda fokus pada klien.",
       "objTitle": "Keberatan umum dan cara menjawabnya",

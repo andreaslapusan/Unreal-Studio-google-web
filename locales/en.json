@@ -3842,7 +3842,7 @@
         "years": "{{n}} years",
         "whatsapp": "Hi, sharing {{name}} in {{area}} with you.\n{{facts}}.\nDesigned and built by Unreal Studio, a direct architect and developer in Bali.\nFull details: {{link}}",
         "instagram": "{{name}} · {{area}}\n{{facts}}.\nArchitecture by Unreal Studio, designed and built with no intermediaries.\nMore info: {{link}}\n#Bali #Uluwatu #RealEstateInvestment #UnrealStudio",
-        "email": "Subject: {{name}}, {{area}}\n\nHello,\n\nPlease find the details of {{name}}, an Unreal Studio project in {{area}}.\n{{facts}}.\n\nUnreal Studio designs and builds its own projects in Bali, with no intermediaries, and handles the whole legal side of the purchase.\n\nPhotos, plans and more information: {{link}}\n\nHappy to answer any questions.\n{{agency}}",
+        "email": "Subject: {{name}}, {{area}}\n\nHello,\n\nPlease find the details of {{name}}, an Unreal Studio project in {{area}}.\n{{facts}}.\n\nUnreal Studio designs and develops its own projects in Bali and directs the works, with no intermediaries, and handles the whole legal side of the purchase.\n\nPhotos, plans and more information: {{link}}\n\nHappy to answer any questions.\n{{agency}}",
         "beds_one": "1 bedroom",
         "beds_other": "{{count}} bedrooms"
       },
@@ -3908,8 +3908,8 @@
     "training": {
       "sub": "Quick guide to presenting Unreal projects to your clients.",
       "pitchTitle": "Why Unreal Studio",
-      "pitch1": "Direct architect and builder, no intermediaries, with 70+ projects completed in Bali and offices in Bali and Madrid.",
-      "pitch2": "Below-market price: we buy land below market value and design and build ourselves.",
+      "pitch1": "Direct architect and developer, no intermediaries, with 70+ projects completed in Bali and offices in Bali and Madrid.",
+      "pitch2": "Below-market price: we buy land below market value and design and direct the works ourselves.",
       "pitch3": "Turnkey product designed for renting, in areas with proven tourist demand (Uluwatu, Pandawa, Melasti).",
       "pitch4": "Unreal always handles the legal side and the formalisation of the sale; you focus on the client.",
       "objTitle": "Typical objections and how to answer",

@@ -542,7 +542,7 @@ ${guidesHtml(code)}
   // ---- /llms.txt (llmstxt.org): resumen + URLs clave, regenerado en cada build ----
   writeOut("llms.txt", `# Unreal Studio Bali
 
-> Real estate developer in Bali (Indonesia) with offices in Madrid and Bali. Builds and sells leasehold villas, lofts and apartments in Uluwatu, Canggu/Pererenan and Tabanan to international investors, mainly from Spain. Remote purchase with power of attorney (POA). Site in Spanish (/es), English (/en), Romanian (/ro) and Indonesian (/id).
+> Real estate developer in Bali (Indonesia) with offices in Madrid and Bali. Designs, develops and sells leasehold villas, lofts and apartments in Uluwatu, Canggu/Pererenan and Tabanan to international investors, mainly from Spain. Remote purchase with power of attorney (POA). Site in Spanish (/es), English (/en), Romanian (/ro) and Indonesian (/id).
 
 Contact: hello@unrealstudiobali.com · +34 625 710 770 · ${ORIGIN}/es/agendar
 
