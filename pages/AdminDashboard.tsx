@@ -491,7 +491,8 @@ const AMENITIES_LIST = [
     const lg = employeeLangOf(emp);
     const subject = TEAM_TPLS.welcome.subject[lg] || TEAM_TPLS.welcome.subject.es;
     const { data, error } = await invokeSendEmail({ adminUserId: userId, to: emp.email, lang: lg, subject, html: employeeWelcomeInner(emp, lg) });
-    if (!error && data?.success) await supabase.from('employees').update({ welcomed_at: new Date().toISOString() }).eq('id', emp.id);
+    if (error || !data?.success) { alert(t('admin.dash.welcomeError', { error: data?.error || error?.message || 'error' })); return; }
+    await supabase.from('employees').update({ welcomed_at: new Date().toISOString() }).eq('id', emp.id);
   };
   // MAIL CENTER de empleado — MISMO flujo que clientes: abre la previsualización con marca (openEmailPreview).
   const sendEmployeeWelcome = (emp: any) => {
@@ -1241,7 +1242,7 @@ const AMENITIES_LIST = [
             p_password: currentUser.password_hash || '',
             p_role: currentUser.role || 'admin',
           });
-          if ((prov.data as any) && !(prov.data as any).success) console.warn('provision_login:', (prov.data as any).error);
+          if (writeFailed(prov)) alert(t('admin.dash.adminProvisionError', { error: (prov.data as any)?.error || prov.error?.message || '' }));
         } catch (e) { console.error('provision_login error', e); }
 
         await loadData();
@@ -1454,7 +1455,7 @@ const recipientsForCp = (client: any, cp: any): string[] => {
 // email → contraseña que abre ESE login (null = el cliente ya la cambió: el correo va sin contraseña).
 const syncClientLogins = async (userId: string, clientId: string): Promise<Record<string, string | null>> => {
   const { data, error } = await supabase.rpc('admin_sync_client_logins', { p_user_id: userId, p_client_id: clientId });
-  if (error || !data?.success) { console.error('admin_sync_client_logins', error?.message || data?.error); return {}; }
+  if (error || !data?.success) { console.error('admin_sync_client_logins', error?.message || data?.error); alert(t('admin.dash.adminProvisionError', { error: data?.error || error?.message || '' })); return {}; }
   return Object.fromEntries((data.logins || []).map((l: any) => [l.email, l.password ?? null]));
 };
 // Sin dato del sync (falló) → la contraseña guardada, como antes.
@@ -1834,7 +1835,7 @@ const handleUnassignProject = async (clientId: string, assignmentId: string) => 
       p_client_id: clientId,
       p_assignment_id: assignmentId
     });
-    if (error) throw error;
+    if (writeFailed({ data, error })) throw error || new Error(data?.error);
     await loadData();
   } catch (error) {
     alert(t('admin.dash.unassignProjectError'));
@@ -1978,12 +1979,12 @@ const openWhatsAppTemplate = (client: Client, message: string) => {
           { key: 'brand', value: (newConfig as any).brand || {} },
         ];
         for (const entry of configEntries) {
-          const { error } = await supabase.rpc('admin_save_config', {
+          const { data, error } = await supabase.rpc('admin_save_config', {
             p_user_id: userId,
             p_key: entry.key,
             p_value: entry.value
           });
-          if (error) throw error;
+          if (writeFailed({ data, error })) throw error || new Error(data?.error);
         }
         setConfig(newConfig);
         alert(t('admin.dash.configSaved'));

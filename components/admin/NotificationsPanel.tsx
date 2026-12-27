@@ -166,7 +166,8 @@ const NotificationsPanel: React.FC = () => {
   // "Hecho": cierra una tarea de EVENTO (marca resuelta). No hay estado leído/no-leído.
   const resolve = async (id: string) => {
     setItems((prev) => prev.filter((n) => n.id !== id));
-    await supabase.rpc('admin_notifications_mark_read', { p_id: id, p_read: true });
+    const { error } = await supabase.rpc('admin_notifications_mark_read', { p_id: id, p_read: true });
+    if (error) { alert(t('admin.common.actionFailed')); await load(); } // vuelve a mostrar la tarea
   };
 
   // Eventos abiertos por tipo (sin resolver).

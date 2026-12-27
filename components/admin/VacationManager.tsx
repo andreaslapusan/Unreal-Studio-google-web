@@ -10,6 +10,7 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { uiLocale, weekdaysFor } from '../../lib/dateLocale';
 import { useTranslation } from 'react-i18next';
 import { supabase } from '../../lib/supabase';
+import { writeFailed } from '../../lib/writeFailed';
 import { useEscapeKey } from '../../lib/useEscapeKey';
 import AsyncButton from '../AsyncButton';
 import { baliToday } from '../../lib/timezone';
@@ -124,20 +125,21 @@ const VacationManager: React.FC = () => {
   };
 
   const setStatus = async (id: string, status: string) => {
-    await supabase.from('employee_vacations').update({ status }).eq('id', id);
+    if (writeFailed(await supabase.from('employee_vacations').update({ status }).eq('id', id).select('id'))) alert(t('admin.common.actionFailed'));
     await load();
   };
   const remove = async (id: string) => {
     if (!confirm(t('admin.vac.confirmDelete'))) return;
-    await supabase.from('employee_vacations').delete().eq('id', id);
+    if (writeFailed(await supabase.from('employee_vacations').delete().eq('id', id).select('id'))) alert(t('admin.common.actionFailed'));
     await load();
   };
   const saveEdit = async () => {
     if (!editing) return;
     if (editing.end_date < editing.start_date) { alert(t('admin.vac.endBeforeStart')); return; }
-    await supabase.from('employee_vacations').update({
+    const res = await supabase.from('employee_vacations').update({
       start_date: editing.start_date, end_date: editing.end_date, type: editing.type, note: editing.note,
-    }).eq('id', editing.id);
+    }).eq('id', editing.id).select('id');
+    if (writeFailed(res)) { alert(t('admin.common.actionFailed')); return; } // el formulario sigue abierto con lo escrito
     setEditing(null);
     await load();
   };

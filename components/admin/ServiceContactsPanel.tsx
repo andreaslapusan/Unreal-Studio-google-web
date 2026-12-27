@@ -7,6 +7,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { supabase } from "../../lib/supabase";
+import { writeFailed } from "../../lib/writeFailed";
 import ListControls, { useListControls } from "../ListControls";
 
 interface Contact {
@@ -77,15 +78,18 @@ const ServiceContactsPanel: React.FC = () => {
       source: editing.source || null,
       updated_at: new Date().toISOString(),
     };
-    if (editing.id) await supabase.from("service_contacts").update(payload).eq("id", editing.id);
-    else await supabase.from("service_contacts").insert(payload);
-    setSaving(false); setEditing(null);
+    const res = editing.id
+      ? await supabase.from("service_contacts").update(payload).eq("id", editing.id).select("id")
+      : await supabase.from("service_contacts").insert(payload);
+    setSaving(false);
+    if (writeFailed(res)) { alert(t("admin.common.actionFailed")); return; } // el formulario sigue abierto con lo escrito
+    setEditing(null);
     await load();
   };
 
   const del = async (c: Contact) => {
     if (!confirm(t("admin.contacts.confirmDelete", { defaultValue: "¿Borrar este contacto?" }))) return;
-    await supabase.from("service_contacts").delete().eq("id", c.id);
+    if (writeFailed(await supabase.from("service_contacts").delete().eq("id", c.id).select("id"))) alert(t("admin.common.actionFailed"));
     await load();
   };
 

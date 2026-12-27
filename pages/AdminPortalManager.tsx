@@ -382,8 +382,8 @@ function PropertiesTab({ data, onChange }: { data: Property[]; onChange: () => P
       if (error) return alert(error.message);
     } else {
       const { id, ...rest } = payload;
-      const { error } = await supabase.from("properties").update(rest).eq("id", id);
-      if (error) return alert(error.message);
+      const res = await supabase.from("properties").update(rest).eq("id", id).select("id");
+      if (writeFailed(res)) return alert(res.error?.message || t('admin.common.actionFailed'));
     }
     setEditing(null);
     setCreating(false);
@@ -498,8 +498,8 @@ function UnitsTab({ data, properties, onChange }: { data: Unit[]; properties: Pr
       if (error) return alert(error.message);
     } else {
       const { id, ...rest } = payload;
-      const { error } = await supabase.from("property_units").update(rest).eq("id", id);
-      if (error) return alert(error.message);
+      const res = await supabase.from("property_units").update(rest).eq("id", id).select("id");
+      if (writeFailed(res)) return alert(res.error?.message || t('admin.common.actionFailed'));
     }
     setEditing(null);
     setCreating(false);
@@ -894,7 +894,7 @@ function FaqEditor({ faq, onClose, onSaved }: { faq: Faq; onClose: () => void; o
     setErr("");
     try {
       if (form.id) {
-        const { error } = await supabase.from("faqs").update({
+        const res = await supabase.from("faqs").update({
           question: form.question.trim(),
           answer: form.answer,
           category: form.category,
@@ -903,8 +903,8 @@ function FaqEditor({ faq, onClose, onSaved }: { faq: Faq; onClose: () => void; o
           language: form.language,
           is_published: form.is_published,
           sort_order: form.sort_order,
-        }).eq("id", form.id);
-        if (error) throw error;
+        }).eq("id", form.id).select("id");
+        if (writeFailed(res)) throw res.error || new Error(t('admin.common.actionFailed'));
       } else {
         const { error } = await supabase.from("faqs").insert({
           question: form.question.trim(),

@@ -9,6 +9,7 @@
 
 import i18n from "./i18n";
 import { uiLocale } from "./dateLocale";
+import { spanishDateIn } from "./spanishDate";
 
 type Tr = { en: string; ro: string; id: string };
 
@@ -188,14 +189,9 @@ export function localizedField(p: any, base: string, lang: string | undefined): 
   return (l !== 'es' && p?.[`${base}_${l}`]) || p?.[base] || '';
 }
 
-const ES_MONTHS = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
-
-/** "Diciembre 2027" (texto libre en español) → "December 2027" / "Decembrie 2027"…; otros formatos, tal cual. */
+/** "Diciembre 2027" o "1 de septiembre de 2049" (texto libre en español) → "Decembrie 2027" / "1 septembrie 2049"…; otros formatos, tal cual. */
 export function localizeMonthYear(s: string, lang: string | undefined): string {
-  const m = /^([a-záéíóú]+)\s+(?:de\s+)?(\d{4})$/i.exec((s || '').trim());
-  const i = m ? ES_MONTHS.indexOf(m[1].toLowerCase().replace('setiembre', 'septiembre')) : -1;
-  if (!m || i < 0 || (lang || 'es').startsWith('es')) return s;
-  return capitalize(new Date(Date.UTC(+m[2], i, 15)).toLocaleDateString(uiLocale(), { month: 'long', year: 'numeric', timeZone: 'UTC' }));
+  return (lang || 'es').startsWith('es') ? s : capitalize(spanishDateIn(s, uiLocale()));
 }
 
 /** Fecha de entrega en el idioma dado (columna traducida si existe; si no, traduce "Mes AAAA"). */

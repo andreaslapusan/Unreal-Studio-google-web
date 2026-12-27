@@ -73,8 +73,9 @@ const IntakeLinksPanel: React.FC = () => {
   const del = async (id: string) => {
     if (!window.confirm(t("admin.intakes.confirmDelete"))) return;
     setBusy(id);
-    await supabase.rpc("admin_intake_delete", { p_id: id });
+    const { data, error } = await supabase.rpc("admin_intake_delete", { p_id: id });
     setBusy(null);
+    if (error || data?.ok === false) alert(t("admin.common.actionFailed"));
     await load();
   };
 

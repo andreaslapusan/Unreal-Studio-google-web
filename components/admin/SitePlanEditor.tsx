@@ -81,6 +81,7 @@ const SitePlanEditor: React.FC<Props> = ({ projectId, projectName }) => {
     if (!file) return;
     const path = await uploadImage(file, 'projects/site_plans');
     if (path) { setPlanImage(path); markDirty(); }
+    else alert(t('admin.dash.imageUploadError'));
     e.target.value = '';
   };
 

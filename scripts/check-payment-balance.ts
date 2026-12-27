@@ -2,11 +2,18 @@
 import assert from 'node:assert';
 import { outstandingOf, prevOwedOf, nextCarryOf, isFutureDay } from '../lib/paymentBalance.ts';
 import { writeFailed } from '../lib/writeFailed.ts';
+import { spanishDateIn } from '../lib/spanishDate.ts';
 import { receiptBody, calendarBody, reminderBody } from '../lib/emailTemplates.ts';
 // Fecha de cobro: nunca futura (27-dic: un pago quedó cobrado el 11-3-2027, su fecha límite)
 assert.strictEqual(isFutureDay('2027-03-11T12:00:00.000Z', '2026-12-27'), true);
 assert.strictEqual(isFutureDay('2026-12-27T12:00:00.000Z', '2026-12-27'), false);
 assert.strictEqual(isFutureDay(null, '2026-12-27'), false);
+// Fechas en español de las fichas (fin de contrato, entrega) → idioma del visitante; lo que no es fecha, igual
+assert.strictEqual(spanishDateIn('1 de septiembre de 2049', 'ro-RO'), '1 septembrie 2049');
+assert.strictEqual(spanishDateIn('1 de septiembre de 2049', 'id-ID'), '1 September 2049');
+assert.strictEqual(spanishDateIn('31 de Diciembre 2027', 'en-GB'), '31 December 2027');
+assert.strictEqual(spanishDateIn('Diciembre 2027', 'ro-RO'), 'decembrie 2027');
+for (const s of ['31 de febrero de 2049', 'September 2049', '30 años', '']) assert.strictEqual(spanishDateIn(s, 'ro-RO'), s);
 // Escritura fallida: error, success:false o 0 filas por RLS; void (null) sin error = bien
 assert.strictEqual(writeFailed({ data: null, error: { message: 'x' } }), true);
 assert.strictEqual(writeFailed({ data: { success: false }, error: null }), true);

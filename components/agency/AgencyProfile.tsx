@@ -2,6 +2,7 @@
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { supabase } from '../../lib/supabase';
+import { writeFailed } from '../../lib/writeFailed';
 import { AgencyData, catalogLink, copyText, fmtDate, useShortLink } from './useAgencyData';
 import { logoFileError, uploadPartnerLogo } from './partnerLogo';
 import { card, btnPrimary, btnGhost, input, SectionTitle } from './ui';
@@ -36,8 +37,7 @@ export default function AgencyProfile({ data, email }: { data: AgencyData; email
     if (notify === null || !partnerId) return;
     const next = !notify;
     setNotify(next);
-    const { error } = await supabase.from('listing_partners').update({ notify_reports: next }).eq('id', partnerId);
-    if (error) setNotify(!next);
+    if (writeFailed(await supabase.from('listing_partners').update({ notify_reports: next }).eq('id', partnerId).select('id'))) setNotify(!next);
   };
   if (!partner) return null;
 
@@ -49,8 +49,7 @@ export default function AgencyProfile({ data, email }: { data: AgencyData; email
     setSaveError('');
     if (!form.agency_name.trim()) { setSaving(false); setSaveError(t('agencyPortal.profile.nameRequired')); return; }
     const patch = Object.fromEntries(EDITABLE.map((k) => [k, form[k].trim() || null])) as Record<Editable, string | null>;
-    const { error } = await supabase.from('listing_partners').update(patch).eq('id', partner.id);
-    if (error) { setSaving(false); setSaveError(t('agencyFunnel.err.generic')); return; }
+    if (writeFailed(await supabase.from('listing_partners').update(patch).eq('id', partner.id).select('id'))) { setSaving(false); setSaveError(t('agencyFunnel.err.generic')); return; }
     setPartner({ ...partner, ...patch });
     const e2 = newEmail.trim().toLowerCase();
     if (e2 && e2 !== String(partner.email ?? '').toLowerCase()) {
