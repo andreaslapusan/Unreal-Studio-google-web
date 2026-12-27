@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { projectSeoSlug } from '../../lib/projectUrl';
 import { useCurrency } from '../../App';
 import { isFinished } from '../../lib/deliveryDate';
+import { langPath } from '../LocaleRoute';
 import { localizedCompletion, localizeMonthYear } from '../../lib/projectTerms';
 import { AgencyData, ProjectInfo, PropertyRow, UnitRow, shortProjectName, groupUnits, copyText, isUnitAvailable, partnerParam, unitPct, renderLinks, useShortLink, downloadClientTemplate } from './useAgencyData';
 import { card, btnSolid, Empty, ListRow, SectionTitle } from './ui';
@@ -60,7 +61,7 @@ const ProjectCard: React.FC<CardProps> = ({ p, info, units: all, partnerId, part
   const price = Number(p.investor_price) || 0;
   const soldN = all.filter((u) => u.sold).length;
   const publicUrl = p.slug
-    ? `${window.location.origin}/proyecto/${projectSeoSlug({ slug: p.slug, location: p.area ?? null })}?utm_source=lister&utm_partner=${partnerRef}&utm_property=${p.slug}`
+    ? `${window.location.origin}${langPath(`/proyecto/${projectSeoSlug({ slug: p.slug, location: p.area ?? null })}`)}?utm_source=lister&utm_partner=${partnerRef}&utm_property=${p.slug}`
     : null;
   const shareUrl = useShortLink(publicUrl);
   const share = async () => {

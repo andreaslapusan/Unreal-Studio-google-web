@@ -8,6 +8,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { supabase, getImageUrl } from '../../lib/supabase';
 import { uiLocale } from '../../lib/dateLocale';
+import { langPath } from '../LocaleRoute';
 
 export interface PartnerRow {
   id: string;
@@ -241,7 +242,7 @@ export const fmtDateTime = (iso: string) =>
 export const partnerParam = (p: PartnerRow) => p.personal_link_slug ?? p.id;
 
 export const catalogLink = (p: PartnerRow) =>
-  `${typeof window !== 'undefined' ? window.location.origin : 'https://unrealstudiobali.com'}/proyectos?utm_source=lister&utm_partner=${partnerParam(p)}`;
+  `${typeof window !== 'undefined' ? window.location.origin : 'https://unrealstudiobali.com'}${langPath('/proyectos')}?utm_source=lister&utm_partner=${partnerParam(p)}`;
 
 /** Short referral link /a/<code> (short_links) for one of the agency's own utm links; falls back to the long link. */
 const shortCache = new Map<string, string>();

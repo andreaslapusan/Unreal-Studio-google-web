@@ -16,6 +16,7 @@ const LandingGlobalitae: React.FC = () => {
   const [project, setProject] = useState<Project | null>(null);
   const { formatPrice } = useCurrency();
   const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState(false);
   const [lightbox, setLightbox] = useState<{ open: boolean, index: number }>({ open: false, index: 0 });
 
   const slug = "golf-bay-lofts-1bd";
@@ -30,8 +31,9 @@ const LandingGlobalitae: React.FC = () => {
           .from('projects')
           .select(PUBLIC_PROJECT_COLS)
           .eq('slug', slug)
-          .single();
+          .maybeSingle();
 
+        if (error) throw error;
         if (projectData) {
           const rawProject = projectData as any;
           const loadedProject: Project = {
@@ -42,11 +44,10 @@ const LandingGlobalitae: React.FC = () => {
           };
           setProject(loadedProject);
           document.title = `${loadedProject.name} | Unreal Studio × Globalitae`;
-        } else if (error) {
-          console.error("Project not found:", error);
         }
       } catch (error) {
         console.error("Error loading project details:", error);
+        setFailed(true);
       } finally {
         setLoading(false);
       }
@@ -167,6 +168,15 @@ const LandingGlobalitae: React.FC = () => {
           <div className="min-h-screen bg-[#f5f0eb] flex flex-col items-center justify-center space-y-4">
               <div className="w-12 h-12 border-4 border-primary/20 border-t-primary rounded-full animate-spin"></div>
               <p className="text-primary font-bold text-xs uppercase tracking-widest animate-pulse">{t('fix.lg.loadingProject')}</p>
+          </div>
+      );
+  }
+
+  if (!project && failed) {
+      return (
+          <div className="min-h-screen bg-[#f5f0eb] text-primary flex flex-col items-center justify-center text-center px-6">
+              <h1 className="text-4xl font-serif mb-4">{t('fix.pd.connectionError')}</h1>
+              <button type="button" onClick={() => window.location.reload()} className="text-xs font-bold uppercase tracking-widest border-b border-primary">{t('fix.empd.retry')}</button>
           </div>
       );
   }

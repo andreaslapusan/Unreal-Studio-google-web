@@ -279,6 +279,7 @@ interface AttributionRow {
   contact_email: string | null;
   contact_phone: string | null;
   contact_name: string | null;
+  contact_message?: string | null;
   partner_id: string | null;
   property_slug: string | null;
   utm_source: string | null;
@@ -358,6 +359,7 @@ async function handleAttributionInsert(row: AttributionRow) {
     `Partner: ${agencyName ?? "—"} (${partnerSlug ?? "n/a"})`,
     `Property slug: ${row.property_slug ?? "—"}`,
     `UTM: source=${row.utm_source ?? "—"} medium=${row.utm_medium ?? "—"} campaign=${row.utm_campaign ?? "—"}`,
+    ...(row.contact_message ? ["", row.contact_message] : []),
   ].join("\n");
   await ghl(`/contacts/${contactId}/notes`, {
     method: "POST",

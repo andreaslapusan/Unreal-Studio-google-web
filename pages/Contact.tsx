@@ -32,6 +32,12 @@ const Contact: React.FC = () => {
     const name = formData.name.trim();
     if (locked || !name) return;
 
+    const enquiry =
+      `Motivo: ${formData.reason}\n` +
+      `Presupuesto: ${formData.budget}\n` +
+      `Plazo: ${formData.timeframe}` +
+      (formData.message ? `\nMensaje: ${formData.message}` : '');
+
     // Sync to GHL via lead_attributions → ghl-sync trigger. Always writes
     // (not just when UTM stored), so direct form fills also create a
     // GHL contact with email/phone for follow-up. Awaited only after
@@ -40,6 +46,7 @@ const Contact: React.FC = () => {
       name,
       email: formData.email || null,
       phone: formData.phone.trim() || null,
+      message: enquiry,
       defaultSource: 'web_form_contacto',
     });
 
@@ -55,10 +62,7 @@ const Contact: React.FC = () => {
       `Me interesa invertir en Bali con Unreal Studio.\n` +
       (formData.email ? `Email: ${formData.email}\n` : '') +
       (formData.phone ? `Teléfono: ${formData.phone}\n` : '') +
-      `Motivo: ${formData.reason}\n` +
-      `Presupuesto: ${formData.budget}\n` +
-      `Plazo: ${formData.timeframe}` +
-      (formData.message ? `\nMensaje: ${formData.message}` : '');
+      enquiry;
 
     const url = whatsappUrl(text);
 

@@ -134,6 +134,8 @@ export async function recordFormSubmit(contact: {
   email?: string | null;
   phone?: string | null;
   name?: string | null;
+  /** What the visitor asked for (reason, budget, timeframe, message). */
+  message?: string | null;
   /** Override the default source ('web_form') for direct form fills. */
   defaultSource?: string;
 }): Promise<boolean> {
@@ -144,6 +146,7 @@ export async function recordFormSubmit(contact: {
       email: contact.email ?? null,
       phone: contact.phone ?? null,
       name: contact.name ?? null,
+      message: contact.message ?? null,
       utm_source: stored?.source ?? contact.defaultSource ?? "web_form",
       partner: stored?.partner_id ?? null,
       property_slug: stored?.property_slug ?? null,

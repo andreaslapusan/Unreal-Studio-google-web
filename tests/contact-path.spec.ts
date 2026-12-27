@@ -118,6 +118,76 @@ test("ads landing on a phone: the cookie notice does not cover the dossier butto
   expect(price!.y + price!.height).toBeLessThanOrEqual((await button.boundingBox())!.y);
 });
 
+test("the contact form saves the reason, budget, timeframe and message, not only the contact data", async ({ page }) => {
+  const calls = await intercept(page);
+  await page.goto(`${BASE}/en/contacto`);
+  await page.locator("#contact-name").fill("Test");
+  await page.locator("#contact-reason").selectOption("Vacation home");
+  await page.locator("#contact-budget").selectOption("250k - 500k");
+  await page.locator("#contact-timeframe").selectOption("Within 3 months");
+  await page.locator("#contact-message").fill("Two bedrooms\nnear the sea");
+  await page.locator("form button[type=submit]").click();
+  await expect.poll(() => calls.at(-1)?.p.event_type).toBe("form_submit");
+  const enquiry = "Motivo: Vacation home\nPresupuesto: 250k - 500k\nPlazo: Within 3 months\nMensaje: Two bedrooms\nnear the sea";
+  expect(calls.at(-1)?.p.message).toBe(enquiry);
+  expect(await waText(page)).toContain(enquiry); // the WhatsApp text is still the same
+});
+
+test("agency portal: the shared project and catalogue links open in the language of the portal", async ({ page }) => {
+  await intercept(page);
+  const user = { id: "00000000-0000-0000-0000-000000000001", aud: "authenticated", role: "authenticated", email: "t@example.com", app_metadata: {}, user_metadata: {}, created_at: "2026-01-01T00:00:00Z" };
+  const jwt = [{ alg: "HS256", typ: "JWT" }, { sub: user.id, exp: 4102444800 }].map((x) => Buffer.from(JSON.stringify(x)).toString("base64url")).join(".") + ".c2ln";
+  await page.addInitScript((s) => {
+    localStorage.setItem("sb-rnielxgackkshnatvagj-auth-token", JSON.stringify(s));
+    localStorage.setItem("_unreal_lang", "en");
+  }, { access_token: jwt, refresh_token: "x", token_type: "bearer", expires_in: 3600, expires_at: 4102444800, user });
+  const targets: string[] = [];
+  await page.route(/supabase\.co/, (r) => {
+    const url = r.request().url();
+    if (url.includes("/auth/v1/user")) return r.fulfill({ json: user });
+    if (url.includes("/listing_partners")) return r.fulfill({ json: { id: "p1", agency_name: "Agency A", status: "approved", personal_link_slug: "agency-a", market: "es", lang: "en", deleted_at: null } });
+    if (url.includes("/profiles")) return r.fulfill({ json: { role: "lister" } });
+    if (url.includes("/rpc/agency_projects_list")) return r.fulfill({ json: [{ id: "w1", slug: "deseo-studio-1bd", name: "Deseo Studio", location: "Melasti, Uluwatu", price_currency: "EUR" }] });
+    if (url.includes("/rpc/agency_short_link")) { targets.push(r.request().postDataJSON().p_target); return r.fulfill({ json: "abc" }); }
+    return r.fulfill({ json: [] });
+  });
+  await page.goto(`${BASE}/agencias/dashboard?view=projects`);
+  await expect.poll(() => targets.find((x) => x.includes("deseo-studio-1bd"))).toMatch(/^https:\/\/unrealstudiobali\.com\/en\/proyecto\/deseo-studio-1bd[a-z-]*\?utm_source=lister&utm_partner=agency-a&utm_property=deseo-studio-1bd$/);
+  await page.goto(`${BASE}/agencias/dashboard?view=profile`);
+  await expect.poll(() => targets.find((x) => x.includes("/proyectos?"))).toBe("https://unrealstudiobali.com/en/proyectos?utm_source=lister&utm_partner=agency-a");
+});
+
+test("ads landing: a database failure says connection error and offers a retry, not 'project not found'", async ({ page }) => {
+  await intercept(page);
+  await page.addInitScript(() => localStorage.setItem("_unreal_lang", "en"));
+  await page.route(/supabase\.co\/rest\/v1\/projects/, (r) => r.fulfill({ status: 503, json: { message: "down" } }));
+  await page.goto(`${BASE}/lofts-globalitae`);
+  await expect(page.locator("h1")).toHaveText("Connection error.");
+  await expect(page.getByRole("button", { name: "Retry" })).toBeVisible();
+  // The database answers, but the project does not exist: that is still "not found".
+  await page.route(/supabase\.co\/rest\/v1\/projects/, (r) => r.fulfill({ json: [] }));
+  await page.reload();
+  await expect(page.locator("h1")).toHaveText("Project not found");
+});
+
+test("the agency signup with a language prefix is sent to its real address", () => {
+  const rules = [...readFileSync("nginx.conf", "utf8").matchAll(/^\s*rewrite (\S+) (\S+) permanent;/gm)];
+  for (const lang of ["es", "en", "ro", "id"]) {
+    const from = `/${lang}/agencias/registrar`;
+    const rule = rules.find((m) => new RegExp(m[1]).test(from));
+    expect(rule && from.replace(new RegExp(rule[1]), rule[2])).toBe(`/agencias/registrar?lang=${lang}`);
+  }
+});
+
+test("landings: the construction warranty is never a flat year", () => {
+  for (const dir of ["comprar-sobre-plano-bali", "invertir-en-bali"]) {
+    const [es, en] = ["es", "en"].map((l) => readFileSync(`content/landings/${dir}/${l}.html`, "utf8"));
+    expect(es).toMatch(/garantía de construcción[^<]*un año desde la entrega o [^<]*temporada de lluvias completa, lo que ocurra primero/);
+    expect(en).toMatch(/construction warranty[^<]*one year from handover or [^<]*full rainy season[^<]*, whichever comes first/);
+    expect(en).not.toContain("one-year construction warranty");
+  }
+});
+
 test("nginx redirects to a language page keep the campaign and agency parameters", () => {
   const conf = readFileSync("nginx.conf", "utf8");
   const targets = [...conf.matchAll(/^[^#\n]*return 301 (\S+);/gm)].map((m) => m[1]);
