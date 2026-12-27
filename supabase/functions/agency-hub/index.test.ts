@@ -48,7 +48,7 @@ for (const lang of ["es", "en", "ro", "id"] as const) {
   const base = { id: "p1", user_id: "u1", email: "a@example.com", agency_name: "A", status: "approved", lang, market: "world", login_reminders: 0 };
 
   // Temporary password (first mail, and any reminder read days later): no link that expires, the button opens the login in their language.
-  for (const row of [null, { temp_password: "Temp234567" }]) {
+  for (const row of [null, { temp_password: "fake-temp-password" }]) {
     partner = { ...base }; pwRow = row; g.mails = [];
     if (row) assert.equal((await remind()).done[0][1], "reminder");
     else { g.fakeDb.rpcReal = g.fakeDb.rpc; g.fakeDb.rpc = async (fn: string, a: any) => fn === "approve_partner_application" ? { data: { status: "approved", partner_id: "p1" } } : fn === "current_role" ? { data: "admin" } : g.fakeDb.rpcReal(fn, a);
