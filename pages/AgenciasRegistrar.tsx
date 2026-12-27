@@ -163,6 +163,9 @@ export default function AgenciasRegistrar() {
     }
   };
 
+  // Por qué el botón está desactivado (se enseña debajo).
+  const blocked = !form.agency_name ? t("agencyFunnel.signup.name_required") : !form.email ? t("agenciasRegistrar.errEmail") : !terms ? t("agencyFunnel.signup.terms_required") : "";
+
   if (submitted) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-almond px-6 py-16">
@@ -343,12 +346,14 @@ export default function AgenciasRegistrar() {
 
           <button
             type="submit"
-            disabled={submitting || !form.agency_name || !form.email || !terms}
+            disabled={submitting || !!blocked}
+            aria-describedby={blocked ? "signup-blocked" : undefined}
             className="w-full bg-primary text-white border border-primary py-3 rounded-lg font-bold hover:bg-almond hover:text-primary transition disabled:opacity-50 disabled:hover:bg-primary disabled:hover:text-white"
           >
             {submitting ? t('agenciasRegistrar.submitting') : t('agenciasRegistrar.submit')}
           </button>
 
+          {blocked && <p id="signup-blocked" className="text-sm text-primary/70 text-center">{blocked}</p>}
           {error && <p role="alert" className="text-red-600 text-sm">{error}</p>}
 
           <p className="text-xs text-primary/50 text-center">{t('agenciasRegistrar.alreadyPartner')} <a href={portalPath('agencias')} className="underline">{t('agenciasRegistrar.loginHere')}</a>.</p>

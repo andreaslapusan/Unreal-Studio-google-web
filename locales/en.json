@@ -594,6 +594,7 @@
       "refresh": "Refresh",
       "confirmDeleteOption": "Delete this option?",
       "confirmDeletePlan": "Delete this plan (PDF)?",
+      "actionFailed": "The action could not be completed. Please try again.",
       "confirmDeleteHolder": "Remove this holder?"
     },
     "nav": {
@@ -1515,6 +1516,7 @@
       "labelVideoUrl": "Video URL"
     },
     "pay": {
+      "futurePaidDate": "The collection date cannot be in the future. Correct it in the receipt.",
       "errorSavePayment": "Error saving payment.",
       "confirmDeletePayment": "Delete this payment?",
       "unit": "Unit",
@@ -2977,7 +2979,8 @@
     },
     "empd": {
       "passMismatch": "Passwords do not match.",
-      "passMinLength": "Minimum 6 characters.",
+      "passRecordFailed": "Your password was changed, but your staff record could not be updated. Please tell the office.",
+      "passMinLength": "Minimum 8 characters.",
       "passChangeFailed": "Failed to change password.",
       "passUpdated": "Password updated.",
       "passwordBtn": "Password",
@@ -3676,7 +3679,7 @@
       "requestsSub_other": "{{count}} open requests"
     },
     "projects": {
-      "sub": "Everything for sale on the website, at the same price as the website, with available units and your commission. Share each project link: visits are attributed to your agency.",
+      "sub": "The projects your agency can sell, at the same price as the website, with available units and your commission. Share each project link: visits are attributed to your agency.",
       "availableN": "Available: {{count}}",
       "soldOut": "Sold out",
       "soldN": "Sold: {{count}}",
@@ -3775,7 +3778,7 @@
       "sub": "How to work with Unreal Studio as a partner agency.",
       "howTitle": "How it works",
       "step1Title": "Pick a project",
-      "step1Body": "In Projects you see everything for sale on the website, at the same price as the website, and your commission, with brochure, tour and material pack.",
+      "step1Body": "In Projects you see the projects your agency can sell, at the same price as the website, and your commission, with brochure, tour and material pack.",
       "step2Title": "Register your client",
       "step2Body": "Do it before they contact us: the registration date protects your commission.",
       "step3Title": "Share your link",
@@ -3793,7 +3796,7 @@
       "waText": "Hi, I am from the agency {{agency}} (Unreal Studio agency portal)."
     },
     "availability": {
-      "sub": "Everything you can sell today: the same listings that are for sale on the website, at the same price, with your commission. Confirm the unit with the team before presenting it.",
+      "sub": "The projects your agency can sell today, at the same price as the website, with your commission. Confirm the unit with the team before presenting it.",
       "allProjects": "All projects",
       "sortCommission": "Highest commission",
       "sortPrice": "Lowest price",

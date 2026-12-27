@@ -14,6 +14,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { supabase } from '../lib/supabase';
+import { writeFailed } from '../lib/writeFailed';
 import { useAuth } from '../lib/auth-context';
 import { hasPermission } from '../lib/permissions';
 import { uiLocale, weekdaysFor } from '../lib/dateLocale';
@@ -206,14 +207,16 @@ const EmpleadosDashboard: React.FC = () => {
     e.preventDefault();
     setPwErr(''); setPwOk('');
     if (pw.newPass !== pw.confirm) { setPwErr(t('fix.empd.passMismatch')); return; }
-    if (pw.newPass.length < 6) { setPwErr(t('fix.empd.passMinLength')); return; }
+    if (pw.newPass.length < 8) { setPwErr(t('fix.empd.passMinLength')); return; }
     setPwBusy(true);
     try {
       const { error } = await supabase.auth.updateUser({ password: pw.newPass });
       if (error) { setPwErr(t('fix.empd.passChangeFailed')); return; }
-      if (employee?.id) await supabase.from('employees').update({ password: pw.newPass }).eq('id', employee.id);
-      setPwOk(t('fix.empd.passUpdated'));
+      // Misma RPC que los demás portales; la contraseña de acceso YA ha cambiado aunque la ficha falle.
+      const stored = await supabase.rpc('portal_store_plain_password', { p_new: pw.newPass });
       setPw({ newPass: '', confirm: '' });
+      if (writeFailed(stored)) { setPwErr(t('fix.empd.passRecordFailed')); return; }
+      setPwOk(t('fix.empd.passUpdated'));
       setTimeout(() => { setShowChangePassword(false); setPwOk(''); }, 1800);
     } finally { setPwBusy(false); }
   };

@@ -14,6 +14,7 @@ import { Link, Navigate, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useAuth } from "../lib/auth-context";
 import { supabase } from "../lib/supabase";
+import { writeFailed } from "../lib/writeFailed";
 import { shortProjectName } from "../components/agency/useAgencyData";
 import { hasPermission } from "../lib/permissions";
 import LanguageSwitcher from "../components/LanguageSwitcher";
@@ -233,7 +234,8 @@ export default function AdminPortalManager() {
 
   const handleRejectApplication = async (app: Application) => {
     if (!confirm(t('fix.apm.confirmReject', { name: app.agency_name }))) return;
-    await supabase.rpc('reject_partner_application', { p_app: app.id, p_reason: null });
+    const { data, error } = await supabase.rpc('reject_partner_application', { p_app: app.id, p_reason: null });
+    if (error || (data as any)?.status !== 'rejected') alert(t('admin.common.actionFailed'));
     await reloadAll();
   };
 
@@ -248,7 +250,7 @@ export default function AdminPortalManager() {
     );
     if (input === null) return;
     const newIds = input.split("\n").map((s) => s.trim()).filter(Boolean);
-    await supabase.from("listing_partners").update({ projects_assigned: newIds }).eq("id", partner.id);
+    if (writeFailed(await supabase.from("listing_partners").update({ projects_assigned: newIds }).eq("id", partner.id).select("id"))) alert(t('admin.common.actionFailed'));
     await reloadAll();
   };
 
@@ -751,13 +753,13 @@ export function FaqsTab({ data, onChange }: { data: Faq[]; onChange: () => Promi
   }, [data, filter, categoryFilter]);
 
   const togglePublish = async (f: Faq) => {
-    await supabase.from("faqs").update({ is_published: !f.is_published }).eq("id", f.id);
+    if (writeFailed(await supabase.from("faqs").update({ is_published: !f.is_published }).eq("id", f.id).select("id"))) alert(t('admin.common.actionFailed'));
     await onChange();
   };
 
   const remove = async (f: Faq) => {
     if (!confirm(t('fix.apm.confirmDeleteFaq', { question: f.question.slice(0, 50) }))) return;
-    await supabase.from("faqs").delete().eq("id", f.id);
+    if (writeFailed(await supabase.from("faqs").delete().eq("id", f.id).select("id"))) alert(t('admin.common.actionFailed'));
     await onChange();
   };
 
@@ -1316,12 +1318,12 @@ function EquipoTab() {
   const upcoming = vacations.filter((v) => isApprovedStatus(v.status) && v.start_date > today);
 
   const setStatus = async (id: string, status: string) => {
-    await supabase.from("employee_vacations").update({ status }).eq("id", id);
+    if (writeFailed(await supabase.from("employee_vacations").update({ status }).eq("id", id).select("id"))) alert(t('admin.common.actionFailed'));
     await reload();
   };
   const removeVacation = async (id: string) => {
     if (!confirm(t('fix.apm.confirmRemoveVacation'))) return;
-    await supabase.from("employee_vacations").delete().eq("id", id);
+    if (writeFailed(await supabase.from("employee_vacations").delete().eq("id", id).select("id"))) alert(t('admin.common.actionFailed'));
     await reload();
   };
 

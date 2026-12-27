@@ -594,6 +594,7 @@
       "refresh": "Actualizar",
       "confirmDeleteOption": "¿Borrar esta opción?",
       "confirmDeletePlan": "¿Borrar este plano (PDF)?",
+      "actionFailed": "No se ha podido completar la acción. Inténtalo de nuevo.",
       "confirmDeleteHolder": "¿Quitar este titular?"
     },
     "nav": {
@@ -1515,6 +1516,7 @@
       "labelVideoUrl": "Video URL"
     },
     "pay": {
+      "futurePaidDate": "La fecha de cobro no puede ser futura. Corrígela en el recibí.",
       "errorSavePayment": "Error al guardar el pago.",
       "confirmDeletePayment": "¿Eliminar este pago?",
       "unit": "Unidad",
@@ -2979,7 +2981,8 @@
     },
     "empd": {
       "passMismatch": "Las contraseñas no coinciden.",
-      "passMinLength": "Mínimo 6 caracteres.",
+      "passRecordFailed": "Tu contraseña se ha cambiado, pero no se ha podido actualizar tu ficha. Avisa a la oficina.",
+      "passMinLength": "Mínimo 8 caracteres.",
       "passChangeFailed": "No se pudo cambiar la contraseña.",
       "passUpdated": "Contraseña actualizada.",
       "passwordBtn": "Contraseña",
@@ -3678,7 +3681,7 @@
       "requestsSub_other": "{{count}} solicitudes abiertas"
     },
     "projects": {
-      "sub": "Todo lo que está a la venta en la web, al mismo precio que la web, con las unidades disponibles y tu comisión. Comparte el link de cada proyecto: las visitas quedan atribuidas a tu agencia.",
+      "sub": "Los proyectos que tu agencia puede vender, al mismo precio que en la web, con las unidades disponibles y tu comisión. Comparte el link de cada proyecto: las visitas quedan atribuidas a tu agencia.",
       "availableN": "Disponibles: {{count}}",
       "soldOut": "Agotado",
       "soldN": "Vendidas: {{count}}",
@@ -3777,7 +3780,7 @@
       "sub": "Cómo trabajar con Unreal Studio como agencia colaboradora.",
       "howTitle": "Cómo funciona",
       "step1Title": "Elige proyecto",
-      "step1Body": "En Proyectos ves todo lo que está a la venta en la web, al mismo precio que la web, y tu comisión, con dossier, recorrido y pack de material.",
+      "step1Body": "En Proyectos ves los proyectos que tu agencia puede vender, al mismo precio que en la web, y tu comisión, con dossier, recorrido y pack de material.",
       "step2Title": "Registra a tu cliente",
       "step2Body": "Hazlo antes de que contacte con nosotros: la fecha de registro protege tu comisión.",
       "step3Title": "Comparte tu link",
@@ -3795,7 +3798,7 @@
       "waText": "Hola, soy de la agencia {{agency}} (portal de agencias de Unreal Studio)."
     },
     "availability": {
-      "sub": "Todo lo que puedes vender hoy: lo mismo que está a la venta en la web, al mismo precio, con tu comisión. Confirma la unidad con el equipo antes de presentarla.",
+      "sub": "Los proyectos que tu agencia puede vender hoy, al mismo precio que en la web, con tu comisión. Confirma la unidad con el equipo antes de presentarla.",
       "allProjects": "Todos los proyectos",
       "sortCommission": "Mayor comisión",
       "sortPrice": "Menor precio",

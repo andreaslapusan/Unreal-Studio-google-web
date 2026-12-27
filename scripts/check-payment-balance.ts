@@ -1,7 +1,19 @@
 // Autocomprobación: node --experimental-strip-types scripts/check-payment-balance.ts
 import assert from 'node:assert';
-import { outstandingOf, prevOwedOf, nextCarryOf } from '../lib/paymentBalance.ts';
+import { outstandingOf, prevOwedOf, nextCarryOf, isFutureDay } from '../lib/paymentBalance.ts';
+import { writeFailed } from '../lib/writeFailed.ts';
 import { receiptBody, calendarBody, reminderBody } from '../lib/emailTemplates.ts';
+// Fecha de cobro: nunca futura (27-dic: un pago quedó cobrado el 11-3-2027, su fecha límite)
+assert.strictEqual(isFutureDay('2027-03-11T12:00:00.000Z', '2026-12-27'), true);
+assert.strictEqual(isFutureDay('2026-12-27T12:00:00.000Z', '2026-12-27'), false);
+assert.strictEqual(isFutureDay(null, '2026-12-27'), false);
+// Escritura fallida: error, success:false o 0 filas por RLS; void (null) sin error = bien
+assert.strictEqual(writeFailed({ data: null, error: { message: 'x' } }), true);
+assert.strictEqual(writeFailed({ data: { success: false }, error: null }), true);
+assert.strictEqual(writeFailed({ data: [], error: null }), true);
+assert.strictEqual(writeFailed({ data: [{ id: 1 }], error: null }), false);
+assert.strictEqual(writeFailed({ data: { success: true }, error: null }), false);
+assert.strictEqual(writeFailed({ data: null, error: null }), false);
 // Arnuncio DS-20 '2º pago': 23.750 recibidos 20.000 (15,8 %) → pendiente 3.750
 assert.strictEqual(outstandingOf({ received: true, amount: 23750, received_amount: 20000 }), 3750);
 // Tolerancia 0 (Andreas 13-dic): Pablo García DS-08 5.000 recibidos 4.757 (4,9 %) → 243 pendientes (antes se perdonaban)

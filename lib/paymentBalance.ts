@@ -35,3 +35,6 @@ export function nextCarryOf(ordered: BalPayment[], today: string, currency?: str
   const next = ordered.find((x) => !x.received && (!x.due_date || String(x.due_date).slice(0, 10) >= today));
   return { id: next?.id, carry: next ? prevOwedOf(ordered, next.id, today, currency) : 0 };
 }
+
+/** ¿La fecha (YYYY-MM-DD o ISO) es posterior a hoy? Una fecha de cobro nunca puede serlo. */
+export const isFutureDay = (d: string | null | undefined, today: string): boolean => !!d && d.slice(0, 10) > today;

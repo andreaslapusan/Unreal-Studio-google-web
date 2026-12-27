@@ -11,7 +11,7 @@ function emit() { listeners.forEach((l) => l(count)); }
 export function startLoading() { count += 1; emit(); }
 export function stopLoading() { count = Math.max(0, count - 1); emit(); }
 
-export async function withLoading<T>(p: Promise<T>): Promise<T> {
+export async function withLoading<T>(p: PromiseLike<T>): Promise<T> {
   startLoading();
   try { return await p; }
   finally { stopLoading(); }

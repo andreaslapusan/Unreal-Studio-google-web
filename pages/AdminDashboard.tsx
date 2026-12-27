@@ -11,6 +11,7 @@ import { DEFAULT_CONFIG, CURRENCIES } from '../constants';
 import { Project, AppConfig, BlogPost, User, Client, ClientProject } from '../types';
 import { useCurrency } from '../App';
 import { supabase, uploadImage, getImageUrl, parseJsonField } from '../lib/supabase';
+import { writeFailed } from '../lib/writeFailed';
 import { REPORTS_BUCKET } from '../lib/reportFiles';
 import { runDriveImport, extractDriveFolder } from '../lib/driveImport';
 import LanguageSwitcher from '../components/LanguageSwitcher';
@@ -443,7 +444,7 @@ const AMENITIES_LIST = [
     void loadPendingVacations();
   }, [activeView, loadPendingVacations]);
   const resolveVacation = async (id: string, status: 'aprobada' | 'rechazada') => {
-    await supabase.from('employee_vacations').update({ status }).eq('id', id);
+    if (writeFailed(await supabase.from('employee_vacations').update({ status }).eq('id', id).select('id'))) alert(t('admin.common.actionFailed'));
     await loadPendingVacations();
   };
   // FAQs y Timelines (movidos aquí desde el antiguo Portal Manager).
@@ -579,7 +580,7 @@ const AMENITIES_LIST = [
     const nextPermissions = { ...(emp.permissions ?? {}), [key]: value };
     const update: Record<string, unknown> = { permissions: nextPermissions };
     if (key === 'upload_reports') update.can_upload_reports = value;
-    await supabase.from('employees').update(update).eq('id', emp.id);
+    if (writeFailed(await supabase.from('employees').update(update).eq('id', emp.id).select('id'))) alert(t('admin.common.actionFailed'));
     await loadEmployees();
   };
 
@@ -684,7 +685,10 @@ const AMENITIES_LIST = [
 
   const saveDaysOff = async (newDaysOff: Record<string, string[]>) => {
     setDaysOff(newDaysOff);
-    await supabase.from('app_config').upsert({ key: 'days_off', value: JSON.stringify(newDaysOff) });
+    if (writeFailed(await supabase.from('app_config').upsert({ key: 'days_off', value: JSON.stringify(newDaysOff) }).select('key'))) {
+      alert(t('admin.common.actionFailed'));
+      await loadDaysOff(); // vuelve a lo guardado de verdad
+    }
   };
 
   const toggleDayOff = (userId: string, date: string) => {
@@ -1090,7 +1094,7 @@ const AMENITIES_LIST = [
         if (savedId) {
           const costNum = editCost === '' ? null : Number(editCost);
           const costCur = editCostCurrency || 'EUR';
-          await supabase.rpc('admin_set_project_cost', { p_user_id: userId, p_project_id: savedId, p_cost: costNum, p_cost_currency: costCur });
+          if (writeFailed(await supabase.rpc('admin_set_project_cost', { p_user_id: userId, p_project_id: savedId, p_cost: costNum, p_cost_currency: costCur }))) throw new Error('admin_set_project_cost failed');
           setProjectCosts(prev => { const n = { ...prev }; if (costNum == null) delete n[savedId as string]; else n[savedId as string] = costNum; return n; });
           setProjectCostCurrencies(prev => { const n = { ...prev }; if (costNum == null) delete n[savedId as string]; else n[savedId as string] = costCur; return n; });
         }

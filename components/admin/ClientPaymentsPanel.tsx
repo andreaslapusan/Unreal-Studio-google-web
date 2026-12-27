@@ -20,7 +20,8 @@ import { useTranslation } from 'react-i18next';
 import { supabase } from '../../lib/supabase';
 import { renderKwitansiHtml, formatFigure } from '../../lib/kwitansi';
 import { receiptBody } from '../../lib/emailTemplates';
-import { prevOwedOf, nextCarryOf, outstandingOf } from '../../lib/paymentBalance';
+import { prevOwedOf, nextCarryOf, outstandingOf, isFutureDay } from '../../lib/paymentBalance';
+import { writeFailed } from '../../lib/writeFailed';
 import i18n, { preloadAllLocales } from '../../lib/i18n';
 void preloadAllLocales(); // getFixedT(idioma del cliente) necesita los 4 JSON
 import { withLoading } from '../../lib/loading';
@@ -146,6 +147,13 @@ const ClientPaymentsPanel: React.FC<Props> = ({ clientId, clientName, clientEmai
     return () => { document.body.style.overflow = prev; };
   }, []);
 
+  // Un cobro no puede tener fecha futura: avisa y devuelve true para no guardar.
+  const refuseFutureDate = (d?: string | null) => {
+    if (!isFutureDay(d, todayISO())) return false;
+    alert(t('admin.pay.futurePaidDate'));
+    return true;
+  };
+
   const savePayment = async () => {
     if (!editing) return;
     // Validación: no permitir crear/guardar un pago sin concepto, importe, divisa y fecha.
@@ -154,6 +162,7 @@ const ClientPaymentsPanel: React.FC<Props> = ({ clientId, clientName, clientEmai
       alert(t('admin.pay.fillRequired', { defaultValue: 'Rellena concepto, importe, divisa y fecha límite.' }));
       return;
     }
+    if (pp.received && refuseFutureDate(pp.paid_at)) return;
     setSaving(true);
     // La divisa la fija la ASIGNACIÓN de la propiedad (la venta), no el pago.
     // Forzamos siempre la moneda de la unidad para que no pueda diferir.
@@ -168,22 +177,25 @@ const ClientPaymentsPanel: React.FC<Props> = ({ clientId, clientName, clientEmai
 
   const deletePayment = async (id: string) => {
     if (!window.confirm(t('admin.pay.confirmDeletePayment'))) return;
-    await supabase.rpc('admin_delete_client_payment', { p_user_id: adminUserId, p_payment_id: id });
+    if (writeFailed(await supabase.rpc('admin_delete_client_payment', { p_user_id: adminUserId, p_payment_id: id }))) alert(t('admin.common.actionFailed'));
     await load();
   };
 
   const toggleReceived = async (p: Payment) => {
-    await withLoading(supabase.rpc('admin_save_client_payment', {
+    const paid_at = !p.received ? (p.paid_at || todayISO()) : p.paid_at;
+    if (!p.received && refuseFutureDate(paid_at)) return;
+    const res = await withLoading(supabase.rpc('admin_save_client_payment', {
       p_user_id: adminUserId,
-      p_payment: { id: p.id, client_project_id: '', received: !p.received, paid_at: !p.received ? (p.paid_at || todayISO()) : p.paid_at },
+      p_payment: { id: p.id, client_project_id: '', received: !p.received, paid_at },
     }));
+    if (writeFailed(res)) alert(t('admin.pay.errorSavePayment'));
     await load();
   };
 
   // Resetea el proceso de un pago: borra el recibí generado y vuelve a "Pendiente".
   const resetPayment = async (p: Payment) => {
     if (!window.confirm(t('fix.cpp.confirmResetPayment'))) return;
-    await supabase.rpc('admin_reset_payment', { p_payment_id: p.id });
+    if (writeFailed(await supabase.rpc('admin_reset_payment', { p_payment_id: p.id }))) alert(t('admin.common.actionFailed'));
     await load();
   };
 
@@ -202,10 +214,9 @@ const ClientPaymentsPanel: React.FC<Props> = ({ clientId, clientName, clientEmai
       currency: p?.currency ?? u.currency ?? 'IDR',
       for_payment: `${u.project_name}${u.unit_number ? ' · ' + t('admin.pay.unit') + ' ' + u.unit_number : ''}${p?.label ? ' — ' + p.label : ''}`,
       place: 'Bali',
-      // Fecha del recibí: la de cobro ya guardada (paid_at) si existe; si no, la
-      // fecha límite acordada (due_date); en último caso, hoy. Así al reabrir se
-      // ve la fecha YA guardada y no "revierte" a hoy (era la sensación de "no guarda").
-      date: p?.paid_at ? p.paid_at.slice(0, 10) : (p?.due_date ? p.due_date.slice(0, 10) : todayISO()),
+      // Fecha del recibí: la de cobro ya guardada (paid_at) si existe; si no, HOY. Nunca la
+      // fecha límite (due_date): se guardaba como fecha de cobro, incluso en el futuro.
+      date: p?.paid_at ? p.paid_at.slice(0, 10) : todayISO(),
       dueDate: p?.due_date ? p.due_date.slice(0, 10) : undefined,
       sending: false,
       displayNo,
@@ -237,7 +248,7 @@ const ClientPaymentsPanel: React.FC<Props> = ({ clientId, clientName, clientEmai
   // Flujo en 3 pasos OBLIGATORIOS y en orden: recibido → firmar → enviar.
   // Paso 1: marcar el pago como RECIBIDO (requisito para poder firmar).
   const markReceived = async () => {
-    if (!kw?.payId) return;
+    if (!kw?.payId || refuseFutureDate(kw.date)) return;
     setKw({ ...kw, sending: true });
     // Importe REAL recibido + fecha = lo del recibí (kw.amount/kw.date). GUARDA YA
     // (aunque no esté firmado y se cierre la ventana). Se puede re-marcar para
@@ -253,7 +264,8 @@ const ClientPaymentsPanel: React.FC<Props> = ({ clientId, clientName, clientEmai
       if (window.confirm(t('admin.pay.confirmTopUpAdd', v))) amt = prevRec + amt;
       else if (!window.confirm(t('admin.pay.confirmTopUpReplace', v))) { setKw({ ...kw, sending: false }); return; }
     }
-    await supabase.rpc('admin_save_client_payment', { p_user_id: adminUserId, p_payment: { id: kw.payId, client_project_id: '', received: true, received_amount: amt, paid_at: (kw.date ? `${kw.date}T12:00:00.000Z` : new Date().toISOString()) } });
+    const res = await supabase.rpc('admin_save_client_payment', { p_user_id: adminUserId, p_payment: { id: kw.payId, client_project_id: '', received: true, received_amount: amt, paid_at: (kw.date ? `${kw.date}T12:00:00.000Z` : new Date().toISOString()) } });
+    if (writeFailed(res)) alert(t('admin.pay.errorSavePayment'));
     await load();
     setKw((cur) => cur ? { ...cur, sending: false } : cur);
   };
@@ -261,7 +273,7 @@ const ClientPaymentsPanel: React.FC<Props> = ({ clientId, clientName, clientEmai
   // Paso 2: FIRMAR — crea el recibí y lo firma (añade la firma del admin). El
   // preview muestra ya la firma para verificarla antes de enviar.
   const signKwitansi = async () => {
-    if (!kw) return;
+    if (!kw || refuseFutureDate(kw.date)) return;
     setKw({ ...kw, sending: true });
     const html = kwitansiHtml(kw.displayNo, true) || '';
     const { data: created, error: cErr } = await supabase.rpc('admin_create_kwitansi', {
@@ -273,7 +285,8 @@ const ClientPaymentsPanel: React.FC<Props> = ({ clientId, clientName, clientEmai
       },
     });
     if (cErr || !created?.success) { setKw({ ...kw, sending: false }); alert(t('admin.pay.errorCreateKwitansi')); return; }
-    await supabase.rpc('admin_sign_kwitansi', { p_user_id: adminUserId, p_id: created.id, p_html: html });
+    // Reintentar es seguro: admin_create_kwitansi sustituye el recibí anterior de este pago.
+    if (writeFailed(await supabase.rpc('admin_sign_kwitansi', { p_user_id: adminUserId, p_id: created.id, p_html: html }))) { setKw({ ...kw, sending: false }); alert(t('admin.common.actionFailed')); return; }
     setKw({ ...kw, sending: false, signed: true, kwitansiId: created.id });
   };
 
@@ -530,7 +543,7 @@ const ClientPaymentsPanel: React.FC<Props> = ({ clientId, clientName, clientEmai
               <input className="px-3 py-2 bg-gray-50 border rounded-lg col-span-2" placeholder={t('admin.pay.forPaymentPlaceholder')}
                 value={kw.for_payment} onChange={(e) => setKw((pv: any) => ({ ...pv, for_payment: e.target.value }))} />
               <input className="px-3 py-2 bg-gray-50 border rounded-lg" placeholder={t('admin.pay.placePlaceholder')} value={kw.place} onChange={(e) => setKw((pv: any) => ({ ...pv, place: e.target.value }))} />
-              <input type="date" min="2000-01-01" max="2099-12-31" className="px-3 py-2 bg-gray-50 border rounded-lg" value={kw.date} onChange={(e) => setKw((pv: any) => ({ ...pv, date: e.target.value }))} />
+              <input type="date" min="2000-01-01" max={todayISO()} className="px-3 py-2 bg-gray-50 border rounded-lg" value={kw.date} onChange={(e) => setKw((pv: any) => ({ ...pv, date: e.target.value }))} />
             </div>
             <div className="text-[11px] text-gray-400">{t('admin.pay.amountInFigures')}: <b>{formatFigure(Number(kw.amount) || 0, kw.currency)}</b></div>
             <div className="border rounded-xl p-3 bg-gray-50 max-h-[40vh] overflow-y-auto overflow-x-hidden" dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(kwitansiHtml(kw.displayNo, !!kw.signed) || '', { FORCE_BODY: true }) }} />

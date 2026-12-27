@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { supabase, getImageUrl } from '../lib/supabase';
+import { isFinished } from '../lib/deliveryDate';
 import { localizeMonthYear, propertyTypeLabel } from '../lib/projectTerms';
 import { translateStatus } from '../lib/statusI18n';
 import BrandLogo from '../components/BrandLogo';
@@ -194,7 +195,8 @@ const AgencyPack: React.FC = () => {
   const title = shortProjectName(project.name);
   const floorPlans = (project.floor_plans || []).filter((u) => typeof u === 'string' && u.trim()).slice(0, 3);
   const beds = project.bedrooms ? t('agencyPortal.projects.bedrooms', { count: project.bedrooms }) : null;
-  const planSteps = (tr(project, 'payment_plan_off_plan') || '').split(/\s*,\s*/).filter(Boolean);
+  const finished = isFinished(project.status); // obra terminada → ni entrega estimada ni plan de pagos sobre plano
+  const planSteps = (finished ? '' : tr(project, 'payment_plan_off_plan') || '').split(/\s*,\s*/).filter(Boolean);
   const gallery = (project.gallery || []).filter(Boolean);
 
   return (
@@ -247,7 +249,7 @@ const AgencyPack: React.FC = () => {
             <Field label={t('agencyPack.fieldNetSalePrice')}>{soldOut ? null : formatPrice(project.investor_price)}</Field>
             <Field label={t('agencyPack.fieldFurnishing')}>{furnishingLabel || null}</Field>
             <Field label={t('agencyPack.fieldPackFurnished')}>{project.furnishing_pack_cost_usd != null ? `+ ${usd(project.furnishing_pack_cost_usd)}` : null}</Field>
-            <Field label={t('agencyPack.fieldEstimatedDelivery')}>{localizeMonthYear(tr(project, 'completion_date') || '', i18n.language) || null}</Field>
+            <Field label={t('agencyPack.fieldEstimatedDelivery')}>{finished ? null : localizeMonthYear(tr(project, 'completion_date') || '', i18n.language) || null}</Field>
             {planSteps.length > 0 && (
               <div className="pt-4">
                 <dt className="text-[11px] font-bold uppercase text-primary/50 tracking-wider mb-2">{t('agencyPack.fieldPaymentPlan')}</dt>
@@ -278,7 +280,7 @@ const AgencyPack: React.FC = () => {
           </Card>
 
           <Card title={t('agencyPack.sectionContract')}>
-            <Field label={t('agencyPack.fieldLeaseEnd')}>{tr(project, 'lease_end_date')}</Field>
+            <Field label={t('agencyPack.fieldLeaseEnd')}>{localizeMonthYear(tr(project, 'lease_end_date') || '', i18n.language)}</Field>
             <Field label={t('agencyPack.fieldYearsContract')}>{project.years_contract}</Field>
             <Field label={t('agencyPack.fieldYearsExtension')}>{project.years_extension}</Field>
             <Field label={t('agencyPack.fieldExtensionCost')}>

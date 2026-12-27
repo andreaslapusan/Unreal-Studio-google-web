@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { projectSeoSlug } from '../../lib/projectUrl';
 import { useCurrency } from '../../App';
+import { isFinished } from '../../lib/deliveryDate';
 import { localizedCompletion, localizeMonthYear } from '../../lib/projectTerms';
 import { AgencyData, ProjectInfo, PropertyRow, UnitRow, shortProjectName, groupUnits, copyText, isUnitAvailable, partnerParam, unitPct, renderLinks, useShortLink, downloadClientTemplate } from './useAgencyData';
 import { card, btnSolid, Empty, ListRow, SectionTitle } from './ui';
@@ -51,7 +52,7 @@ const ProjectCard: React.FC<CardProps> = ({ p, info, units: all, partnerId, part
   const lang = (i18n.language || 'es').slice(0, 2);
   const w = info as any;
   const pitch = lang === 'es' ? p.short_pitch : (w?.[`description_${lang}`] || w?.description_en || p.short_pitch);
-  const delivery = w?.completion_date ? localizedCompletion(w, lang) : localizeMonthYear(p.delivery_date || '', lang);
+  const delivery = isFinished(w?.status) ? '' : w?.completion_date ? localizedCompletion(w, lang) : localizeMonthYear(p.delivery_date || '', lang);
   const { formatPrice } = useCurrency();
   const [copied, setCopied] = useState(false);
   const avail = all.filter(isUnitAvailable);

@@ -594,6 +594,7 @@
       "refresh": "Reîmprospătează",
       "confirmDeleteOption": "Ștergi această opțiune?",
       "confirmDeletePlan": "Ștergi acest plan (PDF)?",
+      "actionFailed": "Acțiunea nu a putut fi finalizată. Încearcă din nou.",
       "confirmDeleteHolder": "Elimini acest titular?"
     },
     "nav": {
@@ -1520,6 +1521,7 @@
       "labelVideoUrl": "URL video"
     },
     "pay": {
+      "futurePaidDate": "Data încasării nu poate fi în viitor. Corecteaz-o în chitanță.",
       "errorSavePayment": "Eroare la salvarea plății.",
       "confirmDeletePayment": "Ștergeți această plată?",
       "unit": "Unitate",
@@ -2991,7 +2993,8 @@
     },
     "empd": {
       "passMismatch": "Parolele nu corespund.",
-      "passMinLength": "Minim 6 caractere.",
+      "passRecordFailed": "Parola a fost schimbată, dar fișa ta nu a putut fi actualizată. Anunță biroul.",
+      "passMinLength": "Minim 8 caractere.",
       "passChangeFailed": "Nu s-a putut schimba parola.",
       "passUpdated": "Parolă actualizată.",
       "passwordBtn": "Parolă",
@@ -3698,7 +3701,7 @@
       "requestsSub_few": "{{count}} solicitări deschise"
     },
     "projects": {
-      "sub": "Tot ce este de vânzare pe site, la același preț ca pe site, cu unitățile disponibile și comisionul tău. Distribuie linkul fiecărui proiect: vizitele sunt atribuite agenției tale.",
+      "sub": "Proiectele pe care agenția ta le poate vinde, la același preț ca pe site, cu unitățile disponibile și comisionul tău. Distribuie linkul fiecărui proiect: vizitele sunt atribuite agenției tale.",
       "availableN": "Disponibile: {{count}}",
       "soldOut": "Epuizat",
       "soldN": "Vândute: {{count}}",
@@ -3801,7 +3804,7 @@
       "sub": "Cum să lucrezi cu Unreal Studio ca agenție parteneră.",
       "howTitle": "Cum funcționează",
       "step1Title": "Alege proiectul",
-      "step1Body": "În Proiecte vezi tot ce este de vânzare pe site, la același preț ca pe site, și comisionul tău, cu broșură, tur și pachet de materiale.",
+      "step1Body": "În Proiecte vezi proiectele pe care agenția ta le poate vinde, la același preț ca pe site, și comisionul tău, cu broșură, tur și pachet de materiale.",
       "step2Title": "Înregistrează clientul",
       "step2Body": "Fă-o înainte să ne contacteze: data înregistrării îți protejează comisionul.",
       "step3Title": "Distribuie linkul",
@@ -3819,7 +3822,7 @@
       "waText": "Bună, sunt de la agenția {{agency}} (portalul de agenții Unreal Studio)."
     },
     "availability": {
-      "sub": "Tot ce poți vinde azi: aceleași proprietăți care sunt de vânzare pe site, la același preț, cu comisionul tău. Confirmă unitatea cu echipa înainte de a o prezenta.",
+      "sub": "Proiectele pe care agenția ta le poate vinde azi, la același preț ca pe site, cu comisionul tău. Confirmă unitatea cu echipa înainte de a o prezenta.",
       "allProjects": "Toate proiectele",
       "sortCommission": "Comision maxim",
       "sortPrice": "Preț minim",
