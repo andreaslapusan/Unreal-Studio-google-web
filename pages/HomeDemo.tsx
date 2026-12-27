@@ -57,7 +57,7 @@ export default function HomeDemo() {
     const build = getImageUrl(firstImage(withConstruction?.construction_gallery as string[]) || gallery[1] || featured.image);
     return [
       { title: 'Design', body: 'Every project is drawn by our own architecture studio.', image: design, alt: `${featured.name} design render` },
-      { title: 'Build', body: 'Built by us on site in Bali.', image: build, alt: `${withConstruction?.name || featured.name} on site` },
+      { title: 'Build', body: 'Built on site in Bali under our direction.', image: build, alt: `${withConstruction?.name || featured.name} on site` },
       { title: 'Handover', body: 'Support from our offices in Bali and Madrid.', image: getImageUrl(done.image), alt: done !== featured ? `${done.name}, completed` : featured.name },
     ];
   }, [projects, visible, featured]);
@@ -67,7 +67,7 @@ export default function HomeDemo() {
     try { return new Date(dateOnly(d)).toLocaleDateString(uiLocale(), { day: '2-digit', month: '2-digit', year: 'numeric' }); } catch { return d; }
   };
 
-  usePageMeta({ title: 'Unreal Studio Bali — Demo', description: 'Villas and apartments in Bali, designed and built by our own architecture studio. Offices in Bali and Madrid.', image: '/img/og-image.webp' });
+  usePageMeta({ title: 'Unreal Studio Bali — Demo', description: 'Villas and apartments in Bali, designed and developed by our own architecture studio. Offices in Bali and Madrid.', image: '/img/og-image.webp' });
   const investors = parseInt(t('home.investorsCount').replace(/\D/g, ''), 10) || 0;
 
   const heroImg = featured ? getImageUrl(featured.image) : '';
@@ -86,7 +86,7 @@ export default function HomeDemo() {
             <div>
               <Reveal><p className="inline-flex items-center gap-2 text-[10px] font-black uppercase tracking-[0.18em] md:tracking-[0.25em] text-almond/70 border border-almond/20 rounded-full px-4 py-2 backdrop-blur-sm"><span className="w-1.5 h-1.5 rounded-full bg-almond animate-pulse" />Architecture · Developer · Bali</p></Reveal>
               <h1 id="hd-hero" className="font-serif text-[2.9rem] leading-[1.02] sm:text-6xl lg:text-[5.4rem] mt-7 mb-7">
-                <WordReveal text="Villas designed and built by our own studio." italic={['own', 'studio.']} start={150} />
+                <WordReveal text="Villas designed and developed by our own studio." italic={['own', 'studio.']} start={150} />
               </h1>
               <Reveal delay={600}><p className="text-base md:text-lg text-almond/70 leading-relaxed max-w-lg">Villas and apartments in Uluwatu and Canggu, from a Bali developer with offices in Madrid and Bali.</p></Reveal>
               <Reveal delay={750} className="mt-9 flex flex-col sm:flex-row gap-4">

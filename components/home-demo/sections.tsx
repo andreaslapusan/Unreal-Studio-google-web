@@ -142,7 +142,7 @@ export function BuildStory({ steps }: { steps: Step[] }) {
         <div className="w-full max-w-7xl mx-auto px-6 md:px-12 grid lg:grid-cols-2 gap-6 lg:gap-16 items-center">
           <div className="order-2 lg:order-1">
             <Eyebrow>Design · Build · Handover</Eyebrow>
-            <h2 id="hd-story" className="font-serif text-3xl md:text-6xl text-primary leading-[1.05] mt-3 mb-5 md:mb-10">How we build</h2>
+            <h2 id="hd-story" className="font-serif text-3xl md:text-6xl text-primary leading-[1.05] mt-3 mb-5 md:mb-10">How we work</h2>
             <ol className="space-y-3 md:space-y-5">
               {steps.map((s, i) => (
                 <li key={s.title} className={`flex gap-4 md:gap-6 transition-opacity duration-500 ${i === active ? 'opacity-100' : 'opacity-35'}`} aria-current={i === active ? 'step' : undefined}>
