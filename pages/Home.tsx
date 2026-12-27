@@ -3,7 +3,7 @@ import { uiLocale } from '../lib/dateLocale';
 import { dateOnly } from '../lib/timezone';
 import { Link, useNavigate } from 'react-router-dom';
 import { Trans, useTranslation } from 'react-i18next';
-import { DEFAULT_CONFIG, WHATSAPP_URL, PUBLIC_PROJECT_COLS } from '../constants';
+import { CURRENCIES, DEFAULT_CONFIG, WHATSAPP_URL, PUBLIC_PROJECT_COLS } from '../constants';
 import { Project, AppConfig, BlogPost } from '../types';
 import { useCurrency } from '../App';
 import { supabase, getImageUrl, parseJsonField } from '../lib/supabase';
@@ -249,6 +249,9 @@ const Home: React.FC = () => {
     setFilters({ ...filters, [field]: formatted });
   };
 
+  // El importe se compara en la divisa elegida, así que la etiqueta lleva su símbolo (los textos traen "€").
+  const budgetLabel = t('projects.filters.budget').replace('€', CURRENCIES.find(c => c.code === currency)?.symbol ?? currency);
+
   if (loading) {
       return (
           <div className="min-h-screen bg-almond flex flex-col items-center justify-center space-y-4">
@@ -303,7 +306,8 @@ const Home: React.FC = () => {
       <header className="px-6 md:px-12 pb-24 md:pb-32 pt-4 md:pt-8 grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-center max-w-7xl mx-auto">
         <div className="space-y-8 md:space-y-10 z-10">
           <div className="max-w-xl">
-            <h1 className="text-5xl md:text-6xl lg:text-7xl leading-[1.1] text-primary mb-8">
+            {/* Precio largo (rupias): no se puede partir, así que en pantallas estrechas baja el tamaño. */}
+            <h1 className={`${minPriceDisplay.length > 12 ? 'text-[min(3rem,10.5vw)]' : 'text-5xl'} md:text-6xl lg:text-7xl leading-[1.1] text-primary mb-8`}>
               <Trans
                 i18nKey="home.heroTitle"
                 values={{ price: minPriceDisplay }}
@@ -439,11 +443,12 @@ const Home: React.FC = () => {
             <div className="flex-1 flex items-center gap-4 px-6 py-4 border-b lg:border-b-0 lg:border-r border-gray-100 group">
               <span translate="no" className="material-symbols-outlined text-primary/30 group-hover:text-primary transition-colors">payments</span>
               <div className="flex-1 text-left">
-                <label className="block text-[9px] uppercase text-gray-400 font-black tracking-widest mb-1">{t('projects.filters.budget')}</label>
+                <label className="block text-[9px] uppercase text-gray-400 font-black tracking-widest mb-1">{budgetLabel}</label>
                 <div className="flex items-center gap-2 bg-primary/5 rounded-full px-4 py-2.5 border border-primary/10 hover:border-primary/30 focus-within:border-primary/40 transition-all">
                   <input
                     type="text"
                     placeholder={t('projects.filters.min')}
+                    aria-label={`${budgetLabel} ${t('projects.filters.min')}`}
                     value={filters.minPrice}
                     onChange={(e) => handlePriceChange('minPrice', e.target.value)}
                     className="w-full bg-transparent border-none p-0 text-primary focus:ring-0 font-bold text-[13px] placeholder:text-gray-300 text-center"
@@ -452,6 +457,7 @@ const Home: React.FC = () => {
                   <input
                     type="text"
                     placeholder={t('projects.filters.max')}
+                    aria-label={`${budgetLabel} ${t('projects.filters.max')}`}
                     value={filters.maxPrice}
                     onChange={(e) => handlePriceChange('maxPrice', e.target.value)}
                     className="w-full bg-transparent border-none p-0 text-primary focus:ring-0 font-bold text-[13px] placeholder:text-gray-300 text-center"

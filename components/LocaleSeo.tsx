@@ -16,7 +16,15 @@ const MARK = 'data-locale-seo';
 // URL de entrada: el JSON-LD pre-renderizado (scripts/prerender-og.mjs) solo describe esa.
 const ENTRY_PATH = typeof window !== 'undefined' ? window.location.pathname : '';
 
-function clear() {
+// Rutas secundarias (App.tsx PUBLIC) que muestran la misma página que otra: el canonical es la principal.
+const ALIASES: Record<string, string> = {
+  '/projects': '/proyectos',
+  '/contact': '/contacto',
+  '/booking': '/agendar',
+  '/preguntas-frecuentes': '/faq',
+};
+
+export function clearLocaleSeo() {
   document.querySelectorAll(`[${MARK}]`).forEach((el) => el.remove());
 }
 
@@ -24,14 +32,14 @@ export default function LocaleSeo() {
   const { pathname } = useLocation();
 
   useEffect(() => {
-    clear();
+    clearLocaleSeo();
     if (pathname !== ENTRY_PATH) document.querySelectorAll('script[data-prerender-ld]').forEach((el) => el.remove());
     const seg = pathname.split('/').filter(Boolean);
     const first = seg[0];
     // Solo en rutas públicas con prefijo de idioma.
     if (!first || !(SUPPORTED_LANGS as readonly string[]).includes(first)) return;
     const cleanPath = '/' + seg.slice(1).join('/'); // sin el prefijo de idioma
-    const tail = cleanPath === '/' ? '' : cleanPath;
+    const tail = cleanPath === '/' ? '' : ALIASES[cleanPath] ?? cleanPath;
 
     const head = document.head;
     const add = (rel: string, href: string, hreflang?: string) => {
@@ -55,7 +63,7 @@ export default function LocaleSeo() {
     if (cl) cl.setAttribute('content', first);
     document.documentElement.lang = first;
 
-    return clear;
+    return clearLocaleSeo;
   }, [pathname]);
 
   return null;

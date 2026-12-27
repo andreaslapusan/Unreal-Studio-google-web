@@ -10,6 +10,7 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { supabase } from "../lib/supabase";
 import { portalPath } from "../lib/portalUrls";
+import { useLangPath } from "../components/LocaleRoute";
 import { fetchAgencyProjectFilter, isOnSaleOnWeb, shortProjectName } from "../components/agency/useAgencyData";
 import { trackLead } from "../lib/fbPixel";
 import { gtmGenerateLead } from "../lib/gtm";
@@ -58,6 +59,7 @@ const ERR_KEY: Record<Req, string> = { email: "errEmail", whatsapp: "errWhatsapp
 export default function AgenciasRegistrar() {
   const { t, i18n } = useTranslation();
   const [sp] = useSearchParams();
+  const lp = useLangPath();
   const ref = sp.get("ref");
   // Outreach goes out in en/fr/de/it/nl too; an unknown ?lang= falls back to "en" (agency_apply stores fr/de/it/nl as "en").
   const qLang = sp.get("lang");
@@ -126,12 +128,19 @@ export default function AgenciasRegistrar() {
     });
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    // On a phone the bad field is off screen: focusing it scrolls to its message.
+    const fields = e.currentTarget.elements;
+    const focusField = (k?: Req) => { if (k) (fields.namedItem(k) as HTMLElement | null)?.focus(); };
     if (!form.agency_name) return;
     const invalid = (Object.keys(RULES) as Req[]).filter((k) => !RULES[k](form[k]));
     setBad(invalid);
-    if (invalid.length) { setError(t("agencyFunnel.signup.missing_fields")); return; }
+    if (invalid.length) {
+      setError(t(`agencyFunnel.signup.${invalid.some((k) => !form[k].trim()) ? "missing_fields" : "invalid"}`));
+      focusField(invalid[0]);
+      return;
+    }
     if (!terms) { setError(t("agencyFunnel.signup.terms_required")); return; }
     setSubmitting(true);
     setError("");
@@ -147,7 +156,11 @@ export default function AgenciasRegistrar() {
       } });
       if (rpcErr) throw rpcErr;
       const status = (data as { status: string; auto?: boolean })?.status;
-      if (status === "missing_fields") setBad(((data as { fields?: Req[] }).fields ?? []).filter((k) => k in RULES));
+      if (status === "missing_fields") {
+        const missing = (Object.keys(RULES) as Req[]).filter((k) => (data as { fields?: Req[] }).fields?.includes(k));
+        setBad(missing);
+        focusField(missing[0]);
+      }
       if (status !== "ok") { setError(t(`agencyFunnel.signup.${status}`, { defaultValue: t("agencyFunnel.err.generic") })); return; }
       setAuto(!!(data as { auto?: boolean }).auto);
 
@@ -213,7 +226,7 @@ export default function AgenciasRegistrar() {
             <label className="block">
               <span className="text-sm font-medium text-primary">{t('agenciasRegistrar.email')}</span>
               <input
-                type="email" required autoComplete="email" value={form.email}
+                type="email" name="email" required autoComplete="email" value={form.email}
                 onChange={(e) => update("email", e.target.value)}
                 aria-invalid={bad.includes("email")} aria-describedby={bad.includes("email") ? "err-email" : undefined}
                 className={inputCls("email")}
@@ -223,7 +236,7 @@ export default function AgenciasRegistrar() {
             <label className="block">
               <span className="text-sm font-medium text-primary">{t('agenciasRegistrar.whatsapp')}</span>
               <input
-                type="tel" required autoComplete="tel" value={form.whatsapp}
+                type="tel" name="whatsapp" required autoComplete="tel" value={form.whatsapp}
                 onChange={(e) => update("whatsapp", e.target.value)}
                 placeholder="+62 812..."
                 aria-invalid={bad.includes("whatsapp")} aria-describedby={bad.includes("whatsapp") ? "err-whatsapp" : undefined}
@@ -246,7 +259,7 @@ export default function AgenciasRegistrar() {
             <label className="block">
               <span className="text-sm font-medium text-primary">{t('agenciasRegistrar.website')}</span>
               <input
-                type="text" inputMode="url" required autoComplete="url" value={form.website}
+                type="text" name="website" inputMode="url" required autoComplete="url" value={form.website}
                 onChange={(e) => update("website", e.target.value)}
                 placeholder="www."
                 aria-invalid={bad.includes("website")} aria-describedby={bad.includes("website") ? "err-website" : undefined}
@@ -341,7 +354,7 @@ export default function AgenciasRegistrar() {
 
           <label className="flex items-start gap-2 text-sm text-primary/80">
             <input type="checkbox" checked={terms} onChange={(e) => setTerms(e.target.checked)} required className="mt-1" />
-            <span>{t('agencyFunnel.signup.acceptPre')} <a href="/terminos" target="_blank" rel="noopener noreferrer" className="underline">{t('agencyFunnel.signup.terms')}</a>, <a href="/privacidad" target="_blank" rel="noopener noreferrer" className="underline">{t('agencyFunnel.signup.privacy')}</a> {t('agencyFunnel.signup.and')} {t('agencyFunnel.signup.agreement')}</span>
+            <span>{t('agencyFunnel.signup.acceptPre')} <a href={lp("/terminos")} target="_blank" rel="noopener noreferrer" className="underline">{t('agencyFunnel.signup.terms')}</a>, <a href={lp("/privacidad")} target="_blank" rel="noopener noreferrer" className="underline">{t('agencyFunnel.signup.privacy')}</a> {t('agencyFunnel.signup.and')} {t('agencyFunnel.signup.agreement')}</span>
           </label>
 
           <button

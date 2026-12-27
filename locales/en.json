@@ -198,6 +198,9 @@
       "exploring": "Just exploring"
     },
     "metaDescription": "Talk to Unreal Studio Bali, with offices in Madrid and Bali. Phone and email to answer your questions about investing in a villa in Bali.",
+    "nameRequired": "Enter your name.",
+    "savingTitle": "Saving your details…",
+    "saveFailedTitle": "We couldn't save your details. Send us the WhatsApp message so they reach us.",
     "successTitle": "Great! We've received your details.",
     "successBody": "We've opened your email app to send us the details. If it didn't open, use the button:",
     "successBlocked": "Your browser couldn't open your email app. Tap the button to send it:",
@@ -333,6 +336,7 @@
     "shareTitle": "Enjoyed this article?",
     "shareBody": "Share it with other investors interested in international real estate.",
     "metaDescription": "Guides to investing in Bali property: tenancy, taxes, areas, projected yields and buying remotely, written by a Bali developer.",
+    "linkCopied": "Link copied",
     "copyLink": "Copy link",
     "share": "Share",
     "cat": {
@@ -3283,6 +3287,8 @@
       "iframeTitle": "Booking Calendar"
     },
     "nav": {
+      "openMenu": "Open menu",
+      "closeMenu": "Close menu",
       "languageAndCurrency": "Language and Currency",
       "language": "Language",
       "currency": "Currency"

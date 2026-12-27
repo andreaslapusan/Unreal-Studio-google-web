@@ -12,6 +12,8 @@
   },
   "fix": {
     "nav": {
+      "openMenu": "Menü öffnen",
+      "closeMenu": "Menü schließen",
       "languageAndCurrency": "Sprache und Währung",
       "language": "Sprache",
       "currency": "Währung"

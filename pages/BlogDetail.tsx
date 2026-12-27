@@ -16,6 +16,7 @@ const BlogDetail: React.FC = () => {
   const [rawPost, setPost] = useState<BlogPost | null>(null);
   const post = rawPost && localizeFields(rawPost, ['title', 'description', 'content'], i18n.language);
   const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState(false);
 
   // Meta + Open Graph por ARTÍCULO (antes se compartía la imagen/texto de la home).
   usePageMeta({
@@ -47,16 +48,15 @@ const BlogDetail: React.FC = () => {
             .select('*')
             .eq('slug', slug)
             .eq('is_published', true)
-            .single();
+            .maybeSingle(); // sin fila = no existe (sin error); error = fallo de conexión
 
-        if (data) {
-            setPost(data as unknown as BlogPost);
-            // El título/OG lo gestiona usePageMeta (arriba); no pisar con un document.title fijo.
-        } else if (error) {
-            console.error('Error fetching post:', error);
-        }
+        // El título/OG lo gestiona usePageMeta (arriba); no pisar con un document.title fijo.
+        setPost(data as unknown as BlogPost | null);
+        setFailed(!!error);
+        if (error) console.error('Error fetching post:', error);
       } catch (err) {
         console.error('Unexpected error:', err);
+        setFailed(true);
       } finally {
         setLoading(false);
       }
@@ -70,6 +70,15 @@ const BlogDetail: React.FC = () => {
           <div className="min-h-screen bg-almond flex flex-col items-center justify-center space-y-4">
               <div className="w-12 h-12 border-4 border-primary/20 border-t-primary rounded-full animate-spin"></div>
               <p className="text-primary font-bold text-xs uppercase tracking-widest animate-pulse">{t('blog.loadingArticle')}</p>
+          </div>
+      );
+  }
+
+  if (!post && failed) {
+      return (
+          <div className="h-screen flex flex-col items-center justify-center bg-almond text-primary gap-4">
+              <h1 className="font-serif text-3xl">{t('fix.pd.connectionError')}</h1>
+              <button type="button" onClick={() => window.location.reload()} className="text-xs font-bold uppercase tracking-widest border-b border-primary">{t('fix.empd.retry')}</button>
           </div>
       );
   }

@@ -12,6 +12,8 @@
   },
   "fix": {
     "nav": {
+      "openMenu": "Ouvrir le menu",
+      "closeMenu": "Fermer le menu",
       "languageAndCurrency": "Langue et devise",
       "language": "Langue",
       "currency": "Devise"

@@ -12,6 +12,8 @@
   },
   "fix": {
     "nav": {
+      "openMenu": "Menu openen",
+      "closeMenu": "Menu sluiten",
       "languageAndCurrency": "Taal en valuta",
       "language": "Taal",
       "currency": "Valuta"

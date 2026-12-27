@@ -80,8 +80,17 @@ function renderAnswer(text: string): React.ReactNode {
 export default function Faq() {
   const { t, i18n } = useTranslation();
   usePageMeta({ title: t('faq.title'), description: t('faq.metaDescription') });
-  const [faqs, setFaqs] = useState<FaqRow[]>(() => readSWR<FaqRow[]>("faqs_published") ?? []);
-  const [loading, setLoading] = useState<boolean>(() => (readSWR<FaqRow[]>("faqs_published") ?? []).length === 0);
+  const lang = ["en", "id", "ro"].includes(i18n.language.slice(0, 2)) ? i18n.language.slice(0, 2) : "es";
+  // Caché y respuesta por idioma: al cambiar de idioma nunca se ven las preguntas del anterior.
+  const cacheKey = `faqs_published_${lang}`;
+  const [result, setResult] = useState<{ key: string; rows: FaqRow[] | null }>();
+  const done = result?.key === cacheKey;
+  const faqs = useMemo<FaqRow[]>(
+    () => (done && result?.rows) || readSWR<FaqRow[]>(cacheKey) || [],
+    [done, result, cacheKey]
+  );
+  const loading = !done && faqs.length === 0;
+  const failed = done && !result?.rows && faqs.length === 0;
   const [category, setCategory] = useState<string>(ALL);
   const [query, setQuery] = useState("");
 
@@ -90,38 +99,32 @@ export default function Faq() {
   }, [t]);
 
   useEffect(() => {
+    let stale = false;
+    const load = async (language: string) => {
+      const { data, error } = await supabase
+        .from("faqs")
+        .select("id, question, answer, category, tags, project_filter, sort_order")
+        .eq("is_published", true)
+        .eq("language", language)
+        .order("sort_order", { ascending: true });
+      if (error) throw error;
+      return data as FaqRow[];
+    };
     void (async () => {
+      let rows: FaqRow[] | null = null;
       try {
-        const { data, error } = await supabase
-          .from("faqs")
-          .select("id, question, answer, category, tags, project_filter, sort_order")
-          .eq("is_published", true)
-          .eq("language", (["en", "id", "ro"].includes(i18n.language.slice(0, 2)) ? i18n.language.slice(0, 2) : "es"))
-          .order("sort_order", { ascending: true });
-        if (!error && data) {
-          // Fallback: si no hay filas en el idioma actual, mostrar ES (para
-          // cualquier idioma no-ES cuya traducción aún no esté cargada).
-          if (data.length === 0 && i18n.language.slice(0, 2) !== "es") {
-            const { data: esData } = await supabase
-              .from("faqs")
-              .select("id, question, answer, category, tags, project_filter, sort_order")
-              .eq("is_published", true)
-              .eq("language", "es")
-              .order("sort_order", { ascending: true });
-            if (esData) {
-              setFaqs(esData as FaqRow[]);
-              writeSWR("faqs_published", esData);
-            }
-          } else {
-            setFaqs(data as FaqRow[]);
-            writeSWR("faqs_published", data);
-          }
-        }
-      } finally {
-        setLoading(false);
+        rows = await load(lang);
+        // Fallback: si no hay filas en el idioma actual, mostrar ES (para
+        // cualquier idioma no-ES cuya traducción aún no esté cargada).
+        if (rows.length === 0 && lang !== "es") rows = await load("es");
+        writeSWR(cacheKey, rows);
+      } catch (error) {
+        console.error("Error loading FAQs:", error);
       }
+      if (!stale) setResult({ key: cacheKey, rows });
     })();
-  }, [i18n.language]);
+    return () => { stale = true; };
+  }, [lang, cacheKey]);
 
   const categories = useMemo(() => {
     const present = new Set(faqs.map((f) => f.category));
@@ -211,7 +214,14 @@ export default function Faq() {
           </div>
         )}
 
-        {!loading && filtered.length === 0 && (
+        {failed && (
+          <div className="text-center py-12 text-primary">
+            <p className="font-bold mb-4">{t("fix.pd.connectionError")}</p>
+            <button type="button" onClick={() => window.location.reload()} className="text-xs font-bold uppercase tracking-widest border-b border-primary">{t('fix.empd.retry')}</button>
+          </div>
+        )}
+
+        {!loading && !failed && filtered.length === 0 && (
           <div className="text-center py-12">
             <p className="text-primary/50 italic">{t("faq.noResults")}</p>
           </div>

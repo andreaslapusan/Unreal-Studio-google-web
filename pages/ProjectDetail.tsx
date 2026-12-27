@@ -1,13 +1,13 @@
-import React, { useMemo, useEffect, useState } from 'react';
+import React, { useMemo, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { uiLocale } from '../lib/dateLocale';
 import { formatProjectDate } from '../lib/formatProjectDate';
 import { translateProjectTerm, amenityLabel, amenityIcon, normalizeAmenities, localizedField, localizedCompletion, localizeMonthYear, propertyTypeLabel, m2Text } from '../lib/projectTerms';
 import { brochureFor } from '../lib/brochure';
-import { useParams, Link, useNavigate } from 'react-router-dom';
+import { useParams, Link, useLocation, useNavigate } from 'react-router-dom';
 import { langPath } from '../components/LocaleRoute';
 import { useTranslation } from 'react-i18next';
-import { DEFAULT_CONFIG, whatsappProjectUrl, PUBLIC_PROJECT_COLS } from '../constants';
-import { Project, AppConfig } from '../types';
+import { whatsappProjectUrl, PUBLIC_PROJECT_COLS } from '../constants';
+import { Project } from '../types';
 import { useCurrency } from '../App';
 import { supabase, getImageUrl, parseJsonField } from '../lib/supabase';
 import { imgSrc, imgSrcSet, thumbSrc, imgFallback } from '../lib/imageOptimize';
@@ -85,12 +85,20 @@ const ProjectDetail: React.FC = () => {
     return () => { delete document.body.dataset.projectName; };
   }, [project?.name]);
   const [similarProjects, setSimilarProjects] = useState<Project[]>([]);
-  const [config, setConfig] = useState<AppConfig>(DEFAULT_CONFIG);
   const [matchedUnitId, setMatchedUnitId] = useState<string | null>(null);
   const { formatPrice } = useCurrency();
   const { role } = useAuth();
   const [loading, setLoading] = useState(true);
-  const [lightbox, setLightbox] = useState<{ open: boolean, index: number }>({ open: false, index: 0 });
+  const [failed, setFailed] = useState(false);
+  // El visor abierto es una entrada del historial: Atrás lo cierra en vez de salir del proyecto.
+  const location = useLocation();
+  const lightboxOpen = !!location.state?.lightbox;
+  const [photoIdx, setPhotoIdx] = useState(0);
+  const lightboxRef = useRef<HTMLDialogElement>(null);
+  const openLightbox = (index: number) => {
+    setPhotoIdx(index);
+    navigate(location.pathname + location.search, { state: { lightbox: true } });
+  };
   // Title/meta/subtítulo del H1: mismo JSON que el prerender (content/seo/projects.json).
   const lang2 = (i18n.language || 'es').slice(0, 2);
   const seoEntry = project ? (seoMap as Record<string, Record<string, { title: string; description: string; h1sub: string }>>)[project.slug] : undefined;
@@ -107,50 +115,33 @@ const ProjectDetail: React.FC = () => {
   const formatDate = (s: string | undefined) => formatProjectDate(s, uiLocale());
 
   useEffect(() => {
+    let stale = false; // ya se está en otro proyecto (Atrás, enlace): lo que llegue tarde no pisa la ficha actual
     const loadData = async () => {
       setLoading(true);
+      setFailed(false);
+      setProject(null);
+      setSimilarProjects([]);
       try {
-        // Carga de Configuración
-        const { data: configRows } = await supabase.from('app_config').select('*');
-        if (configRows && configRows.length > 0) {
-            const configObj: Record<string, any> = {};
-            configRows.forEach((row: any) => {
-              configObj[row.key] = row.value;
-            });
-            setConfig({ ...DEFAULT_CONFIG, ...configObj } as AppConfig);
-        }
-
         if (slug) {
            // The URL slug may be either the bare DB slug ("golf-bay-lofts-1bd")
-           // or the SEO long form ("golf-bay-lofts-1bd-balangan-uluwatu"). Try
-           // exact match first; if it misses, fall back to prefix-resolution
-           // against the full slug catalog.
-           let { data: projectData } = await supabase
+           // or the SEO long form ("golf-bay-lofts-1bd-balangan-uluwatu"). Ask
+           // for the slug and all its dash-prefixes in ONE request; the
+           // longest one that exists is the project.
+           const parts = slug.split('-');
+           const { data: rows, error } = await supabase
              .from('projects')
              .select(PUBLIC_PROJECT_COLS)
-             .eq('slug', slug)
-             .maybeSingle();
-
-           if (!projectData) {
-             const { data: allSlugs } = await supabase
-               .from('projects')
-               .select('slug');
-             const dbSlugs = (allSlugs ?? []).map((r: any) => r.slug as string);
-             const canonical = resolveCanonicalSlug(slug, dbSlugs);
-             if (canonical) {
-               const { data: hit } = await supabase
-                 .from('projects')
-                 .select(PUBLIC_PROJECT_COLS)
-                 .eq('slug', canonical)
-                 .maybeSingle();
-               projectData = hit;
-             }
-           }
+             .in('slug', parts.map((_, i) => parts.slice(0, i + 1).join('-')));
+           if (error) throw error;
+           const canonical = resolveCanonicalSlug(slug, (rows ?? []).map((r: any) => r.slug as string));
+           let projectData: any = (rows ?? []).find((r: any) => r.slug === canonical);
            if (!projectData) {
              // Hidden projects: not listed anywhere, but a direct link still opens (Andreas 25-nov)
-             const { data: hidden } = await supabase.rpc('public_project_by_slug', { p_slug: slug });
+             const { data: hidden, error: hiddenError } = await supabase.rpc('public_project_by_slug', { p_slug: slug });
+             if (hiddenError) throw hiddenError;
              projectData = hidden;
            }
+           if (stale) return;
 
            if (projectData) {
               const rawProject = projectData as any;
@@ -172,6 +163,8 @@ const ProjectDetail: React.FC = () => {
                 // el router/LocaleSeo vean el slug largo (canonical coherente con el prerender).
                 const pathLang = window.location.pathname.match(/^\/(es|en|ro|id)\//)?.[1] || (i18n.language || 'es').slice(0, 2);
                 navigate(`/${pathLang}/proyecto/${seoSlug}${window.location.search}`, { replace: true });
+              } else {
+                setLoading(false); // la ficha ya se puede pintar; lo de abajo (precio por rol, similares) llega después
               }
 
               // Meta Pixel: track that a specific project was viewed.
@@ -221,7 +214,7 @@ const ProjectDetail: React.FC = () => {
                 .eq('is_hidden', false)
                 .neq('visibility_status', 'sold_out');
 
-              if (similarData) {
+              if (similarData && !stale) {
                 const zones = new Set(String(loadedProject.location || '').split(',').map((z: string) => z.trim()).filter(Boolean));
                 const score = (p: any) => p.location === loadedProject.location ? 2
                   : String(p.location || '').split(',').some((z: string) => zones.has(z.trim())) ? 1 : 0;
@@ -239,12 +232,14 @@ const ProjectDetail: React.FC = () => {
         }
       } catch (error) {
         console.error("Error loading project details:", error);
+        if (!stale) setFailed(true);
       } finally {
-        setLoading(false);
+        if (!stale) setLoading(false);
       }
     };
     
     loadData();
+    return () => { stale = true; };
   }, [slug]);
 
   // Agencias: no leen property_units (auditoría 07-12, M-01); su RPC solo trae unidades de sus proyectos.
@@ -269,30 +264,37 @@ const ProjectDetail: React.FC = () => {
     return list.filter(img => img && img.length > 0).map(path => getImageUrl(path));
   }, [project]);
 
-  const nextSlide = () => setLightbox(p => ({ ...p, index: (p.index + 1) % allImages.length }));
-  const prevSlide = () => setLightbox(p => ({ ...p, index: (p.index - 1 + allImages.length) % allImages.length }));
+  const nextSlide = () => setPhotoIdx(i => (i + 1) % allImages.length);
+  const prevSlide = () => setPhotoIdx(i => (i - 1 + allImages.length) % allImages.length);
+
+  // <dialog> modal: el navegador pone el foco dentro, bloquea la página de detrás y devuelve el foco a la foto al cerrar.
+  useLayoutEffect(() => {
+    const dialog = lightboxRef.current;
+    if (!dialog || lightboxOpen === dialog.open) return;
+    if (lightboxOpen) dialog.showModal();
+    else dialog.close();
+  }, [lightboxOpen, loading]);
 
   useEffect(() => {
-    if (!lightbox.open) return;
+    if (!lightboxOpen) return;
     const handleKey = (e: KeyboardEvent) => {
       if (e.key === 'ArrowRight') nextSlide();
       if (e.key === 'ArrowLeft') prevSlide();
-      if (e.key === 'Escape') setLightbox({ open: false, index: 0 });
     };
     window.addEventListener('keydown', handleKey);
     return () => window.removeEventListener('keydown', handleKey);
-  }, [lightbox.open, lightbox.index]);
+  }, [lightboxOpen, allImages]);
 
   // Precarga la imagen anterior y la siguiente del lightbox: la transformación de
   // Supabase en frío tarda 2-4s, así que al pulsar la flecha ya está lista (instantánea).
   useEffect(() => {
-    if (!lightbox.open || allImages.length < 2) return;
+    if (!lightboxOpen || allImages.length < 2) return;
     const n = allImages.length;
-    for (const j of [(lightbox.index + 1) % n, (lightbox.index - 1 + n) % n]) {
+    for (const j of [(photoIdx + 1) % n, (photoIdx - 1 + n) % n]) {
       const im = new Image();
       im.src = thumbSrc(allImages[j], 1600);
     }
-  }, [lightbox.open, lightbox.index, allImages]);
+  }, [lightboxOpen, photoIdx, allImages]);
 
   const tiersArray = useMemo(() => {
     if (!project || !project.investor_tiers) return [];
@@ -312,6 +314,15 @@ const ProjectDetail: React.FC = () => {
       );
   }
 
+  if (!project && failed) {
+      return (
+          <div className="min-h-screen bg-almond text-primary flex flex-col items-center justify-center p-6 text-center">
+              <h1 className="text-4xl font-serif mb-4">{t('fix.pd.connectionError')}</h1>
+              <button type="button" onClick={() => window.location.reload()} className="text-xs font-bold uppercase tracking-widest border-b border-primary">{t('fix.empd.retry')}</button>
+          </div>
+      );
+  }
+
   if (!project) {
       return (
           <div className="min-h-screen bg-almond flex flex-col items-center justify-center p-6 text-center">
@@ -325,24 +336,32 @@ const ProjectDetail: React.FC = () => {
   const soldOut = project.visibility_status === 'sold_out';
   return (
     <div className="bg-almond transition-colors duration-300 overflow-x-clip text-left relative">
-      {/* Lightbox Modal */}
-      {lightbox.open && (
-        <div className="fixed inset-0 z-[100] bg-black/95 flex items-center justify-center p-4">
-          <button onClick={() => setLightbox({ open: false, index: 0 })} className="absolute top-8 right-8 text-white z-[110] hover:scale-110 transition">
-            <span translate="no" className="material-symbols-outlined text-4xl">close</span>
-          </button>
-          <button onClick={prevSlide} className="absolute left-4 md:left-8 text-white z-[110] bg-white/10 p-4 rounded-full hover:bg-white/20 transition">
-            <span translate="no" className="material-symbols-outlined text-4xl">arrow_back</span>
-          </button>
-          <img src={thumbSrc(allImages[lightbox.index], 1600)} alt={project.name} decoding="async" onError={imgFallback(allImages[lightbox.index])} className="max-w-full max-h-[90vh] object-contain shadow-2xl animate-in zoom-in-95 duration-300" />
-          <button onClick={nextSlide} className="absolute right-4 md:right-8 text-white z-[110] bg-white/10 p-4 rounded-full hover:bg-white/20 transition">
-            <span translate="no" className="material-symbols-outlined text-4xl">arrow_forward</span>
-          </button>
-          <div className="absolute bottom-8 left-1/2 -translate-x-1/2 text-white/50 font-bold text-xs uppercase tracking-widest">
-            {lightbox.index + 1} / {allImages.length}
-          </div>
-        </div>
-      )}
+      {/* Lightbox Modal. Cerrar (X o Escape) = volver atrás en el historial; con Atrás ya está cerrado al llegar onClose. */}
+      <dialog
+        ref={lightboxRef}
+        aria-label={project.name}
+        onClose={() => { if (lightboxOpen) navigate(-1); }}
+        // Clases solo abierto: la app nativa trata cualquier `.fixed.inset-0` del DOM como pop-up abierto (lib/nativeApp, versionGuard).
+        className={lightboxOpen ? 'fixed inset-0 z-[100] w-full h-full max-w-none max-h-none bg-black/95 open:flex items-center justify-center p-4' : undefined}
+      >
+        {lightboxOpen && (
+          <>
+            <button type="button" aria-label={t('common.close')} onClick={() => lightboxRef.current?.close()} className="absolute top-8 right-8 text-white z-[110] hover:scale-110 transition focus-visible:outline-white">
+              <span translate="no" className="material-symbols-outlined text-4xl">close</span>
+            </button>
+            <button type="button" aria-label={t('admin.common.previous')} onClick={prevSlide} className="absolute left-4 md:left-8 text-white z-[110] bg-white/10 p-4 rounded-full hover:bg-white/20 transition focus-visible:outline-white">
+              <span translate="no" className="material-symbols-outlined text-4xl">arrow_back</span>
+            </button>
+            <img src={thumbSrc(allImages[photoIdx], 1600)} alt={t('fix.pd.galleryImageAlt', { name: project.name, n: photoIdx + 1 })} decoding="async" onError={imgFallback(allImages[photoIdx])} className="max-w-full max-h-[90vh] object-contain shadow-2xl animate-in zoom-in-95 duration-300" />
+            <button type="button" aria-label={t('common.next')} onClick={nextSlide} className="absolute right-4 md:right-8 text-white z-[110] bg-white/10 p-4 rounded-full hover:bg-white/20 transition focus-visible:outline-white">
+              <span translate="no" className="material-symbols-outlined text-4xl">arrow_forward</span>
+            </button>
+            <div aria-live="polite" className="absolute bottom-8 left-1/2 -translate-x-1/2 text-white/50 font-bold text-xs uppercase tracking-widest">
+              {photoIdx + 1} / {allImages.length}
+            </div>
+          </>
+        )}
+      </dialog>
 
       <section className="relative h-[75vh] w-full overflow-hidden">
         <img
@@ -718,9 +737,10 @@ const ProjectDetail: React.FC = () => {
                   // Find the index of this image in the allImages array for the lightbox
                   const globalIdx = allImages.findIndex(url => url === getImageUrl(img));
                   return (
-                    <div
+                    <button
+                      type="button"
                       key={idx}
-                      onClick={() => globalIdx !== -1 && setLightbox({ open: true, index: globalIdx })}
+                      onClick={() => globalIdx !== -1 && openLightbox(globalIdx)}
                       style={{ contentVisibility: 'auto', containIntrinsicSize: '240px' } as React.CSSProperties}
                       className="relative rounded-2xl overflow-hidden shadow-sm group cursor-pointer aspect-square border border-gray-100"
                     >
@@ -733,10 +753,10 @@ const ProjectDetail: React.FC = () => {
                         sizes="(max-width: 768px) 50vw, 33vw"
                         onError={imgFallback(getImageUrl(img))}
                       />
-                      <div className="absolute inset-0 bg-primary/20 opacity-0 group-hover:opacity-100 transition flex items-center justify-center">
+                      <span aria-hidden="true" className="absolute inset-0 bg-primary/20 opacity-0 group-hover:opacity-100 transition flex items-center justify-center">
                         <span translate="no" className="material-symbols-outlined text-white text-3xl">zoom_in</span>
-                      </div>
-                    </div>
+                      </span>
+                    </button>
                   );
                 })}
               </div>
@@ -830,9 +850,10 @@ const ProjectDetail: React.FC = () => {
           <h3 className="text-3xl text-primary mb-8 text-left">{t('projectDetail.galleryTitle')}</h3>
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 grid-flow-dense gap-4">
             {allImages.map((img, idx) => (
-              <div
+              <button
+                type="button"
                 key={idx}
-                onClick={() => setLightbox({ open: true, index: idx })}
+                onClick={() => openLightbox(idx)}
                 style={{ contentVisibility: 'auto', containIntrinsicSize: '320px' } as React.CSSProperties}
                 className={`relative rounded-2xl overflow-hidden shadow-lg group cursor-pointer ${idx === 0 ? 'col-span-2 row-span-2 aspect-video md:aspect-auto' : 'aspect-square'}`}
               >
@@ -845,10 +866,10 @@ const ProjectDetail: React.FC = () => {
                   sizes="(max-width: 768px) 50vw, 25vw"
                   onError={imgFallback(img)}
                 />
-                <div className="absolute inset-0 bg-primary/20 opacity-0 group-hover:opacity-100 transition flex items-center justify-center">
+                <span aria-hidden="true" className="absolute inset-0 bg-primary/20 opacity-0 group-hover:opacity-100 transition flex items-center justify-center">
                   <span translate="no" className="material-symbols-outlined text-white text-3xl">zoom_in</span>
-                </div>
-              </div>
+                </span>
+              </button>
             ))}
           </div>
         </section>

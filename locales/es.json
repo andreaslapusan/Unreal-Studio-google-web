@@ -198,6 +198,9 @@
       "exploring": "Solo estoy explorando"
     },
     "metaDescription": "Habla con Unreal Studio Bali, con oficinas en Madrid y en Bali. Teléfono y email para resolver tus dudas sobre invertir en una villa en Bali.",
+    "nameRequired": "Escribe tu nombre.",
+    "savingTitle": "Guardando tus datos…",
+    "saveFailedTitle": "No hemos podido guardar tus datos. Envíanos el mensaje de WhatsApp para que nos lleguen.",
     "successTitle": "¡Perfecto! Hemos recibido tus datos.",
     "successBody": "Te hemos abierto tu correo para enviarnos los datos. Si no se abrió, usa el botón:",
     "successBlocked": "Tu navegador no pudo abrir el correo. Toca el botón para enviárnoslo:",
@@ -333,6 +336,7 @@
     "shareTitle": "¿Te ha gustado este artículo?",
     "shareBody": "Compártelo con otros inversores interesados en el mercado internacional.",
     "metaDescription": "Guías para invertir en Bali: arrendamiento, impuestos en España, zonas, rentabilidad proyectada y compra a distancia. Escritas por una promotora en Bali.",
+    "linkCopied": "Enlace copiado",
     "copyLink": "Copiar enlace",
     "share": "Compartir",
     "cat": {
@@ -3285,6 +3289,8 @@
       "iframeTitle": "Calendario de reservas"
     },
     "nav": {
+      "openMenu": "Abrir menú",
+      "closeMenu": "Cerrar menú",
       "languageAndCurrency": "Idioma y divisa",
       "language": "Idioma",
       "currency": "Divisa"

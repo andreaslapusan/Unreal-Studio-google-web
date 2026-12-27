@@ -198,6 +198,9 @@
       "exploring": "Hanya sedang menjelajahi"
     },
     "metaDescription": "Hubungi Unreal Studio Bali, dengan kantor di Madrid dan Bali. Telepon dan email untuk pertanyaan Anda tentang investasi properti di Bali.",
+    "nameRequired": "Masukkan nama Anda.",
+    "savingTitle": "Menyimpan data Anda…",
+    "saveFailedTitle": "Data Anda gagal disimpan. Kirim pesan WhatsApp agar data Anda sampai kepada kami.",
     "successTitle": "Bagus! Data Anda sudah kami terima.",
     "successBody": "Kami telah membuka aplikasi email Anda untuk mengirimkan datanya. Jika tidak terbuka, gunakan tombol:",
     "successBlocked": "Browser Anda tidak dapat membuka aplikasi email. Ketuk tombol untuk mengirimkannya:",
@@ -333,6 +336,7 @@
     "shareTitle": "Suka artikel ini?",
     "shareBody": "Bagikan dengan investor lain yang tertarik pada real estate internasional.",
     "metaDescription": "Panduan investasi properti di Bali: hak sewa, pajak, area, proyeksi imbal hasil, dan pembelian jarak jauh, ditulis oleh pengembang di Bali.",
+    "linkCopied": "Tautan disalin",
     "copyLink": "Salin tautan",
     "share": "Bagikan",
     "cat": {
@@ -3300,6 +3304,8 @@
       "iframeTitle": "Kalender Pemesanan"
     },
     "nav": {
+      "openMenu": "Buka menu",
+      "closeMenu": "Tutup menu",
       "languageAndCurrency": "Bahasa dan Mata Uang",
       "language": "Bahasa",
       "currency": "Mata Uang"

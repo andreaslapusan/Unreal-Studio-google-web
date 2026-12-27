@@ -198,6 +198,9 @@
       "exploring": "Doar explorez"
     },
     "metaDescription": "Vorbește cu Unreal Studio Bali, cu birouri în Madrid și Bali. Telefon și email pentru întrebările tale despre investiții imobiliare în Bali.",
+    "nameRequired": "Scrie-ți numele.",
+    "savingTitle": "Se salvează datele tale…",
+    "saveFailedTitle": "Nu am putut salva datele tale. Trimite-ne mesajul pe WhatsApp ca să ajungă la noi.",
     "successTitle": "Perfect! Ți-am primit datele.",
     "successBody": "Ți-am deschis aplicația de email pentru a ne trimite datele. Dacă nu s-a deschis, folosește butonul:",
     "successBlocked": "Browserul nu a putut deschide aplicația de email. Apasă butonul pentru a-l trimite:",
@@ -333,6 +336,7 @@
     "shareTitle": "Ți-a plăcut acest articol?",
     "shareBody": "Distribuie-l altor investitori interesați de piața internațională.",
     "metaDescription": "Ghiduri pentru investiții imobiliare în Bali din România/UE: drept de închiriere, zone, randament estimat și cumpărare la distanță, scrise de un dezvoltator din Bali.",
+    "linkCopied": "Link copiat",
     "copyLink": "Copiază linkul",
     "share": "Distribuie",
     "cat": {
@@ -3300,6 +3304,8 @@
       "iframeTitle": "Calendar de rezervări"
     },
     "nav": {
+      "openMenu": "Deschide meniul",
+      "closeMenu": "Închide meniul",
       "languageAndCurrency": "Limbă și valută",
       "language": "Limbă",
       "currency": "Valută"

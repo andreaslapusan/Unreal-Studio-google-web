@@ -18,6 +18,7 @@ const Blog: React.FC = () => {
   usePageMeta({ title: t('blog.title'), description: t('blog.metaDescription') });
   const [blogs, setBlogs] = useState<BlogPost[]>([]);
   const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState(false);
   const [selectedTag, setSelectedTag] = useState(ALL_TAG);
   const [sortOrder, setSortOrder] = useState<'newest' | 'oldest'>('newest');
   const [searchQuery, setSearchQuery] = useState('');
@@ -36,14 +37,16 @@ const Blog: React.FC = () => {
     const fetchBlogs = async () => {
       setLoading(true);
       try {
-        const { data } = await supabase
+        const { data, error } = await supabase
             .from('blogs')
             .select('*')
             .eq('is_published', true)
             .order('published_date', { ascending: false });
         if (data) setBlogs(data as unknown as BlogPost[]);
+        if (error) throw error;
       } catch (error) {
         console.error('Error fetching blogs:', error);
+        setFailed(true);
       } finally {
         setLoading(false);
       }
@@ -103,6 +106,7 @@ const Blog: React.FC = () => {
             <span translate="no" className="material-symbols-outlined text-primary/30">search</span>
             <input
               type="text"
+              aria-label={t('blog.search')}
               placeholder={t('blog.search')}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
@@ -143,7 +147,12 @@ const Blog: React.FC = () => {
         </div>
 
         {/* Resultados */}
-        {filteredBlogs.length === 0 ? (
+        {failed ? (
+          <div className="text-center py-20 text-primary">
+            <p className="font-bold mb-4">{t('fix.pd.connectionError')}</p>
+            <button type="button" onClick={() => window.location.reload()} className="text-xs font-bold uppercase tracking-widest border-b border-primary">{t('fix.empd.retry')}</button>
+          </div>
+        ) : filteredBlogs.length === 0 ? (
           <div className="text-center py-20">
             <span translate="no" className="material-symbols-outlined text-4xl text-primary/20 mb-4">search</span>
             <p className="text-primary/40 font-bold uppercase tracking-widest text-xs">{t('blog.noResults')}</p>

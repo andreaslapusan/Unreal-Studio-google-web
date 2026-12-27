@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { recordFormSubmit } from '../lib/attribution';
 import { trackLead } from '../lib/fbPixel';
@@ -20,19 +20,26 @@ const Contact: React.FC = () => {
   });
   // Tras enviar: guardamos la URL de WhatsApp para (a) confirmar al usuario y
   // (b) ofrecer un enlace manual si el navegador bloqueó la pestaña emergente.
-  const [sent, setSent] = useState<{ url: string; blocked: boolean } | null>(null);
+  // saved: null = guardando, true = lead guardado, false = no se guardó (se puede reintentar).
+  const [sent, setSent] = useState<{ url: string; blocked: boolean; saved: boolean | null } | null>(null);
+  const locked = !!sent && sent.saved !== false;
+  // El aviso está encima del formulario: en móvil quedaba fuera de pantalla al pulsar el botón.
+  const noticeRef = useRef<HTMLDivElement>(null);
+  useEffect(() => { if (sent) noticeRef.current?.scrollIntoView({ block: 'center' }); }, [sent]);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    const name = formData.name.trim();
+    if (locked || !name) return;
 
     // Sync to GHL via lead_attributions → ghl-sync trigger. Always writes
     // (not just when UTM stored), so direct form fills also create a
-    // GHL contact with email/phone for follow-up. Fire-and-forget so a
-    // slow Supabase call doesn't block the WhatsApp redirect.
-    void recordFormSubmit({
-      name: formData.name,
+    // GHL contact with email/phone for follow-up. Awaited only after
+    // opening WhatsApp, so a slow Supabase call doesn't block the redirect.
+    const saving = recordFormSubmit({
+      name,
       email: formData.email || null,
-      phone: formData.phone || null,
+      phone: formData.phone.trim() || null,
       defaultSource: 'web_form_contacto',
     });
 
@@ -44,7 +51,7 @@ const Contact: React.FC = () => {
     gtmWhatsappClick({ source: 'contact_form' });
 
     const text =
-      `Hola, soy ${formData.name}. ` +
+      `Hola, soy ${name}. ` +
       `Me interesa invertir en Bali con Unreal Studio.\n` +
       (formData.email ? `Email: ${formData.email}\n` : '') +
       (formData.phone ? `Teléfono: ${formData.phone}\n` : '') +
@@ -56,7 +63,8 @@ const Contact: React.FC = () => {
     const url = whatsappUrl(text);
 
     const win = window.open(url, '_blank');
-    setSent({ url, blocked: !win });
+    setSent({ url, blocked: !win, saved: null });
+    setSent({ url, blocked: !win, saved: await saving });
   };
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
@@ -64,6 +72,8 @@ const Contact: React.FC = () => {
       ...formData,
       [e.target.name]: e.target.value
     });
+    // Datos distintos = envío nuevo: se retira el aviso anterior y se desbloquea el botón.
+    setSent((s) => (s?.saved === null ? s : null));
   };
 
   return (
@@ -96,12 +106,12 @@ const Contact: React.FC = () => {
                 </p>
 
                 {sent && (
-                  <div className="mb-6 rounded-2xl border border-green-200 bg-green-50 p-5">
-                    <p className="font-bold text-green-700 flex items-center gap-2">
-                      <span translate="no" className="material-symbols-outlined">check_circle</span>
-                      {t('contact.successTitle', '¡Perfecto! Hemos recibido tus datos.')}
+                  <div ref={noticeRef} role="status" className={`mb-6 rounded-2xl border p-5 ${sent.saved === false ? 'border-amber-200 bg-amber-50 text-amber-800' : 'border-green-200 bg-green-50 text-green-700'}`}>
+                    <p className="font-bold flex items-center gap-2">
+                      <span translate="no" className="material-symbols-outlined">{sent.saved === null ? 'hourglass_top' : sent.saved ? 'check_circle' : 'warning'}</span>
+                      {sent.saved === null ? t('contact.savingTitle') : sent.saved ? t('contact.successTitle', '¡Perfecto! Hemos recibido tus datos.') : t('contact.saveFailedTitle')}
                     </p>
-                    <p className="text-sm text-green-700/80 mt-1">
+                    <p className="text-sm opacity-80 mt-1">
                       {sent.blocked
                         ? t('contact.successBlockedWa', 'Tu navegador no pudo abrir WhatsApp. Toca el botón para hablar con un asesor:')
                         : t('contact.successBodyWa', 'Te hemos abierto WhatsApp para hablar con un asesor. Si no se abrió, usa el botón:')}
@@ -115,11 +125,14 @@ const Contact: React.FC = () => {
                 <form onSubmit={handleSubmit} className="space-y-6">
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div className="space-y-2">
-                      <label className="text-[10px] font-black uppercase tracking-widest text-primary/60 ml-1">{t('contact.fullName')}</label>
+                      <label htmlFor="contact-name" className="text-[10px] font-black uppercase tracking-widest text-primary/60 ml-1">{t('contact.fullName')}</label>
                       <input
                         type="text"
+                        id="contact-name"
                         name="name"
                         required
+                        pattern=".*\S.*"
+                        title={t('contact.nameRequired')}
                         value={formData.name}
                         onChange={handleChange}
                         placeholder={t('contact.fullNamePlaceholder')}
@@ -127,9 +140,10 @@ const Contact: React.FC = () => {
                       />
                     </div>
                     <div className="space-y-2">
-                      <label className="text-[10px] font-black uppercase tracking-widest text-primary/60 ml-1">{t('contact.emailOptional', { defaultValue: 'Email (opcional)' })}</label>
+                      <label htmlFor="contact-email" className="text-[10px] font-black uppercase tracking-widest text-primary/60 ml-1">{t('contact.emailOptional', { defaultValue: 'Email (opcional)' })}</label>
                       <input
                         type="email"
+                        id="contact-email"
                         name="email"
                         value={formData.email}
                         onChange={handleChange}
@@ -141,9 +155,10 @@ const Contact: React.FC = () => {
 
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div className="space-y-2">
-                      <label className="text-[10px] font-black uppercase tracking-widest text-primary/60 ml-1">{t('contact.phoneLabel')}</label>
+                      <label htmlFor="contact-phone" className="text-[10px] font-black uppercase tracking-widest text-primary/60 ml-1">{t('contact.phoneLabel')}</label>
                       <input
                         type="tel"
+                        id="contact-phone"
                         name="phone"
                         value={formData.phone}
                         onChange={handleChange}
@@ -152,10 +167,10 @@ const Contact: React.FC = () => {
                       />
                     </div>
                     <div className="space-y-2">
-                      <label className="text-[10px] font-black uppercase tracking-widest text-primary/60 ml-1">{t('contact.reason')}</label>
+                      <label htmlFor="contact-reason" className="text-[10px] font-black uppercase tracking-widest text-primary/60 ml-1">{t('contact.reason')}</label>
                       <div className="relative">
                         <select
-                            aria-label={t('contact.reason')}
+                            id="contact-reason"
                             name="reason"
                             value={formData.reason}
                             onChange={handleChange}
@@ -173,10 +188,10 @@ const Contact: React.FC = () => {
 
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div className="space-y-2">
-                       <label className="text-[10px] font-black uppercase tracking-widest text-primary/60 ml-1">{t('contact.budget')}</label>
+                       <label htmlFor="contact-budget" className="text-[10px] font-black uppercase tracking-widest text-primary/60 ml-1">{t('contact.budget')}</label>
                        <div className="relative">
                          <select
-                            aria-label={t('contact.budget')}
+                            id="contact-budget"
                             name="budget"
                             value={formData.budget}
                             onChange={handleChange}
@@ -192,10 +207,10 @@ const Contact: React.FC = () => {
                        </div>
                     </div>
                     <div className="space-y-2">
-                       <label className="text-[10px] font-black uppercase tracking-widest text-primary/60 ml-1">{t('contact.timeframe')}</label>
+                       <label htmlFor="contact-timeframe" className="text-[10px] font-black uppercase tracking-widest text-primary/60 ml-1">{t('contact.timeframe')}</label>
                        <div className="relative">
                          <select
-                            aria-label={t('contact.timeframe')}
+                            id="contact-timeframe"
                             name="timeframe"
                             value={formData.timeframe}
                             onChange={handleChange}
@@ -212,8 +227,9 @@ const Contact: React.FC = () => {
                   </div>
 
                   <div className="space-y-2">
-                    <label className="text-[10px] font-black uppercase tracking-widest text-primary/60 ml-1">{t('contact.message')}</label>
+                    <label htmlFor="contact-message" className="text-[10px] font-black uppercase tracking-widest text-primary/60 ml-1">{t('contact.message')}</label>
                     <textarea
+                      id="contact-message"
                       name="message"
                       value={formData.message}
                       onChange={handleChange}
@@ -225,7 +241,8 @@ const Contact: React.FC = () => {
 
                   <button 
                     type="submit"
-                    className="w-full bg-[#25D366] hover:bg-[#20bd5a] text-white py-4 rounded-xl font-bold text-sm uppercase tracking-widest shadow-xl flex items-center justify-center gap-3 transition-all transform hover:scale-[1.02]"
+                    disabled={locked}
+                    className="w-full bg-[#25D366] hover:bg-[#20bd5a] text-white py-4 rounded-xl font-bold text-sm uppercase tracking-widest shadow-xl flex items-center justify-center gap-3 transition-all transform hover:scale-[1.02] disabled:opacity-50 disabled:pointer-events-none"
                   >
                     <span>{t('contact.submit')}</span>
                     {/* SVG Send Icon */}

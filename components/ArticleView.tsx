@@ -2,7 +2,7 @@
  * Presentación de artículo (hero con imagen + tarjeta blanca + prose + compartir).
  * Extraído de BlogDetail para reutilizarlo en las landings SEO (pages/LandingPage).
  */
-import React from 'react';
+import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import DOMPurify from 'dompurify';
@@ -20,6 +20,10 @@ export interface ArticleViewProps {
 
 const ArticleView: React.FC<ArticleViewProps> = ({ title, image, tagLabel, dateText, html, backTo, backLabel }) => {
   const { t } = useTranslation();
+  const [copied, setCopied] = useState(false);
+  const copyLink = async () => {
+    try { await navigator.clipboard.writeText(window.location.href); setCopied(true); setTimeout(() => setCopied(false), 1800); } catch { /* ignore */ }
+  };
   return (
     <div className="bg-almond min-h-screen pb-24 transition-colors duration-300">
        <div className="h-[60vh] w-full relative overflow-hidden">
@@ -64,11 +68,12 @@ const ArticleView: React.FC<ArticleViewProps> = ({ title, image, tagLabel, dateT
                         <h4 className="text-xl font-bold text-primary mb-2">{t('blog.shareTitle')}</h4>
                         <p className="text-sm text-primary/50 font-medium">{t('blog.shareBody')}</p>
                     </div>
-                    <div className="flex gap-4">
+                    <div className="flex items-center gap-4">
+                        <span role="status" className="text-sm font-bold text-primary">{copied && t('blog.linkCopied')}</span>
                         <button
                             type="button"
                             title={t('blog.copyLink', 'Copiar enlace')}
-                            onClick={() => { try { navigator.clipboard?.writeText(window.location.href); } catch { /* ignore */ } }}
+                            onClick={copyLink}
                             className="w-12 h-12 rounded-full bg-primary border border-primary flex items-center justify-center text-white hover:bg-almond hover:text-primary transition shadow-sm group">
                             <span translate="no" className="material-symbols-outlined text-base group-hover:scale-110 transition">link</span>
                         </button>
@@ -78,7 +83,7 @@ const ArticleView: React.FC<ArticleViewProps> = ({ title, image, tagLabel, dateT
                             onClick={() => {
                                 const data = { title: document.title, url: window.location.href };
                                 if (navigator.share) { void navigator.share(data).catch(() => {}); }
-                                else { try { navigator.clipboard?.writeText(window.location.href); } catch { /* ignore */ } }
+                                else void copyLink();
                             }}
                             className="w-12 h-12 rounded-full bg-primary border border-primary flex items-center justify-center text-white hover:bg-almond hover:text-primary transition shadow-sm group">
                             <span translate="no" className="material-symbols-outlined text-base group-hover:scale-110 transition">share</span>

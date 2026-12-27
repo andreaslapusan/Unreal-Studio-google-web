@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { parseMarkdown, parseInline, Block } from '../lib/miniMarkdown';
 import { SUPPORTED_LANGS } from '../components/LocaleRoute';
+import { usePageMeta } from '../components/PageMeta';
 
 // Textos legales (Términos, Privacidad, Aviso legal) en public/legal/{lang}/{doc}.md.
 export type LegalDoc = 'terminos' | 'privacidad' | 'aviso-legal';
@@ -38,6 +39,13 @@ const LegalPage: React.FC<{ doc: LegalDoc }> = ({ doc }) => {
   const lang = (SUPPORTED_LANGS as readonly string[]).includes(l) ? l : 'es';
   const [blocks, setBlocks] = useState<Block[] | null>(null);
   const [failed, setFailed] = useState(false);
+  // Mismos título y descripción que scripts/prerender-og.mjs (primer párrafo).
+  const text = (type: 'h1' | 'p') => { const x = blocks?.find((y) => y.type === type); return x && 'text' in x ? x.text : ''; };
+  const intro = text('p').replace(/[*#_]/g, '');
+  usePageMeta({
+    title: blocks ? `${text('h1')} | Unreal Studio Bali` : '',
+    description: intro.length > 160 ? `${intro.slice(0, 159).trimEnd()}…` : intro,
+  });
 
   useEffect(() => {
     let alive = true;
@@ -48,10 +56,7 @@ const LegalPage: React.FC<{ doc: LegalDoc }> = ({ doc }) => {
         // El fallback SPA puede devolver index.html con 200: solo aceptamos Markdown.
         if (!md.trimStart().startsWith('#')) throw new Error('not markdown');
         if (!alive) return;
-        const b = parseMarkdown(md);
-        setBlocks(b);
-        const h1 = b.find((x) => x.type === 'h1');
-        if (h1 && 'text' in h1) document.title = `${h1.text} | Unreal Studio Bali`;
+        setBlocks(parseMarkdown(md));
       })
       .catch(() => { if (alive) setFailed(true); });
     return () => { alive = false; };

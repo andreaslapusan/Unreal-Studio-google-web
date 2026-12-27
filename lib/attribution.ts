@@ -120,6 +120,8 @@ export async function trackPageVisit(): Promise<ResolvedAttribution | null> {
  * contact + tags it). If there's no stored UTM attribution, we still
  * record `utm_source = 'web_form'` so the funnel team can see the lead
  * came from a direct site form fill.
+ *
+ * Resolves to true only if the row was saved (never throws).
  */
 export async function recordFormSubmit(contact: {
   email?: string | null;
@@ -127,11 +129,11 @@ export async function recordFormSubmit(contact: {
   name?: string | null;
   /** Override the default source ('web_form') for direct form fills. */
   defaultSource?: string;
-}): Promise<void> {
+}): Promise<boolean> {
   const stored = readStoredAttribution();
 
   try {
-    await supabase.rpc("record_attribution", { p: {
+    const { data, error } = await supabase.rpc("record_attribution", { p: {
       email: contact.email ?? null,
       phone: contact.phone ?? null,
       name: contact.name ?? null,
@@ -143,8 +145,14 @@ export async function recordFormSubmit(contact: {
       event_type: "form_submit",
       referrer: typeof document !== "undefined" ? document.referrer || null : null,
     } });
+    if (error) throw error;
+    // The RPC answers 200 with "rate_limited"/"invalid" when it does not insert the row.
+    const status = (data as { status?: string } | null)?.status;
+    if (status !== "ok") throw new Error(`status ${status}`);
+    return true;
   } catch (err) {
     console.warn("[attribution] form_submit insert failed:", err);
+    return false;
   }
 }
 

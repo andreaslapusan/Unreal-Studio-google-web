@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import React, { useState, useEffect, useRef } from 'react';
+import { Link, NavLink, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useCurrency } from '../App';
 import { CURRENCIES } from '../constants';
@@ -64,11 +64,29 @@ const Navbar: React.FC = () => {
     return () => { document.body.style.overflow = 'unset'; };
   }, [isMenuOpen]);
 
-  const isActive = (path: string) => {
-    if (path === '/' && location.pathname === '/') return true;
-    if (path !== '/' && location.pathname.startsWith(path)) return true;
-    return false;
-  };
+  const settingsRef = useRef<HTMLDivElement>(null);
+  const settingsBtnRef = useRef<HTMLButtonElement>(null);
+  const menuBtnRef = useRef<HTMLButtonElement>(null);
+  const closeMenu = () => { setIsMenuOpen(false); menuBtnRef.current?.focus(); };
+
+  // Escape cierra el menú o el panel abierto; el panel también se cierra al pulsar fuera.
+  useEffect(() => {
+    if (!isMenuOpen && !settingsOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      if (isMenuOpen) closeMenu();
+      if (settingsOpen) { setSettingsOpen(false); settingsBtnRef.current?.focus(); }
+    };
+    const onPointer = (e: PointerEvent) => {
+      if (!settingsRef.current?.contains(e.target as Node)) setSettingsOpen(false);
+    };
+    document.addEventListener('keydown', onKey);
+    document.addEventListener('pointerdown', onPointer);
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      document.removeEventListener('pointerdown', onPointer);
+    };
+  }, [isMenuOpen, settingsOpen]);
 
   const { t } = useTranslation();
   const navLinks = [
@@ -97,25 +115,32 @@ const Navbar: React.FC = () => {
         {/* Menu Links - Hidden on Mobile AND Tablet, Visible on Large Screens */}
         <div className="hidden lg:flex items-center space-x-10 text-xs font-bold uppercase tracking-widest text-primary/70">
           {navLinks.map((link) => (
-            <Link
+            <NavLink
               key={link.path}
               to={lp(link.path)}
-              className={`hover:text-primary transition pb-1 ${
-                isActive(link.path) ? 'text-primary border-b-2 border-primary' : ''
+              end={link.path === '/'}
+              className={({ isActive }) => `hover:text-primary transition pb-1 ${
+                isActive ? 'text-primary border-b-2 border-primary' : ''
               }`}
             >
               {link.name}
-            </Link>
+            </NavLink>
           ))}
         </div>
 
         <div className="flex items-center gap-2 md:gap-4">
           {/* Idioma + Divisa (popover desktop ≥lg, accesible en menú hamburguesa en móvil/tablet) */}
-          <div className="relative hidden lg:block">
+          <div
+            ref={settingsRef}
+            className="relative hidden lg:block"
+            // Al salir con el teclado. relatedTarget null (clic en zona no enfocable, Safari) no cierra: de eso se ocupa pointerdown.
+            onBlur={(e) => { if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) setSettingsOpen(false); }}
+          >
             <button
+              ref={settingsBtnRef}
               type="button"
               onClick={() => setSettingsOpen(!settingsOpen)}
-              onBlur={() => setTimeout(() => setSettingsOpen(false), 150)}
+              aria-expanded={settingsOpen}
               className="w-9 h-9 flex items-center justify-center rounded-full bg-white/60 hover:bg-white border border-primary/10 text-primary transition"
               title={t('fix.nav.languageAndCurrency')}
               aria-label={t('fix.nav.languageAndCurrency')}
@@ -150,7 +175,11 @@ const Navbar: React.FC = () => {
 
           {/* Hamburger Menu - Visible on Mobile AND Tablet (Hidden on LG+) */}
           <button 
+            ref={menuBtnRef}
+            type="button"
             onClick={() => setIsMenuOpen(!isMenuOpen)}
+            aria-label={t('fix.nav.openMenu')}
+            aria-expanded={isMenuOpen}
             className="lg:hidden flex items-center justify-center p-2 text-primary"
           >
             <span translate="no" className="material-symbols-outlined text-3xl">menu</span>
@@ -166,7 +195,7 @@ const Navbar: React.FC = () => {
               <Link to={lp("/")} onClick={() => setIsMenuOpen(false)} className="flex items-center shrink-0">
                 <BrandLogo imgClassName="h-9 md:h-11 w-auto object-contain" textClassName="font-serif text-2xl md:text-3xl font-bold text-primary tracking-tighter" />
               </Link>
-              <button onClick={() => setIsMenuOpen(false)} className="text-primary p-2 flex items-center justify-center bg-primary/5 rounded-full">
+              <button type="button" autoFocus onClick={closeMenu} aria-label={t('fix.nav.closeMenu')} className="text-primary p-2 flex items-center justify-center bg-primary/5 rounded-full">
                 <span translate="no" className="material-symbols-outlined text-3xl">close</span>
               </button>
           </div>
@@ -175,14 +204,15 @@ const Navbar: React.FC = () => {
           <div className="flex flex-col items-center justify-start flex-grow pt-10 md:pt-16 pb-10 px-6">
             <nav className="flex flex-col items-center gap-y-4 md:gap-y-5">
               {navLinks.map((link) => (
-                <Link
+                <NavLink
                   key={link.path}
                   to={lp(link.path)}
+                  end={link.path === '/'}
                   onClick={() => setIsMenuOpen(false)}
-                  className={`text-xl md:text-2xl font-black uppercase tracking-wider ${isActive(link.path) ? 'text-primary' : 'text-primary/50'} hover:text-primary transition-colors`}
+                  className={({ isActive }) => `text-xl md:text-2xl font-black uppercase tracking-wider ${isActive ? 'text-primary' : 'text-primary/50'} hover:text-primary transition-colors`}
                 >
                   {link.name}
-                </Link>
+                </NavLink>
               ))}
             </nav>
 

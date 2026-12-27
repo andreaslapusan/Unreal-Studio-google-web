@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useLocation, useNavigationType, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { CURRENCIES, DEFAULT_CONFIG, PUBLIC_PROJECT_COLS } from '../constants';
 import { projectPath } from '../lib/projectUrl';
@@ -28,6 +28,22 @@ const STATUS_GROUPS: Record<string, string[]> = {
   obra_finalizada: ['obra finalizada', 'finalizado', 'entregado', 'listo para entrar', 'terminad'],
 };
 
+// Formato de miles para los precios que vienen en la URL
+const formatInitialPrice = (val: string | null) => {
+  if (!val) return '';
+  return val.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+};
+
+const filtersFromParams = (params: URLSearchParams) => ({
+  zone: params.get('zone') || ANY_ZONE,
+  minPrice: formatInitialPrice(params.get('minPrice')),
+  maxPrice: formatInitialPrice(params.get('maxPrice')),
+  type: params.get('type') || ANY_TYPE,
+  status: params.get('status') || ANY_STATUS,
+  beds: params.get('beds') || ANY_BEDS,
+  sort: params.get('sort') || 'asc'
+});
+
 const Projects: React.FC = () => {
   const { t, i18n } = useTranslation();
   usePageMeta({ title: t('projects.title'), description: t('projects.metaDescription') });
@@ -38,22 +54,18 @@ const Projects: React.FC = () => {
   const [config, setConfig] = useState<AppConfig>(() => readSWR<AppConfig>('home_config') ?? DEFAULT_CONFIG);
   const { formatPrice, currency, rates: liveRates } = useCurrency();
   const [loading, setLoading] = useState<boolean>(() => (readSWR<Project[]>('projects_list') ?? []).length === 0);
-  
-  // Inicializar estado con formato de miles si existe en URL
-  const formatInitialPrice = (val: string | null) => {
-    if (!val) return '';
-    return val.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
-  };
+  const [failed, setFailed] = useState(false);
 
-  const [filters, setFilters] = useState({
-    zone: searchParams.get('zone') || ANY_ZONE,
-    minPrice: formatInitialPrice(searchParams.get('minPrice')),
-    maxPrice: formatInitialPrice(searchParams.get('maxPrice')),
-    type: searchParams.get('type') || ANY_TYPE,
-    status: searchParams.get('status') || ANY_STATUS,
-    beds: searchParams.get('beds') || ANY_BEDS,
-    sort: searchParams.get('sort') || 'asc'
-  });
+  const [filters, setFilters] = useState(() => filtersFromParams(searchParams));
+
+  // Atrás/adelante y enlaces a /proyectos: los filtros siguen a la URL. Los cambios hechos aquí ya
+  // están en el estado (releerlos de la URL, que llega más tarde, borraría lo tecleado entre medias).
+  const location = useLocation();
+  const navType = useNavigationType();
+  useEffect(() => {
+    if (navType !== 'POP' && location.state?.ownFilters) return;
+    setFilters(filtersFromParams(searchParams));
+  }, [location]);
 
   useEffect(() => {
     const loadData = async () => {
@@ -69,7 +81,7 @@ const Projects: React.FC = () => {
              writeSWR('home_config', next);
         }
 
-        const { data } = await supabase
+        const { data, error } = await supabase
           .from('projects')
           .select(PUBLIC_PROJECT_COLS)
           .order('sort_order', { ascending: true });
@@ -83,8 +95,10 @@ const Projects: React.FC = () => {
           setProjects(safeProjects);
           writeSWR('projects_list', safeProjects);
         }
+        if (error) throw error;
       } catch (error) {
         console.error('Error loading projects:', error);
+        setFailed(true);
       } finally {
         setLoading(false);
       }
@@ -188,8 +202,8 @@ const Projects: React.FC = () => {
                     <span className={sold ? 'leading-tight md:truncate' : 'truncate'}>{proj.location || '—'}</span>
                   </p>
                   {/* Key specs row — beds / baths / area / tenure, like the top Bali agencies */}
-                  {/* specs + pill en UNA línea; solo en la tarjeta compacta sold-out de móvil (~130px) puede bajar la pill */}
-                  <div className={`flex ${sold ? 'flex-wrap gap-y-1 md:flex-nowrap' : 'flex-nowrap'} items-center gap-x-2 xl:gap-x-3 whitespace-nowrap text-[10px] md:text-[11px] font-bold text-primary/70 mb-2`}>
+                  {/* specs + pill en UNA línea; la pill baja solo si no cabe (320px, sold-out de 2 o 4 columnas, textos largos) */}
+                  <div className="flex flex-wrap gap-y-1 items-center gap-x-2 xl:gap-x-3 whitespace-nowrap text-[10px] md:text-[11px] font-bold text-primary/70 mb-2">
                     {Number(proj.bedrooms) > 0 && (
                       <span className="flex items-center gap-1"><span translate="no" className="material-symbols-outlined text-[14px] md:text-base text-primary/40">bed</span>{proj.bedrooms}</span>
                     )}
@@ -200,7 +214,7 @@ const Projects: React.FC = () => {
                       <span className="flex items-center gap-1"><span translate="no" className="material-symbols-outlined text-[14px] md:text-base text-primary/40">square_foot</span>{m2Text(proj.area_m2_label, proj.area_m2)} m²</span>
                     )}
                     {proj.tenure && (
-                      <span className={`inline-flex items-center gap-1 font-black uppercase px-2 py-0.5 rounded-full shrink-0 ${(proj.tenure||'').toLowerCase()==='freehold' ? 'bg-emerald-50 text-emerald-700' : 'bg-blue-50 text-blue-700'}`}><span translate="no" className="material-symbols-outlined text-[14px] md:text-base">key</span>{t(`projects.card.tenure.${(proj.tenure||'').toLowerCase()}`, proj.tenure)}</span>
+                      <span className={`inline-flex items-center gap-1 font-black uppercase px-2 py-0.5 rounded-full whitespace-normal ${(proj.tenure||'').toLowerCase()==='freehold' ? 'bg-emerald-50 text-emerald-700' : 'bg-blue-50 text-blue-700'}`}><span translate="no" className="material-symbols-outlined text-[14px] md:text-base">key</span>{t(`projects.card.tenure.${(proj.tenure||'').toLowerCase()}`, proj.tenure)}</span>
                     )}
                   </div>
                   {/* Mismas 2 filas en TODAS las tarjetas (alineadas por fila de grid):
@@ -225,7 +239,7 @@ const Projects: React.FC = () => {
                     </>
                   )}
                   <div className="mt-auto pt-4 md:pt-6">
-                    <div className="flex justify-between items-end border-t border-primary/5 pt-3 md:pt-6">
+                    <div className="flex flex-wrap md:flex-nowrap gap-y-3 justify-between items-end border-t border-primary/5 pt-3 md:pt-6">
                       {sold ? (
                         <div>
                           <p className="text-[8px] md:text-[9px] uppercase text-primary/40 font-black tracking-widest mb-0.5 md:mb-1">{t('projects.card.marketPrice')}</p>
@@ -234,7 +248,7 @@ const Projects: React.FC = () => {
                       ) : (
                       <div>
                         <p className="text-[8px] md:text-[9px] uppercase text-primary/40 font-black tracking-widest mb-0.5 md:mb-1">{t('projects.card.from')}</p>
-                        <div className="flex items-baseline gap-2">
+                        <div className="flex flex-wrap md:flex-nowrap items-baseline gap-x-2">
                           <p className="font-extrabold text-sm md:text-xl text-primary">{formatPrice(proj.investor_price, proj.price_currency)}</p>
                           {Number(proj.market_price) > Number(proj.investor_price) && (
                             <p className="text-[10px] md:text-xs text-gray-400 line-through font-bold">{formatPrice(Number(proj.market_price), proj.price_currency)}</p>
@@ -252,8 +266,7 @@ const Projects: React.FC = () => {
               </Link>
   );
 
-  const handleFilterChange = (key: string, value: string) => {
-    const newFilters = { ...filters, [key]: value };
+  const applyFilters = (newFilters: typeof filters, replace = false) => {
     setFilters(newFilters);
     
     // Update URL params
@@ -266,14 +279,21 @@ const Projects: React.FC = () => {
     if (newFilters.maxPrice) params.append('maxPrice', newFilters.maxPrice.replace(/\./g, ''));
     params.append('sort', newFilters.sort);
     
-    setSearchParams(params);
+    setSearchParams(params, { replace, state: { ownFilters: true } });
   };
+
+  const handleFilterChange = (key: string, value: string) => applyFilters({ ...filters, [key]: value });
 
   const handlePriceChange = (key: 'minPrice' | 'maxPrice', value: string) => {
     const rawValue = value.replace(/[^0-9]/g, '');
     const formatted = rawValue.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
-    handleFilterChange(key, formatted);
+    if (formatted === filters[key]) return;
+    // Un solo paso de historial por precio, no uno por tecla.
+    applyFilters({ ...filters, [key]: formatted }, filters[key] !== '');
   };
+
+  // El importe se compara en la divisa elegida, así que la etiqueta lleva su símbolo (los textos traen "€").
+  const budgetLabel = t('projects.filters.budget').replace('€', CURRENCIES.find(c => c.code === currency)?.symbol ?? currency);
 
   if (loading) {
       return (
@@ -323,15 +343,16 @@ const Projects: React.FC = () => {
               </div>
             </div>
 
-            {/* Price Filter */}
-            <div className="flex items-center gap-2 xl:gap-3 px-2.5 sm:px-3 md:px-5 xl:px-4 py-3 md:py-4 xl:flex-auto border-b xl:border-b-0 xl:border-r border-gray-100 group">
+            {/* Price Filter — en pantallas muy estrechas ocupa la fila entera: los dos importes no caben en media */}
+            <div className="max-[374px]:col-span-2 flex items-center gap-2 xl:gap-3 px-2.5 sm:px-3 md:px-5 xl:px-4 py-3 md:py-4 xl:flex-auto border-b xl:border-b-0 xl:border-r border-gray-100 group">
               <span translate="no" className="!hidden md:!inline-block material-symbols-outlined text-primary/30 group-hover:text-primary transition-colors">payments</span>
               <div className="flex-1 text-left">
-                <label className="block text-[9px] uppercase text-gray-400 font-black tracking-widest mb-1">{t('projects.filters.budget')}</label>
+                <label className="block text-[9px] uppercase text-gray-400 font-black tracking-widest mb-1">{budgetLabel}</label>
                 <div className="flex items-center gap-2 bg-primary/5 rounded-full px-3 py-1.5 border border-primary/10 hover:border-primary/30 transition-all">
                   <input
                     type="text"
                     placeholder={t('projects.filters.min')}
+                    aria-label={`${budgetLabel} ${t('projects.filters.min')}`}
                     value={filters.minPrice}
                     onChange={(e) => handlePriceChange('minPrice', e.target.value)}
                     className="w-full min-w-[3.5rem] bg-transparent border-none p-0 text-primary focus:ring-0 font-bold text-xs xl:text-[13px] placeholder:text-gray-300 text-center"
@@ -340,6 +361,7 @@ const Projects: React.FC = () => {
                   <input
                     type="text"
                     placeholder={t('projects.filters.max')}
+                    aria-label={`${budgetLabel} ${t('projects.filters.max')}`}
                     value={filters.maxPrice}
                     onChange={(e) => handlePriceChange('maxPrice', e.target.value)}
                     className="w-full min-w-[3.5rem] bg-transparent border-none p-0 text-primary focus:ring-0 font-bold text-xs xl:text-[13px] placeholder:text-gray-300 text-center"
@@ -416,17 +438,22 @@ const Projects: React.FC = () => {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-10">
             {filteredProjects.map((proj, idx) => renderCard(proj, idx))}
           </div>
+        ) : failed && projects.length === 0 ? (
+          <div className="bg-white rounded-3xl p-12 text-center shadow-sm text-primary">
+            <h3 className="text-2xl font-serif mb-6">{t('fix.pd.connectionError')}</h3>
+            <button type="button" onClick={() => window.location.reload()} className="text-xs font-bold uppercase tracking-widest border-b border-primary">{t('fix.empd.retry')}</button>
+          </div>
         ) : (
           <div className="bg-white rounded-3xl p-12 text-center shadow-sm">
             <h3 className="text-2xl text-primary font-serif">{t('projects.noResults')}</h3>
-            <button onClick={() => setFilters({zone:ANY_ZONE, minPrice:'', maxPrice:'', type:ANY_TYPE, status:ANY_STATUS, beds:ANY_BEDS, sort:'featured'})} className="mt-6 text-primary font-bold border-b border-primary">{t('projects.clearFilters')}</button>
+            <button onClick={() => applyFilters({zone:ANY_ZONE, minPrice:'', maxPrice:'', type:ANY_TYPE, status:ANY_STATUS, beds:ANY_BEDS, sort:'featured'})} className="mt-6 text-primary font-bold border-b border-primary">{t('projects.clearFilters')}</button>
           </div>
         )}
 
         {soldProjects.length > 0 && (
           <div className="mt-24 md:mt-32">
             <h2 className="text-3xl md:text-4xl text-primary mb-10 md:mb-12 text-center font-serif">{t('projects.soldOutTitle')}</h2>
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
+            <div className="grid grid-cols-1 min-[360px]:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
               {soldProjects.map((proj, idx) => renderCard(proj, idx + filteredProjects.length, true))}
             </div>
           </div>
