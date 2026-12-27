@@ -1,6 +1,6 @@
 import React, { useMemo, useEffect, useState } from 'react';
 import { uiLocale } from '../lib/dateLocale';
-import { dateOnly } from '../lib/timezone';
+import { formatProjectDate } from '../lib/formatProjectDate';
 import { translateProjectTerm, amenityLabel, amenityIcon, normalizeAmenities, localizedField, localizedCompletion, localizeMonthYear, propertyTypeLabel, m2Text } from '../lib/projectTerms';
 import { brochureFor } from '../lib/brochure';
 import { useParams, Link, useNavigate } from 'react-router-dom';
@@ -104,22 +104,7 @@ const ProjectDetail: React.FC = () => {
   });
 
 
-  // Helper date formatter
-  const formatDate = (dateString: string | undefined) => {
-    if (!dateString) return '';
-    try {
-        // Free text from admin (e.g. "Diciembre 2027", "DD/MM/YYYY") is shown as-is.
-        // Only ISO-like dates (YYYY-MM-DD…) are reformatted; never parse free text
-        // (that turned "Diciembre 2027" into 01/01/2027).
-        if (dateString.match(/^\d{2}\/\d{2}\/\d{4}$/)) return dateString;
-        if (!/^\d{4}-\d{2}-\d{2}/.test(dateString)) return dateString;
-        const d = new Date(dateOnly(dateString));
-        if (isNaN(d.getTime())) return dateString;
-        return d.toLocaleDateString(uiLocale(), { day: '2-digit', month: '2-digit', year: 'numeric' });
-    } catch {
-        return dateString;
-    }
-  };
+  const formatDate = (s: string | undefined) => formatProjectDate(s, uiLocale());
 
   useEffect(() => {
     const loadData = async () => {

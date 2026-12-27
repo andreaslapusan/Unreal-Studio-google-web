@@ -2,6 +2,7 @@ import React, { useMemo, useEffect, useState } from 'react';
 import { PUBLIC_PROJECT_COLS } from '../constants';
 import ConstructionReportButton from '../components/ConstructionReportButton';
 import { uiLocale } from '../lib/dateLocale';
+import { formatProjectDate } from '../lib/formatProjectDate';
 import { useTranslation } from 'react-i18next';
 import { Project } from '../types';
 import { useCurrency } from '../App';
@@ -19,16 +20,7 @@ const LandingGlobalitae: React.FC = () => {
 
   const slug = "golf-bay-lofts-1bd";
 
-  // Helper date formatter
-  const formatDate = (dateString: string | undefined) => {
-    if (!dateString) return '';
-    try {
-        if (dateString.match(/^\d{2}\/\d{2}\/\d{4}$/)) return dateString;
-        return new Date(dateString).toLocaleDateString(uiLocale(), { day: '2-digit', month: '2-digit', year: 'numeric' });
-    } catch {
-        return dateString;
-    }
-  };
+  const formatDate = (s: string | undefined) => formatProjectDate(s, uiLocale());
 
   useEffect(() => {
     const loadData = async () => {
