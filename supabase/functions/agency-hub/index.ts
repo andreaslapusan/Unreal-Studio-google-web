@@ -183,22 +183,22 @@ async function welcome(partnerId, kind = "welcome") {
   const p = await loadPartner(partnerId);
   if (p.status !== "approved" || p.deleted_at) return { ok: false, error: "partner_not_active" };
   const uid = await ensureUser(p);
-  const link = await recoveryLink(uid);
   const lang = L(p.lang), t = T[lang];
   const pw = await tempPassword(p, uid, kind === "welcome");
+  // Setting a password kills the recovery link made before it, and that link lasts 1 h anyway: with a temporary password the button opens the login.
+  const link = pw ? portalUrl(lang) : await recoveryLink(uid);
   const personal = `${SITE}/proyectos?utm_source=lister&utm_partner=${encodeURIComponent(p.personal_link_slug ?? p.id)}`;
   const kit = `${SITE}/agencias/dashboard?view=kit`;
   const reminder = kind === "reminder";
   const subject = reminder ? t.reminderSubject : t.welcomeSubject;
   const inner = (reminder ? H1(esc(t.reminderHeading)) + P(esc(fill(t.reminderP1, { agency: p.agency_name }))) : H1(esc(fill(t.welcomeHeading, { agency: p.agency_name }))) + P(esc(t.welcomeP1)))
-    + P(esc(t.welcomeStep))
-    + (pw ? D.dark(esc(t.tempTitle), null, [{ label: esc(t.tempEmail), value: esc(p.email) }, { label: esc(t.tempPwLabel), value: esc(pw), emph: true }], { top: 22,
-        extra: `<div style="${D.BK}font-size:11px;color:${D.SI};margin-top:12px;">${esc(fill(t.tempPw, { email: p.email, pw }))}</div>` }) : "")
+    + P(esc(pw ? t.tempStep : t.welcomeStep))
+    + (pw ? D.dark(esc(t.tempTitle), null, [{ label: esc(t.tempEmail), value: esc(p.email) }, { label: esc(t.tempPwLabel), value: esc(pw), emph: true }], { top: 22 }) : "")
     + `<div style="margin-top:22px;${D.HV}font-size:14px;line-height:21px;color:${D.B};">${esc(commissionLine(t, p))}</div>`
     + D.kv([[esc(t.portal), D.link(portalUrl(lang))], [esc(t.personalLink), D.link(personal)], [esc(t.kit), D.link(kit)],
         ...(p.market === "es" ? [[esc(t.booking), D.link(BOOKING, `${D.tx(lang, "bookCall")} &rarr;`)]] : [])], 18)
     + D.small(esc(t.footer))
-    + BTN(link, t.welcomeButton);
+    + BTN(link, pw ? t.tempButton : t.welcomeButton);
   // owner 17-nov: never attach an agreement to the welcome; the contract flow lives in the portal ("Contrato")
   const r = await sendMail(p.email, subject, inner, [], p.market, { lang, eyebrow: D.tx(lang, "ey_agency") });
   if (r.ok && !reminder) await db.from("listing_partners").update({ welcomed_at: new Date().toISOString() }).eq("id", p.id);

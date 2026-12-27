@@ -53,6 +53,9 @@ const ResetPassword: React.FC = () => {
     }
   }, []);
 
+  // An agency sent to the client login cannot get in with its agency password.
+  const loginPath = () => (portalRef.current === 'agencias' ? portalPath('agencias') : '/cliente');
+
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     setErr('');
@@ -84,7 +87,7 @@ const ResetPassword: React.FC = () => {
           <div className="text-center">
             <h1 className="text-xl font-serif text-primary mb-3">{t('fix.rp.somethingWrong')}</h1>
             <p className="text-sm text-red-700 mb-5">{fatal}</p>
-            <a href="/cliente" className="inline-block bg-primary text-white px-5 py-3 rounded-xl font-bold text-xs uppercase tracking-widest hover:bg-black transition">{t('fix.rp.backToLogin')}</a>
+            <a href={loginPath()} className="inline-block bg-primary text-white px-5 py-3 rounded-xl font-bold text-xs uppercase tracking-widest hover:bg-black transition">{t('fix.rp.backToLogin')}</a>
           </div>
         ) : done ? (
           <div className="text-center">

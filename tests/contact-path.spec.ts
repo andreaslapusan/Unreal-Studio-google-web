@@ -397,3 +397,17 @@ for (const [name, path, isAgency] of [["agency", "/en/agencies", true], ["client
     else await expect(info).not.toContainText("x@y.con");
   });
 }
+
+for (const [name, path, login] of [
+  ["agency password link", "/auth/reset?portal=agencias", /\/(es\/portal-agencias|en\/agencies)$/],
+  ["agency sign-in link", "/auth/finish?portal=agencias", /\/(es\/portal-agencias|en\/agencies)$/],
+  ["client password link", "/auth/reset?portal=cliente", /\/(es\/clientes|en\/clients)$/],
+] as const) {
+  test(`expired ${name}: "back to login" opens that portal's login`, async ({ page }) => {
+    await intercept(page);
+    await page.goto(`${BASE}${path}#error=access_denied&error_code=otp_expired`);
+    await page.getByRole("link", { name: /Volver al (acceso|login)|Back to login/ }).click();
+    await expect(page).toHaveURL(login);
+    await expect(page.locator("#login-password")).toBeVisible();
+  });
+}
