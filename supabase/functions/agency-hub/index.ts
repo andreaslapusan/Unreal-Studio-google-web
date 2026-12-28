@@ -15,7 +15,6 @@ import { withCors } from "../_shared/cors.ts";
 
 const SITE = "https://unrealstudiobali.com";
 const SEG = { es: "portal-agencias", en: "agencies", ro: "agentii", id: "agensi" };
-const BOOKING = "https://calendar.google.com/calendar/appointments/schedules/AcZssZ30yCSnZcY5nFY2a9CRvTHKW0Xb5soq6RzIGZUIJWv5v5dvr9CxvlpY5egfenML59rpfxbcJ-ol";
 const LOCALE = { es: "es-ES", en: "en-GB", ro: "ro-RO", id: "id-ID" };
 const env = (k) => Deno.env.get(k) ?? "";
 const SB_URL = env("SUPABASE_URL");
@@ -205,8 +204,7 @@ async function welcome(partnerId, kind = "welcome") {
     + (pw ? D.dark(esc(t.tempTitle), null, [{ label: esc(t.tempEmail), value: esc(p.email) }, { label: esc(t.tempPwLabel), value: esc(pw), emph: true }], { top: 22 }) : "")
     + `<div style="margin-top:22px;${D.HV}font-size:14px;line-height:21px;color:${D.B};">${esc(commissionLine(t, p))}</div>`
     + P(esc(t.waClient).replace("{wa}", D.link(`https://wa.me/${contactWa(p.market).replace(/\D/g, "")}`, contactWa(p.market))))
-    + D.kv([[esc(t.portal), D.link(portalUrl(lang))], [esc(t.personalLink), D.link(personal)], [esc(t.kit), D.link(kit)],
-        ...(p.market === "es" ? [[esc(t.booking), D.link(BOOKING, `${D.tx(lang, "bookCall")} &rarr;`)]] : [])], 18)
+    + D.kv([[esc(t.portal), D.link(portalUrl(lang))], [esc(t.personalLink), D.link(personal)], [esc(t.kit), D.link(kit)]], 18)
     + D.small(esc(t.footer))
     + BTN(link, pw ? t.tempButton : t.welcomeButton);
   // owner 17-nov: never attach an agreement to the welcome; the contract flow lives in the portal ("Contrato")

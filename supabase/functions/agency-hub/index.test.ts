@@ -69,7 +69,7 @@ for (const lang of ["es", "en", "ro", "id"] as const) {
   assert.ok(liveLink && button(g.mails[0].html).includes(liveLink) && g.mails[0].html.includes(T[lang].welcomeButton));
 }
 partner = { ...partner, market: "es", login_reminders: 0 }; g.mails = []; await remind();
-assert.ok(g.mails[0].html.includes('href="https://wa.me/34625710770"') && !g.mails[0].html.includes("6285128128767"));
+assert.ok(g.mails[0].html.includes('href="https://wa.me/34625710770"') && !g.mails[0].html.includes("calendar.google.com") && !g.mails[0].html.includes("6285128128767"));
 
 // Commission by invitation code (TG23144). Codes built like jobs/tools/agency_signup_link.py: base64url(json).base64url(hmac), exp = made + 14 days.
 const { createHmac } = await import("node:crypto");
