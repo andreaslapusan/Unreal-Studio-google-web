@@ -1,4 +1,4 @@
--- Undo: the previous function word for word, then the new columns and list. `hits` is not touched.
+-- Undo of 20261228100000 and 20261228100100: the previous function word for word, then the new columns and list. `hits` is not touched.
 -- This deletes the robot/person counts: to keep them, run only the "create or replace" part.
 begin;
 set local lock_timeout = '3s';
