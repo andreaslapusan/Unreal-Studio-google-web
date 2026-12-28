@@ -85,7 +85,7 @@
     "v2Body": "Harga yang disesuaikan dengan pasar",
     "v3Title": "Apresiasi Langsung",
     "v3Body": "Membeli dengan harga promotor. Anda mendapatkan perbedaan di pasar.",
-    "metaDescription": "Pengembang properti di Bali dengan kantor di Madrid dan Bali. Vila dan apartemen di Uluwatu dan Canggu mulai {{price}}. Proyeksi ROI 15-28% per tahun. Beli dari jauh.",
+    "metaDescription": "Vila, loft, dan apartemen dijual di Uluwatu, Bali, mulai {{price}}. Dirancang oleh studio arsitektur kami sendiri, dengan kantor di Bali dan Madrid.",
     "profit": {
       "immediateGain": "Keuntungan Modal Langsung",
       "estimatedGain": "Perkiraan Keuntungan",
@@ -142,7 +142,7 @@
     "clearFilters": "Hapus filter",
     "soldTitle": "Proyek Terjual",
     "statusSold": "TERJUAL",
-    "metaDescription": "Vila, loft, dan apartemen dijual di Bali dengan harga pengembang: Uluwatu, Canggu-Pererenan, dan Tabanan. Hak sewa notaris dan pembayaran bertahap.",
+    "metaDescription": "Vila, loft, dan apartemen dijual di Uluwatu, Bali, dengan harga pengembang. Hak sewa notaris dan pembayaran bertahap.",
     "soldOutBadge": "Sold out",
     "soldOutTitle": "Sold out",
     "soldOutNotice": "Properti ini sudah habis terjual (sold out). Tidak ada unit tersedia."
