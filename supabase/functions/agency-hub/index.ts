@@ -34,6 +34,8 @@ const P = (s, top = 12) => D.p(s, top);
 const H1 = (s) => D.h(s);
 const BTN = (href, label) => D.btn(esc(label), href);
 const contactEmail = (market) => (market === "es" ? "hello@unrealstudiobali.com" : "chloe@unrealstudiobali.com");
+// Same split as agencyContact() in constants.ts; Spain = Emma's number for agencies (22-dic), not the public web number.
+const contactWa = (market) => (market === "es" ? "+34 625 710 770" : "+62 851-2812-8767");
 const wrap = (subject, inner, mail, o = {}) => D.brandWrap(subject, inner, { lang: o.lang, eyebrow: o.eyebrow, mail, note: "" });
 
 async function sendMail(to, subject, inner, attachments = [], market = "es", o = {}) {
@@ -76,14 +78,21 @@ async function verifyRef(token, email) {
   if (diff) return null;
   try {
     const p = JSON.parse(unb64u(body));
-    if (!p.exp || p.exp * 1000 < Date.now()) return null;
+    if (!p.exp) return null;
     const te = String(p.email || "").toLowerCase(), ae = String(email || "").toLowerCase();
     const dom = (x) => x.split("@")[1] ?? "";
     // 30-nov: a colleague at the same company domain (token sent to fom@, director signed up as loekykwe@) counts; free-mail domains must match exactly
     if (te !== ae && (dom(te) !== dom(ae) || !dom(te) || FREE.has(dom(te)))) return null;
-    return p;
+    // 28-dic (TG23144): a promised 10 % outlives the 14 days of the code; every other expired code is dropped
+    if (p.tier === "world10" || (p.tier === "world" && (p.exp - REF_DAYS * 86400) * 1000 < LEGACY10_UNTIL && !TOLD5.has(dom(te)))) return { ...p, tier: "world10" };
+    return p.exp * 1000 < Date.now() ? null : p;
   } catch { return null; }
 }
+// World mails promised 10 % until this moment (CUTOFF in jobs/outreach-engine/legacy10.py); codes made later for a promised agency already carry tier world10.
+const LEGACY10_UNTIL = Date.parse("2026-12-12T21:40:00Z");
+const REF_DAYS = 14; // shortcut: the code has no creation date, so it is exp - 14 days (all 8,775 stored codes); add "iat" if agency_signup_link.py ever uses another length
+// Got a hand-made "world" code before that date, but were told 5 % or no figure (checked in the sent mail, 28-dic).
+const TOLD5 = new Set(["casentaproperty.com", "oxoliving.com", "superhostalicante.com"]);
 // 13-dic (Andreas TG23144): agencies that were promised 10 % keep 10 % (token tier world10, set by agency_signup_link.py from legacy10)
 const TIERS = { world: { market: "world" }, world10: { market: "world", close_pct: 10 }, es5: { market: "es", close_pct: 5, referral_pct: 3 }, es3: { market: "es", close_pct: 3, referral_pct: 3 } };
 
@@ -195,6 +204,7 @@ async function welcome(partnerId, kind = "welcome") {
     + P(esc(pw ? t.tempStep : t.welcomeStep))
     + (pw ? D.dark(esc(t.tempTitle), null, [{ label: esc(t.tempEmail), value: esc(p.email) }, { label: esc(t.tempPwLabel), value: esc(pw), emph: true }], { top: 22 }) : "")
     + `<div style="margin-top:22px;${D.HV}font-size:14px;line-height:21px;color:${D.B};">${esc(commissionLine(t, p))}</div>`
+    + P(esc(t.waClient).replace("{wa}", D.link(`https://wa.me/${contactWa(p.market).replace(/\D/g, "")}`, contactWa(p.market))))
     + D.kv([[esc(t.portal), D.link(portalUrl(lang))], [esc(t.personalLink), D.link(personal)], [esc(t.kit), D.link(kit)],
         ...(p.market === "es" ? [[esc(t.booking), D.link(BOOKING, `${D.tx(lang, "bookCall")} &rarr;`)]] : [])], 18)
     + D.small(esc(t.footer))

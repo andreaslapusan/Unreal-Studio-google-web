@@ -10,13 +10,13 @@ registerHooks({
 });
 let handler: (r: Request) => Promise<Response>;
 const g = globalThis as any;
-g.Deno = { env: { get: (k: string) => ({ AGENCY_HOOK_SECRET: "test", SUPABASE_URL: "https://db.example", SMTP_HOST: "h", SMTP_USER: "u", SMTP_PASS: "p" } as Record<string, string>)[k] ?? "" }, serve: (h: typeof handler) => { handler = h; } };
+g.Deno = { env: { get: (k: string) => ({ AGENCY_HOOK_SECRET: "test", AGENCY_REF_SECRET: "test-ref", SUPABASE_URL: "https://db.example", SMTP_HOST: "h", SMTP_USER: "u", SMTP_PASS: "p" } as Record<string, string>)[k] ?? "" }, serve: (h: typeof handler) => { handler = h; } };
 g.fetch = () => { throw new Error("no network in this test"); };
 g.mails = [];
 
-let partner: any, pwRow: any, liveLink = "", links = 0;
+let partner: any, application: any = {}, pwRow: any, liveLink = "", links = 0;
 const rows = (table: string) => {
-  const data = () => (table === "listing_partners" ? partner : table === "listing_partner_passwords" ? pwRow : table === "listing_partner_applications" ? { id: "a1", status: "pending", email: partner.email } : null);
+  const data = () => (table === "listing_partners" ? partner : table === "listing_partner_passwords" ? pwRow : table === "listing_partner_applications" ? { id: "a1", status: "pending", email: partner.email, ...application } : null);
   const q: any = {
     select: () => q, eq: () => q, is: () => q, insert: () => q,
     update: (v: any) => { if (table === "listing_partners") partner = { ...partner, ...v }; return q; },
@@ -60,6 +60,7 @@ for (const lang of ["es", "en", "ro", "id"] as const) {
     for (const h of b) assert.ok(!h.includes("/verify") || h === liveLink, `${lang}: the mail has a dead link`);
     assert.ok(b.every((h) => h === "https://unrealstudiobali.com" + LOGIN[lang]), `${lang}: ${b.join(" ")}`);
     assert.ok(html.includes(pwRow.temp_password) && html.includes(T[lang].tempButton));
+    assert.ok(html.includes('href="https://wa.me/6285128128767"') && !html.includes("{wa}"), `${lang}: WhatsApp line`);
   }
 
   // The agency already has its own password: a link that works is still sent.
@@ -67,4 +68,44 @@ for (const lang of ["es", "en", "ro", "id"] as const) {
   await remind();
   assert.ok(liveLink && button(g.mails[0].html).includes(liveLink) && g.mails[0].html.includes(T[lang].welcomeButton));
 }
+partner = { ...partner, market: "es", login_reminders: 0 }; g.mails = []; await remind();
+assert.ok(g.mails[0].html.includes('href="https://wa.me/34625710770"') && !g.mails[0].html.includes("6285128128767"));
+
+// Commission by invitation code (TG23144). Codes built like jobs/tools/agency_signup_link.py: base64url(json).base64url(hmac), exp = made + 14 days.
+const { createHmac } = await import("node:crypto");
+const code = (made: string, tier: string, email = "info@agency.example", secret = "test-ref") => {
+  const body = Buffer.from(JSON.stringify({ email, src: "world", tier, campaign: "world-v2-cold-en", thread_ref: "", exp: Date.parse(made) / 1000 + 14 * 86400 })).toString("base64url");
+  return `${body}.${createHmac("sha256", secret).update(body).digest("base64url")}`;
+};
+const realNow = Date.now;
+const signUp = async (ref_token: string | null, email = "info@agency.example", now = "2026-12-28T00:00:00Z") => {
+  let opts: any; const rpc = g.fakeDb.rpc;
+  partner = { ...partner, id: "p1", email, status: "approved", lang: "en" }; application = { email, ref_token, accepted_terms_at: "2026-12-28", agency_name: "A" };
+  g.fakeDb.rpc = async (fn: string, a: any) => fn === "approve_partner_application" ? (opts = a.p_opts, { data: { status: "approved", partner_id: "p1" } }) : rpc(fn, a);
+  Date.now = () => Date.parse(now);
+  const r = await (await handler(new Request("https://f.example/", { method: "POST", headers: { "x-agency-hook": "test" }, body: JSON.stringify({ action: "approve", mode: "auto", application_id: "a1" }) }))).json();
+  Date.now = realNow; g.fakeDb.rpc = rpc; assert.equal(r.status, "approved", JSON.stringify(r));
+  return [opts.close_pct ?? "default", opts.by]; // "default" = agency_config.commission_defaults, 5 % for the world market
+};
+// the duplicate check must see no earlier partner
+const from = g.fakeDb.from;
+g.fakeDb.from = (table: string) => { const q = from(table); if (table === "listing_partners") q.is = () => ({ maybeSingle: async () => ({ data: null }) }); return q; };
+const OLD = "2026-12-04T10:55:00Z", NEW = "2026-12-13T09:00:00Z";
+const [ten, plain] = [[10, "auto:token"], ["default", "auto:rules"]];
+assert.deepEqual(await signUp(code(OLD, "world")), ten, "old expired code");
+assert.deepEqual(await signUp(code(OLD, "world"), "marketing@agency.example"), ten, "old expired code, colleague at the same company");
+assert.deepEqual(await signUp(code("2026-12-12T21:39:00Z", "world")), ten, "last minute before the change");
+assert.deepEqual(await signUp(code("2026-12-12T21:41:00Z", "world")), plain, "first minute after the change, expired");
+assert.deepEqual(await signUp(code(NEW, "world"), undefined, "2026-12-20T00:00:00Z"), ["default", "auto:token"], "new code, still valid");
+assert.deepEqual(await signUp(code(NEW, "world")), plain, "new code, expired");
+assert.deepEqual(await signUp(code(NEW, "world10")), ten, "10 % code sent after the change, expired");
+assert.deepEqual(await signUp(code(OLD, "es5")), plain, "old Spanish code, expired");
+assert.deepEqual(await signUp(code(OLD, "world", "a@oxoliving.com"), "a@oxoliving.com"), plain, "told 5 % in writing");
+assert.deepEqual(await signUp(code(OLD, "world", undefined, "wrong")), plain, "forged: signed with another secret");
+const [b, s] = code(NEW, "world").split(".");
+assert.deepEqual(await signUp(`${code(OLD, "world").split(".")[0]}.${s}`), plain, "forged: old body with a new signature");
+assert.deepEqual(await signUp(b), plain, "no signature");
+assert.deepEqual(await signUp(code(OLD, "world"), "info@other.example"), plain, "somebody else's code");
+assert.deepEqual(await signUp(code(OLD, "world", "one@gmail.com"), "two@gmail.com"), plain, "free mail must match exactly");
+assert.deepEqual(await signUp(null), plain, "no code");
 console.log("agency-hub self-test PASS");
