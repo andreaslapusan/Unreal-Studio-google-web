@@ -44,6 +44,7 @@
     "featuredIn": "Apărem în",
     "title": "Unreal Studio Bali | Dezvoltator imobiliar în Bali",
     "heroTitle": "Investește în <i>Bali</i> de la {{price}} cu <i>Unreal Studio</i>",
+    "intro": "Unreal Studio Bali este un dezvoltator imobiliar și studio de arhitectură care proiectează, dezvoltă și vinde vile, lofturi și apartamente în Bali, cu birouri în Bali și Madrid. În prezent are {{count}} proiecte de vânzare în Uluwatu.",
     "heroBody": "ROI <b>estimat</b> de până la 28% brut pe an*, investind la cost direct de dezvoltator, cu studio de arhitectură propriu în Bali.",
     "ctaMeeting": "Programează o întâlnire",
     "ctaVideo": "Vezi video intro",
@@ -318,12 +319,12 @@
     "ctaTitle": "Întrebarea ta nu este aici?",
     "ctaBody": "30 de minute prin videoconferință cu echipa noastră. Răspundem la orice întrebare fără obligații.",
     "ctaBtn": "Vorbește cu un consultant →",
-    "metaDescription": "Poate un străin să cumpere în Bali? Ce este dreptul de închiriere? Cum funcționează plata pe etape? Răspunsuri clare de la un dezvoltator din Bali."
+    "metaDescription": "Se poate prelungi dreptul de închiriere? Cum funcționează plata pe etape? Trebuie să călătorești în Bali? Răspunsuri clare de la un dezvoltator din Bali."
   },
   "blog": {
     "title": "Ghiduri pentru investiții în Bali | Unreal Studio Bali",
     "heroTitle": "Ghiduri pentru investiții în Bali",
-    "heroSubtitle": "Actualitatea pieței imobiliare din Bali, tendințe de investiție și ghiduri legale.",
+    "heroSubtitle": "Ghiduri practice pentru a cumpăra și a da în chirie o proprietate în Bali, scrise de Unreal Studio Bali: ce poate cumpăra un străin, prețuri pe zone, impozite, zonare și durata construcției.",
     "loading": "Se încarcă știrile...",
     "search": "Caută articole...",
     "all": "Toate",

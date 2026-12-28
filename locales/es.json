@@ -44,6 +44,7 @@
     "featuredIn": "Aparecemos en",
     "title": "Unreal Studio Bali | Promotora inmobiliaria en Bali",
     "heroTitle": "Invierte en <i>Bali</i> desde {{price}} con <i>Unreal Studio</i>",
+    "intro": "Unreal Studio Bali es una promotora y estudio de arquitectura que diseña, desarrolla y vende villas, lofts y apartamentos en Bali, con oficinas en Bali y Madrid. Hoy tiene {{count}} proyectos a la venta en Uluwatu.",
     "heroBody": "ROI <b>proyectado</b> de hasta un 28 % bruto anual* invirtiendo a coste directo de promotor, con estudio de arquitectura propio en Bali.",
     "ctaMeeting": "Agenda una reunión",
     "ctaVideo": "Ver video intro",
@@ -318,12 +319,12 @@
     "ctaTitle": "¿Tu pregunta no está aquí?",
     "ctaBody": "30 minutos por videollamada con nuestro equipo. Te respondemos cualquier duda sin compromiso.",
     "ctaBtn": "Hablar con un asesor →",
-    "metaDescription": "¿Puede un español comprar en Bali? ¿Qué es el arrendamiento? ¿Cómo se paga? ¿Qué rentabilidad se proyecta? Respuestas claras de una promotora en Bali."
+    "metaDescription": "¿Se puede extender el arrendamiento? ¿Cómo se paga? ¿Hay que viajar a Bali? ¿Qué rentabilidad se proyecta? Respuestas claras de una promotora en Bali."
   },
   "blog": {
     "title": "Blog de Unreal Studio Bali: compra, zonas y normativa",
     "heroTitle": "Blog: comprar y alquilar en Bali",
-    "heroSubtitle": "Actualidad del mercado inmobiliario en Bali, tendencias de inversión y guías legales.",
+    "heroSubtitle": "Guías prácticas para comprar y alquilar una propiedad en Bali, escritas por Unreal Studio Bali: qué puede comprar un extranjero, precios por zona, impuestos, zonificación y plazos de obra.",
     "loading": "Cargando noticias...",
     "search": "Buscar artículos...",
     "all": "Todos",

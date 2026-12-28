@@ -44,6 +44,7 @@
     "featuredIn": "As featured in",
     "title": "Unreal Studio Bali | Bali Villa & Apartment Developer",
     "heroTitle": "Invest in <i>Bali</i> from {{price}} with <i>Unreal Studio</i>",
+    "intro": "Unreal Studio Bali is a property developer and architecture studio that designs, develops and sells villas, lofts and apartments in Bali, with offices in Bali and Madrid. It currently has {{count}} projects for sale in Uluwatu.",
     "heroBody": "Projected gross ROI of up to <b>28% per year</b>*, buying at developer cost from a Bali developer with its own architecture studio.",
     "ctaMeeting": "Book a meeting",
     "ctaVideo": "Watch intro video",
@@ -318,12 +319,12 @@
     "ctaTitle": "Question not here?",
     "ctaBody": "30-minute video call with our team. Free, no commitment, just clear answers.",
     "ctaBtn": "Talk to an advisor →",
-    "metaDescription": "Can foreigners buy property in Bali? What is tenancy? How do staged payments work? Clear answers from a Bali developer."
+    "metaDescription": "Can the tenancy be extended? How do staged payments work? Do you have to travel to Bali? Clear answers from a Bali developer."
   },
   "blog": {
     "title": "Bali Property Guides: Buying, Taxes, Zoning & Visas",
     "heroTitle": "Bali property investment guides",
-    "heroSubtitle": "Bali real estate market news, investment trends and legal guides.",
+    "heroSubtitle": "Practical guides to buying and renting out property in Bali, written by Unreal Studio Bali: what foreigners can buy, prices by area, taxes, zoning and building times.",
     "loading": "Loading news...",
     "search": "Search articles...",
     "all": "All",

@@ -14,8 +14,8 @@
  * recibe el preview bueno y el usuario sigue recibiendo el SPA (que rehidrata
  * normal).
  *
- * Si Supabase falla en build (sin red, proyecto caído) NO rompe el build:
- * avisa y sale 0, dejando el OG genérico.
+ * Si no llegan proyectos de Supabase (sin red, caído) sale 1 y el build falla:
+ * se queda publicada la versión anterior en vez de una sin fichas.
  */
 import { createClient } from "@supabase/supabase-js";
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from "node:fs";
@@ -325,6 +325,12 @@ function guidesHtml(code) {
 const REDIRECTED_POSTS = { "financiar-una-propiedad-en-bali-opciones-para-inversores": "comprar-sobre-plano-bali" };
 const isRedirectedPost = (slug) => !!(REDIRECTED_POSTS[slug] && LANDINGS.some((l) => l.id === REDIRECTED_POSTS[slug]));
 
+// Estado y precio con los textos que ya usa la web (claves canónicas de lib/statusI18n.ts).
+const STATUS_KEY = { "Sobre Plano": "off_plan", "En Construcción": "en_construccion", "Obra Finalizada": "obra_finalizada" };
+const isSold = (p) => p.visibility_status === "sold_out";
+const statusText = (p, code) => tr(code, isSold(p) ? "agencyPortal.projects.soldOut" : `admin.statusBadge.${STATUS_KEY[p.status]}`);
+const fmtPrice = (n, code) => (code === "en" ? `€${Number(n).toLocaleString("en-US")}` : `${Number(n).toLocaleString("de-DE")}€`);
+const priceFrom = (p, code) => !isSold(p) && p.investor_price > 0 && (p.price_currency || "EUR").toUpperCase() === "EUR" && `${tr(code, "projects.card.from")} ${fmtPrice(p.investor_price, code)}`;
 const faqLd = (pairs) => (pairs.length ? { "@type": "FAQPage", mainEntity: pairs.map(([q, a]) => ({ "@type": "Question", name: plain(q), acceptedAnswer: { "@type": "Answer", text: plain(a) } })) } : null);
 const SEO_PROJECTS = JSON.parse(readFileSync(resolve(__dirname, "..", "content", "seo", "projects.json"), "utf8"));
 // Solo el idioma exacto (ro/id sin entrada → título/descr. por defecto, sin texto EN).
@@ -392,11 +398,12 @@ async function main() {
     .select("question,answer,language,sort_order")
     .eq("is_published", true)
     .order("sort_order", { ascending: true }))) || [];
-  const publicProjects = (projects || []).filter((p) => p.slug && !p.is_hidden);
-  const available = publicProjects.filter((p) => p.visibility_status !== "sold_out");
+  // Disponibles primero, como Projects.tsx.
+  const publicProjects = (projects || []).filter((p) => p.slug && !p.is_hidden).sort((a, b) => isSold(a) - isSold(b));
+  const available = publicProjects.filter((p) => !isSold(p));
   const projectUrl = (code, p) => `/${code}/proyecto/${projectSeoSlug(p)}`;
   const projectLi = (code, p) =>
-    `<li><a href="${projectUrl(code, p)}">${esc(p.name)}</a>${p.location ? ` — ${esc(p.location)}` : ""}${p.visibility_status === "sold_out" ? " (sold out)" : ""}<p>${esc(localizedDescription(p, code))}</p></li>`;
+    `<li><a href="${projectUrl(code, p)}">${esc(p.name)}</a>${p.location ? ` — ${esc(p.location)}` : ""}${isSold(p) ? ` (${esc(statusText(p, code))})` : ""}<p>${esc(localizedDescription(p, code))}</p></li>`;
   const blogTitle = (b, code) => loc(b, "title", code);
   const blogLi = (code, b) =>
     `<li><a href="/${code}/blog/${b.slug}">${esc(blogTitle(b, code))}</a> <time datetime="${esc((b.published_date || "").slice(0, 10))}">${esc(fmtDate(b.published_date, code))}</time><p>${esc(truncate(plain(loc(b, "description", code)), 220))}</p></li>`;
@@ -407,7 +414,7 @@ async function main() {
   // dist/<prefix>.html (nginx: try_files $uri.html). Copy estático de marketing.
   const HOME = ["en", "es", "ro", "id"].map((prefix) => ({ prefix }));
   const eurPrices = available.filter((p) => (p.price_currency || "EUR").toUpperCase() === "EUR" && p.investor_price > 0).map((p) => Number(p.investor_price));
-  const minPrice = eurPrices.length ? `${Math.min(...eurPrices).toLocaleString("de-DE")}€` : "90.000€";
+  const minPrice = (code) => fmtPrice(eurPrices.length ? Math.min(...eurPrices) : 90000, code);
   // priceRange del schema Organization (index.html) con el rango real del catálogo disponible.
   if (eurPrices.length) {
     const fmt = (n) => n.toLocaleString("de-DE");
@@ -422,8 +429,9 @@ async function main() {
   for (const h of HOME) {
     const code = h.prefix;
     const title = tr(code, "home.title");
-    const desc = tr(code, "home.metaDescription").replace("{{price}}", minPrice);
-    const main = `<h1>${esc(plain(tr(code, "home.heroTitle").replace("{{price}}", minPrice)))}</h1>
+    const desc = tr(code, "home.metaDescription").replace("{{price}}", minPrice(code));
+    const main = `<h1>${esc(plain(tr(code, "home.heroTitle").replace("{{price}}", minPrice(code))))}</h1>
+<p>${esc(tr(code, "home.intro").replace("{{count}}", available.length))}</p>
 <p>${esc(plain(tr(code, "home.heroBody")))}</p>
 <section><h2>${esc(tr(code, "nav.projects"))}</h2><ul>${publicProjects.map((p) => projectLi(code, p)).join("")}</ul></section>
 ${blogs.length ? `<section><h2>${esc(tr(code, "nav.blog"))}</h2><ul>${blogs.slice(0, 3).map((b) => blogLi(code, b)).join("")}</ul></section>` : ""}
@@ -452,8 +460,8 @@ ${guidesHtml(code)}
     // /faq (filas del idioma; si no hay, ES — igual que Faq.tsx)
     const fq = faqs.filter((f) => f.language === code).length ? faqs.filter((f) => f.language === code) : faqs.filter((f) => f.language === "es");
     page("/faq", tr(code, "faq.title"), tr(code, "faq.metaDescription"),
-      `<h1>${esc(tr(code, "faq.heroTitle"))}</h1><p>${esc(tr(code, "faq.heroSubtitle"))}</p>${fq.map((f) => `<section><h2>${esc(f.question)}</h2><div>${sanitize(f.answer)}</div></section>`).join("\n")}`,
-      fq.length ? [{ "@type": "FAQPage", mainEntity: fq.slice(0, 50).map((f) => ({ "@type": "Question", name: f.question, acceptedAnswer: { "@type": "Answer", text: plain(f.answer) } })) }] : []);
+      `<h1>${esc(tr(code, "faq.heroTitle"))}</h1><p>${esc(tr(code, "faq.heroSubtitle"))}</p>${fq.map((f) => `<section><h2>${esc(f.question)}</h2><div>${mdToHtml(f.answer || "")}</div></section>`).join("\n")}`,
+      fq.length ? [{ "@type": "FAQPage", mainEntity: fq.slice(0, 50).map((f) => ({ "@type": "Question", name: f.question, acceptedAnswer: { "@type": "Answer", text: plain((f.answer || "").replace(/\*\*/g, "")) } })) }] : []);
     // /agendar, /contacto, /agencias
     page("/agendar", tr(code, "booking.title"), tr(code, "contact.metaDescription"),
       `<h1>${esc(tr(code, "booking.heroTitle"))}</h1><p>${esc(tr(code, "booking.heroSubtitle"))}</p>`);
@@ -542,7 +550,7 @@ ${guidesHtml(code)}
   // ---- /llms.txt (llmstxt.org): resumen + URLs clave, regenerado en cada build ----
   writeOut("llms.txt", `# Unreal Studio Bali
 
-> Real estate developer in Bali (Indonesia) with offices in Madrid and Bali. Designs, develops and sells leasehold villas, lofts and apartments in Uluwatu, Canggu/Pererenan and Tabanan to international investors, mainly from Spain. Remote purchase with power of attorney (POA). Site in Spanish (/es), English (/en), Romanian (/ro) and Indonesian (/id).
+> Property developer and architecture studio with offices in Bali and Madrid. Designs, develops and sells villas, lofts and apartments in Bali. Projects for sale are in Uluwatu; projects in Canggu and Tabanan are sold out. Not related to Unreal Engine or Epic Games. Remote purchase with power of attorney (POA). Site in Spanish (/es), English (/en), Romanian (/ro) and Indonesian (/id).
 
 Contact: hello@unrealstudiobali.com · +34 625 710 770 · ${ORIGIN}/es/agendar
 
@@ -550,12 +558,16 @@ Contact: hello@unrealstudiobali.com · +34 625 710 770 · ${ORIGIN}/es/agendar
 - [Home (ES)](${ORIGIN}/es): overview and featured project
 - [Projects](${ORIGIN}/es/proyectos): current catalogue of villas, lofts and apartments
 - [FAQ](${ORIGIN}/es/faq): leasehold, payments, ownership, buying process
+- [About us](${ORIGIN}/en/about-us): who we are, how we work, completed projects
+- [Sobre nosotros](${ORIGIN}/es/sobre-nosotros): quiénes somos y proyectos terminados
+- [Projects (EN)](${ORIGIN}/en/proyectos): current catalogue with prices
+- [FAQ (EN)](${ORIGIN}/en/faq): tenancy, payments, permits, buying process
 - [Blog](${ORIGIN}/es/blog): guides on investing in Bali
 - [Partners / agencies](${ORIGIN}/es/agencias)
 - [Legal notice](${ORIGIN}/es/aviso-legal)
 
-## Projects
-${publicProjects.map((p) => `- [${p.name}](${ORIGIN}${projectUrl("es", p)})${p.location ? `: ${p.location}` : ""}${p.visibility_status === "sold_out" ? " (sold out)" : ""}`).join("\n")}
+## Projects (list generated ${new Date().toISOString().slice(0, 10)})
+${publicProjects.map((p) => `- [${p.name}](${ORIGIN}${projectUrl("es", p)}): ${[p.location, p.property_type, statusText(p, "en"), priceFrom(p, "en")].filter(Boolean).join(" · ")}`).join("\n")}
 
 ## Guides
 ${LANDINGS.filter((l) => landingLangs(l).includes("es")).map((l) => `- [${l.meta.es.title}](${ORIGIN}/es/${l.slugs.es})`).join("\n")}
@@ -575,7 +587,7 @@ ${blogs.map((b) => `- [${b.title}](${ORIGIN}/es/blog/${b.slug})`).join("\n")}
     // Cubrimos el slug SEO (el que comparte la web) y el slug corto (enlaces viejos).
     const slugs = Array.from(new Set([seoSlug, p.slug]));
     const img = ogImage(p.image);
-    const sold = p.visibility_status === "sold_out";
+    const sold = isSold(p);
 
     for (const L of LOCALES) {
       const code = L.code;
@@ -595,6 +607,8 @@ ${blogs.map((b) => `- [${b.title}](${ORIGIN}/es/blog/${b.slug})`).join("\n")}
         p.bedrooms > 0 && `${esc(tr(code, "projectDetail.labelBedrooms"))}: ${p.bedrooms}`,
         p.bathrooms > 0 && `${esc(tr(code, "projectDetail.labelBathrooms"))}: ${p.bathrooms}`,
         (p.area_m2 > 0 || p.area_m2_label) && `${esc(tr(code, "projectDetail.labelArea"))}: ${esc(p.area_m2_label || p.area_m2)} m²`,
+        esc(statusText(p, code)),
+        priceFrom(p, code),
       ].filter(Boolean).join(" · ");
       const main = `<article><h1>${esc(p.name)}${seo?.h1sub ? `<span> ${esc(seo.h1sub)}</span>` : ""}</h1><p>${facts}</p><p>${esc(plain(loc(p, "description", code)))}</p>
 <p><a href="/${code}/agendar">${esc(tr(code, "nav.scheduleCall"))}</a> · <a href="/${code}/proyectos">${esc(tr(code, "nav.projects"))}</a>${zoneLanding ? ` · <a href="/${code}/${zoneLanding.slugs[code]}">${esc(zoneLanding.meta[code].crumb)}</a>` : ""}</p></article>`;
@@ -621,7 +635,7 @@ ${blogs.map((b) => `- [${b.title}](${ORIGIN}/es/blog/${b.slug})`).join("\n")}
             "@type": "Offer",
             price: Number(sold ? p.market_price : p.investor_price),
             priceCurrency: (p.price_currency || "EUR").toUpperCase(),
-            availability: `https://schema.org/${sold ? "SoldOut" : /sobre plano/i.test(p.status || "") ? "PreOrder" : "InStock"}`,
+            availability: `https://schema.org/${sold ? "SoldOut" : /sobre plano|construcci/i.test(p.status || "") ? "PreOrder" : "InStock"}`,
             url: canonical,
           } : undefined,
         },
@@ -645,5 +659,6 @@ ${blogs.map((b) => `- [${b.title}](${ORIGIN}/es/blog/${b.slug})`).join("\n")}
 }
 
 main().catch((e) => {
-  console.warn("[prerender-og] Error no fatal, build continúa:", e?.message || e);
+  console.error("[prerender-og] Error: build abortado:", e?.message || e);
+  process.exitCode = 1;
 });

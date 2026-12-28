@@ -8,6 +8,7 @@ User-agent: PerplexityBot
 User-agent: Perplexity-User
 User-agent: Claude-SearchBot
 User-agent: Claude-User
+Content-Signal: search=yes, ai-input=yes, ai-train=no
 Allow: /
 
 # Bloquea las áreas privadas/internas de la indexación (siguen accesibles con login).

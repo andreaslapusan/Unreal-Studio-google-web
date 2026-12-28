@@ -44,6 +44,7 @@
     "featuredIn": "Diliput oleh",
     "title": "Unreal Studio Bali | Pengembang Properti di Bali",
     "heroTitle": "Investasi di <i>Bali</i> mulai {{price}} bersama <i>Unreal Studio</i>",
+    "intro": "Unreal Studio Bali adalah pengembang properti dan studio arsitektur yang merancang, mengembangkan, dan menjual vila, loft, dan apartemen di Bali, dengan kantor di Bali dan Madrid. Saat ini ada {{count}} proyek yang dijual di Uluwatu.",
     "heroBody": "Proyeksi ROI hingga <b>28% kotor per tahun</b>* dengan harga langsung dari pengembang yang memiliki studio arsitektur sendiri di Bali.",
     "ctaMeeting": "Atur pertemuan",
     "ctaVideo": "Tonton video intro",
@@ -318,12 +319,12 @@
     "ctaTitle": "Pertanyaan Anda tidak ada di sini?",
     "ctaBody": "Panggilan video 30 menit dengan tim kami. Gratis, tanpa komitmen.",
     "ctaBtn": "Bicara dengan penasihat →",
-    "metaDescription": "Bisakah orang asing membeli properti di Bali? Apa itu hak sewa? Bagaimana pembayaran bertahap? Jawaban jelas dari pengembang di Bali."
+    "metaDescription": "Apakah hak sewa bisa diperpanjang? Bagaimana pembayaran bertahap? Apakah harus ke Bali? Jawaban jelas dari pengembang di Bali."
   },
   "blog": {
     "title": "Panduan Investasi Properti di Bali | Unreal Studio Bali",
     "heroTitle": "Panduan investasi properti di Bali",
-    "heroSubtitle": "Berita pasar real estate Bali, tren investasi, dan panduan hukum.",
+    "heroSubtitle": "Panduan praktis membeli dan menyewakan properti di Bali, ditulis oleh Unreal Studio Bali: apa yang bisa dibeli orang asing, harga per area, pajak, zonasi, dan lama pembangunan.",
     "loading": "Memuat berita...",
     "search": "Cari artikel...",
     "all": "Semua",
