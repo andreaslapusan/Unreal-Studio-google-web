@@ -91,7 +91,7 @@ async function verifyRef(token, email) {
 // World mails promised 10 % until this moment (CUTOFF in jobs/outreach-engine/legacy10.py); codes made later for a promised agency already carry tier world10.
 const LEGACY10_UNTIL = Date.parse("2026-12-12T21:40:00Z");
 const REF_DAYS = 14; // shortcut: the code has no creation date, so it is exp - 14 days (all 8,775 stored codes); add "iat" if agency_signup_link.py ever uses another length
-// Got a hand-made "world" code before that date, but were told 5 % or no figure (checked in the sent mail, 28-dic).
+// Got a hand-made "world" code before that date, but were told 5 % (mail or WhatsApp, checked 28-dic). Not on the legacy10.py list either.
 const TOLD5 = new Set(["casentaproperty.com", "oxoliving.com", "superhostalicante.com"]);
 // 13-dic (Andreas TG23144): agencies that were promised 10 % keep 10 % (token tier world10, set by agency_signup_link.py from legacy10)
 const TIERS = { world: { market: "world" }, world10: { market: "world", close_pct: 10 }, es5: { market: "es", close_pct: 5, referral_pct: 3 }, es3: { market: "es", close_pct: 3, referral_pct: 3 } };
