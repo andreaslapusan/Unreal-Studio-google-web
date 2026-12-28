@@ -85,7 +85,7 @@
     "v2Body": "Prices adjusted against the market",
     "v3Title": "Immediate capital gain",
     "v3Body": "You buy at developer price. You capture the difference over market value.",
-    "metaDescription": "Bali developer with offices in Madrid and Bali. Villas and apartments in Uluwatu and Canggu from {{price}}. Projected ROI 15-28% per year. Buy remotely.",
+    "metaDescription": "Villas, lofts and apartments for sale in Uluwatu, Bali, from {{price}}. Designed by our own architecture studio, with offices in Bali and Madrid.",
     "profit": {
       "immediateGain": "Immediate Capital Gain",
       "estimatedGain": "Estimated Gain",
@@ -98,7 +98,7 @@
     "viewAllProperties": "View all properties"
   },
   "projects": {
-    "title": "Bali Villas & Apartments for Sale | Unreal Studio Bali",
+    "title": "New Villas & Apartments for Sale in Bali | Unreal Studio",
     "heroTitle": "Bali villas and apartments for sale",
     "heroSubtitle": "Explore our complete selection of real estate assets.",
     "filters": {
@@ -142,7 +142,7 @@
     "clearFilters": "Clear filters",
     "soldTitle": "Sold projects",
     "statusSold": "SOLD",
-    "metaDescription": "Off-plan and completed villas, lofts and apartments for sale in Uluwatu, Canggu and Tabanan. Notarised tenancy and staged payments.",
+    "metaDescription": "New villas, lofts and apartments for sale in Uluwatu, south Bali: finished, under construction or off-plan. See photos, prices and handover dates.",
     "soldOutBadge": "Sold out",
     "soldOutTitle": "Sold out",
     "soldOutNotice": "This property is sold out. There are no units available."
@@ -321,7 +321,7 @@
     "metaDescription": "Can foreigners buy property in Bali? What is tenancy? How do staged payments work? Clear answers from a Bali developer."
   },
   "blog": {
-    "title": "Bali Property Investment Guides | Unreal Studio Bali",
+    "title": "Bali Property Guides: Buying, Taxes, Zoning & Visas",
     "heroTitle": "Bali property investment guides",
     "heroSubtitle": "Bali real estate market news, investment trends and legal guides.",
     "loading": "Loading news...",
@@ -336,7 +336,7 @@
     "articleNotFound": "Article not found",
     "shareTitle": "Enjoyed this article?",
     "shareBody": "Share it with other investors interested in international real estate.",
-    "metaDescription": "Guides to investing in Bali property: tenancy, taxes, areas, projected yields and buying remotely, written by a Bali developer.",
+    "metaDescription": "Practical guides to Bali property, written by a Bali developer: what foreigners can buy, costs, taxes, zoning, notary checks, visas and building times.",
     "linkCopied": "Link copied",
     "copyLink": "Copy link",
     "share": "Share",
