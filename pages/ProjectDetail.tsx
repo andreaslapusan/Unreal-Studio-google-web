@@ -627,7 +627,7 @@ const ProjectDetail: React.FC = () => {
 
           {project.furnishing_items && project.furnishing_items.length > 0 && (() => {
             const categories: Record<string, { icon: string, items: string[] }> = {
-              'Baño': { icon: 'shower', items: ['Ducha', 'Grifería', 'Lavabo', 'Espejo de baño', 'Toallero', 'Mampara'] },
+              'Baño': { icon: 'shower', items: ['Bañera', 'Ducha', 'Ducha exterior', 'Grifería', 'Lavabo', 'Espejo de baño', 'Toallero', 'Mampara'] },
               'Instalaciones': { icon: 'electrical_services', items: ['Iluminación', 'Enchufes', 'Interruptores', 'Aire acondicionado', 'Ventilador de techo', 'Puertas', 'Topes de puerta'] },
               'Dormitorio': { icon: 'bed', items: ['Estructura de cama', 'Colchón', 'Mesilla de noche', 'Armario', 'Ropa de cama', 'Almohadas', 'Cortinas'] },
               'Salón': { icon: 'weekend', items: ['Sofá', 'Mesa de centro', 'Sillas', 'Estanterías', 'Alfombra', 'Cojines decorativos', 'Lámpara de pie'] },

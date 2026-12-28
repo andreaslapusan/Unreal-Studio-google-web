@@ -59,6 +59,8 @@ const TERMS: Record<string, Tr> = {
   'Decoración': { en: 'Decoration', ro: 'Decorațiuni', id: 'Dekorasi' },
 
   // === Equipamiento — Baño ===
+  'Bañera': { en: 'Bathtub', ro: 'Cadă', id: 'Bak mandi' },
+  'Ducha exterior': { en: 'Outdoor shower', ro: 'Duș exterior', id: 'Pancuran luar ruangan' },
   'Ducha': { en: 'Shower', ro: 'Duș', id: 'Pancuran' },
   'Grifería': { en: 'Taps', ro: 'Baterii', id: 'Keran' },
   'Lavabo': { en: 'Washbasin', ro: 'Chiuvetă', id: 'Wastafel' },

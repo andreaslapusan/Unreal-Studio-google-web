@@ -3239,7 +3239,7 @@ const openWhatsAppTemplate = (client: Client, message: string) => {
     </summary>
     <div className="px-4 pb-4 pt-1">
     {[
-      { category: 'Baño', items: ['Ducha', 'Grifería', 'Lavabo', 'Espejo de baño', 'Toallero', 'Mampara'] },
+      { category: 'Baño', items: ['Bañera', 'Ducha', 'Ducha exterior', 'Grifería', 'Lavabo', 'Espejo de baño', 'Toallero', 'Mampara'] },
       { category: 'Instalaciones', items: ['Iluminación', 'Enchufes', 'Interruptores', 'Aire acondicionado', 'Ventilador de techo', 'Puertas', 'Topes de puerta'] },
       { category: 'Dormitorio', items: ['Estructura de cama', 'Colchón', 'Mesilla de noche', 'Armario', 'Ropa de cama', 'Almohadas', 'Cortinas'] },
       { category: 'Salón', items: ['Sofá', 'Mesa de centro', 'Sillas', 'Estanterías', 'Alfombra', 'Cojines decorativos', 'Lámpara de pie'] },
