@@ -8,6 +8,7 @@ import { translateStatus } from '../lib/statusI18n';
 import BrandLogo from '../components/BrandLogo';
 import { useCurrency } from '../App';
 import { fmtDate, pickBrochure, shortProjectName, renderLinks, type RenderLink } from '../components/agency/useAgencyData';
+import { agencyDocsUrl } from '../constants';
 import { reportHref } from '../lib/reportFiles';
 
 interface ProjectAgencyRow {
@@ -118,13 +119,13 @@ const Kicker: React.FC<{ children: React.ReactNode }> = ({ children }) => (
   <h2 className={`text-[11px] font-black uppercase tracking-[0.25em] ${ACCENT} mb-4`}>{children}</h2>
 );
 
-const DocRow: React.FC<{ href: string | null | undefined; icon: string; children: React.ReactNode }> = ({ href, icon, children }) =>
+const DocRow: React.FC<{ href: string | null | undefined; icon: string; end?: string; children: React.ReactNode }> = ({ href, icon, end = 'open_in_new', children }) =>
   !href ? null : (
     <a href={href} target="_blank" rel="noopener noreferrer"
       className="flex items-center gap-3 px-4 py-3.5 rounded-2xl border border-primary/10 bg-white hover:border-primary/30 hover:shadow-sm transition text-sm font-bold text-primary">
       <span translate="no" className={`material-symbols-outlined text-[22px] ${ACCENT}`}>{icon}</span>
       <span className="flex-1 min-w-0 truncate">{children}</span>
-      <span translate="no" className="material-symbols-outlined text-[18px] text-primary/30">open_in_new</span>
+      <span translate="no" className="material-symbols-outlined text-[18px] text-primary/30">{end}</span>
     </a>
   );
 
@@ -135,7 +136,7 @@ const AgencyPack: React.FC = () => {
   const [project, setProject] = useState<ProjectAgencyRow | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [agencyLang, setAgencyLang] = useState<string | null>(null);
+  const [agency, setAgency] = useState<{ lang: string | null; market: string | null; agency_name: string } | null>(null);
 
   // Resolve translatable field by current language. Falls back to ES (base).
   const tr = (p: ProjectAgencyRow | null, base: keyof ProjectAgencyRow): string | null => {
@@ -153,8 +154,8 @@ const AgencyPack: React.FC = () => {
     (async () => {
       // Datos internos del pack: solo staff o agencia con sesión (RPC agency_pack_get)
       const { data: rows, error } = await supabase.rpc('agency_pack_get', { p_slug: slug });
-      // idioma de la agencia logueada (RLS: solo su fila; staff ve muchas → se ignora y se usa el idioma de la web)
-      void supabase.from('listing_partners').select('lang').limit(2).then(({ data: me }) => { if (me?.length === 1) setAgencyLang(me[0].lang ?? null); }, () => {});
+      // idioma, mercado y nombre de la agencia logueada (RLS: solo su fila; staff ve muchas → se ignora y se usa el idioma de la web)
+      void supabase.from('listing_partners').select('lang, market, agency_name').limit(2).then(({ data: me }) => { if (me?.length === 1) setAgency(me[0]); }, () => {});
       const data = Array.isArray(rows) ? rows[0] ?? null : null;
       if (error) {
         setError(t('agencyPack.loginRequired'));
@@ -307,12 +308,12 @@ const AgencyPack: React.FC = () => {
           <section>
             <Kicker>{t('agencyPack.sectionDocs')}</Kicker>
             <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
-              <DocRow href={pickBrochure(project.brochures, project.brochure_url, agencyLang || (i18n.language || 'es').slice(0, 2))} icon="picture_as_pdf">{t('agencyPack.docBrochure')}</DocRow>
+              <DocRow href={pickBrochure(project.brochures, project.brochure_url, agency?.lang || (i18n.language || 'es').slice(0, 2))} icon="picture_as_pdf">{t('agencyPack.docBrochure')}</DocRow>
               {renderLinks(project)?.map((l) => <DocRow key={l.url} href={l.url} icon="photo_library">{t('agencyPortal.projects.photosType', { label: l.label })}</DocRow>)
                 ?? <DocRow href={project.drive_renders_url} icon="photo_library">{t('agencyPack.docRenders')}</DocRow>}
               <DocRow href={project.drive_2d_plans_url} icon="architecture">{t('agencyPack.doc2dPlans')}</DocRow>
-              <DocRow href={project.drive_permits_url} icon="verified">{t('agencyPack.docPermits')}</DocRow>
-              <DocRow href={project.drive_legal_url} icon="gavel">{t('agencyPack.docLegal')}</DocRow>
+              <DocRow href={project.drive_permits_url && agencyDocsUrl(agency, title, t('agencyPack.docPermits'))} icon="verified" end="chat">{t('agencyPack.docPermits')}</DocRow>
+              <DocRow href={project.drive_legal_url && agencyDocsUrl(agency, title, t('agencyPack.docLegal'))} icon="gavel" end="chat">{t('agencyPack.docLegal')}</DocRow>
               <DocRow href={project.video_url} icon="play_circle">{t('agencyPack.docVideo')}</DocRow>
               <DocRow href={reportHref(project.construction_update_url)} icon="construction">{t('agencyPack.docConstruction')}</DocRow>
               <DocRow href={project.drive_brochure_folder_url} icon="folder_open">{t('agencyPack.docDriveFolder')}</DocRow>

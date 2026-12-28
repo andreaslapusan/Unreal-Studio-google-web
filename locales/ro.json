@@ -3849,7 +3849,8 @@
       "commNote": "Procentul fiecărei unități (implicit {{close}}% din prețul de pe site) apare în Proiecte; acordurile speciale se stabilesc cu echipa.",
       "contactTitle": "Contact echipa Unreal",
       "contactBody": "Întrebări despre un proiect, un client sau comision: scrie-ne și îți răspundem.",
-      "waText": "Bună, sunt de la agenția {{agency}} (portalul de agenții Unreal Studio)."
+      "waText": "Bună, sunt de la agenția {{agency}} (portalul de agenții Unreal Studio).",
+      "waDocs": "Aș dori să solicit documente pentru {{project}}: {{doc}}."
     },
     "availability": {
       "sub": "Proiectele pe care agenția ta le poate vinde azi, la același preț ca pe site, cu comisionul tău. Confirmă unitatea cu echipa înainte de a o prezenta.",

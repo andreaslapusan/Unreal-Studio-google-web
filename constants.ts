@@ -20,6 +20,9 @@ export const agencyContact = (market?: string | null): { wa: string; email: stri
   market === 'es' ? { wa: '34625710770', email: 'hello@unrealstudiobali.com' } : { wa: '6285128128767', email: 'chloe@unrealstudiobali.com' };
 export const agencyWhatsappUrl = (market: string | null | undefined, text: string): string =>
   `https://wa.me/${agencyContact(market).wa}?text=${encodeURIComponent(text)}`;
+// Permits and legal folders are restricted in Drive (28-dic): the agency asks the office for them. Staff preview has no agency.
+export const agencyDocsUrl = (agency: { agency_name: string; market?: string | null } | null, project: string, doc: string): string =>
+  agencyWhatsappUrl(agency?.market, [agency && i18n.t('agencyPortal.help.waText', { agency: agency.agency_name }), i18n.t('agencyPortal.help.waDocs', { project, doc })].filter(Boolean).join(' '));
 
 export const DEFAULT_CONFIG: AppConfig = {
   labels: {

@@ -13,6 +13,7 @@ import { isFinished } from '../../lib/deliveryDate';
 import { useCurrency } from '../../App';
 import { AgencyData, PropertyRow, availableUnits, copyText, partnerParam, shortProjectName, renderLinks, downloadClientTemplate } from './useAgencyData';
 import { card, btnSolid, Empty, SectionTitle } from './ui';
+import { agencyDocsUrl } from '../../constants';
 import { reportHref } from '../../lib/reportFiles';
 
 const LANGS = ['es', 'en', 'ro', 'id'] as const;
@@ -37,13 +38,14 @@ export default function AgencyKit({ data }: { data: AgencyData }) {
   // Archivos: solo los que existen en la ficha.
   const brochures = Object.entries(info?.brochures ?? {}).filter(([, u]) => !!u);
   if (!brochures.length && (info?.brochure_url || p.brand_pdf_url)) brochures.push(['', (info?.brochure_url || p.brand_pdf_url) as string]);
-  const files: { key: string; icon: string; label: string; url: string | null | undefined }[] = [
+  const docs = (doc: string) => agencyDocsUrl(partner, shortProjectName(p.name), doc);
+  const files: { key: string; icon: string; label: string; url: string | null | undefined; end?: string }[] = [
     ...brochures.map(([l, u]) => ({ key: `b-${l}`, icon: 'picture_as_pdf', label: l ? t('agencyPortal.kit.brochure', { lang: l.toUpperCase() }) : t('agencyPortal.projects.dossier'), url: u })),
     ...(renderLinks(info)?.map((l) => ({ key: `renders-${l.label}`, icon: 'image', label: t('agencyPortal.projects.photosType', { label: l.label }), url: l.url }))
       ?? [{ key: 'renders', icon: 'image', label: t('agencyPortal.kit.renders'), url: info?.drive_renders_url }]),
     { key: 'plans', icon: 'architecture', label: t('agencyPortal.kit.plans'), url: info?.drive_2d_plans_url },
-    { key: 'permits', icon: 'verified', label: t('agencyPortal.kit.permits'), url: info?.drive_permits_url },
-    { key: 'legal', icon: 'gavel', label: t('agencyPortal.kit.legal'), url: info?.drive_legal_url },
+    { key: 'permits', icon: 'verified', label: t('agencyPortal.kit.permits'), url: info?.drive_permits_url && docs(t('agencyPortal.kit.permits')), end: 'chat' },
+    { key: 'legal', icon: 'gavel', label: t('agencyPortal.kit.legal'), url: info?.drive_legal_url && docs(t('agencyPortal.kit.legal')), end: 'chat' },
     { key: 'folder', icon: 'folder_open', label: t('agencyPortal.kit.folder'), url: info?.drive_brochure_folder_url },
     { key: 'video', icon: 'play_circle', label: t('agencyPortal.kit.video'), url: info?.video_url || p.drone_video_url },
     { key: 'tour', icon: 'videocam', label: t('agencyPortal.kit.tour'), url: info?.walkthrough_url || p.walkthrough_url },
@@ -96,7 +98,7 @@ export default function AgencyKit({ data }: { data: AgencyData }) {
                   <a href={f.url as string} target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 py-2.5 text-sm font-bold text-primary hover:text-primary/70">
                     <span translate="no" className="material-symbols-outlined text-xl text-primary/40">{f.icon}</span>
                     <span className="flex-1 truncate">{f.label}</span>
-                    <span translate="no" className="material-symbols-outlined text-base text-primary/30">open_in_new</span>
+                    <span translate="no" className="material-symbols-outlined text-base text-primary/30">{f.end ?? 'open_in_new'}</span>
                   </a>
                 </li>
               ))}

@@ -7,7 +7,8 @@ import { useCurrency } from '../../App';
 import { isFinished } from '../../lib/deliveryDate';
 import { langPath } from '../LocaleRoute';
 import { localizedCompletion, localizeMonthYear } from '../../lib/projectTerms';
-import { AgencyData, ProjectInfo, PropertyRow, UnitRow, shortProjectName, groupUnits, copyText, isUnitAvailable, partnerParam, unitPct, renderLinks, useShortLink, downloadClientTemplate } from './useAgencyData';
+import { agencyDocsUrl } from '../../constants';
+import { AgencyData, PartnerRow, ProjectInfo, PropertyRow, UnitRow, shortProjectName, groupUnits, copyText, isUnitAvailable, partnerParam, unitPct, renderLinks, useShortLink, downloadClientTemplate } from './useAgencyData';
 import { card, btnSolid, Empty, ListRow, SectionTitle } from './ui';
 
 
@@ -25,7 +26,7 @@ export default function AgencyProjects({ data }: { data: AgencyData }) {
       <SectionTitle title={t('agencyPortal.nav.projects')} sub={t('agencyPortal.projects.sub')} />
       {projects.length === 0 && <Empty icon="home_work" text={t('agenciasDashboard.noProjectsYet')} />}
       <div className="space-y-6">
-        {sorted.map((p) => <ProjectCard key={p.id} p={p} info={p.slug ? projectInfo[p.slug] : undefined} units={byProject(p.id)} partnerId={partner.id} partnerRef={partnerParam(partner)} />)}
+        {sorted.map((p) => <ProjectCard key={p.id} p={p} info={p.slug ? projectInfo[p.slug] : undefined} units={byProject(p.id)} partnerId={partner.id} partnerRef={partnerParam(partner)} partner={partner} />)}
       </div>
     </div>
   );
@@ -45,9 +46,9 @@ const ActGroup = ({ title, children }: { title: string; children: React.ReactNod
   </div>
 );
 
-interface CardProps { p: PropertyRow; info?: ProjectInfo; units: UnitRow[]; partnerId: string; partnerRef: string }
+interface CardProps { p: PropertyRow; info?: ProjectInfo; units: UnitRow[]; partnerId: string; partnerRef: string; partner: PartnerRow }
 
-const ProjectCard: React.FC<CardProps> = ({ p, info, units: all, partnerId, partnerRef }) => {
+const ProjectCard: React.FC<CardProps> = ({ p, info, units: all, partnerId, partnerRef, partner }) => {
   const { t, i18n } = useTranslation();
   // Mismos textos traducidos que la web pública (columnas *_<lang> de projects); fuera de ES nunca español → _en.
   const lang = (i18n.language || 'es').slice(0, 2);
@@ -107,12 +108,16 @@ const ProjectCard: React.FC<CardProps> = ({ p, info, units: all, partnerId, part
             <ActGroup title="Drive">
               {[...(renderLinks(info)?.map((l) => [`photos-${l.label}`, 'photo_library', l.url, t('agencyPortal.projects.photosType', { label: l.label })])
                   ?? [['photos', 'photo_library', info?.drive_renders_url, t('agencyPortal.projects.photos')]]),
-                ['plans', 'architecture', info?.drive_2d_plans_url, t('agencyPortal.projects.plans')],
-                ['permits', 'verified', info?.drive_permits_url, t('agencyPortal.projects.permits')],
-                ['legal', 'gavel', info?.drive_legal_url, t('agencyPortal.projects.legal')]].map(([k, icon, url, label]) => url && (
+                ['plans', 'architecture', info?.drive_2d_plans_url, t('agencyPortal.projects.plans')]].map(([k, icon, url, label]) => url && (
                 <Ext key={k} href={url} icon={icon!} label={label!} />
               ))}
             </ActGroup>
+            {(info?.drive_permits_url || info?.drive_legal_url) && (
+              <ActGroup title="WhatsApp">
+                {info.drive_permits_url && <Ext href={agencyDocsUrl(partner, shortProjectName(p.name), t('agencyPortal.kit.permits'))} icon="verified" label={t('agencyPortal.projects.permits')} />}
+                {info.drive_legal_url && <Ext href={agencyDocsUrl(partner, shortProjectName(p.name), t('agencyPortal.kit.legal'))} icon="gavel" label={t('agencyPortal.projects.legal')} />}
+              </ActGroup>
+            )}
             {info?.client_contract_template_path && (
               <ActGroup title={t('agencyPortal.projects.clientTemplate')}>
                 {(['docx', 'pdf'] as const).map((ext) => (

@@ -139,22 +139,24 @@ test("the contact form saves the reason, budget, timeframe and message, not only
   expect(await waText(page)).toContain("Reason: Vacation home\nBudget: 250k - 500k\nTimeframe: Within 3 months\nMessage: Two bedrooms\nnear the sea");
 });
 
-/** A signed-in agency; returns the short links it asks for. */
-async function agencyPortal(page: Page, market = "es"): Promise<string[]> {
+/** Opens the pages as a logged-in test agency (invented session, every answer is local). Returns the targets of the short links asked for. */
+async function asAgency(page: Page, lang: string, partner = {}, project = {}): Promise<string[]> {
   await intercept(page);
   const user = { id: "00000000-0000-0000-0000-000000000001", aud: "authenticated", role: "authenticated", email: "t@example.com", app_metadata: {}, user_metadata: {}, created_at: "2026-01-01T00:00:00Z" };
   const jwt = [{ alg: "HS256", typ: "JWT" }, { sub: user.id, exp: 4102444800 }].map((x) => Buffer.from(JSON.stringify(x)).toString("base64url")).join(".") + ".c2ln";
-  await page.addInitScript((s) => {
+  await page.addInitScript(([s, l]) => {
     localStorage.setItem("sb-rnielxgackkshnatvagj-auth-token", JSON.stringify(s));
-    localStorage.setItem("_unreal_lang", "en");
-  }, { access_token: jwt, refresh_token: "x", token_type: "bearer", expires_in: 3600, expires_at: 4102444800, user });
+    localStorage.setItem("_unreal_lang", l as string);
+  }, [{ access_token: jwt, refresh_token: "x", token_type: "bearer", expires_in: 3600, expires_at: 4102444800, user }, lang] as const);
+  const me = { id: "p1", agency_name: "Agency A", status: "approved", personal_link_slug: "agency-a", market: "es", lang: "en", deleted_at: null, ...partner };
+  const web = { id: "w1", slug: "deseo-studio-1bd", name: "Deseo Studio", location: "Melasti, Uluwatu", price_currency: "EUR", ...project };
   const targets: string[] = [];
   await page.route(/supabase\.co/, (r) => {
     const url = r.request().url();
     if (url.includes("/auth/v1/user")) return r.fulfill({ json: user });
-    if (url.includes("/listing_partners")) return r.fulfill({ json: { id: "p1", agency_name: "Agency A", status: "approved", personal_link_slug: "agency-a", market, lang: "en", deleted_at: null } });
+    if (url.includes("/listing_partners")) return r.fulfill({ json: url.includes("limit=2") ? [me] : me });
     if (url.includes("/profiles")) return r.fulfill({ json: { role: "lister" } });
-    if (url.includes("/rpc/agency_projects_list")) return r.fulfill({ json: [{ id: "w1", slug: "deseo-studio-1bd", name: "Deseo Studio", location: "Melasti, Uluwatu", price_currency: "EUR" }] });
+    if (/\/rpc\/agency_(projects_list|pack_get)/.test(url)) return r.fulfill({ json: [web] });
     if (url.includes("/rpc/agency_short_link")) { targets.push(r.request().postDataJSON().p_target); return r.fulfill({ json: "abc" }); }
     return r.fulfill({ json: [] });
   });
@@ -162,12 +164,36 @@ async function agencyPortal(page: Page, market = "es"): Promise<string[]> {
 }
 
 test("agency portal: the shared project and catalogue links open in the language of the portal", async ({ page }) => {
-  const targets = await agencyPortal(page);
+  const targets = await asAgency(page, "en");
   await page.goto(`${BASE}/agencias/dashboard?view=projects`);
   await expect.poll(() => targets.find((x) => x.includes("deseo-studio-1bd"))).toMatch(/^https:\/\/unrealstudiobali\.com\/en\/proyecto\/deseo-studio-1bd[a-z-]*\?utm_source=lister&utm_partner=agency-a&utm_property=deseo-studio-1bd$/);
   await page.goto(`${BASE}/agencias/dashboard?view=profile`);
   await expect.poll(() => targets.find((x) => x.includes("/proyectos?"))).toBe("https://unrealstudiobali.com/en/proyectos?utm_source=lister&utm_partner=agency-a");
 });
+
+const DOCS: Record<string, string> = {
+  es: "Hola, soy de la agencia Agency A (portal de agencias de Unreal Studio). Me gustaría pedir documentación de Deseo Studio: Licencias.",
+  en: "Hi, I am from the agency Agency A (Unreal Studio agency portal). I would like to request documents for Deseo Studio: Permits.",
+  ro: "Bună, sunt de la agenția Agency A (portalul de agenții Unreal Studio). Aș dori să solicit documente pentru Deseo Studio: Autorizații.",
+  id: "Halo, saya dari agensi Agency A (portal agensi Unreal Studio). Saya ingin meminta dokumen untuk Deseo Studio: Izin.",
+};
+for (const [lang, message] of Object.entries(DOCS)) {
+  test(`agency portal (${lang}): permits and legal papers are requested from the office, never opened in Drive`, async ({ page }) => {
+    const folder = (x: string) => `https://drive.google.com/drive/folders/${x}`;
+    const market = lang === "es" ? "es" : "world"; // each market has its own office number
+    await asAgency(page, lang, { market }, { drive_2d_plans_url: folder("plans"), drive_permits_url: folder("permits"), drive_legal_url: folder("legal") });
+    for (const path of ["dashboard?view=projects", "dashboard?view=kit", "deseo-studio-1bd"]) {
+      await page.goto(`${BASE}/agencias/${path}`);
+      const asks = page.locator('main a[href*="wa.me"]').filter({ has: page.locator("span", { hasText: /^(verified|gavel)$/ }) });
+      await expect(asks).toHaveCount(2);
+      // Polled: the pack learns the agency's name after the first paint.
+      await expect.poll(async () => new URL((await asks.first().getAttribute("href"))!).searchParams.get("text")).toBe(message);
+      for (const a of await asks.all()) expect(await a.getAttribute("href")).toContain(lang === "es" ? "wa.me/34684733361?" : "wa.me/6285128128767?");
+      await expect(page.locator('a[href*="folders/plans"]')).toHaveCount(1);
+      await expect(page.locator('a[href*="folders/permits"], a[href*="folders/legal"]')).toHaveCount(0);
+    }
+  });
+}
 
 test("ads landing: a database failure says connection error and offers a retry, not 'project not found'", async ({ page }) => {
   await intercept(page);
@@ -672,7 +698,7 @@ test.describe("contact form: the lead is counted only when the saving is confirm
 
 for (const [market, number] of [["es", "34625710770"], ["world", "6285128128767"]]) {
   test(`agency portal, market ${market}: the help page gives the agencies' number`, async ({ page }) => {
-    await agencyPortal(page, market);
+    await asAgency(page, "en", { market });
     await page.goto(`${BASE}/agencias/dashboard?view=help`);
     await expect.poll(async () => (await waLinks(page)).map((l) => l.to)).toEqual([`/${number}`]);
   });

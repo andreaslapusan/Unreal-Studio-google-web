@@ -3815,7 +3815,8 @@
       "commNote": "Each unit's percentage ({{close}}% of the website price by default) is shown in Projects; special agreements are arranged with the team.",
       "contactTitle": "Contact the Unreal team",
       "contactBody": "Questions about a project, a client or your commission: write to us and we will reply.",
-      "waText": "Hi, I am from the agency {{agency}} (Unreal Studio agency portal)."
+      "waText": "Hi, I am from the agency {{agency}} (Unreal Studio agency portal).",
+      "waDocs": "I would like to request documents for {{project}}: {{doc}}."
     },
     "availability": {
       "sub": "The projects your agency can sell today, at the same price as the website, with your commission. Confirm the unit with the team before presenting it.",

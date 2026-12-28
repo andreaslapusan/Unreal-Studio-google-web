@@ -3817,7 +3817,8 @@
       "commNote": "El porcentaje de cada unidad (por defecto {{close}}% sobre el precio de la web) aparece en Proyectos; los acuerdos especiales se pactan con el equipo.",
       "contactTitle": "Contacto con el equipo Unreal",
       "contactBody": "Dudas sobre un proyecto, un cliente o tu comisión: escríbenos y te respondemos.",
-      "waText": "Hola, soy de la agencia {{agency}} (portal de agencias de Unreal Studio)."
+      "waText": "Hola, soy de la agencia {{agency}} (portal de agencias de Unreal Studio).",
+      "waDocs": "Me gustaría pedir documentación de {{project}}: {{doc}}."
     },
     "availability": {
       "sub": "Los proyectos que tu agencia puede vender hoy, al mismo precio que en la web, con tu comisión. Confirma la unidad con el equipo antes de presentarla.",

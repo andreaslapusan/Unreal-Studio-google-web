@@ -3824,7 +3824,8 @@
       "commNote": "Persentase tiap unit (default {{close}}% dari harga di website) tercantum di Proyek; perjanjian khusus diatur bersama tim.",
       "contactTitle": "Hubungi tim Unreal",
       "contactBody": "Pertanyaan tentang proyek, klien, atau komisi Anda: hubungi kami dan kami akan membalas.",
-      "waText": "Halo, saya dari agensi {{agency}} (portal agensi Unreal Studio)."
+      "waText": "Halo, saya dari agensi {{agency}} (portal agensi Unreal Studio).",
+      "waDocs": "Saya ingin meminta dokumen untuk {{project}}: {{doc}}."
     },
     "availability": {
       "sub": "Proyek yang dapat dijual agensi Anda hari ini, dengan harga yang sama seperti di website, beserta komisi Anda. Konfirmasikan unit dengan tim sebelum mempresentasikannya.",
