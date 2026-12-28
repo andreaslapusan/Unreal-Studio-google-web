@@ -85,7 +85,7 @@
     "v2Body": "Prices adjusted against the market",
     "v3Title": "Immediate capital gain",
     "v3Body": "You buy at developer price. You capture the difference over market value.",
-    "metaDescription": "Villas, lofts and apartments for sale in Uluwatu, Bali, from {{price}}. Designed by our own architecture studio, with offices in Bali and Madrid.",
+    "metaDescription": "Villas, lofts and apartments for sale in Uluwatu, Bali, from {{price}}. Bali developer and architecture studio with offices in Bali and Madrid.",
     "profit": {
       "immediateGain": "Immediate Capital Gain",
       "estimatedGain": "Estimated Gain",
@@ -98,7 +98,7 @@
     "viewAllProperties": "View all properties"
   },
   "projects": {
-    "title": "New Villas & Apartments for Sale in Bali | Unreal Studio",
+    "title": "Bali Villas & Apartments for Sale: Off-Plan & Finished",
     "heroTitle": "Bali villas and apartments for sale",
     "heroSubtitle": "Explore our complete selection of real estate assets.",
     "filters": {
@@ -142,7 +142,7 @@
     "clearFilters": "Clear filters",
     "soldTitle": "Sold projects",
     "statusSold": "SOLD",
-    "metaDescription": "New villas, lofts and apartments for sale in Uluwatu, south Bali: finished, under construction or off-plan. See photos, prices and handover dates.",
+    "metaDescription": "Villas, lofts and apartments for sale in Uluwatu, south Bali: finished, under construction or off-plan. See photos, prices and handover dates.",
     "soldOutBadge": "Sold out",
     "soldOutTitle": "Sold out",
     "soldOutNotice": "This property is sold out. There are no units available."
