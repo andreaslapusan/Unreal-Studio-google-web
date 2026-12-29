@@ -533,7 +533,7 @@ test("nginx: an address without a language follows the browser's, es without the
   const block = conf.match(/map \$http_accept_language \$home_lang \{([^}]+)\}/)![1];
   const rules = [...block.matchAll(/"~\*(\S+)"\s+"(\w+)";/g)].map((m) => [new RegExp(m[1], "i"), m[2]] as const);
   const lang = (h: string) => h === "" ? block.match(/""\s+"(\w+)"/)![1] : rules.find(([re]) => re.test(h))?.[1] ?? block.match(/default\s+"(\w+)"/)![1];
-  const want = { "": "es", "es-ES,es;q=0.9": "es", es: "es", "ro-RO,ro": "ro", "id-ID,id": "id", "in-ID": "id", "en-GB,en": "en", "de-DE,de;q=0.9,es;q=0.8": "en", "fr-FR": "en", "it-IT": "en", "*": "en", "est-EE": "en" };
+  const want = { "": "es", "es-ES,es;q=0.9": "es", es: "es", "ca-ES,ca;q=0.9,es;q=0.8": "es", gl: "es", "eu-ES": "es", "ro-RO,ro": "ro", "id-ID,id": "id", "in-ID": "id", "en-GB,en": "en", "de-DE,de;q=0.9,es;q=0.8": "en", "fr-FR": "en", "it-IT": "en", "*": "en", "est-EE": "en" };
   for (const [header, to] of Object.entries(want)) expect(lang(header), header).toBe(to);
   expect(conf.match(/return 302 \/\$home_lang/g)).toHaveLength(2);
 });
