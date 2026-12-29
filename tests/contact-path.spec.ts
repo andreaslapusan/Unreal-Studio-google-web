@@ -188,7 +188,7 @@ for (const [lang, message] of Object.entries(DOCS)) {
       await expect(asks).toHaveCount(2);
       // Polled: the pack learns the agency's name after the first paint.
       await expect.poll(async () => new URL((await asks.first().getAttribute("href"))!).searchParams.get("text")).toBe(message);
-      for (const a of await asks.all()) expect(await a.getAttribute("href")).toContain(lang === "es" ? "wa.me/34684733361?" : "wa.me/6285128128767?");
+      for (const a of await asks.all()) expect(await a.getAttribute("href")).toContain(lang === "es" ? "wa.me/34625710770?" : "wa.me/6285128128767?");
       await expect(page.locator('a[href*="folders/plans"]')).toHaveCount(1);
       await expect(page.locator('a[href*="folders/permits"], a[href*="folders/legal"]')).toHaveCount(0);
     }
