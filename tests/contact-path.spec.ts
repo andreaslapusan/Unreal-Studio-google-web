@@ -139,7 +139,8 @@ test("the contact form saves the reason, budget, timeframe and message, not only
   expect(await waText(page)).toContain("Reason: Vacation home\nBudget: 250k - 500k\nTimeframe: Within 3 months\nMessage: Two bedrooms\nnear the sea");
 });
 
-test("agency portal: the shared project and catalogue links open in the language of the portal", async ({ page }) => {
+/** A signed-in agency; returns the short links it asks for. */
+async function agencyPortal(page: Page, market = "es"): Promise<string[]> {
   await intercept(page);
   const user = { id: "00000000-0000-0000-0000-000000000001", aud: "authenticated", role: "authenticated", email: "t@example.com", app_metadata: {}, user_metadata: {}, created_at: "2026-01-01T00:00:00Z" };
   const jwt = [{ alg: "HS256", typ: "JWT" }, { sub: user.id, exp: 4102444800 }].map((x) => Buffer.from(JSON.stringify(x)).toString("base64url")).join(".") + ".c2ln";
@@ -151,12 +152,17 @@ test("agency portal: the shared project and catalogue links open in the language
   await page.route(/supabase\.co/, (r) => {
     const url = r.request().url();
     if (url.includes("/auth/v1/user")) return r.fulfill({ json: user });
-    if (url.includes("/listing_partners")) return r.fulfill({ json: { id: "p1", agency_name: "Agency A", status: "approved", personal_link_slug: "agency-a", market: "es", lang: "en", deleted_at: null } });
+    if (url.includes("/listing_partners")) return r.fulfill({ json: { id: "p1", agency_name: "Agency A", status: "approved", personal_link_slug: "agency-a", market, lang: "en", deleted_at: null } });
     if (url.includes("/profiles")) return r.fulfill({ json: { role: "lister" } });
     if (url.includes("/rpc/agency_projects_list")) return r.fulfill({ json: [{ id: "w1", slug: "deseo-studio-1bd", name: "Deseo Studio", location: "Melasti, Uluwatu", price_currency: "EUR" }] });
     if (url.includes("/rpc/agency_short_link")) { targets.push(r.request().postDataJSON().p_target); return r.fulfill({ json: "abc" }); }
     return r.fulfill({ json: [] });
   });
+  return targets;
+}
+
+test("agency portal: the shared project and catalogue links open in the language of the portal", async ({ page }) => {
+  const targets = await agencyPortal(page);
   await page.goto(`${BASE}/agencias/dashboard?view=projects`);
   await expect.poll(() => targets.find((x) => x.includes("deseo-studio-1bd"))).toMatch(/^https:\/\/unrealstudiobali\.com\/en\/proyecto\/deseo-studio-1bd[a-z-]*\?utm_source=lister&utm_partner=agency-a&utm_property=deseo-studio-1bd$/);
   await page.goto(`${BASE}/agencias/dashboard?view=profile`);
@@ -196,7 +202,7 @@ test("landings: the construction warranty is never a flat year", () => {
 
 test("nginx redirects to a language page keep the campaign and agency parameters", () => {
   const conf = readFileSync("nginx.conf", "utf8");
-  const targets = [...conf.matchAll(/^[^#\n]*return 301 (\S+);/gm)].map((m) => m[1]);
+  const targets = [...conf.matchAll(/^[^#\n]*return 30[12] (\S+);/gm)].map((m) => m[1]);
   expect(targets.length).toBeGreaterThan(5);
   expect(targets.filter((t) => !/\$is_args\$args$|\$request_uri$/.test(t))).toEqual([]);
 });
@@ -326,9 +332,14 @@ test("project page: the construction report window closes with Escape and gives 
   const open = page.locator("button").filter({ hasText: "construction" });
   await open.focus();
   await page.keyboard.press("Enter");
-  await expect(page.getByRole("dialog")).toBeVisible();
+  const dialog = page.getByRole("dialog", { name: /Reporte de obra|Construction report/ });
+  await expect(dialog).toBeVisible();
+  await expect(dialog.locator("button")).toBeFocused();
   await page.keyboard.press("Escape");
   await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(open).toBeFocused();
+  await open.click();
+  await dialog.locator("button").click();
   await expect(open).toBeFocused();
 });
 
@@ -516,3 +527,153 @@ test("contact form on a phone: the card does not slide sideways when the email f
   await expect(page.getByText(/at least an email or a phone/)).toBeVisible();
   expect((await form.boundingBox())!.x).toBe(x);
 });
+
+test("nginx: an address without a language follows the browser's, es without the header, en for the rest", () => {
+  const conf = readFileSync("nginx.conf", "utf8");
+  const block = conf.match(/map \$http_accept_language \$home_lang \{([^}]+)\}/)![1];
+  const rules = [...block.matchAll(/"~\*(\S+)"\s+"(\w+)";/g)].map((m) => [new RegExp(m[1], "i"), m[2]] as const);
+  const lang = (h: string) => h === "" ? block.match(/""\s+"(\w+)"/)![1] : rules.find(([re]) => re.test(h))?.[1] ?? block.match(/default\s+"(\w+)"/)![1];
+  const want = { "": "es", "es-ES,es;q=0.9": "es", es: "es", "ro-RO,ro": "ro", "id-ID,id": "id", "in-ID": "id", "en-GB,en": "en", "de-DE,de;q=0.9,es;q=0.8": "en", "fr-FR": "en", "it-IT": "en", "*": "en", "est-EE": "en" };
+  for (const [header, to] of Object.entries(want)) expect(lang(header), header).toBe(to);
+  expect(conf.match(/return 302 \/\$home_lang/g)).toHaveLength(2);
+});
+
+const AGENCY = {
+  es: /^Hola, somos una agencia inmobiliaria/, en: /^Hi, we're a real estate agency/, ro: /^Bună, suntem o agenție imobiliară/, id: /^Halo, kami agen properti/,
+  fr: /^Bonjour, nous sommes une agence immobilière/, de: /^Hallo, wir sind eine Immobilienagentur/, it: /^Buongiorno, siamo un'agenzia immobiliare/, nl: /^Hallo, wij zijn een makelaarskantoor/,
+};
+for (const [lang, want] of Object.entries(AGENCY)) {
+  test(`${lang}: on the agency pages the green button writes as an agency`, async ({ page }) => {
+    await intercept(page);
+    const fab = page.locator('a[aria-label="WhatsApp"]');
+    for (const path of [`/agencias/registrar?lang=${lang}`, ...(lang in WA ? [`/${lang}/agencias`] : [])]) {
+      await page.goto(BASE + path);
+      await expect.poll(async () => new URL((await fab.getAttribute("href"))!).searchParams.get("text")).toMatch(want);
+      await fab.click();
+      expect(await waText(page)).toMatch(want);
+    }
+  });
+}
+
+test("the example phone numbers are nobody's", () => {
+  for (const lang of Object.keys(AGENCY)) expect(readFileSync(`locales/${lang}.json`, "utf8")).not.toMatch(/625 ?710 ?770/);
+});
+
+test("guide and market report: a WhatsApp link after the first section, in the language of the file", () => {
+  for (const dir of ["invertir-en-bali", "mercado-inmobiliario-bali"]) for (const [lang, want] of [["es", /^Hola, he leído /], ["en", /^Hi, I've read your /]] as const) {
+    const html = readFileSync(`content/landings/${dir}/${lang}.html`, "utf8");
+    const links = [...html.matchAll(/href="(https:\/\/wa\.me\/34684733361\?[^"]+)"/g)];
+    expect(links).toHaveLength(1);
+    expect(new URL(links[0][1]).searchParams.get("text")).toMatch(want);
+    expect(html.slice(0, links[0].index).match(/<h2/g)).toHaveLength(1);
+  }
+});
+
+for (const [lang, units] of Object.entries({ es: "Unidades 6 & 25", en: "Units 6 & 25", ro: "Unitățile 6 & 25", id: "Unit 6 & 25" })) {
+  test(`${lang}: project page on a phone: the enquiry button is in the documents block, counts its click and goes when sold out`, async ({ page }) => {
+    await intercept(page);
+    await page.setViewportSize({ width: 390, height: 844 });
+    const row = { ...PROJECT, drive_renders_links: [{ label: "Unidades 6 & 25", url: "https://example.com/x" }] };
+    let sold = {};
+    await page.route(/supabase\.co\/rest\/v1\/projects\?.*slug=in\./, (r) => r.fulfill({ json: [{ ...row, ...sold }] }));
+    await page.goto(`${BASE}/${lang}/proyecto/golf-bay-lofts-1bd-test`);
+    const docs = page.locator("section").filter({ has: page.locator("a[href='https://example.com/x']") }).last();
+    await expect(docs.locator("a[href='https://example.com/x']")).toContainText(units);
+    const buttons = page.locator("a[href*='wa.me']:not([aria-label])").filter({ visible: true });
+    await expect(buttons).toHaveCount(2);
+    await docs.locator("a[href*='wa.me']").click();
+    expect(await waText(page)).toBe(WA[lang as keyof typeof WA].project);
+    expect(await page.evaluate(() => (window as any).dataLayer.filter((e: any) => e.event === "whatsapp_click" && e.source === "project_detail").length)).toBe(1);
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await expect(buttons).toHaveCount(1);
+    sold = { visibility_status: "sold_out" };
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.reload();
+    await expect(docs).toBeVisible();
+    await expect(buttons).toHaveCount(0);
+  });
+
+  test(`${lang}: ads landing has a WhatsApp link under the form, and the contact form links to the privacy page`, async ({ page }) => {
+    await intercept(page);
+    await page.addInitScript((l) => localStorage.setItem("_unreal_lang", l), lang);
+    await page.goto(`${BASE}/lofts-globalitae`);
+    await page.locator("section:has(iframe#inline-sJULfOixnegP6pWUFDy1) a[href*='wa.me']").click();
+    expect(await waText(page)).toBe(WA[lang as keyof typeof WA].project);
+    await page.goto(`${BASE}/${lang}/contacto`);
+    const link = page.locator("form a");
+    await expect(link).toHaveAttribute("href", `/${lang}/privacidad`);
+    await expect(link).toHaveText({ es: /política de privacidad/, en: /privacy policy/, ro: /politica noastră de confidențialitate/, id: /kebijakan privasi/ }[lang]!);
+  });
+}
+
+test.describe("contact form: the lead is counted only when the saving is confirmed", () => {
+  const leads = (page: Page) => page.evaluate(() => (window as any).dataLayer.filter((e: any) => e.event === "generate_lead").length);
+  /** Opens and sends the form; every saving waits until the test answers it. */
+  const send = async (page: Page) => {
+    await intercept(page);
+    const pending: ((status: string) => Promise<void>)[] = [];
+    await page.route(/rpc\/record_attribution/, (r) => { pending.push((status) => r.fulfill({ json: { status } })); });
+    await page.clock.install();
+    await page.goto(`${BASE}/en/contacto`);
+    await page.locator("#contact-name").fill("Test");
+    await page.locator("#contact-email").fill("test@example.com");
+    const submit = page.locator("form button[type=submit]");
+    await submit.click();
+    await expect.poll(() => pending.length).toBe(1);
+    return { pending, submit, notice: page.locator("[role=status]").filter({ has: page.locator("a[href*='wa.me']") }) };
+  };
+
+  test("saved: one lead, after the answer", async ({ page }) => {
+    const { pending, submit, notice } = await send(page);
+    await expect(notice).toContainText("Saving your details");
+    expect(await waText(page)).toContain("Test"); // WhatsApp does not wait
+    expect(await leads(page)).toBe(0);
+    await pending[0]("ok");
+    await expect(notice).toContainText("We've received your details");
+    await expect.poll(() => leads(page)).toBe(1);
+    await expect(submit).toBeDisabled();
+  });
+
+  test("refused: no lead, and it can be sent again", async ({ page }) => {
+    const { pending, submit, notice } = await send(page);
+    await pending[0]("rate_limited");
+    await expect(notice).toContainText("We couldn't save your details");
+    await expect(submit).toBeEnabled();
+    expect(await leads(page)).toBe(0);
+  });
+
+  test("hung: after 15 s it says so; the retry and a late first answer count one lead", async ({ page }) => {
+    const { pending, submit, notice } = await send(page);
+    await page.clock.runFor(14_000);
+    await expect(submit).toBeDisabled();
+    await page.clock.runFor(1_500);
+    await expect(notice).toContainText("We couldn't save your details");
+    expect(await leads(page)).toBe(0);
+    await submit.click();
+    await expect.poll(() => pending.length).toBe(2);
+    await pending[0]("ok");
+    await expect(notice).toContainText("We've received your details");
+    await pending[1]("ok");
+    await page.clock.runFor(16_000);
+    await expect(notice).toContainText("We've received your details");
+    expect(await leads(page)).toBe(1);
+  });
+
+  test("late answer after WhatsApp froze the page: the notice is corrected and the lead counted", async ({ page }) => {
+    const { pending, submit, notice } = await send(page);
+    await page.clock.runFor(15_500);
+    await expect(notice).toContainText("We couldn't save your details");
+    await pending[0]("ok");
+    await expect(notice).toContainText("We've received your details");
+    await expect(submit).toBeDisabled();
+    expect(await leads(page)).toBe(1);
+  });
+});
+
+for (const [market, number] of [["es", "34625710770"], ["world", "6285128128767"]]) {
+  test(`agency portal, market ${market}: the help page gives the agencies' number`, async ({ page }) => {
+    await agencyPortal(page, market);
+    await page.goto(`${BASE}/agencias/dashboard?view=help`);
+    await expect.poll(async () => (await waLinks(page)).map((l) => l.to)).toEqual([`/${number}`]);
+  });
+}

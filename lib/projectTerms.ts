@@ -14,6 +14,8 @@ import { spanishDateIn } from "./spanishDate";
 type Tr = { en: string; ro: string; id: string };
 
 const TERMS: Record<string, Tr> = {
+  // === Etiquetas de carpetas de renders (projects.drive_renders_links) ===
+  'Unidades 6 & 25': { en: 'Units 6 & 25', ro: 'Unitățile 6 & 25', id: 'Unit 6 & 25' },
   // === Amenities / Servicios ===
   'Piscina privada': { en: 'Private pool', ro: 'Piscină privată', id: 'Kolam renang pribadi' },
   'Piscina compartida': { en: 'Shared pool', ro: 'Piscină comună', id: 'Kolam renang bersama' },

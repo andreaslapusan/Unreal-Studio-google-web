@@ -177,7 +177,7 @@
       "exploring": "Masih melihat-lihat"
     },
     "phoneLabel": "WhatsApp / Telepon",
-    "privacyNote": "Dengan mengirim, Anda menerima kebijakan privasi kami. Kami akan merespons dalam waktu kurang dari 24 jam.",
+    "privacyNote": "Dengan mengirim, Anda menerima <a>kebijakan privasi kami</a>. Kami akan merespons dalam waktu kurang dari 24 jam.",
     "directChannels": "Saluran Langsung",
     "emailLabel": "Surel",
     "generalSupport": "Dukungan Umum",
@@ -1188,7 +1188,7 @@
       "title": "Portal Investor",
       "subtitle": "Akses panel investasi Anda",
       "identifierLabel": "Email atau Telepon",
-      "identifierPlaceholder": "tu@email.com atau +34 625 710 770",
+      "identifierPlaceholder": "tu@email.com atau +34 600 000 000",
       "passwordLabel": "Kata sandi",
       "submitting": "Mengakses...",
       "submit": "Masuk ke Portal",
@@ -3515,6 +3515,7 @@
     "errorBody": "Tautan telah kedaluwarsa atau sudah digunakan."
   },
   "whatsappText": {
+    "agency": "Halo, kami agen properti dan ingin bekerja sama dengan Unreal Studio untuk menawarkan proyek Anda di Bali kepada klien kami",
     "welcome": "Halo, saya sedang mencari pilihan investasi di Bali dan ingin tahu lebih banyak tentang peluang yang saat ini tersedia di Unreal Studio",
     "project": "Halo, saya ingin tahu lebih banyak tentang proyek {{project}} di website Anda",
     "contactIntro": "Halo, saya {{name}}. Saya tertarik berinvestasi di Bali bersama Unreal Studio.",

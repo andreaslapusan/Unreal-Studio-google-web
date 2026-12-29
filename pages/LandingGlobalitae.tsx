@@ -1,5 +1,6 @@
 import React, { useMemo, useEffect, useState } from 'react';
-import { PUBLIC_PROJECT_COLS } from '../constants';
+import { PUBLIC_PROJECT_COLS, whatsappProjectUrl } from '../constants';
+import { gtmWhatsappClick } from '../lib/gtm';
 import ConstructionReportButton from '../components/ConstructionReportButton';
 import { uiLocale } from '../lib/dateLocale';
 import { formatProjectDate } from '../lib/formatProjectDate';
@@ -484,6 +485,15 @@ const LandingGlobalitae: React.FC = () => {
               />
             </div>
           </div>
+          <a
+            href={whatsappProjectUrl(project.name)}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={() => gtmWhatsappClick({ source: 'lofts_landing' })}
+            className="mt-8 inline-flex items-center justify-center gap-2 bg-[#25D366] hover:bg-[#20bd5a] text-white px-8 py-4 rounded-xl font-bold shadow-lg transition"
+          >
+            <span translate="no" className="material-symbols-outlined text-base">chat</span>{t('contact.openWhatsappBtn')}
+          </a>
         </div>
       </section>
 

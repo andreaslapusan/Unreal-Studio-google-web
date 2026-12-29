@@ -177,7 +177,7 @@
       "exploring": "Explorez opțiuni"
     },
     "phoneLabel": "WhatsApp / Telefon",
-    "privacyNote": "Prin trimitere, accepți politica noastră de confidențialitate. Răspundem în mai puțin de 24h.",
+    "privacyNote": "Prin trimitere, accepți <a>politica noastră de confidențialitate</a>. Răspundem în mai puțin de 24h.",
     "directChannels": "Canale directe",
     "emailLabel": "Email",
     "generalSupport": "Suport general",
@@ -639,7 +639,7 @@
       "title": "Portal Investitor",
       "subtitle": "Accesează panoul tău de investiții",
       "identifierLabel": "Email sau telefon",
-      "identifierPlaceholder": "tu@email.com sau +34 625 710 770",
+      "identifierPlaceholder": "tu@email.com sau +34 600 000 000",
       "passwordLabel": "Parolă",
       "submitting": "Se conectează...",
       "submit": "Accesează portalul",
@@ -3329,7 +3329,7 @@
     "contact": {
       "emailLabelRequired": "Email *",
       "emailPlaceholder": "tu@email.com",
-      "phonePlaceholder": "+34 625 710 770",
+      "phonePlaceholder": "+34 600 000 000",
       "madridCity": "Madrid, Spania",
       "madridAddressLine1": "Str. San Nicolás, 17, Centru",
       "madridAddressLine2": "28013 Madrid, Spania",
@@ -3342,7 +3342,7 @@
       "connectionError": "Eroare de conexiune.",
       "downloadBrochure": "Descărcați broșura",
       "investorAccess": "Acces investitor",
-      "emailOrPhonePlaceholder": "tu@email.com sau +34 625 710 770",
+      "emailOrPhonePlaceholder": "tu@email.com sau +34 600 000 000",
       "hidePassword": "Ascunde parola",
       "showPassword": "Afișează parola",
       "verifying": "Se verifică...",
@@ -3531,6 +3531,7 @@
     "errorBody": "Linkul a expirat sau a fost deja folosit."
   },
   "whatsappText": {
+    "agency": "Bună, suntem o agenție imobiliară și am vrea să colaborăm cu Unreal Studio pentru a le prezenta clienților noștri proiectele voastre din Bali",
     "welcome": "Bună, caut opțiuni de investiții în Bali și aș vrea să aflu mai multe despre oportunitățile disponibile acum la Unreal Studio",
     "project": "Bună, aș vrea să aflu mai multe despre proiectul {{project}} de pe site-ul vostru",
     "contactIntro": "Bună, sunt {{name}}. Mă interesează să investesc în Bali cu Unreal Studio.",

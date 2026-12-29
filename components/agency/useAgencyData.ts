@@ -9,6 +9,8 @@ import { useCallback, useEffect, useState } from 'react';
 import { supabase, getImageUrl } from '../../lib/supabase';
 import { uiLocale } from '../../lib/dateLocale';
 import { langPath } from '../LocaleRoute';
+import i18n from '../../lib/i18n';
+import { translateProjectTerm } from '../../lib/projectTerms';
 
 export interface PartnerRow {
   id: string;
@@ -93,7 +95,7 @@ export const fetchAgencyProjectFilter = async () => {
 export interface RenderLink { label: string; url: string }
 /** Carpetas por tipo si hay; si no, null (se usa drive_renders_url). */
 export const renderLinks = (p?: { drive_renders_links?: RenderLink[] | null } | null) => {
-  const l = (p?.drive_renders_links ?? []).filter((x) => x?.url);
+  const l = (p?.drive_renders_links ?? []).filter((x) => x?.url).map((x) => ({ ...x, label: translateProjectTerm(x.label, i18n.language) }));
   return l.length ? l : null;
 };
 

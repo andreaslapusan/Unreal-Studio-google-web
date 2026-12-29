@@ -5,11 +5,14 @@
  */
 import React from 'react';
 import { useTranslation } from 'react-i18next';
+import { useLocation } from 'react-router-dom';
 import { whatsappUrl, whatsappProjectUrl } from '../constants';
 import { gtmWhatsappClick } from '../lib/gtm';
 
 export default function FloatingWhatsApp() {
   const { t } = useTranslation();
+  // /es/agencias y /agencias/registrar: escribe una agencia, no un comprador.
+  const text = /\/agencias(\/|$)/.test(useLocation().pathname) ? t('whatsappText.agency') : undefined;
   // En móvil aparece al hacer scroll: en la primera pantalla tapaba filtros y formularios (Android 30-oct).
   const [scrolled, setScrolled] = React.useState(false);
   React.useEffect(() => {
@@ -19,13 +22,13 @@ export default function FloatingWhatsApp() {
   }, []);
   return (
     <a
-      href={whatsappUrl()}
+      href={whatsappUrl(text)}
       target="_blank"
       rel="noopener noreferrer"
       onClick={(e) => {
         // Dentro de una ficha, mensaje con el nombre del proyecto (ProjectDetail lo publica en body[data-project-name]).
         const pn = document.body.dataset.projectName;
-        e.currentTarget.href = pn ? whatsappProjectUrl(pn) : whatsappUrl(); // siempre: si no, quedaba el proyecto del clic anterior
+        e.currentTarget.href = pn ? whatsappProjectUrl(pn) : whatsappUrl(text); // siempre: si no, quedaba el proyecto del clic anterior
         try { gtmWhatsappClick({ source: 'floating_fab', phone: '34684733361' }); } catch { /* noop */ } }}
       aria-label="WhatsApp"
       className={`fixed bottom-5 right-5 z-[60] ${scrolled ? 'flex' : 'hidden sm:flex'} items-center gap-2 bg-[#25D366] text-white rounded-full shadow-2xl shadow-black/20 pl-3.5 pr-4 py-3 hover:scale-105 active:scale-95 transition-transform`}

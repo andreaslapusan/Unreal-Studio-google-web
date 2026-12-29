@@ -342,6 +342,17 @@ const ProjectDetail: React.FC = () => {
   }
 
   const soldOut = project.visibility_status === 'sold_out';
+  const enquiryLink = (className = '') => (
+    <a
+      href={whatsappProjectUrl(project.name)}
+      target="_blank"
+      rel="noopener noreferrer"
+      onClick={() => { try { gtmWhatsappClick({ source: 'project_detail' }); trackLead({ content_name: project.name, content_category: 'web_project_info' }); } catch { /* noop */ } }}
+      className={`w-full bg-[#25D366] hover:bg-[#20bd5a] text-white text-center px-4 py-4 rounded-xl font-bold shadow-lg flex items-center justify-center gap-2 transition ${className}`}
+    >
+      {t('fix.pd.requestProjectInfo')} <span translate="no" className="material-symbols-outlined text-base">chat</span>
+    </a>
+  );
   return (
     <div className="bg-almond transition-colors duration-300 overflow-x-clip text-left relative">
       {/* Lightbox Modal. Cerrar (X o Escape) = volver atrás en el historial; con Atrás ya está cerrado al llegar onClose. */}
@@ -563,6 +574,8 @@ const ProjectDetail: React.FC = () => {
           {(
             <section className="bg-white p-8 rounded-3xl border border-primary/10 shadow-sm">
                 <h3 className="text-2xl font-serif text-primary mb-6">{t('projectDetail.docsTitle')}</h3>
+                {/* En móvil el botón de la columna lateral queda a más de seis pantallas. */}
+                {!soldOut && enquiryLink('lg:hidden mb-4')}
                 <div className="flex flex-wrap gap-4">
                   {brochureFor(project, i18n.language) && (
                     <a href={getImageUrl(brochureFor(project, i18n.language))} target="_blank" rel="noopener noreferrer" className="flex-1 min-w-[200px] flex items-center justify-center gap-3 bg-primary text-white px-6 h-14 rounded-2xl font-bold shadow-xl border border-primary hover:bg-almond hover:text-primary transition">
@@ -574,7 +587,7 @@ const ProjectDetail: React.FC = () => {
                   {(Array.isArray((project as any).drive_renders_links) ? (project as any).drive_renders_links : []).filter((l: any) => l?.url).map((l: any) => (
                     <a key={l.url} href={l.url} target="_blank" rel="noopener noreferrer" className="flex-1 min-w-[200px] flex items-center justify-center gap-3 bg-primary text-white px-6 h-14 rounded-2xl font-bold shadow-xl border border-primary hover:bg-almond hover:text-primary transition">
                       <span translate="no" className="material-symbols-outlined">photo_library</span>
-                      {t('projectDetail.rendersType', { label: l.label })}
+                      {t('projectDetail.rendersType', { label: translateProjectTerm(l.label, i18n.language) })}
                     </a>
                   ))}
                   {((project as any).video_url || (project as any).walkthrough_url) && (
@@ -839,17 +852,7 @@ const ProjectDetail: React.FC = () => {
                   <p className="font-black uppercase tracking-widest text-xs mb-1">{t('projects.soldOutBadge')}</p>
                   <p className="text-xs text-primary/70">{t('projects.soldOutNotice')}</p>
                 </div>
-              ) : (
-              <a
-                href={whatsappProjectUrl(project.name)}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={() => { try { gtmWhatsappClick({ source: 'project_detail' }); trackLead({ content_name: project.name, content_category: 'web_project_info' }); } catch { /* noop */ } }}
-                className="w-full bg-[#25D366] hover:bg-[#20bd5a] text-white py-4 rounded-xl font-bold shadow-lg flex items-center justify-center gap-2 transition"
-              >
-                {t('fix.pd.requestProjectInfo')} <span translate="no" className="material-symbols-outlined text-base">chat</span>
-              </a>
-              )}
+              ) : enquiryLink()}
             </div>
           </div>
         </div>

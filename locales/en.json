@@ -177,7 +177,7 @@
       "exploring": "Just exploring"
     },
     "phoneLabel": "WhatsApp / Phone",
-    "privacyNote": "By submitting, you accept our privacy policy. We'll reply within 24h.",
+    "privacyNote": "By submitting, you accept our <a>privacy policy</a>. We'll reply within 24h.",
     "directChannels": "Direct Channels",
     "emailLabel": "Email",
     "generalSupport": "General Support",
@@ -639,7 +639,7 @@
       "title": "Investor Portal",
       "subtitle": "Access your investments dashboard",
       "identifierLabel": "Email or phone",
-      "identifierPlaceholder": "you@email.com or +34 625 710 770",
+      "identifierPlaceholder": "you@email.com or +34 600 000 000",
       "passwordLabel": "Password",
       "submitting": "Signing in...",
       "submit": "Enter the portal",
@@ -3304,7 +3304,7 @@
     "contact": {
       "emailLabelRequired": "Email *",
       "emailPlaceholder": "your@email.com",
-      "phonePlaceholder": "+34 625 710 770",
+      "phonePlaceholder": "+34 600 000 000",
       "madridCity": "Madrid, Spain",
       "madridAddressLine1": "C. de San Nicolás, 17, Centro",
       "madridAddressLine2": "28013 Madrid, Spain",
@@ -3317,7 +3317,7 @@
       "connectionError": "Connection error.",
       "downloadBrochure": "Download Brochure",
       "investorAccess": "Investor Access",
-      "emailOrPhonePlaceholder": "your@email.com or +34 625 710 770",
+      "emailOrPhonePlaceholder": "your@email.com or +34 600 000 000",
       "hidePassword": "Hide password",
       "showPassword": "Show password",
       "verifying": "Verifying...",
@@ -3506,6 +3506,7 @@
     "errorBody": "The link has expired or has already been used."
   },
   "whatsappText": {
+    "agency": "Hi, we're a real estate agency and we'd like to work with Unreal Studio to offer your Bali projects to our clients",
     "welcome": "Hi, I'm looking at investment options in Bali and I'd like to know more about the opportunities you have available at Unreal Studio right now",
     "project": "Hi, I'd like to know more about the {{project}} project on your website",
     "contactIntro": "Hi, I'm {{name}}. I'm interested in investing in Bali with Unreal Studio.",

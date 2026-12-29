@@ -1,13 +1,17 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { useTranslation } from 'react-i18next';
+import { Trans, useTranslation } from 'react-i18next';
 import { recordFormSubmit } from '../lib/attribution';
 import { trackLead } from '../lib/fbPixel';
 import { gtmGenerateLead, gtmWhatsappClick } from '../lib/gtm';
 import { usePageMeta } from '../components/PageMeta';
 import { whatsappUrl } from '../constants';
+import { useLangPath } from '../components/LocaleRoute';
+
+const SAVE_LIMIT_MS = 15_000;
 
 const Contact: React.FC = () => {
   const { t } = useTranslation();
+  const lp = useLangPath();
   usePageMeta({ title: t('contact.title'), description: t('contact.metaDescription') });
   const [formData, setFormData] = useState({
     name: '',
@@ -23,6 +27,7 @@ const Contact: React.FC = () => {
   // (b) ofrecer un enlace manual si el navegador bloqueó la pestaña emergente.
   // saved: null = guardando, true = lead guardado, false = no se guardó (se puede reintentar).
   const [sent, setSent] = useState<{ url: string; blocked: boolean; saved: boolean | null } | null>(null);
+  const countedLead = useRef('');
   const [noContact, setNoContact] = useState(false);
   const locked = !!sent && sent.saved !== false;
   // El aviso está encima del formulario: en móvil quedaba fuera de pantalla al pulsar el botón.
@@ -58,11 +63,8 @@ const Contact: React.FC = () => {
       defaultSource: 'web_form_contacto',
     });
 
-    // Meta Pixel: form submit = Lead conversion event.
-    trackLead({ content_name: 'Contact form', content_category: 'web_form_contacto' });
     // El formulario ahora redirige a WhatsApp del asesor (no email). El lead queda
     // registrado en GHL via recordFormSubmit (arriba) + la conversación entra por GHL WhatsApp.
-    gtmGenerateLead({ form_id: 'contact', form_destination: 'whatsapp' });
     gtmWhatsappClick({ source: 'contact_form' });
 
     const text =
@@ -75,7 +77,17 @@ const Contact: React.FC = () => {
 
     const win = window.open(url, '_blank');
     setSent({ url, blocked: !win, saved: null });
-    setSent({ url, blocked: !win, saved: await saving });
+    // url = this enquiry: a late answer never touches the notice of another one, nor undoes a confirmed save.
+    const settle = (saved: boolean) => setSent((s) => (s?.url === url && !s.saved ? { ...s, saved } : s));
+    // Race, not AbortSignal.timeout (missing in Safari < 16). Only the notice has a limit: phones freeze this page
+    // while WhatsApp is open, so the confirmation may arrive after it and still counts.
+    settle(await Promise.race([saving, new Promise<boolean>((ok) => setTimeout(() => ok(false), SAVE_LIMIT_MS))]));
+    // One lead per enquiry, even if a retry saved it twice.
+    if (!(await saving) || countedLead.current === url) return;
+    countedLead.current = url;
+    settle(true);
+    trackLead({ content_name: 'Contact form', content_category: 'web_form_contacto' });
+    gtmGenerateLead({ form_id: 'contact', form_destination: 'whatsapp' });
   };
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
@@ -271,7 +283,7 @@ const Contact: React.FC = () => {
                   </button>
                   
                   <p className="text-[10px] text-center text-gray-400">
-                    {t('contact.privacyNote')}
+                    <Trans i18nKey="contact.privacyNote" components={{ a: <a href={lp('/privacidad')} target="_blank" rel="noopener noreferrer" className="underline" /> }} />
                   </p>
                 </form>
              </div>

@@ -15,9 +15,9 @@ export const whatsappUrl = (text: string = i18n.t('whatsappText.welcome')): stri
 export const whatsappProjectUrl = (projectName: string): string =>
   whatsappUrl(i18n.t('whatsappText.project', { project: projectName }));
 
-// Contacto para AGENCIAS (17-nov): mercado 'es' → Emma (WhatsApp de la web) + hello@; resto del mundo → Chloe (+62).
+// Contacto para AGENCIAS (17-nov): mercado 'es' → Emma (su número para agencias, 22-dic; no el de la web) + hello@; resto del mundo → Chloe (+62).
 export const agencyContact = (market?: string | null): { wa: string; email: string } =>
-  market === 'es' ? { wa: WHATSAPP_NUMBER, email: 'hello@unrealstudiobali.com' } : { wa: '6285128128767', email: 'chloe@unrealstudiobali.com' };
+  market === 'es' ? { wa: '34625710770', email: 'hello@unrealstudiobali.com' } : { wa: '6285128128767', email: 'chloe@unrealstudiobali.com' };
 export const agencyWhatsappUrl = (market: string | null | undefined, text: string): string =>
   `https://wa.me/${agencyContact(market).wa}?text=${encodeURIComponent(text)}`;
 
