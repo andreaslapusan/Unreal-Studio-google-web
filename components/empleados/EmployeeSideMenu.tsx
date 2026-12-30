@@ -15,6 +15,7 @@ interface Props {
 const ITEMS: { key: string; icon: string; to: string; perm?: string; testId?: string }[] = [
   { key: 'home', icon: 'dashboard', to: '/empleados/dashboard' },
   { key: 'properties', icon: 'home_work', to: '/empleados/propiedades', perm: 'edit_properties' },
+  { key: 'upload', icon: 'upload', to: '/empleados/upload', perm: 'upload_reports', testId: 'menu-upload' },
   { key: 'qc', icon: 'rule', to: '/empleados/qc', perm: 'qc', testId: 'menu-qc' },
 ];
 
