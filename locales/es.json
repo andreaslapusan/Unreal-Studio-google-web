@@ -409,6 +409,7 @@
     "title": "Programa para agencias inmobiliarias | Unreal Studio Bali"
   },
   "agenciasRegistrar": {
+    "moreOptional": "Más datos (opcional)",
     "title": "Conviértete en Listing Partner",
     "intro": "¿Tienes una agencia inmobiliaria en Bali, España, Australia, o donde sea? Lista nuestras propiedades en tu portfolio y vende a tus clientes. Acceso a renders, dossiers actualizados y planos para que vendas con todo el material y el soporte de nuestro equipo. Las condiciones del programa te las detallamos tras validarte.",
     "agencyName": "Nombre agencia *",

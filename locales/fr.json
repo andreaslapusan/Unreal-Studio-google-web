@@ -70,6 +70,7 @@
     "tag": "Programme d'agences partenaires"
   },
   "agenciasRegistrar": {
+    "moreOptional": "Plus d'informations (facultatif)",
     "title": "Devenez partenaire de commercialisation",
     "intro": "Vous dirigez une agence immobilière à Bali, en Espagne, en Australie ou ailleurs ? Intégrez nos biens à votre portefeuille et proposez-les à vos clients. Vous aurez accès aux rendus, dossiers à jour et plans pour vendre avec tous les supports et l'accompagnement de notre équipe. Nous vous présentons les conditions du programme après validation de votre candidature.",
     "agencyName": "Nom de l'agence *",

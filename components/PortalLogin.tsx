@@ -420,6 +420,7 @@ const PortalLogin: React.FC<{ portal: PortalKey; dark?: boolean }> = ({ portal, 
             <span translate="no" className="material-symbols-outlined text-sm">mail</span>
             {t('auth.magicLink')}
           </button>
+          {portal === 'agencias' && <a href="/agencias" className="block text-center text-xs text-primary/70 underline">{t('agenciasPartnership.ctaApply')}</a>}
         </form>
       </div>
     </PortalShell>

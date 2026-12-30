@@ -14,6 +14,7 @@ import { useLangPath } from "../components/LocaleRoute";
 import { fetchAgencyProjectFilter, isOnSaleOnWeb, shortProjectName } from "../components/agency/useAgencyData";
 import { trackLead } from "../lib/fbPixel";
 import { gtmGenerateLead } from "../lib/gtm";
+import { readStoredAttribution } from "../lib/utm-tracking";
 
 interface FormState {
   agency_name: string;
@@ -32,14 +33,24 @@ interface FormState {
 
 const OTHER = "__other__";
 
-/** Email inside the outreach token, for prefill only (the signature is checked on the server). */
-function emailFromRef(ref: string | null): string {
-  if (!ref || !ref.includes(".")) return "";
+const REF_KEY = "_unreal_agency_ref";
+/** The invitation outlives its link: an agency that comes back without it keeps its origin and its promised rate. */
+function rememberRef(ref: string | null): string | null {
+  try {
+    if (ref) localStorage.setItem(REF_KEY, ref);
+    return ref || localStorage.getItem(REF_KEY);
+  } catch { return ref; }
+}
+
+/** Email and campaign inside the outreach token, for prefill and origin only (the signature is checked on the server). */
+function readRef(ref: string | null): { email: string; campaign: string } {
+  const none = { email: "", campaign: "" };
+  if (!ref || !ref.includes(".")) return none;
   try {
     const b = ref.split(".")[0].replace(/-/g, "+").replace(/_/g, "/");
     const p = JSON.parse(atob(b + "===".slice((b.length + 3) % 4)));
-    return typeof p.email === "string" ? p.email : "";
-  } catch { return ""; }
+    return { email: typeof p.email === "string" ? p.email : "", campaign: typeof p.campaign === "string" ? p.campaign : "" };
+  } catch { return none; }
 }
 
 const PRIORITY = ["amante", "deseo", "golf bay lofts"];
@@ -60,7 +71,8 @@ export default function AgenciasRegistrar() {
   const { t, i18n } = useTranslation();
   const [sp] = useSearchParams();
   const lp = useLangPath();
-  const ref = sp.get("ref");
+  const urlRef = sp.get("ref");
+  const ref = useMemo(() => rememberRef(urlRef), [urlRef]);
   // Outreach goes out in en/fr/de/it/nl too; an unknown ?lang= falls back to "en" (agency_apply stores fr/de/it/nl as "en").
   const qLang = sp.get("lang");
   const urlLang = qLang ? (["es", "en", "ro", "id", "fr", "de", "it", "nl"].includes(qLang) ? qLang : "en") : null;
@@ -90,11 +102,11 @@ export default function AgenciasRegistrar() {
       });
   }, []);
   useEffect(() => { document.title = `${t('agenciasRegistrar.title')} | Unreal Studio Bali`; }, [t]);
-  const prefillEmail = useMemo(() => emailFromRef(ref), [ref]);
+  const invited = useMemo(() => readRef(ref), [ref]);
   const [form, setForm] = useState<FormState>({
     agency_name: "",
     manager_name: "",
-    email: prefillEmail,
+    email: invited.email,
     phone: "",
     whatsapp: "",
     website: "",
@@ -152,13 +164,18 @@ export default function AgenciasRegistrar() {
     setSubmitting(true);
     setError("");
     try {
+      // Same source for the three: this link's UTMs, or the ones of the link that first brought this visitor.
+      const stored = readStoredAttribution();
+      const utm = sp.get("utm_source")
+        ? { source: sp.get("utm_source"), medium: sp.get("utm_medium"), campaign: sp.get("utm_campaign") }
+        : { source: stored?.source ?? null, medium: stored?.medium ?? null, campaign: stored?.campaign ?? null };
       const { data, error: rpcErr } = await supabase.rpc("agency_apply", { p: {
         ...form,
         projects_interested: form.projects_interested.map((x) => (x === OTHER ? t("agencyFunnel.signup.other") : x)),
         email: form.email.trim().toLowerCase(),
         whatsapp: normWa(form.whatsapp), website: normalizeWeb(form.website),
-        lang, ref, campaign: sp.get("utm_campaign"),
-        utm_source: sp.get("utm_source"), utm_medium: sp.get("utm_medium"), utm_campaign: sp.get("utm_campaign"),
+        lang, ref, campaign: invited.campaign || utm.campaign,
+        utm_source: utm.source, utm_medium: utm.medium, utm_campaign: utm.campaign,
         accept_terms: terms, company_url: honey, elapsed_ms: Date.now() - started.current,
       } });
       if (rpcErr) throw rpcErr;
@@ -245,7 +262,7 @@ export default function AgenciasRegistrar() {
               <input
                 type="tel" name="whatsapp" required autoComplete="tel" value={form.whatsapp}
                 onChange={(e) => update("whatsapp", e.target.value)}
-                placeholder="+62 812..."
+                placeholder={t('agenciasRegistrar.errWhatsapp').match(/\+[\d ]+\d/)?.[0]}
                 aria-invalid={bad.includes("whatsapp")} aria-describedby={bad.includes("whatsapp") ? "err-whatsapp" : undefined}
                 className={inputCls("whatsapp")}
               />
@@ -307,6 +324,9 @@ export default function AgenciasRegistrar() {
             </div>
           </div>
 
+          {/* Invited agencies see the optional questions folded; the rest, open as before. */}
+          <details open={!ref} className="space-y-5">
+          <summary className="cursor-pointer text-sm font-medium text-primary">{t('agenciasRegistrar.moreOptional')}</summary>
           <label className="block">
             <span className="text-sm font-medium text-primary">{t('agenciasRegistrar.monthlyVolume')}</span>
             <select
@@ -353,6 +373,7 @@ export default function AgenciasRegistrar() {
               className="mt-1 block w-full rounded-lg border border-primary/20 px-4 py-2.5 outline-none"
             />
           </label>
+          </details>
 
           {/* Honeypot: invisible for people, bots fill it. Non-URL label/name so browser autofill skips it (17-nov: autofill hid a real signup); the RPC now flags instead of dropping. */}
           <div aria-hidden="true" style={{ position: 'absolute', left: '-10000px', width: 1, height: 1, overflow: 'hidden' }}>

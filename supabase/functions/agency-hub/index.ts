@@ -8,7 +8,7 @@
  */
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.107.0";
 import { SMTPClient } from "https://deno.land/x/denomailer@1.6.0/mod.ts";
-import { T, L, fill, REPORT } from "./texts.ts";
+import { MAIL, T, L, fill, REPORT } from "./texts.ts";
 import { logMail } from "../_shared/outbox.ts";
 import * as D from "../_shared/emailDesign.ts";
 import { withCors } from "../_shared/cors.ts";
@@ -191,7 +191,10 @@ async function welcome(partnerId, kind = "welcome") {
   const p = await loadPartner(partnerId);
   if (p.status !== "approved" || p.deleted_at) return { ok: false, error: "partner_not_active" };
   const uid = await ensureUser(p);
-  const lang = L(p.lang), t = T[lang];
+  // The database keeps "en" for a fr/de/it/nl sign-up (no portal in those languages); the letter it came from says which one to write in.
+  // shortcut: an agency that applied twice finds no single row and gets English; store the form language if that ever matters.
+  const { data: app } = L(p.lang) === "en" ? await db.from("listing_partner_applications").select("auto_check").eq("email", p.email).maybeSingle() : { data: null };
+  const lang = L(p.lang), t = MAIL[/^world-v2-\w+-(fr|de|it|nl)\b/.exec(app?.auto_check?.ref?.campaign ?? "")?.[1]] ?? T[lang];
   const pw = await tempPassword(p, uid, kind === "welcome");
   // Setting a password kills the recovery link made before it, and that link lasts 1 h anyway: with a temporary password the button opens the login.
   const link = pw ? portalUrl(lang) : await recoveryLink(uid);
@@ -208,7 +211,7 @@ async function welcome(partnerId, kind = "welcome") {
     + D.small(esc(t.footer))
     + BTN(link, pw ? t.tempButton : t.welcomeButton);
   // owner 17-nov: never attach an agreement to the welcome; the contract flow lives in the portal ("Contrato")
-  const r = await sendMail(p.email, subject, inner, [], p.market, { lang, eyebrow: D.tx(lang, "ey_agency") });
+  const r = await sendMail(p.email, subject, inner, [], p.market, { lang, eyebrow: t.eyebrow ?? D.tx(lang, "ey_agency") });
   if (r.ok && !reminder) await db.from("listing_partners").update({ welcomed_at: new Date().toISOString() }).eq("id", p.id);
   return r;
 }

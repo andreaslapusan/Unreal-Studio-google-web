@@ -410,6 +410,7 @@
     "title": "Program Mitra Agen Properti | Unreal Studio Bali"
   },
   "agenciasRegistrar": {
+    "moreOptional": "Detail tambahan (opsional)",
     "title": "Jadilah Mitra Listing",
     "intro": "Punya agensi real estate? Listing properti kami dan jual kepada klien Anda. Akses ke render, dossier terbaru, dan denah. Ketentuan program kami jelaskan setelah validasi.",
     "agencyName": "Nama agensi *",

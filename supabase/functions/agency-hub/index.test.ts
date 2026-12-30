@@ -43,7 +43,7 @@ const remind = async () => (await handler(new Request("https://f.example/", { me
 const button = (html: string) => [...html.matchAll(/<a href="([^"]+)"/g)].map((m) => m[1]).filter((h) => h.includes("/verify") || /\/(portal-agencias|agencies|agentii|agensi)$/.test(h));
 
 const LOGIN = { es: "/es/portal-agencias", en: "/en/agencies", ro: "/ro/agentii", id: "/id/agensi" };
-const { T } = await import("./texts.ts");
+const { T, MAIL } = await import("./texts.ts");
 for (const lang of ["es", "en", "ro", "id"] as const) {
   const base = { id: "p1", user_id: "u1", email: "a@example.com", agency_name: "A", status: "approved", lang, market: "world", login_reminders: 0 };
 
@@ -70,6 +70,18 @@ for (const lang of ["es", "en", "ro", "id"] as const) {
 }
 partner = { ...partner, market: "es", login_reminders: 0 }; g.mails = []; await remind();
 assert.ok(g.mails[0].html.includes('href="https://wa.me/34625710770"') && !g.mails[0].html.includes("calendar.google.com") && !g.mails[0].html.includes("6285128128767"));
+
+// Sign-ups from a fr/de/it/nl letter: mail in their language, button to the English login; any other origin keeps the stored language.
+for (const [campaign, lang, want] of [["world-v2-cold-fr", "en", "fr"], ["world-v2-cold-de-b", "en", "de"], ["world-v2-cold-it-b", "en", "it"], ["world-v2-fu1-nl", "en", "nl"], ["world-v2-cold-en-b", "en", null], ["by-hand", "en", null], ["world-v2-cold-de-b", "ro", null]] as const) {
+  partner = { ...partner, lang, market: "world", login_reminders: 0, commission_close_pct: 5, commission_referral_pct: 3 }; pwRow = { temp_password: "fake-temp-password" }; g.mails = [];
+  application = { auto_check: { ref: { campaign } } }; await remind();
+  const t = want ? MAIL[want] : T[lang], { html, subject } = g.mails[0];
+  assert.ok(subject === t.reminderSubject && html.includes(t.tempButton) && html.includes("5") && !/\{\w+\}|undefined/.test(html), `${campaign}: ${subject}`);
+  assert.deepEqual(button(html).at(-1), "https://unrealstudiobali.com" + LOGIN[lang], campaign);
+}
+application = {};
+const used = Object.keys(MAIL.fr).sort();
+for (const l of Object.keys(MAIL)) { assert.deepEqual(Object.keys(MAIL[l]).sort(), used, l); for (const k of used) if (k !== "eyebrow") assert.deepEqual((MAIL[l][k].match(/\{\w+\}/g) ?? []).sort(), (T.en[k].match(/\{\w+\}/g) ?? []).sort(), `${l}.${k}`); }
 
 // Commission by invitation code (TG23144). Codes built like jobs/tools/agency_signup_link.py: base64url(json).base64url(hmac), exp = made + 14 days.
 const { createHmac } = await import("node:crypto");

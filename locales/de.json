@@ -70,6 +70,7 @@
     "tag": "Partneragentur-Programm"
   },
   "agenciasRegistrar": {
+    "moreOptional": "Weitere Angaben (optional)",
     "title": "Werden Sie Vertriebspartner",
     "intro": "Sie führen eine Immobilienagentur auf Bali, in Spanien, Australien oder anderswo? Nehmen Sie unsere Objekte in Ihr Portfolio auf und verkaufen Sie sie an Ihre Kunden. Sie erhalten Zugang zu Renderings, aktuellen Exposés und Grundrissen – so verkaufen Sie mit dem kompletten Material und der Unterstützung unseres Teams. Die Programmkonditionen erläutern wir Ihnen nach Ihrer Freischaltung.",
     "agencyName": "Name der Agentur *",

@@ -409,6 +409,7 @@
     "title": "Program pentru agenții imobiliare | Unreal Studio Bali"
   },
   "agenciasRegistrar": {
+    "moreOptional": "Mai multe detalii (opțional)",
     "title": "Devino Listing Partner",
     "intro": "Ai o agenție imobiliară în Bali, Spania, Australia sau oriunde? Listează proprietățile noastre în portofoliul tău și vinde clienților tăi. Acces la randări, dosare actualizate și planuri ca să vinzi cu tot materialul și sprijinul echipei noastre. Condițiile programului ți le detaliem după validare.",
     "agencyName": "Nume agenție *",

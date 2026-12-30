@@ -70,6 +70,7 @@
     "tag": "Programma agenzie partner"
   },
   "agenciasRegistrar": {
+    "moreOptional": "Altri dettagli (facoltativo)",
     "title": "Diventa partner commerciale",
     "intro": "Gestisci un'agenzia immobiliare a Bali, in Spagna, in Australia o altrove? Inserisci i nostri immobili nel tuo portafoglio e proponili ai tuoi clienti. Avrai accesso a render, dossier aggiornati e planimetrie per vendere con tutto il materiale e il supporto del nostro team. Ti illustriamo le condizioni del programma dopo averti validato.",
     "agencyName": "Nome dell'agenzia *",
