@@ -350,7 +350,7 @@
   "agenciasPartnership": {
     "tag": "Program Mitra Listing",
     "heroTitle1": "Listing villa kami di Bali.",
-    "heroTitle2": "Dapatkan 5% komisi per unit terjual.",
+    "heroTitle2": "Jual properti di Bali kepada klien Anda.",
     "heroBody": "Apakah Anda memiliki agensi real estate dengan klien yang tertarik investasi di luar negeri? Kami sediakan semua materi untuk menjual villa kami seolah-olah milik Anda.",
     "ctaApply": "Daftar sekarang",
     "ctaLogin": "Sudah jadi mitra — masuk",
@@ -365,7 +365,7 @@
     "benefits": [
       {
         "title": "Material Penjualan Lengkap",
-        "body": "Dokumen, gambar, render, tur virtual, video udara, dan lokasi. Dokumentasi yang diperbarui dan siap untuk dibagikan dengan klien Anda dari portal pribadi."
+        "body": "Dokumen, gambar, render, dan lokasi. Dokumentasi yang diperbarui dan siap untuk dibagikan dengan klien Anda dari portal pribadi."
       },
       {
         "title": "Pendampingan Tim Kami",
@@ -394,8 +394,8 @@
         "body": "Lengkapi formulir dengan data agen Anda, negara Anda, dan profil klien Anda. Dua menit."
       },
       {
-        "title": "Validasi dalam 24-48 Jam",
-        "body": "Kami melakukan panggilan atau percakapan untuk mengenal saluran Anda. Jika sesuai, kami mengaktifkan akses Anda."
+        "title": "Validasi",
+        "body": "Jika semuanya lengkap, akses dikirim melalui surel dalam beberapa menit. Jika tidak, tim kami meninjaunya dalam 24 jam."
       },
       {
         "title": "Akses ke Portal Mitra",
@@ -411,7 +411,7 @@
   },
   "agenciasRegistrar": {
     "title": "Jadilah Mitra Listing",
-    "intro": "Punya agensi real estate? Listing properti kami dan dapatkan komisi 5% per unit terjual. Akses ke render, walkthrough, dossier terbaru, rencana pembayaran lengkap, dan video drone.",
+    "intro": "Punya agensi real estate? Listing properti kami dan jual kepada klien Anda. Akses ke render, dossier terbaru, dan denah. Ketentuan program kami jelaskan setelah validasi.",
     "agencyName": "Nama agensi *",
     "managerName": "Manajer / kontak utama",
     "whatsapp": "WhatsApp *",
@@ -2836,7 +2836,7 @@
     "pageTitleProject": "Paket Agen · {{name}} — Unreal Studio Bali",
     "headerKicker": "Paket untuk Agen",
     "priceLabel": "Harga",
-    "commissionIncluded": "{{furnishing}} · termasuk komisi 5%",
+    "commissionIncluded": "{{furnishing}} · termasuk komisi {{pct}}%",
     "summaryTitle": "Ringkasan",
     "galleryTitle": "Galeri",
     "sectionIdentification": "Identifikasi",
@@ -2893,7 +2893,6 @@
     "notAvailable": "tidak tersedia",
     "floorPlansTitle": "Rencana lantai",
     "footerLine1": "Pack agen · Unreal Studio Bali · Data terkini secara langsung",
-    "footerLine2": "Komisi default: 5% sudah termasuk dalam harga. Untuk kesepakatan khusus, hubungi langsung.",
     "backToPortal": "Portal",
     "goLogin": "Masuk"
   },
@@ -3940,9 +3939,9 @@
       "pitch4": "Unreal selalu menangani sisi hukum dan formalisasi penjualan; Anda fokus pada klien.",
       "objTitle": "Keberatan umum dan cara menjawabnya",
       "q1": "\"Apakah orang asing bisa membeli di Bali?\"",
-      "a1": "Ya, melalui leasehold: hak guna dan pengelolaan selama tahun yang ditetapkan dalam kontrak. Ini jalur hukum yang umum bagi investor asing; freehold hanya untuk warga Indonesia.",
+      "a1": "Ya. Bentuk pembelian dan jumlah tahun tiap proyek ada di halamannya. Untuk pertanyaan hukum, minta panggilan dengan tim.",
       "q2": "\"Saya ragu dengan leasehold, itu bukan milik saya.\"",
-      "a2": "Ini formula hukum yang mapan yang memberi hak untuk menggunakan, menyewakan, dan menjual kembali properti selama seluruh masa kontrak. Jumlah tahun dan opsi perpanjangan tiap proyek ada di halamannya.",
+      "a2": "Jumlah tahun dan opsi perpanjangan tiap proyek ada di halamannya. Sampaikan pertanyaan hukum kepada tim dalam panggilan.",
       "q3": "\"Apakah imbal hasilnya dijamin?\"",
       "a3": "Tidak. Unreal tidak menjamin sewa, imbal hasil, atau pembelian kembali. Angka adalah estimasi berdasarkan properti sebanding, sebagian milik kami sendiri dan disewakan di jalan yang sama. Pengelolaan sewa bersifat opsional, dengan pengelola tepercaya di tiap area.",
       "q4": "\"Terlalu jauh, saya tidak bisa memantau pembangunan.\"",
@@ -3955,17 +3954,14 @@
       "p1": "Daftarkan klien di \"Klien saya\" sebelum ia menghubungi Unreal.",
       "p2": "Presentasikan proyek dengan materi resmi dan tautan Anda; minta panggilan atau presentasi online dengan tim bila perlu.",
       "p3": "Konfirmasi ketersediaan unit dan klien memesannya.",
-      "p4": "Penandatanganan kontrak di hadapan notaris (PPAT) di Indonesia; biaya notaris pembeli sekitar 1% dari harga. Unreal Studio menangani seluruh proses hukum dari awal hingga akhir.",
+      "p4": "Tim menjelaskan penandatanganan kontrak dan biaya pembeli sebelum ada yang ditandatangani.",
       "p5": "Pembayaran bertahap sesuai progres konstruksi; data bank diberikan saat penandatanganan.",
       "p6": "Diserahkan selesai dengan semua perlengkapan tetap (dapur, kamar mandi, lemari, kolam). Perabot untuk disewakan adalah paket terpisah.",
       "rulesTitle": "Aturan emas",
       "r1": "Jangan menjanjikan apa pun di luar informasi Unreal (sewa, jadwal, jaminan).",
       "r2": "Selalu publikasikan dan presentasikan dengan harga yang diberikan; untuk harga lain, tanyakan dulu.",
       "r3": "Konfirmasikan unit dengan tim sebelum mempresentasikannya: ketersediaan berubah setiap hari.",
-      "r4": "Luas meter persegi, izin, dan masalah hukum tertentu: serahkan ke tim melalui panggilan.",
-      "guideTitle": "Panduan investor",
-      "guideSub": "Pertanyaan yang paling sering diajukan investor (leasehold, notaris, sewa, warisan, pajak Spanyol). Bagikan ke klien Anda.",
-      "guideCta": "Unduh PDF (Spanyol)"
+      "r4": "Luas meter persegi, izin, dan masalah hukum tertentu: serahkan ke tim melalui panggilan."
     },
     "contract": {
       "sub": "Perjanjian kerja sama Anda dengan Unreal Studio dan perjanjian proyek untuk klien Anda, selalu dalam PDF.",
@@ -4113,7 +4109,7 @@
       "terms": "ketentuan",
       "privacy": "kebijakan privasi",
       "and": "dan",
-      "agreement": "perjanjian kerja sama agensi (komisi sesuai pasar; akan Anda terima melalui surel).",
+      "agreement": "perjanjian kerja sama agensi (komisi Anda dan perjanjiannya ada di portal).",
       "other": "Lainnya",
       "successAuto": "Periksa surel Anda dalam beberapa menit: jika semuanya sesuai, akses portal akan dikirim. Jika tidak, tim meninjaunya dalam 24 jam.",
       "already_partner": "Surel ini sudah terdaftar sebagai agensi mitra. Masuk melalui halaman masuk agensi (di bawah).",
@@ -4150,7 +4146,7 @@
       "consentRequired": "Konfirmasikan bahwa klien setuju datanya dibagikan.",
       "ok": "Klien terdaftar pada {{date}}. Konfirmasi telah kami kirim melalui surel: itu bukti pendaftaran Anda.",
       "already_registered": "Klien ini sudah terdaftar. Jika menurut Anda ini keliru, hubungi kami.",
-      "received": "Permintaan diterima pada {{date}}. Kami akan mengonfirmasi melalui surel jika klien terdaftar atas nama agensi Anda.",
+      "received": "Permintaan diterima pada {{date}}. Jika surel konfirmasi tidak tiba dalam satu jam, hubungi kami.",
       "rate_limited": "Anda mengirim terlalu banyak permintaan dalam waktu singkat. Coba lagi nanti atau hubungi kami.",
       "consent_required": "Konfirmasikan bahwa klien setuju datanya dibagikan.",
       "contact_required": "Isi surel atau telepon klien.",

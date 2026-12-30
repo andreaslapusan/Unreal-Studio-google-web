@@ -137,7 +137,7 @@ export default function AgencyClients({ data, go }: { data: AgencyData; go: (v: 
             <p className="text-xs text-primary/60">{t('agenciasDashboard.leads.body')}</p>
             <input className={input} placeholder={t('agenciasDashboard.leads.name')} value={form.client_name} onChange={set('client_name')} required maxLength={200} />
             <input className={input} type="email" placeholder={t('agenciasDashboard.leads.email')} value={form.client_email} onChange={set('client_email')} maxLength={200} />
-            <input className={input} type="tel" placeholder={t('agenciasDashboard.leads.phone')} value={form.client_phone} onChange={set('client_phone')} maxLength={50} />
+            <input className={input} type="tel" placeholder={t('agenciasDashboard.leads.phone')} value={form.client_phone} onChange={set('client_phone')} required maxLength={50} />
             <input className={input} placeholder={t('agenciasDashboard.leads.country')} value={form.country} onChange={set('country')} maxLength={100} />
             <select className={input} value={form.property_id} onChange={set('property_id')}>
               <option value="">{t('agenciasDashboard.leads.project')}</option>

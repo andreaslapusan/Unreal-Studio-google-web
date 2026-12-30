@@ -364,7 +364,7 @@
     "benefits": [
       {
         "title": "Material de venta completo",
-        "body": "Dossiers, planos, renders, recorridos virtuales, vídeo aéreo y ubicación. Documentación actualizada y lista para compartir con tus clientes desde tu portal privado."
+        "body": "Dossiers, planos, renders y ubicación. Documentación actualizada y lista para compartir con tus clientes desde tu portal privado."
       },
       {
         "title": "Acompañamiento de nuestro equipo",
@@ -393,8 +393,8 @@
         "body": "Completa el formulario con los datos de tu agencia, tu país y el perfil de tus clientes. Dos minutos."
       },
       {
-        "title": "Validación en 24-48 h",
-        "body": "Mantenemos una llamada o conversación para conocer tu canal. Si encajamos, activamos tu acceso."
+        "title": "Validación",
+        "body": "Si todo está en orden, el acceso llega por email en unos minutos. Si no, el equipo lo revisa en 24 h."
       },
       {
         "title": "Acceso al portal de partners",
@@ -410,7 +410,7 @@
   },
   "agenciasRegistrar": {
     "title": "Conviértete en Listing Partner",
-    "intro": "¿Tienes una agencia inmobiliaria en Bali, España, Australia, o donde sea? Lista nuestras propiedades en tu portfolio y vende a tus clientes. Acceso a renders, walkthroughs, dossiers actualizados, planos y videos drone para que vendas con todo el material y el soporte de nuestro equipo. Las condiciones del programa te las detallamos tras validarte.",
+    "intro": "¿Tienes una agencia inmobiliaria en Bali, España, Australia, o donde sea? Lista nuestras propiedades en tu portfolio y vende a tus clientes. Acceso a renders, dossiers actualizados y planos para que vendas con todo el material y el soporte de nuestro equipo. Las condiciones del programa te las detallamos tras validarte.",
     "agencyName": "Nombre agencia *",
     "managerName": "Manager / contacto principal",
     "whatsapp": "WhatsApp *",
@@ -2827,7 +2827,7 @@
     "pageTitleProject": "Pack Agencia · {{name}} — Unreal Studio Bali",
     "headerKicker": "Pack para Agencias",
     "priceLabel": "Precio",
-    "commissionIncluded": "{{furnishing}} · 5 % de comisión incluida",
+    "commissionIncluded": "{{furnishing}} · {{pct}} % de comisión incluida",
     "summaryTitle": "Resumen",
     "galleryTitle": "Galería",
     "sectionIdentification": "Identificación",
@@ -2884,7 +2884,6 @@
     "notAvailable": "no disponible",
     "floorPlansTitle": "Planos",
     "footerLine1": "Pack para agencias · Unreal Studio Bali · Datos actualizados en tiempo real",
-    "footerLine2": "Comisión por defecto: 5% incluida en el precio. Para acuerdos especiales, contacta directamente.",
     "earningsBody": "Comisión estimada si vendes todo el inventario disponible que tienes asignado:",
     "earningsHint": "Calculada al 5% sobre el precio de agencia (puede variar por ajustes individuales).",
     "backToPortal": "Portal",
@@ -3933,9 +3932,9 @@
       "pitch4": "Unreal lleva siempre la parte legal y la formalización de la venta; tú te centras en el cliente.",
       "objTitle": "Objeciones típicas y cómo responder",
       "q1": "«¿Un extranjero puede comprar en Bali?»",
-      "a1": "Sí, mediante leasehold: un derecho de uso y explotación durante los años fijados en contrato. Es la fórmula legal habitual para inversores extranjeros; el freehold está reservado a ciudadanos indonesios.",
+      "a1": "Sí. La forma de compra y los años de cada proyecto están en su ficha. Para dudas legales, pide una llamada con el equipo.",
       "q2": "«El leasehold no me convence, no es mío.»",
-      "a2": "Es una fórmula legal consolidada que da derecho a usar, alquilar y revender la propiedad durante todo el plazo. Los años y las opciones de extensión de cada proyecto están en su ficha.",
+      "a2": "Los años y las opciones de extensión de cada proyecto están en su ficha. Las preguntas legales, pásalas al equipo en una llamada.",
       "q3": "«¿Me garantizáis la rentabilidad?»",
       "a3": "No. Unreal no garantiza rentas, rentabilidad ni recompra. Las cifras son estimaciones basadas en propiedades comparables, algunas propias y alquiladas en la misma calle. La gestión del alquiler es opcional, con gestoras de confianza en cada zona.",
       "q4": "«Está muy lejos, no podré seguir la obra.»",
@@ -3948,17 +3947,14 @@
       "p1": "Registra al cliente en «Mis clientes» antes de que contacte con Unreal.",
       "p2": "Presenta el proyecto con el material oficial y tu link; pide una llamada o presentación online con el equipo si hace falta.",
       "p3": "Confirma la disponibilidad de la unidad y el cliente la reserva.",
-      "p4": "Firma del contrato ante notario (PPAT) en Indonesia; los honorarios notariales del comprador son aproximadamente el 1 % del precio. Unreal Studio se encarga de todo el proceso legal de principio a fin.",
+      "p4": "El equipo os explica la firma del contrato y los gastos del comprador antes de firmar.",
       "p5": "Pagos por fases según el avance de obra; los datos bancarios se facilitan al firmar.",
       "p6": "Entrega terminada con todo lo fijo (cocina, baño, armarios, piscina). El amueblado para alquilar es un paquete aparte.",
       "rulesTitle": "Reglas de oro",
       "r1": "No prometas nada que no esté en la información de Unreal (rentas, plazos, garantías).",
       "r2": "Publica y presenta siempre al precio facilitado; para otro precio, consulta antes.",
       "r3": "Confirma la unidad con el equipo antes de presentarla: la disponibilidad cambia cada día.",
-      "r4": "Metros cuadrados, licencias y temas legales concretos: pásalos al equipo en una llamada.",
-      "guideTitle": "Guía para inversores",
-      "guideSub": "Las preguntas que más hacen los inversores (leasehold, notario, alquiler, herencia, fiscalidad España). Compártela con tus clientes.",
-      "guideCta": "Descargar PDF (ES)"
+      "r4": "Metros cuadrados, licencias y temas legales concretos: pásalos al equipo en una llamada."
     },
     "contract": {
       "sub": "Tu acuerdo de colaboración con Unreal Studio y los acuerdos de proyecto para tus clientes, siempre en PDF.",
@@ -4106,7 +4102,7 @@
       "terms": "términos",
       "privacy": "la política de privacidad",
       "and": "y el",
-      "agreement": "acuerdo de colaboración con agencias (comisión según mercado; lo recibiréis por email).",
+      "agreement": "acuerdo de colaboración con agencias (vuestra comisión y el acuerdo están en el portal).",
       "other": "Otros",
       "successAuto": "Revisad vuestro correo en unos minutos: si todo está en orden, os llegará el acceso al portal. Si no, el equipo lo revisa en 24 h.",
       "already_partner": "Este email ya es una agencia colaboradora. Entrad desde el acceso de agencias (abajo).",
@@ -4143,7 +4139,7 @@
       "consentRequired": "Confirma que el cliente ha aceptado compartir sus datos.",
       "ok": "Cliente registrado el {{date}}. Os hemos enviado la confirmación por email: es vuestra prueba de registro.",
       "already_registered": "Este cliente ya estaba registrado. Si crees que es un error, escríbenos.",
-      "received": "Solicitud recibida el {{date}}. Te confirmaremos por email si el cliente queda registrado a vuestro nombre.",
+      "received": "Solicitud recibida el {{date}}. Si no os llega la confirmación por email en una hora, escribidnos.",
       "rate_limited": "Has enviado muchas solicitudes en poco tiempo. Inténtalo más tarde o escríbenos.",
       "consent_required": "Confirma que el cliente ha aceptado compartir sus datos.",
       "contact_required": "Pon el email o el teléfono del cliente.",

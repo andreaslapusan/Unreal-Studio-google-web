@@ -136,15 +136,14 @@ const AgencyPack: React.FC = () => {
   const [project, setProject] = useState<ProjectAgencyRow | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [agency, setAgency] = useState<{ lang: string | null; market: string | null; agency_name: string } | null>(null);
+  const [agency, setAgency] = useState<{ lang: string | null; market: string | null; agency_name: string; commission_close_pct: number | null } | null>(null);
 
   // Resolve translatable field by current language. Falls back to ES (base).
   const tr = (p: ProjectAgencyRow | null, base: keyof ProjectAgencyRow): string | null => {
     if (!p) return null;
     const lang = (i18n.language || 'es').slice(0, 2);
     if (lang === 'en') return ((p as any)[`${String(base)}_en`] as string) || (p[base] as any) || null;
-    if (lang === 'ro') return ((p as any)[`${String(base)}_ro`] as string) || (p[base] as any) || null;
-    if (lang === 'id') return ((p as any)[`${String(base)}_id`] as string) || (p[base] as any) || null;
+    if (lang !== 'es') return ((p as any)[`${String(base)}_${lang}`] as string) || ((p as any)[`${String(base)}_en`] as string) || (p[base] as any) || null;
     return (p[base] as any) || null;
   };
 
@@ -155,7 +154,7 @@ const AgencyPack: React.FC = () => {
       // Datos internos del pack: solo staff o agencia con sesión (RPC agency_pack_get)
       const { data: rows, error } = await supabase.rpc('agency_pack_get', { p_slug: slug });
       // idioma, mercado y nombre de la agencia logueada (RLS: solo su fila; staff ve muchas → se ignora y se usa el idioma de la web)
-      void supabase.from('listing_partners').select('lang, market, agency_name').limit(2).then(({ data: me }) => { if (me?.length === 1) setAgency(me[0]); }, () => {});
+      void supabase.from('listing_partners').select('lang, market, agency_name, commission_close_pct').limit(2).then(({ data: me }) => { if (me?.length === 1) setAgency(me[0]); }, () => {});
       const data = Array.isArray(rows) ? rows[0] ?? null : null;
       if (error) {
         setError(t('agencyPack.loginRequired'));
@@ -223,7 +222,7 @@ const AgencyPack: React.FC = () => {
           <div className={cardCls + ' !p-5 md:!p-6'}>
             <p className="text-[11px] font-black uppercase tracking-widest text-primary/50">{t('agencyPack.priceLabel')}</p>
             <p className="font-serif text-4xl md:text-5xl mt-1 leading-none">{soldOut ? t('projects.soldOutBadge') : formatPrice(project.investor_price) ?? '—'}</p>
-            <p className="text-xs text-primary/60 mt-3 leading-relaxed">{t('agencyPack.commissionIncluded', { furnishing: furnishingLabel })}</p>
+            <p className="text-xs text-primary/60 mt-3 leading-relaxed">{agency?.commission_close_pct != null ? t('agencyPack.commissionIncluded', { furnishing: furnishingLabel, pct: Number(agency.commission_close_pct) }) : furnishingLabel}</p>
           </div>
         </div>
       </header>
@@ -288,9 +287,6 @@ const AgencyPack: React.FC = () => {
               {project.extension_cost_usd != null ? (project.extension_cost_usd === 0 ? t('agencyPack.atMarketPrice') : usd(project.extension_cost_usd)) : null}
             </Field>
             <Field label={t('agencyPack.fieldLeasePaid')}>{project.lease_years_paid == null ? null : project.lease_years_paid ? t('agencyPack.yesFull') : t('agencyPack.no')}</Field>
-            <Field label={t('agencyPack.fieldZoning')}>{tr(project, 'zoning_type')}</Field>
-            <Field label={t('agencyPack.fieldPermit')}>{tr(project, 'building_permit_status')}</Field>
-            <Field label={t('agencyPack.fieldStructuralWarranty')}>{tr(project, 'structural_warranty')}</Field>
           </Card>
 
           <Card title={t('agencyPack.sectionIdentification')}>
@@ -346,7 +342,7 @@ const AgencyPack: React.FC = () => {
         )}
 
         <p className="text-center text-xs text-primary/40 pt-6 border-t border-primary/10 leading-relaxed">
-          {t('agencyPack.footerLine1')}<br />{t('agencyPack.footerLine2')}
+          {t('agencyPack.footerLine1')}
         </p>
       </main>
     </div>

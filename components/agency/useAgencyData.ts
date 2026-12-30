@@ -360,7 +360,7 @@ export function useAgencyData(userId: string | undefined, notLinkedMsg: string):
           const pr = bySlug.get(w.slug);
           return {
             id: pr?.id ?? w.id, project_id: w.id, slug: w.slug, name: w.name,
-            short_pitch: pr?.short_pitch ?? w.description ?? null,
+            short_pitch: w.description ?? pr?.short_pitch ?? null,
             area: pr?.area ?? w.location,
             delivery_date: w.completion_date || pr?.delivery_date || null,
             hero_image_url: pr?.hero_image_url ?? (w.image ? getImageUrl(w.image) : null),

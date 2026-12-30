@@ -71,7 +71,7 @@
   },
   "agenciasRegistrar": {
     "title": "Diventa partner commerciale",
-    "intro": "Gestisci un'agenzia immobiliare a Bali, in Spagna, in Australia o altrove? Inserisci i nostri immobili nel tuo portafoglio e proponili ai tuoi clienti. Avrai accesso a render, tour virtuali, dossier aggiornati, planimetrie e video con drone per vendere con tutto il materiale e il supporto del nostro team. Ti illustriamo le condizioni del programma dopo averti validato.",
+    "intro": "Gestisci un'agenzia immobiliare a Bali, in Spagna, in Australia o altrove? Inserisci i nostri immobili nel tuo portafoglio e proponili ai tuoi clienti. Avrai accesso a render, dossier aggiornati e planimetrie per vendere con tutto il materiale e il supporto del nostro team. Ti illustriamo le condizioni del programma dopo averti validato.",
     "agencyName": "Nome dell'agenzia *",
     "managerName": "Titolare / referente principale",
     "whatsapp": "WhatsApp *",
@@ -114,7 +114,7 @@
       "terms": "termini",
       "privacy": "l'informativa sulla privacy",
       "and": "e il",
-      "agreement": "contratto di collaborazione con le agenzie (commissione in base al mercato; lo riceverete via email).",
+      "agreement": "contratto di collaborazione con le agenzie (la vostra commissione e il contratto sono nel portale).",
       "other": "Altri",
       "successAuto": "Controlla la tua casella di posta tra qualche minuto: se è tutto in ordine, riceverai l'accesso al portale. In caso contrario, il team la esaminerà entro 24 h.",
       "already_partner": "Questa email appartiene già a un'agenzia partner. Accedi dall'area agenzie (qui sotto).",

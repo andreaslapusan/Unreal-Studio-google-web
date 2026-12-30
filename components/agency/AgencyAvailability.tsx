@@ -40,7 +40,7 @@ export default function AgencyAvailability({ data }: { data: AgencyData }) {
         <Stat icon="home_work" label={t('agencyPortal.availability.units')} value={nUnits || '—'} />
         <Stat icon="apartment" label={t('agencyPortal.nav.projects')} value={projects.length} />
         <div className="col-span-2 lg:col-span-1">
-          <Stat icon="bookmark" label={t('agencyPortal.availability.reservedN')} value={rows.filter((r) => r.reserved).reduce((s, r) => s + r.n, 0)} />
+          <Stat icon="bookmark" label={t('agencyPortal.availability.reservedN')} value={units.filter((u) => u.reserved && !u.sold && projects.some((p) => p.id === u.property_id)).length} />
         </div>
       </div>
 

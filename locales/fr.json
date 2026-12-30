@@ -71,7 +71,7 @@
   },
   "agenciasRegistrar": {
     "title": "Devenez partenaire de commercialisation",
-    "intro": "Vous dirigez une agence immobilière à Bali, en Espagne, en Australie ou ailleurs ? Intégrez nos biens à votre portefeuille et proposez-les à vos clients. Vous aurez accès aux rendus, visites virtuelles, dossiers à jour, plans et vidéos par drone pour vendre avec tous les supports et l'accompagnement de notre équipe. Nous vous présentons les conditions du programme après validation de votre candidature.",
+    "intro": "Vous dirigez une agence immobilière à Bali, en Espagne, en Australie ou ailleurs ? Intégrez nos biens à votre portefeuille et proposez-les à vos clients. Vous aurez accès aux rendus, dossiers à jour et plans pour vendre avec tous les supports et l'accompagnement de notre équipe. Nous vous présentons les conditions du programme après validation de votre candidature.",
     "agencyName": "Nom de l'agence *",
     "managerName": "Responsable / contact principal",
     "whatsapp": "WhatsApp *",
@@ -114,7 +114,7 @@
       "terms": "conditions générales",
       "privacy": "la politique de confidentialité",
       "and": "ainsi que le",
-      "agreement": "contrat de collaboration avec les agences (commission selon le marché ; vous le recevrez par e-mail).",
+      "agreement": "contrat de collaboration avec les agences (votre commission et le contrat sont dans le portail).",
       "other": "Autres",
       "successAuto": "Consultez votre boîte de réception dans quelques minutes : si tout est en ordre, vous recevrez votre accès au portail. Sinon, l'équipe examine votre dossier sous 24 h.",
       "already_partner": "Cet e-mail correspond déjà à une agence partenaire. Connectez-vous depuis l'espace agences (ci-dessous).",

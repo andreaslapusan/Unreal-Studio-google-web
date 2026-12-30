@@ -24,7 +24,7 @@ export default function AgencyKit({ data }: { data: AgencyData }) {
   const { formatPrice } = useCurrency();
   const { partner, projects, units, projectInfo } = data;
   const [pid, setPid] = useState(projects[0]?.id ?? '');
-  const [lang, setLang] = useState<string>((LANGS as readonly string[]).includes(language?.slice(0, 2)) ? language.slice(0, 2) : 'es');
+  const [lang, setLang] = useState<string>((LANGS as readonly string[]).includes(language?.slice(0, 2)) ? language.slice(0, 2) : 'en');
   const [copied, setCopied] = useState('');
   if (!partner) return null;
   if (!projects.length) return <div className="animate-in fade-in duration-500"><SectionTitle title={t('agencyPortal.nav.kit')} sub={t('agencyPortal.kit.sub')} /><Empty icon="folder_open" text={t('agenciasDashboard.noProjectsYet')} /></div>;
