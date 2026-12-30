@@ -241,12 +241,12 @@ export default function EquipoUpload() {
 
   return (
     <div className="min-h-screen bg-almond pb-16">
-      <header className="bg-primary text-white px-6 py-5 flex items-center justify-between gap-3">
-        <div>
+      <header className="bg-primary text-white px-6 py-5 flex flex-wrap items-center justify-between gap-3">
+        <div className="min-w-0 break-words">
           <h1 className="font-serif text-2xl">{t('admin.equipoUpload.title')}</h1>
           <p className="text-sm opacity-80">{user.email}</p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <LanguageSwitcher inverted />
           <button onClick={() => navigate("/empleados/dashboard")} className="text-sm bg-white/10 hover:bg-white/20 px-4 py-2 rounded-full">
             {t('admin.equipoUpload.btnAdmin')}
