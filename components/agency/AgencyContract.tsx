@@ -18,7 +18,7 @@ export default function AgencyContract({ data }: { data: AgencyData }) {
   const mine = requests.filter((r) => r.type === 'contract');
 
   // Contrato en 3 pasos (bucket PRIVADO agency-contracts, enlaces firmados de 10 min, solo su carpeta):
-  // 1) plantilla (ES = PDF generado con sus condiciones; resto = plantilla EN|ID) · 2) sube su copia firmada · 3) descarga la contrafirmada
+  // 1) plantilla según mercado y comisión · 2) sube su copia firmada · 3) descarga la contrafirmada
   const signedPath = partner.signed_contract_path ?? null;
   const countersigned = !!signedPath && (!mine2.at || !partner.signed_contract_uploaded_at || partner.signed_contract_uploaded_at >= mine2.at);
   const fromBucket = async (path: string) => {
@@ -27,13 +27,12 @@ export default function AgencyContract({ data }: { data: AgencyData }) {
     if (error || !s?.signedUrl) { setMsg({ ok: false, text: t('agencyFunnel.err.generic') }); return; }
     window.location.href = s.signedUrl;
   };
-  // plantilla REAL del contrato (bucket): mercado ES → ES|ID si existe, si no EN|ID; resto → EN|ID. Nunca el resumen generado.
+  // plantilla REAL del contrato (bucket), según la comisión de ESTA agencia: 5 % ES → ES|ID · 5 % resto → EN|ID 5pct · 10 % → EN|ID. Otra cifra = condiciones propias, no hay plantilla.
   const template = async () => {
-    if (partner.market === 'es') {
-      const { data: s } = await supabase.storage.from('agency-contracts').createSignedUrl('templates/Unreal-Studio-Agency-Agreement-ES-ID.pdf', 600, { download: 'Unreal-Studio-Agency-Agreement-ES-ID.pdf' });
-      if (s?.signedUrl) { window.location.href = s.signedUrl; return; }
-    }
-    await fromBucket('templates/Unreal-Studio-Agency-Agreement-EN-ID.pdf');
+    const pct = Number(partner.commission_close_pct);
+    const file = pct === 5 ? (partner.market === 'es' ? 'ES-ID' : 'EN-ID-5pct') : pct === 10 ? 'EN-ID' : null;
+    if (!file) { setMsg({ ok: false, text: t('agencyFunnel.err.generic') }); return; }
+    await fromBucket(`templates/Unreal-Studio-Agency-Agreement-${file}.pdf`);
   };
   const uploadSigned = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
