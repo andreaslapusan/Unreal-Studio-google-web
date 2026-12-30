@@ -119,7 +119,8 @@ export default function SideDrawer({ open, onClose, side, label, title, footer, 
             <span translate="no" className="material-symbols-outlined text-[22px]">close</span>
           </button>
         </div>
-        <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain">{children}</div>
+        {/* pan-y también aquí: un contenedor con scroll no lo hereda del panel y el navegador cortaría el arrastre lateral */}
+        <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain touch-pan-y">{children}</div>
         {footer && <div className="shrink-0 border-t border-black/5 pt-2 mt-2">{footer}</div>}
       </div>
     </dialog>
