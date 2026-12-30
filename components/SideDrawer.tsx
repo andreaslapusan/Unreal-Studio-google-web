@@ -36,6 +36,8 @@ export default function SideDrawer({ open, onClose, side, label, title, footer, 
   const dim = useRef<HTMLDivElement>(null);
   const drag = useRef<{ id: number; x: number; y: number; t: number; dx: number; on: boolean } | null>(null);
 
+  const dragged = useRef(false);
+
   useLayoutEffect(() => {
     const d = dialog.current;
     if (!d) return;
@@ -82,6 +84,9 @@ export default function SideDrawer({ open, onClose, side, label, title, footer, 
     if (!g || g.id !== e.pointerId) return;
     drag.current = null;
     if (!g.on) return;
+    // Safari manda el clic de soltar a la opción que hay debajo (Chrome, al panel): ese clic no elige nada.
+    dragged.current = true;
+    window.setTimeout(() => { dragged.current = false; }, 0);
     for (const el of [panel.current!, dim.current!]) el.removeAttribute('style'); // sigue desde donde está el dedo
     if (e.type === 'pointerup' && (g.dx > panel.current!.offsetWidth / 3 || g.dx / (e.timeStamp - g.t) > 0.3)) onClose();
   };
@@ -93,6 +98,7 @@ export default function SideDrawer({ open, onClose, side, label, title, footer, 
       aria-label={label}
       data-side={side}
       className={`side-drawer fixed inset-0 ${soft ? 'side-drawer--soft' : ''}`}
+      onClickCapture={(e) => { if (dragged.current) { e.preventDefault(); e.stopPropagation(); } }}
       onClick={(e) => { if (!panel.current!.contains(e.target as Node)) onClose(); }}
       onCancel={(e) => { e.preventDefault(); onClose(); }}
       onClose={onClose}
