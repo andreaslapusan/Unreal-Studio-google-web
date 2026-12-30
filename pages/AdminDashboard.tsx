@@ -175,6 +175,10 @@ const GUIDE_STEPS = [
 
 const PROP_SECTIONS = ['admin.props.secBasics', 'admin.props.secMedia', 'admin.props.secSpecs', 'admin.props.secCommercial', 'admin.props.secUnits', 'admin.props.secConstruction', 'admin.props.secVisibility', 'admin.dash.agencyLegalExtra', 'admin.dash.packTranslations'];
 
+// Menú lateral móvil: filas de 46 px en caja normal; el icono hereda el blanco en la fila activa.
+const MENU_ROW = 'min-h-[46px] px-3.5 py-2 rounded-[14px] flex items-center gap-3.5 text-left text-base sm:text-[17px] font-semibold leading-tight transition';
+const MenuIcon = ({ name }: { name: string }) => <span translate="no" aria-hidden="true" className="material-symbols-outlined text-[22px] shrink-0 opacity-70">{name}</span>;
+
 const AdminDashboard: React.FC = () => {
   const { t } = useTranslation();
 const AMENITIES_LIST = [
@@ -427,6 +431,7 @@ const AMENITIES_LIST = [
   const [configTab, setConfigTab] = useState<'etiquetas' | 'permisos' | 'marca'>('etiquetas');
   // Menú móvil = mismo listado y orden que el lateral (useAdminNav), + Configuración y Ver web pública.
   const adminNav = useAdminNav();
+  const [unread, setUnread] = useState(0);
   // Solicitudes de vacaciones pendientes (se aprueban aquí, en Empleados).
   const [pendingVacations, setPendingVacations] = useState<Array<{ id: string; employee_name: string | null; employee_email: string; start_date: string; end_date: string; type: string; note: string | null }>>([]);
   const loadPendingVacations = useCallback(async () => {
@@ -2009,8 +2014,8 @@ const openWhatsAppTemplate = (client: Client, message: string) => {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 flex font-sans text-left relative">
-      <AdminSidebar />
+    <div className="min-h-screen bg-gray-50 max-lg:bg-cream flex font-sans text-left relative">
+      <AdminSidebar onUnread={setUnread} />
       <div className="flex-1 flex flex-col min-w-0 overflow-x-hidden max-lg:overflow-x-clip">
 
       {/* 5-STEP CENTERED GUIDE OVERLAY */}
@@ -2075,10 +2080,10 @@ const openWhatsAppTemplate = (client: Client, message: string) => {
         </div>
       )}
 
-      <header className="bg-white border-b border-gray-200 px-3 md:px-6 py-3 md:py-4 sticky top-0 z-30 shadow-sm flex justify-between items-center gap-2">
+      <header className="max-lg:bg-cream lg:bg-white lg:border-b border-gray-200 px-4 sm:px-6 md:px-8 lg:px-6 py-3 lg:py-4 sticky top-0 z-30 lg:shadow-sm flex justify-between items-center gap-2">
         <div className="flex items-center flex-shrink-0">
           {/* con el menú lateral (lg+) el logo ya está en él: sin logo duplicado */}
-          <Link to="/" className="lg:hidden"><BrandLogo imgClassName="h-8 md:h-10 w-auto object-contain" textClassName="font-serif text-primary text-lg md:text-2xl tracking-tight" /></Link>
+          <Link to="/" className="lg:hidden"><BrandLogo imgClassName="h-8 md:h-10 w-auto object-contain" textClassName="font-serif text-primary text-lg sm:text-[26px] tracking-tight" /></Link>
         </div>
         <div className="flex items-center gap-2 md:gap-3 flex-wrap justify-end">
           <select value={currency} onChange={(e) => setCurrency(e.target.value as any)} className="hidden lg:block bg-white/50 border border-primary/10 rounded-full px-3 py-1.5 text-[10px] font-bold text-primary focus:ring-0 cursor-pointer hover:bg-white transition">
@@ -2090,28 +2095,30 @@ const openWhatsAppTemplate = (client: Client, message: string) => {
           </button>
           <button onClick={handleLogout} className="hidden lg:block bg-red-50 text-red-600 px-3 py-2 rounded-lg text-[10px] font-black uppercase tracking-widest hover:bg-red-600 hover:text-white transition">{t('admin.common.logout')}</button>
           {/* Menú lateral en móvil, Duo y horizontal: todos los menús + idioma/divisa/guía/salir */}
-          <MenuDrawer footer={<button onClick={handleLogout} className="w-full text-left px-3 py-2 rounded-xl text-xs font-black uppercase tracking-widest bg-red-50 text-red-600 hover:bg-red-600 hover:text-white transition">{t('admin.common.logout')}</button>}>
+          <MenuDrawer soft footer={<button onClick={handleLogout} className={`${MENU_ROW} w-full bg-red-50 text-red-600 hover:bg-red-600 hover:text-white`}>{t('admin.common.logout')}</button>}>
             {(close) => (<>
-            <div className="flex flex-col gap-1 mb-2">
+            <div className="flex flex-col mb-2">
               {[...adminNav.visible, ...(adminNav.showConfig ? [adminNav.config] : [])].map((it) => (
                 <button key={it.key} onClick={() => { close(); if (it.view) setActiveView(it.view as AdminView); else setTimeout(() => navigate(it.to), DRAWER_MS); }}
-                  className={`text-left px-3 py-2.5 rounded-xl text-sm font-bold transition inline-flex items-center gap-2 ${it.view && activeView === it.view ? 'bg-primary text-white' : 'text-primary/70 hover:bg-gray-100'}`}>
-                  <span translate="no" className="material-symbols-outlined text-[18px] leading-none">{it.icon}</span>{it.label}
+                  aria-current={it.view && activeView === it.view ? 'page' : undefined}
+                  className={`${MENU_ROW} ${it.view && activeView === it.view ? 'bg-primary text-white' : 'text-primary hover:bg-primary/5'}`}>
+                  <MenuIcon name={it.icon} />{it.label}
+                  {it.key === 'notifications' && unread > 0 && <span className="ml-auto text-[15px] tabular-nums opacity-70">{unread > 99 ? '99+' : unread}</span>}
                 </button>
               ))}
-              <button onClick={() => { close(); setTimeout(() => navigate('/'), DRAWER_MS); }} className="text-left px-3 py-2.5 rounded-xl text-sm font-bold text-primary/50 hover:bg-gray-100 inline-flex items-center gap-2">
-                <span translate="no" className="material-symbols-outlined text-[18px] leading-none">open_in_new</span>{t('admin.nav.viewSite', 'Ver web pública')}
+              <button onClick={() => { close(); setTimeout(() => navigate('/'), DRAWER_MS); }} className={`${MENU_ROW} text-primary hover:bg-primary/5`}>
+                <MenuIcon name="open_in_new" />{t('admin.nav.viewSite', 'Ver web pública')}
               </button>
             </div>
-            <div className="border-t border-gray-100 pt-2 flex flex-col gap-2">
-              <div className="flex flex-col gap-2 px-1">
-                <select value={currency} onChange={(e) => setCurrency(e.target.value as any)} className="w-full bg-gray-50 border border-gray-200 rounded-lg pl-3 pr-9 py-1.5 text-xs font-bold text-primary">
+            <div className="border-t border-primary/10 pt-2 flex flex-col gap-2">
+              <div className="flex flex-col items-start gap-2 [&_button]:min-h-[44px] [&_button]:min-w-[44px]">
+                <select value={currency} onChange={(e) => setCurrency(e.target.value as any)} className="w-full min-h-[44px] bg-white border border-primary/10 rounded-[14px] pl-3.5 pr-9 text-base font-semibold text-primary">
                   {CURRENCIES.map(c => (<option key={c.code} value={c.code}>{c.code} ({c.symbol})</option>))}
                 </select>
                 <LanguageSwitcher />
               </div>
-              <button onClick={() => { setWalkthroughStep(0); close(); }} className="text-left px-3 py-2 rounded-xl text-xs font-bold text-primary/60 hover:bg-gray-100 inline-flex items-center gap-1">
-                <span translate="no" className="material-symbols-outlined text-sm">help</span> {t('admin.common.viewGuide')}
+              <button onClick={() => { setWalkthroughStep(0); close(); }} className={`${MENU_ROW} text-primary hover:bg-primary/5`}>
+                <MenuIcon name="help" />{t('admin.common.viewGuide')}
               </button>
             </div>
             </>)}
@@ -2119,7 +2126,7 @@ const openWhatsAppTemplate = (client: Client, message: string) => {
         </div>
       </header>
 
-      <main className="p-4 md:p-8 max-w-7xl mx-auto w-full flex-grow">
+      <main className="p-4 sm:p-6 md:p-8 max-w-7xl mx-auto w-full flex-grow">
         {isDemo && (
           <div className="mb-6 rounded-2xl bg-amber-50 border border-amber-200 text-amber-800 text-sm font-bold px-5 py-4 flex items-start gap-2">
             <span translate="no" className="material-symbols-outlined text-base">info</span>{t('admin.demoBanner')}

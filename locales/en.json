@@ -1750,8 +1750,10 @@
     "overview": {
       "title": "Overview",
       "needsAttention": "Needs your attention",
-      "tasksPendingChip": "{{n}} pending task(s) →",
-      "agenciesReviewChip": "{{n}} agency(ies) to review →",
+      "tasksPendingChip_one": "{{count}} pending task →",
+      "tasksPendingChip_other": "{{count}} pending tasks →",
+      "agenciesReviewChip_one": "{{count}} agency to review →",
+      "agenciesReviewChip_other": "{{count}} agencies to review →",
       "properties": "Properties",
       "clients": "Clients",
       "employees": "Employees",

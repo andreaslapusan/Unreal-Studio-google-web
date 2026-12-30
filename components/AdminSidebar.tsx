@@ -40,6 +40,8 @@ interface AdminSidebarProps {
   basePath?: string;
   panelLabel?: string;
   onLogout?: () => void;
+  /** avisa del nº de notificaciones sin leer (lo enseña también el menú móvil) */
+  onUnread?: (n: number) => void;
 }
 
 /** Menú del panel admin (escritorio y móvil comparten lista y orden). `visible` aplica demo + vistas solo-admin. */
@@ -75,7 +77,7 @@ export function useAdminNav() {
   return { all, config, visible: all.filter(visible), showConfig: role !== 'demo' };
 }
 
-const AdminSidebar: React.FC<AdminSidebarProps> = ({ items, footerItem, basePath = '/admin', panelLabel, onLogout }) => {
+const AdminSidebar: React.FC<AdminSidebarProps> = ({ items, footerItem, basePath = '/admin', panelLabel, onLogout, onUnread }) => {
   const { t } = useTranslation();
   const location = useLocation();
   const [searchParams] = useSearchParams();
@@ -95,7 +97,7 @@ const AdminSidebar: React.FC<AdminSidebarProps> = ({ items, footerItem, basePath
     let alive = true;
     const fetchUnread = async () => {
       const { data } = await supabase.rpc('admin_unread_count');
-      if (alive && typeof data === 'number') setUnread(data);
+      if (alive && typeof data === 'number') { setUnread(data); onUnread?.(data); }
       const { data: ip } = await supabase.rpc('admin_intake_pending_count');
       if (alive && typeof ip === 'number') setIntakesPending(ip);
     };

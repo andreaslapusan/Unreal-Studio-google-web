@@ -9,6 +9,9 @@ import { useTranslation } from 'react-i18next';
 /** Lo que tarda en cerrarse; igual que --drawer-ms en index.css. */
 export const DRAWER_MS = 260;
 
+/** Botón redondo blanco sobre fondo crema (abrir y cerrar el menú del admin). */
+const ROUND_BTN = 'w-11 h-11 bg-white text-primary shadow-[0_0_0_0.75px_rgba(63,35,5,0.12),0_4px_14px_rgba(63,35,5,0.07)]';
+
 interface SideDrawerProps {
   open: boolean;
   onClose: () => void;
@@ -19,10 +22,12 @@ interface SideDrawerProps {
   /** siempre a la vista, debajo de la lista que se desplaza */
   footer?: React.ReactNode;
   className?: string;
+  /** panel crema redondeado, separado del borde (admin) */
+  soft?: boolean;
   children: React.ReactNode;
 }
 
-export default function SideDrawer({ open, onClose, side, label, title, footer, className = 'bg-white text-primary', children }: SideDrawerProps) {
+export default function SideDrawer({ open, onClose, side, label, title, footer, className = 'bg-white text-primary', soft, children }: SideDrawerProps) {
   const { t } = useTranslation();
   const [mounted, setMounted] = useState(open);
   if (open && !mounted) setMounted(true);
@@ -87,7 +92,7 @@ export default function SideDrawer({ open, onClose, side, label, title, footer, 
       role="dialog"
       aria-label={label}
       data-side={side}
-      className="side-drawer fixed inset-0"
+      className={`side-drawer fixed inset-0 ${soft ? 'side-drawer--soft' : ''}`}
       onClick={(e) => { if (!panel.current!.contains(e.target as Node)) onClose(); }}
       onCancel={(e) => { e.preventDefault(); onClose(); }}
       onClose={onClose}
@@ -103,8 +108,8 @@ export default function SideDrawer({ open, onClose, side, label, title, footer, 
         onPointerCancel={onPointerEnd}
       >
         <div className="flex items-center justify-between gap-3 mb-2 shrink-0">
-          <p className="pl-3 min-w-0 truncate text-[10px] font-black uppercase tracking-widest opacity-60">{title ?? label}</p>
-          <button type="button" onClick={onClose} aria-label={t('admin.common.close')} className="w-10 h-10 shrink-0 rounded-full flex items-center justify-center hover:bg-black/5 active:scale-95 transition">
+          <p className={`pl-3 min-w-0 truncate ${soft ? 'font-serif text-2xl leading-tight tracking-[-0.01em]' : 'text-[10px] font-black uppercase tracking-widest opacity-60'}`}>{title ?? label}</p>
+          <button type="button" onClick={onClose} aria-label={t('admin.common.close')} className={`${soft ? ROUND_BTN : 'w-10 h-10 hover:bg-black/5'} shrink-0 rounded-full flex items-center justify-center active:scale-95 transition`}>
             <span translate="no" className="material-symbols-outlined text-[22px]">close</span>
           </button>
         </div>
@@ -117,7 +122,7 @@ export default function SideDrawer({ open, onClose, side, label, title, footer, 
 
 /** Botón de las tres rayitas (solo por debajo de lg, donde no está el menú fijo) + su menú. Guarda aquí si está
  *  abierto para que abrirlo no vuelva a pintar toda la página. */
-export function MenuDrawer({ title, footer, className, buttonClassName = 'w-10 h-10 bg-gray-100 text-primary', children }: Pick<SideDrawerProps, 'title' | 'footer' | 'className'> & { buttonClassName?: string; children: (close: () => void) => React.ReactNode }) {
+export function MenuDrawer({ title, footer, className, soft, buttonClassName = soft ? ROUND_BTN : 'w-10 h-10 bg-gray-100 text-primary', children }: Pick<SideDrawerProps, 'title' | 'footer' | 'className' | 'soft'> & { buttonClassName?: string; children: (close: () => void) => React.ReactNode }) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const close = () => setOpen(false);
@@ -132,7 +137,7 @@ export function MenuDrawer({ title, footer, className, buttonClassName = 'w-10 h
       <button onClick={() => setOpen(true)} aria-label={t('fix.adm.menuAria')} aria-haspopup="dialog" aria-expanded={open} className={`lg:hidden rounded-full flex items-center justify-center active:scale-95 transition ${buttonClassName}`}>
         <span translate="no" className="material-symbols-outlined text-[22px]">menu</span>
       </button>
-      <SideDrawer open={open} onClose={close} side="right" label={t('fix.adm.menuAria')} title={title} footer={footer} className={className}>{children(close)}</SideDrawer>
+      <SideDrawer open={open} onClose={close} side="right" label={t('fix.adm.menuAria')} title={title} footer={footer} className={className} soft={soft}>{children(close)}</SideDrawer>
     </>
   );
 }

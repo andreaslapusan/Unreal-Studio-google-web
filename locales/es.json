@@ -1750,8 +1750,10 @@
     "overview": {
       "title": "Resumen",
       "needsAttention": "Requiere tu atención",
-      "tasksPendingChip": "{{n}} tarea(s) pendiente(s) →",
-      "agenciesReviewChip": "{{n}} agencia(s) por revisar →",
+      "tasksPendingChip_one": "{{count}} tarea pendiente →",
+      "tasksPendingChip_other": "{{count}} tareas pendientes →",
+      "agenciesReviewChip_one": "{{count}} agencia por revisar →",
+      "agenciesReviewChip_other": "{{count}} agencias por revisar →",
       "properties": "Propiedades",
       "clients": "Clientes",
       "employees": "Empleados",

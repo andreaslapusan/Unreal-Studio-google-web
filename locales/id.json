@@ -2272,8 +2272,8 @@
     "overview": {
       "title": "Ringkasan",
       "needsAttention": "Perlu perhatian Anda",
-      "tasksPendingChip": "{{n}} tugas tertunda →",
-      "agenciesReviewChip": "{{n}} agen untuk ditinjau →",
+      "tasksPendingChip_other": "{{count}} tugas tertunda →",
+      "agenciesReviewChip_other": "{{count}} agen untuk ditinjau →",
       "properties": "Properti",
       "clients": "Klien",
       "employees": "Karyawan",

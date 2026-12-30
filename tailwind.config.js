@@ -22,6 +22,7 @@ export default {
       colors: {
         primary: "#3F2305", // Café Noir
         almond: "#F3E5D8",
+        cream: "#FAF7F2", // fondo del panel admin en móvil y iPhone Duo
         "surface-dark": "#1a1a1a",
       },
       fontFamily: {

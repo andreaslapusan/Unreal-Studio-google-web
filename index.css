@@ -214,6 +214,58 @@ html .side-drawer.fixed.inset-0 {
   .side-drawer[data-side][data-open] .side-drawer__panel { opacity: 1; }
 }
 
+/* Menú del admin (SideDrawer soft): panel crema redondeado a 8 px de los bordes, al lado de la franja de cámara y hora. */
+.side-drawer--soft .side-drawer__dim { background: rgb(63 35 5 / 0.18); }
+html .side-drawer--soft .side-drawer__panel {
+  --edge: max(8px, var(--sar, env(safe-area-inset-right, 0px)));
+  top: 8px; bottom: 8px; right: var(--edge); width: min(352px, 86vw); max-width: none; border-radius: 36px; overflow: hidden; background: #fcf8f3;
+  padding: calc(4px + max(0.75rem, var(--sat, env(safe-area-inset-top, 0px)) - 8px)) 14px max(14px, var(--sab, env(safe-area-inset-bottom, 0px)) - 8px);
+}
+.side-drawer--soft[data-side]:not([data-open]) .side-drawer__panel { transform: translateX(calc(100% + var(--edge))); }
+@media (min-width: 640px) { html .side-drawer--soft .side-drawer__panel { border-radius: 48px; } }
+@media (prefers-reduced-motion: reduce) { .side-drawer--soft[data-side]:not([data-open]) .side-drawer__panel { transform: none; } }
+
+/* Resumen del admin (components/admin/DashboardOverview.tsx) en móvil y iPhone Duo: cifra primero y grande, aviso en una
+   línea, letras normales. Medidas del dibujo aprobado (TG26532). El ordenador (1024 px o más) no cambia.
+   "main" delante: para ganar a las clases sm:/md:, que Tailwind escribe al final. */
+@media (max-width: 1023.98px) {
+  main .ov-head { margin-bottom: 14px; }
+  main .ov-notice { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; column-gap: 12px; margin-bottom: 12px; padding: 0 12px; min-height: 48px; border: 0; border-radius: 16px; background: #fff4d6; }
+  main .ov-notice h2 { margin: 0; padding: 6px 0; gap: 6px; font-size: 13px; font-weight: 700; letter-spacing: 0; text-transform: none; color: #a34a06; }
+  main .ov-chips { flex-direction: column; flex-wrap: nowrap; gap: 0; }
+  main .ov-chip { padding: 0; border: 0; border-radius: 8px; background: none; font-size: 13px; }
+  main .ov-grid { gap: 10px; }
+  main .ov-card { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-content: start; align-items: center; gap: 6px 4px; padding: 16px 14px 15px 16px; border-color: transparent; border-radius: 16px; box-shadow: 0 1px 2px rgb(63 35 5 / 0.06); }
+  main .ov-num { font-size: 34px; font-weight: 700; letter-spacing: -0.03em; font-variant-numeric: normal; }
+  main .ov-num--long { font-size: 27px; }
+  main .ov-icon { order: 1; width: 34px; height: 34px; border-radius: 10px; }
+  main .ov-icon .material-symbols-outlined { font-size: 19px; }
+  main .ov-label { order: 2; grid-column: 1 / -1; font-size: 13.5px; font-weight: 600; line-height: 1.3; letter-spacing: 0; text-transform: none; color: #7d6c5a; }
+}
+@media (min-width: 640px) and (max-width: 1023.98px) {
+  main .ov-head { margin-bottom: 22px; }
+  main .ov-head h1 { font-size: 42px; letter-spacing: -0.01em; line-height: 1.2; }
+  main .ov-head p { font-size: 18px; }
+  main .ov-notice { margin-bottom: 16px; padding: 0 18px 0 20px; min-height: 64px; border-radius: 18px; }
+  main .ov-notice h2 { gap: 14px; font-size: 19px; }
+  main .ov-chip { font-size: 19px; }
+  main .ov-grid { gap: 14px; }
+  main .ov-card { gap: 14px 8px; padding: 26px 22px 24px 24px; border-radius: 18px; }
+  main .ov-num, main .ov-num--long { font-size: 54px; }
+  main .ov-icon { width: 46px; height: 46px; border-radius: 14px; }
+  main .ov-icon .material-symbols-outlined { font-size: 26px; }
+  main .ov-label { font-size: 19px; }
+}
+/* Cuatro por fila (iPad, Duo abierto de lado): lo mismo, más compacto. */
+@media (min-width: 768px) and (max-width: 1023.98px) {
+  main .ov-card { gap: 10px 4px; padding: 20px 16px 18px 18px; }
+  main .ov-num { font-size: 42px; }
+  main .ov-num--long { font-size: 32px; }
+  main .ov-icon { width: 38px; height: 38px; border-radius: 12px; }
+  main .ov-icon .material-symbols-outlined { font-size: 22px; }
+  main .ov-label { font-size: 16px; }
+}
+
 /* Franja "Aparecemos en" (components/FeaturedStrip.tsx): fila estática si cabe; si no, marquee JS arrastrable */
 .featured-marquee { overflow: hidden; display: flex; justify-content: center; }
 .featured-marquee.is-marquee { justify-content: flex-start; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
