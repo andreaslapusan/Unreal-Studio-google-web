@@ -7,6 +7,7 @@
 In compliance with article 10 of Law 34/2002, of 11 July, on Information Society Services and Electronic Commerce (LSSI-CE), you are hereby informed that this website is operated under the trade name Unreal Studio:
 
 - **Trade name:** Unreal Studio.
+- **Company:** Unreal Studio International LLC.
 - **Contact email:** hello@unrealstudiobali.com
 
 ## 2. The Unreal Studio brand and the entities operating under it

@@ -7,6 +7,7 @@
 Sesuai dengan Pasal 10 Undang-Undang 34/2002 tanggal 11 Juli tentang Layanan Masyarakat Informasi dan Perdagangan Elektronik (LSSI-CE), diberitahukan bahwa situs web ini dioperasikan di bawah merek dagang Unreal Studio:
 
 - **Merek dagang:** Unreal Studio.
+- **Perusahaan:** Unreal Studio International LLC.
 - **Surel kontak:** hello@unrealstudiobali.com
 
 ## 2. Merek Unreal Studio dan entitas yang beroperasi di bawahnya

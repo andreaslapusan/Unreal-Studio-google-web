@@ -7,6 +7,7 @@
 En cumplimiento del artículo 10 de la Ley 34/2002, de 11 de julio, de Servicios de la Sociedad de la Información y de Comercio Electrónico (LSSI-CE), se informa de que este sitio web se opera bajo la marca comercial Unreal Studio:
 
 - **Marca comercial:** Unreal Studio.
+- **Empresa:** Unreal Studio International LLC.
 - **Correo electrónico de contacto:** hello@unrealstudiobali.com
 
 ## 2. La marca Unreal Studio y las entidades que operan bajo ella

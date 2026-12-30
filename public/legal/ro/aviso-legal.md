@@ -7,6 +7,7 @@
 În conformitate cu articolul 10 din Ley 34/2002, din 11 iulie, de Servicios de la Sociedad de la Información y de Comercio Electrónico (LSSI-CE), se aduce la cunoștință că acest site web este operat sub marca comercială Unreal Studio:
 
 - **Marcă comercială:** Unreal Studio.
+- **Companie:** Unreal Studio International LLC.
 - **Adresă de e-mail de contact:** hello@unrealstudiobali.com
 
 ## 2. Marca Unreal Studio și entitățile care operează sub aceasta
