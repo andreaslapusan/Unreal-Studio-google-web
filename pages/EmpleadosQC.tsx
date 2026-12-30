@@ -65,7 +65,7 @@ export default function EmpleadosQC() {
   }
 
   return (
-    <div className="min-h-screen bg-almond overflow-x-hidden">
+    <div className="min-h-screen bg-almond overflow-x-hidden max-lg:overflow-x-clip">
       <EmployeeSideMenu open={menuOpen} onClose={() => setMenuOpen(false)} employee={employee} isStaff={isStaff} />
       <PortalHeader onMenu={() => setMenuOpen(true)} onLogout={logout} subtitle={employee?.full_name || user?.email || ''} />
       <main className="max-w-3xl mx-auto px-4 py-6">

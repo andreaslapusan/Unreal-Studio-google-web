@@ -34,6 +34,7 @@ import NotificationsPanel from '../components/admin/NotificationsPanel';
 import VacationManager from '../components/admin/VacationManager';
 import AttendancePanel from '../components/admin/AttendancePanel';
 import { useEscapeKey } from '../lib/useEscapeKey';
+import { MenuDrawer, DRAWER_MS } from '../components/SideDrawer';
 import { FaqsTab, TimelinesTab } from './AdminPortalManager';
 import AgencyApplications from '../components/admin/AgencyApplications';
 import IntakeLinksPanel from '../components/admin/IntakeLinksPanel';
@@ -424,11 +425,8 @@ const AMENITIES_LIST = [
   };
   // Submenú de Configuración (orden lógico): Etiquetas · Permisos · Marca y datos.
   const [configTab, setConfigTab] = useState<'etiquetas' | 'permisos' | 'marca'>('etiquetas');
-  // Bocadillo de navegación en MÓVIL (sustituye la barra horizontal de menús).
-  const [adminMenuOpen, setAdminMenuOpen] = useState(false);
   // Menú móvil = mismo listado y orden que el lateral (useAdminNav), + Configuración y Ver web pública.
   const adminNav = useAdminNav();
-  useEscapeKey(() => setAdminMenuOpen(false), adminMenuOpen);
   // Solicitudes de vacaciones pendientes (se aprueban aquí, en Empleados).
   const [pendingVacations, setPendingVacations] = useState<Array<{ id: string; employee_name: string | null; employee_email: string; start_date: string; end_date: string; type: string; note: string | null }>>([]);
   const loadPendingVacations = useCallback(async () => {
@@ -2013,7 +2011,7 @@ const openWhatsAppTemplate = (client: Client, message: string) => {
   return (
     <div className="min-h-screen bg-gray-50 flex font-sans text-left relative">
       <AdminSidebar />
-      <div className="flex-1 flex flex-col min-w-0 overflow-x-hidden">
+      <div className="flex-1 flex flex-col min-w-0 overflow-x-hidden max-lg:overflow-x-clip">
 
       {/* 5-STEP CENTERED GUIDE OVERLAY */}
       {walkthroughStep !== null && (
@@ -2091,24 +2089,17 @@ const openWhatsAppTemplate = (client: Client, message: string) => {
              <span translate="no" className="material-symbols-outlined text-xs">help</span> {t('admin.common.viewGuide')}
           </button>
           <button onClick={handleLogout} className="hidden lg:block bg-red-50 text-red-600 px-3 py-2 rounded-lg text-[10px] font-black uppercase tracking-widest hover:bg-red-600 hover:text-white transition">{t('admin.common.logout')}</button>
-          {/* Bocadillo (tres rayitas) en móvil y horizontal: todos los menús + idioma/divisa/guía/salir */}
-          <button onClick={() => setAdminMenuOpen((o) => !o)} aria-label={t('fix.adm.menuAria')} className="lg:hidden w-10 h-10 rounded-full bg-gray-100 text-primary flex items-center justify-center active:scale-95 transition">
-            <span translate="no" className="material-symbols-outlined text-[22px]">{adminMenuOpen ? 'close' : 'menu'}</span>
-          </button>
-        </div>
-      </header>
-
-      {adminMenuOpen && (
-        <div className="lg:hidden fixed inset-0 z-40" onClick={() => setAdminMenuOpen(false)}>
-          <div className="absolute right-3 top-16 bg-white rounded-2xl shadow-xl border border-gray-100 p-3 w-[230px] max-h-[80vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
+          {/* Menú lateral en móvil, Duo y horizontal: todos los menús + idioma/divisa/guía/salir */}
+          <MenuDrawer footer={<button onClick={handleLogout} className="w-full text-left px-3 py-2 rounded-xl text-xs font-black uppercase tracking-widest bg-red-50 text-red-600 hover:bg-red-600 hover:text-white transition">{t('admin.common.logout')}</button>}>
+            {(close) => (<>
             <div className="flex flex-col gap-1 mb-2">
               {[...adminNav.visible, ...(adminNav.showConfig ? [adminNav.config] : [])].map((it) => (
-                <button key={it.key} onClick={() => { if (it.view) setActiveView(it.view as AdminView); else navigate(it.to); setAdminMenuOpen(false); }}
+                <button key={it.key} onClick={() => { close(); if (it.view) setActiveView(it.view as AdminView); else setTimeout(() => navigate(it.to), DRAWER_MS); }}
                   className={`text-left px-3 py-2.5 rounded-xl text-sm font-bold transition inline-flex items-center gap-2 ${it.view && activeView === it.view ? 'bg-primary text-white' : 'text-primary/70 hover:bg-gray-100'}`}>
                   <span translate="no" className="material-symbols-outlined text-[18px] leading-none">{it.icon}</span>{it.label}
                 </button>
               ))}
-              <button onClick={() => { setAdminMenuOpen(false); navigate('/'); }} className="text-left px-3 py-2.5 rounded-xl text-sm font-bold text-primary/50 hover:bg-gray-100 inline-flex items-center gap-2">
+              <button onClick={() => { close(); setTimeout(() => navigate('/'), DRAWER_MS); }} className="text-left px-3 py-2.5 rounded-xl text-sm font-bold text-primary/50 hover:bg-gray-100 inline-flex items-center gap-2">
                 <span translate="no" className="material-symbols-outlined text-[18px] leading-none">open_in_new</span>{t('admin.nav.viewSite', 'Ver web pública')}
               </button>
             </div>
@@ -2119,14 +2110,14 @@ const openWhatsAppTemplate = (client: Client, message: string) => {
                 </select>
                 <LanguageSwitcher />
               </div>
-              <button onClick={() => { setWalkthroughStep(0); setAdminMenuOpen(false); }} className="text-left px-3 py-2 rounded-xl text-xs font-bold text-primary/60 hover:bg-gray-100 inline-flex items-center gap-1">
+              <button onClick={() => { setWalkthroughStep(0); close(); }} className="text-left px-3 py-2 rounded-xl text-xs font-bold text-primary/60 hover:bg-gray-100 inline-flex items-center gap-1">
                 <span translate="no" className="material-symbols-outlined text-sm">help</span> {t('admin.common.viewGuide')}
               </button>
-              <button onClick={handleLogout} className="text-left px-3 py-2 rounded-xl text-xs font-black uppercase tracking-widest bg-red-50 text-red-600 hover:bg-red-600 hover:text-white transition">{t('admin.common.logout')}</button>
             </div>
-          </div>
+            </>)}
+          </MenuDrawer>
         </div>
-      )}
+      </header>
 
       <main className="p-4 md:p-8 max-w-7xl mx-auto w-full flex-grow">
         {isDemo && (
@@ -2201,7 +2192,7 @@ const openWhatsAppTemplate = (client: Client, message: string) => {
                 </select>
               </div>
             </ListControls>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
               {projectsList.result.filter(p => !projVisFilter || visOf(p) === projVisFilter).map(proj => (
                 <div key={proj.id} onClick={isDemo ? () => setDemoViewProject(proj) : undefined} role={isDemo ? 'button' : undefined} tabIndex={isDemo ? 0 : undefined} onKeyDown={isDemo ? (e) => { if (e.key === 'Enter') setDemoViewProject(proj); } : undefined} className={`bg-white rounded-3xl overflow-hidden shadow-sm border border-gray-100 flex flex-col group${isDemo ? ' cursor-pointer active:scale-[0.99] transition' : ''}`}>
                   <div className="h-48 relative overflow-hidden bg-gray-100">

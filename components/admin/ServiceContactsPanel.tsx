@@ -117,7 +117,7 @@ const ServiceContactsPanel: React.FC = () => {
             {categories.map((c) => <option key={c} value={c}>{c}</option>)}
           </select>
         )}
-        <div className="flex-1 min-w-[200px]">
+        <div className="flex-1 min-w-[200px] sm:min-w-[400px]">
           <ListControls query={list.query} setQuery={list.setQuery} sort={list.sort} setSort={list.setSort} count={list.result.length} options={["az", "za", "recent"]} />
         </div>
       </div>
@@ -130,7 +130,7 @@ const ServiceContactsPanel: React.FC = () => {
           <p className="font-bold">{t("admin.contacts.empty", { defaultValue: "Aún no hay contactos. Añade el primero." })}</p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {list.result.slice(0, shown).map((c) => (
             <div key={c.id} className="bg-white rounded-2xl border border-gray-100 p-5 flex flex-col gap-2 shadow-sm">
               <div className="flex items-start justify-between gap-2">

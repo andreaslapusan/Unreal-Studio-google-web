@@ -9,6 +9,7 @@ import { Link, Navigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../lib/auth-context';
 import { supabase } from '../lib/supabase';
+import { MenuDrawer } from '../components/SideDrawer';
 import AdminSidebar, { NavItem } from '../components/AdminSidebar';
 import BrandLogo from '../components/BrandLogo';
 import LanguageSwitcher from '../components/LanguageSwitcher';
@@ -50,7 +51,6 @@ export default function AgenciasDashboard() {
   const { currency, setCurrency } = useCurrency(); // los precios del portal se convierten a esta divisa
   const data = useAgencyData(user?.id, t('agenciasDashboard.accountNotLinked'));
   const [sp, setSp] = useSearchParams();
-  const [menuOpen, setMenuOpen] = React.useState(false);
   // acceso al portal → ficha de la agencia en el admin (último acceso + accesos 7/30 días), como client_mark_login
   const pid = data.partner?.status === 'approved' ? data.partner.id : null;
   React.useEffect(() => { if (pid) void supabase.rpc('agency_mark_login').then(() => {}, () => {}); }, [pid]);
@@ -58,7 +58,6 @@ export default function AgenciasDashboard() {
 
   const go = (v: string, extra: Record<string, string> = {}) => {
     setSp({ view: v, ...extra });
-    setMenuOpen(false);
     window.scrollTo({ top: 0 });
   };
   const logout = async () => { try { await signOut(); } catch { /* ignore */ } window.location.href = '/agencias/login'; };
@@ -77,7 +76,7 @@ export default function AgenciasDashboard() {
   return (
     <div className="min-h-screen bg-gray-50 flex font-sans text-left relative">
       <AdminSidebar items={items} footerItem={helpItem} basePath={BASE} panelLabel={partner?.agency_name ?? t('agencyPortal.panel')} onLogout={logout} />
-      <div className="flex-1 flex flex-col min-w-0 overflow-x-hidden">
+      <div className="flex-1 flex flex-col min-w-0 overflow-x-hidden max-lg:overflow-x-clip">
         <header className="bg-white border-b border-gray-200 px-3 md:px-6 py-3 md:py-4 sticky top-0 z-30 shadow-sm flex justify-between items-center gap-2">
           <div className="flex items-center gap-3 min-w-0">
             <Link to="/" className="shrink-0"><BrandLogo imgClassName="h-8 md:h-10 w-auto object-contain" textClassName="font-serif text-primary text-lg md:text-2xl tracking-tight" /></Link>
@@ -91,19 +90,11 @@ export default function AgenciasDashboard() {
             </select>
             <div className="hidden lg:block"><LanguageSwitcher /></div>
             <button onClick={logout} className="hidden lg:block bg-red-50 text-red-600 px-3 py-2 rounded-lg text-[10px] font-black uppercase tracking-widest hover:bg-red-600 hover:text-white transition">{t('admin.common.logout')}</button>
-            <button onClick={() => setMenuOpen((o) => !o)} aria-label={t('fix.adm.menuAria')} className="lg:hidden w-10 h-10 rounded-full bg-gray-100 text-primary flex items-center justify-center active:scale-95 transition">
-              <span translate="no" className="material-symbols-outlined text-[22px]">{menuOpen ? 'close' : 'menu'}</span>
-            </button>
-          </div>
-        </header>
-
-        {menuOpen && (
-          <div className="lg:hidden fixed inset-0 z-40" onClick={() => setMenuOpen(false)}>
-            <div className="absolute right-3 top-16 bg-white rounded-2xl shadow-xl border border-gray-100 p-3 w-[240px] max-h-[80vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
-              {partner && <p className="px-3 pb-2 mb-1 border-b border-gray-100 text-xs font-bold text-primary/50 truncate">{partner.agency_name}</p>}
+            <MenuDrawer title={partner && <span className="text-xs font-bold normal-case tracking-normal">{partner.agency_name}</span>} footer={<button onClick={logout} className="w-full text-left px-3 py-2 rounded-xl text-xs font-black uppercase tracking-widest bg-red-50 text-red-600 hover:bg-red-600 hover:text-white transition">{t('admin.common.logout')}</button>}>
+              {(close) => (<>
               <div className="flex flex-col gap-1 mb-2">
                 {VIEWS.map((v) => (
-                  <button key={v} onClick={() => go(v)}
+                  <button key={v} onClick={() => { close(); go(v); }}
                     className={`flex items-center gap-2.5 text-left px-3 py-2.5 rounded-xl text-sm font-bold transition ${view === v ? 'bg-primary text-white' : 'text-primary/70 hover:bg-gray-100'}`}>
                     <span translate="no" className="material-symbols-outlined text-[20px]">{ICONS[v]}</span>{label(v)}
                   </button>
@@ -116,11 +107,11 @@ export default function AgenciasDashboard() {
                   </select>
                   <LanguageSwitcher />
                 </div>
-                <button onClick={logout} className="text-left px-3 py-2 rounded-xl text-xs font-black uppercase tracking-widest bg-red-50 text-red-600 hover:bg-red-600 hover:text-white transition">{t('admin.common.logout')}</button>
               </div>
-            </div>
+              </>)}
+            </MenuDrawer>
           </div>
-        )}
+        </header>
 
         <div role="region" className="p-4 md:p-8 max-w-7xl mx-auto w-full flex-grow">
           {loading && <p className="text-sm text-primary/60">{t('agenciasDashboard.loadingProjects')}</p>}

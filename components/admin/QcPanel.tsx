@@ -80,7 +80,7 @@ export default function QcPanel() {
             <span translate="no" className="material-symbols-outlined text-lg">grid_view</span>{t('admin.qc.zones.title')}</button>
         </div>
       )}
-      <div className="grid grid-cols-1 sm:grid-cols-[2fr_1.5fr_1fr] gap-2 mb-4">
+      <div className="grid grid-cols-1 sm:grid-cols-3 md:grid-cols-[2fr_1.5fr_1fr] gap-2 mb-4">
         <input className={qcField} placeholder={t('admin.qc.searchUnit')} value={q} onChange={(e) => setQ(e.target.value)} data-testid="qc-admin-search" />
         <select className={qcField} value={fp} onChange={(e) => setFp(e.target.value)} data-testid="qc-admin-project" aria-label={t('empleados.qc.project')}>
           <option value="">{t('empleados.qc.allProjects')}</option>

@@ -21,7 +21,7 @@
    recurrente de Andreas, 2026-10-27). */
 /* Solo en <html>: si también se pone en <body>, el body pasa a ser contenedor de
    scroll y el menú lateral sticky del admin "salta" hacia arriba al abrir un pop-up. */
-html:has(.fixed.inset-0[class*="bg-black/"]) {
+html:has(.fixed.inset-0[class*="bg-black/"], .side-drawer) {
   overflow: hidden;
   overscroll-behavior: none;
 }
@@ -185,6 +185,34 @@ html.native-app .fixed.inset-0 { border-top: var(--sat) solid transparent; borde
 }
 /* Ya se aparta el body: el padding env() en línea (pensado para la PWA) sobraría dentro de la app. */
 html.native-app [style*="safe-area-inset-top"] { padding-top: 0 !important; }
+
+/* Menú lateral (components/SideDrawer.tsx): solo se mueven transform y opacity. El <dialog> llega a los bordes y es el
+   panel el que se aparta de la barra de estado, el indicador de inicio y la cámara. */
+html .side-drawer.fixed.inset-0 {
+  --drawer-ms: 260ms; /* = DRAWER_MS */
+  width: auto; height: auto; max-width: none; max-height: none; margin: 0; border: 0; padding: 0;
+  overflow: hidden; background: transparent; color: inherit; touch-action: none; -webkit-tap-highlight-color: transparent;
+}
+.side-drawer::backdrop { background: transparent; }
+.side-drawer__dim { position: absolute; inset: 0; background: rgb(0 0 0 / 0.4); opacity: 0; will-change: opacity; transition: opacity var(--drawer-ms) cubic-bezier(0.32, 0.72, 0, 1); }
+.side-drawer__panel {
+  --edge: var(--sar, env(safe-area-inset-right, 0px));
+  position: absolute; top: 0; bottom: 0; right: 0; display: flex; flex-direction: column; outline: none;
+  width: calc(280px + var(--edge)); max-width: 88vw;
+  padding: calc(0.75rem + var(--sat, env(safe-area-inset-top, 0px))) calc(0.75rem + var(--edge)) max(0.75rem, var(--sab, env(safe-area-inset-bottom, 0px))) 0.75rem;
+  touch-action: pan-y; -webkit-user-select: none; user-select: none;
+  transform: translateX(115%); /* 15 % más: que tampoco asome la sombra */ will-change: transform; transition: transform var(--drawer-ms) cubic-bezier(0.32, 0.72, 0, 1);
+}
+.side-drawer[data-side="left"] .side-drawer__panel {
+  --edge: var(--sal, env(safe-area-inset-left, 0px));
+  left: 0; right: auto; padding-right: 0.75rem; padding-left: calc(0.75rem + var(--edge)); transform: translateX(-115%);
+}
+.side-drawer[data-open] .side-drawer__dim { opacity: 1; }
+.side-drawer[data-side][data-open] .side-drawer__panel { transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  .side-drawer[data-side] .side-drawer__panel { transform: none; opacity: 0; transition: opacity var(--drawer-ms); }
+  .side-drawer[data-side][data-open] .side-drawer__panel { opacity: 1; }
+}
 
 /* Franja "Aparecemos en" (components/FeaturedStrip.tsx): fila estática si cabe; si no, marquee JS arrastrable */
 .featured-marquee { overflow: hidden; display: flex; justify-content: center; }

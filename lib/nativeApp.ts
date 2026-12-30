@@ -41,7 +41,7 @@ function syncSystemBars(P: Plugins): void {
     // contenedor con overflow no se pega y moverla dejaría un hueco.
     document.querySelectorAll<HTMLElement>('.sticky.top-0:is(header, .z-30, .z-40)').forEach((el) => {
       let pin = true;
-      for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) { const cs = getComputedStyle(p); if (cs.overflowX !== 'visible' || cs.overflowY !== 'visible') { pin = false; break; } }
+      for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) { const cs = getComputedStyle(p); if ([cs.overflowX, cs.overflowY].some((v) => v !== 'visible' && v !== 'clip')) { pin = false; break; } }
       el.classList.toggle('native-pin', pin);
     });
     const sat = parseFloat(getComputedStyle(document.body).paddingTop) || 0;
