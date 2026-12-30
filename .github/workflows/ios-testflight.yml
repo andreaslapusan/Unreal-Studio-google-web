@@ -24,7 +24,7 @@ concurrency:
 
 jobs:
   testflight:
-    runs-on: macos-latest
+    runs-on: xcode-27
     timeout-minutes: 45
     strategy:
       fail-fast: false
@@ -39,10 +39,9 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm }
       - run: npm ci --ignore-scripts
-      - name: Xcode 26 (App Store exige SDK iOS 26 desde abr-2026)
+      - name: Xcode 27.2 (SDK iOS ≥27.1 = pantalla completa en el iPhone Duo, abierto y cerrado)
         run: |
-          X=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1)
-          if [ -n "$X" ]; then sudo xcode-select -s "$X"; fi
+          sudo xcode-select -s /Applications/Xcode_27.2.app
           xcodebuild -version
       - run: node scripts/app-assets.mjs "$RUNNER_TEMP/store"   # icono + splash del flavor
       - run: npx cap sync ios

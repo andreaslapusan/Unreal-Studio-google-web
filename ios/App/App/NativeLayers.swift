@@ -8,7 +8,6 @@ import Capacitor
 
 /// Capas nativas encima del portal en vivo (opción 1 "nativa por capas", 17-nov-2026). Todo sin tocar la web:
 /// - Contraseña en el Llavero con Face ID (y la web deja de guardarla en localStorage dentro de la app).
-/// - Barra de pestañas nativa por portal (admin, agencias, equipo; clientes es una sola página).
 /// - Push: permiso tras el login, token → Supabase (register_device_token); número del icono = avisos sin leer (admin).
 /// - Versión mínima / nueva (tabla app_versions), aviso sin conexión, enlaces profundos (<bundle id>://ruta), hápticos.
 enum Portal {
@@ -46,7 +45,7 @@ private final class WeakMessageHandler: NSObject, WKScriptMessageHandler {
     func userContentController(_ c: WKUserContentController, didReceive m: WKScriptMessage) { target?.userContentController(c, didReceive: m) }
 }
 
-final class NativeLayers: NSObject, WKScriptMessageHandler, UITabBarDelegate {
+final class NativeLayers: NSObject, WKScriptMessageHandler {
     private weak var owner: CAPBridgeViewController?
     private weak var webView: WKWebView?
     private var observers: [NSObjectProtocol] = []
@@ -55,8 +54,6 @@ final class NativeLayers: NSObject, WKScriptMessageHandler, UITabBarDelegate {
     private var deviceToken: String?
     private var versionChecked = false
     private var offeredLogin = false
-    private let tabBar = UITabBar()
-    private let tabs: [(title: String, icon: String, path: String)]
     private let offline = UILabel()
     private let monitor = NWPathMonitor()
 
@@ -65,10 +62,8 @@ final class NativeLayers: NSObject, WKScriptMessageHandler, UITabBarDelegate {
     init(owner: CAPBridgeViewController, webView: WKWebView) {
         self.owner = owner
         self.webView = webView
-        tabs = NativeLayers.tabsForFlavor()
         super.init()
         installScripts(webView.configuration.userContentController)
-        setUpTabBar()
         setUpOffline()
         let nc = NotificationCenter.default
         observers = [
@@ -94,7 +89,6 @@ final class NativeLayers: NSObject, WKScriptMessageHandler, UITabBarDelegate {
         checkVersionOnce()
         readSession { [weak self] in
             guard let self = self else { return }
-            self.updateTabBar()
             self.offerKeychainLoginIfNeeded()
             if self.session != nil { if Portal.pushEnabled { self.setUpPush() }; self.syncBadge() } else { self.dropDeviceToken() }
         }
@@ -197,82 +191,6 @@ final class NativeLayers: NSObject, WKScriptMessageHandler, UITabBarDelegate {
         }
     }
 
-    // MARK: Barra de pestañas
-
-    private static func tabsForFlavor() -> [(title: String, icon: String, path: String)] {
-        let t = Portal.t
-        switch Portal.flavor {
-        case "admin":
-            return [(t("Panel", "Home", "Panou", "Beranda"), "square.grid.2x2", "/admin?view=dashboard"),
-                    (t("Clientes", "Clients", "Clienți", "Klien"), "person.2", "/admin?view=clients"),
-                    (t("Cobros", "Payments", "Încasări", "Pembayaran"), "creditcard", "/admin?view=cobros"),
-                    (t("Agenda", "Agenda", "Agendă", "Agenda"), "calendar", "/admin?view=agenda"),
-                    (t("Avisos", "Alerts", "Notificări", "Notifikasi"), "bell", "/admin?view=notifications")]
-        case "agencias":
-            return [(t("Inicio", "Home", "Acasă", "Beranda"), "house", "/agencias/dashboard?view=dashboard"),
-                    (t("Disponible", "Available", "Disponibil", "Tersedia"), "checkmark.seal", "/agencias/dashboard?view=availability"),
-                    (t("Proyectos", "Projects", "Proiecte", "Proyek"), "building.2", "/agencias/dashboard?view=projects"),
-                    (t("Clientes", "Clients", "Clienți", "Klien"), "person.2", "/agencias/dashboard?view=clients"),
-                    (t("Perfil", "Profile", "Profil", "Profil"), "person.crop.circle", "/agencias/dashboard?view=profile")]
-        case "equipo":
-            return [(t("Fichar", "Check in", "Pontaj", "Absen"), "clock", "/empleados/dashboard"),
-                    (t("Propiedades", "Properties", "Proprietăți", "Properti"), "house", "/empleados/propiedades"),
-                    (t("Subir", "Upload", "Încarcă", "Unggah"), "square.and.arrow.up", "/empleados/upload")]
-        default:
-            return [] // Clientes: una sola página, sin pestañas
-        }
-    }
-
-    private func setUpTabBar() {
-        guard !tabs.isEmpty, let webView = webView else { return }
-        tabBar.items = tabs.enumerated().map { i, tab in UITabBarItem(title: tab.title, image: UIImage(systemName: tab.icon), tag: i) }
-        tabBar.delegate = self
-        tabBar.tintColor = UIColor(red: 63 / 255, green: 35 / 255, blue: 5 / 255, alpha: 1) // marrón de marca
-        tabBar.isHidden = true
-        tabBar.translatesAutoresizingMaskIntoConstraints = false
-        webView.insertSubview(tabBar, aboveSubview: webView.scrollView) // por debajo de la tapa de Face ID
-        NSLayoutConstraint.activate([
-            tabBar.leadingAnchor.constraint(equalTo: webView.leadingAnchor),
-            tabBar.trailingAnchor.constraint(equalTo: webView.trailingAnchor),
-            tabBar.bottomAnchor.constraint(equalTo: webView.bottomAnchor),
-        ])
-    }
-
-    /// Visible solo con sesión y dentro del panel del portal (no en el login).
-    private func updateTabBar() {
-        guard !tabs.isEmpty, let url = webView?.url else { return }
-        let path = url.path
-        let inside: Bool
-        switch Portal.flavor {
-        case "admin": inside = path.hasPrefix("/admin") && path != "/admin/login"
-        case "agencias": inside = path.hasPrefix("/agencias/dashboard")
-        default: inside = path.hasPrefix("/empleados/")
-        }
-        let show = inside && session != nil
-        if tabBar.isHidden == show, let scroll = webView?.scrollView {
-            tabBar.isHidden = !show
-            // shortcut: el contenido se desplaza por encima de la barra; lo fijo abajo en la web (position:fixed) queda
-            // debajo. Si molesta en algún portal, que la web lea un --native-tabbar en html.native-app.
-            scroll.contentInset.bottom = show ? 49 : 0
-            scroll.verticalScrollIndicatorInsets.bottom = show ? 49 : 0
-        }
-        let view = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems?.first { $0.name == "view" }?.value
-        let current = tabs.firstIndex { tab in
-            let target = URLComponents(string: tab.path)
-            let targetView = target?.queryItems?.first { $0.name == "view" }?.value
-            return target?.path == path && (targetView == nil || targetView == (view ?? "dashboard"))
-        }
-        tabBar.selectedItem = current.flatMap { tabBar.items?[$0] }
-    }
-
-    func tabBar(_ tabBar: UITabBar, didSelect item: UITabBarItem) {
-        UISelectionFeedbackGenerator().selectionChanged()
-        guard let path = tabs[safe: item.tag]?.path, let arg = try? JSONSerialization.data(withJSONObject: [path]),
-              let argJS = String(data: arg, encoding: .utf8) else { return }
-        // Navegación de la SPA (React Router escucha popstate): sin recargar la página.
-        webView?.evaluateJavaScript("(function(u){history.pushState(null,'',u);dispatchEvent(new PopStateEvent('popstate',{state:null}));window.scrollTo(0,0)}).apply(null,\(argJS))")
-    }
-
     // MARK: Push + número del icono
 
     private func setUpPush() {
@@ -316,7 +234,6 @@ final class NativeLayers: NSObject, WKScriptMessageHandler, UITabBarDelegate {
 
     private func setBadge(_ n: Int) {
         if #available(iOS 16.0, *) { UNUserNotificationCenter.current().setBadgeCount(n) } else { UIApplication.shared.applicationIconBadgeNumber = n }
-        if Portal.flavor == "admin" { tabBar.items?.last?.badgeValue = n > 0 ? String(n) : nil }
     }
 
     private func rpc(_ name: String, _ params: [String: String], bearer: String?, done: @escaping (Data?) -> Void) {
@@ -465,8 +382,4 @@ enum Keychain {
             DispatchQueue.main.async { done(result) }
         }
     }
-}
-
-extension Array {
-    subscript(safe i: Int) -> Element? { indices.contains(i) ? self[i] : nil }
 }
