@@ -2103,7 +2103,7 @@ const openWhatsAppTemplate = (client: Client, message: string) => {
                   aria-current={it.view && activeView === it.view ? 'page' : undefined}
                   className={`${MENU_ROW} ${it.view && activeView === it.view ? 'bg-primary text-white' : 'text-primary hover:bg-primary/5'}`}>
                   <MenuIcon name={it.icon} />{it.label}
-                  {it.key === 'notifications' && unread > 0 && <span className="ml-auto text-[15px] tabular-nums opacity-70">{unread > 99 ? '99+' : unread}</span>}
+                  {it.key === 'notifications' && unread > 0 && <span className="ml-auto font-bold tabular-nums">{unread > 99 ? '99+' : unread}</span>}
                 </button>
               ))}
               <button onClick={() => { close(); setTimeout(() => navigate('/'), DRAWER_MS); }} className={`${MENU_ROW} text-primary hover:bg-primary/5`}>

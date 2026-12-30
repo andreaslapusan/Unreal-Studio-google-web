@@ -10,7 +10,10 @@ import { useTranslation } from 'react-i18next';
 export const DRAWER_MS = 260;
 
 /** Botón redondo blanco sobre fondo crema (abrir y cerrar el menú del admin). */
-const ROUND_BTN = 'w-11 h-11 bg-white text-primary shadow-[0_0_0_0.75px_rgba(63,35,5,0.12),0_4px_14px_rgba(63,35,5,0.07)]';
+const ROUND_BTN = 'w-11 h-11 bg-white text-primary shadow-[0_0_0_0.75px_rgba(63,35,5,0.12),0_4px_14px_rgba(63,35,5,0.07)] [-webkit-tap-highlight-color:transparent]';
+
+/** Las tres rayas; con el menú abierto giran hasta ser la X (.menu-lines en index.css). */
+const MenuLines = () => <span aria-hidden="true" className="menu-lines"><i /><i /><i /></span>;
 
 interface SideDrawerProps {
   open: boolean;
@@ -34,7 +37,7 @@ export default function SideDrawer({ open, onClose, side, label, title, footer, 
   const dialog = useRef<HTMLDialogElement>(null);
   const panel = useRef<HTMLDivElement>(null);
   const dim = useRef<HTMLDivElement>(null);
-  const drag = useRef<{ id: number; x: number; y: number; t: number; dx: number; on: boolean } | null>(null);
+  const drag = useRef<{ id: number; x: number; y: number; dx: number; on: boolean; track: [number, number][] } | null>(null);
 
   const dragged = useRef(false);
 
@@ -47,12 +50,13 @@ export default function SideDrawer({ open, onClose, side, label, title, footer, 
       // El foco desplaza el <dialog> hasta el panel aún fuera de pantalla (se vería ya abierto): a 0. De paso fija la
       // posición cerrada, que es de donde arranca la transición.
       d.scrollLeft = 0;
+      d.removeAttribute('style'); // el ritmo del último arrastre
       d.getBoundingClientRect();
       d.dataset.open = '';
       return;
     }
     delete d.dataset.open;
-    const id = window.setTimeout(() => { d.close(); setMounted(false); }, DRAWER_MS);
+    const id = window.setTimeout(() => { d.close(); setMounted(false); }, DRAWER_MS + 50); // el movimiento empieza uno o dos fotogramas después
     return () => window.clearTimeout(id);
   }, [open, mounted]);
 
@@ -61,7 +65,7 @@ export default function SideDrawer({ open, onClose, side, label, title, footer, 
   // Arrastre: solo hacia fuera; el dedo manda directamente sobre transform/opacity, sin pasar por React.
   const out = (e: React.PointerEvent) => (e.clientX - drag.current!.x) * (side === 'right' ? 1 : -1);
   const onPointerDown = (e: React.PointerEvent) => {
-    if (open && e.isPrimary && e.button === 0) drag.current = { id: e.pointerId, x: e.clientX, y: e.clientY, t: e.timeStamp, dx: 0, on: false };
+    if (open && e.isPrimary && e.button === 0) drag.current = { id: e.pointerId, x: e.clientX, y: e.clientY, dx: 0, on: false, track: [[e.timeStamp, 0]] };
   };
   const onPointerMove = (e: React.PointerEvent) => {
     const g = drag.current;
@@ -70,10 +74,11 @@ export default function SideDrawer({ open, onClose, side, label, title, footer, 
       const dx = out(e), dy = Math.abs(e.clientY - g.y);
       if (dy > 10 && dy > dx) { drag.current = null; return; }
       if (dx < 10) return;
-      g.on = true; g.x = e.clientX; // sin salto al empezar
+      g.on = true; g.x += side === 'right' ? 10 : -10; // menos el margen de arriba, no todo: un gesto muy rápido trae un solo movimiento
       panel.current!.setPointerCapture(e.pointerId);
     }
     g.dx = Math.max(0, out(e));
+    g.track.push([e.timeStamp, g.dx]);
     const p = panel.current!, sign = side === 'right' ? 1 : -1;
     p.style.transition = dim.current!.style.transition = 'none';
     p.style.transform = `translateX(${sign * g.dx}px)`;
@@ -88,7 +93,16 @@ export default function SideDrawer({ open, onClose, side, label, title, footer, 
     dragged.current = true;
     window.setTimeout(() => { dragged.current = false; }, 0);
     for (const el of [panel.current!, dim.current!]) el.removeAttribute('style'); // sigue desde donde está el dedo
-    if (e.type === 'pointerup' && (g.dx > panel.current!.offsetWidth / 3 || g.dx / (e.timeStamp - g.t) > 0.3)) onClose();
+    // Velocidad del dedo (px/ms) entre sus últimos movimientos; parado 60 ms antes de soltar = 0.
+    const p = panel.current!, width = p.offsetWidth, last = g.track[g.track.length - 1], from = g.track.find(([time]) => time >= last[0] - 80)!;
+    const speed = e.timeStamp - last[0] < 60 ? (last[1] - from[1]) / Math.max(1, last[0] - from[0]) : 0;
+    if (e.type !== 'pointerup' || !(speed > 0.3 || (g.dx > width / 3 && speed > -0.3))) return;
+    // Sale a la velocidad del dedo y acelera por igual hasta fuera (1.15 y borde = posición cerrada en index.css).
+    const rest = width * 1.15 + (side === 'right' ? window.innerWidth - p.offsetLeft - width : p.offsetLeft) - g.dx;
+    const v = Math.max(0, speed), ms = Math.min(DRAWER_MS, (2 * rest) / v), start = (v * ms) / rest;
+    dialog.current!.style.setProperty('--drawer-ms', `${ms}ms`);
+    dialog.current!.style.setProperty('--drawer-ease', `cubic-bezier(0.333, ${start / 3}, 0.667, ${(1 + start) / 3})`);
+    onClose();
   };
 
   return (
@@ -104,6 +118,8 @@ export default function SideDrawer({ open, onClose, side, label, title, footer, 
       onClose={onClose}
     >
       <div ref={dim} className="side-drawer__dim" />
+      {/* Encima del botón que abre y sin moverse con el panel: así la X nunca pasa por debajo de la hora */}
+      {soft && <button type="button" onClick={onClose} aria-label={t('admin.common.close')} className={`side-drawer__x ${ROUND_BTN} rounded-full flex items-center justify-center active:scale-95 transition`}><MenuLines /></button>}
       <div
         ref={panel}
         tabIndex={-1}
@@ -113,14 +129,14 @@ export default function SideDrawer({ open, onClose, side, label, title, footer, 
         onPointerUp={onPointerEnd}
         onPointerCancel={onPointerEnd}
       >
-        <div className="flex items-center justify-between gap-3 mb-2 shrink-0">
+        <div className={`flex items-center justify-between gap-3 mb-2 shrink-0 ${soft ? 'min-h-[44px] pr-16' : ''}`}>
           <p className={`pl-3 min-w-0 truncate ${soft ? 'font-serif text-2xl leading-tight tracking-[-0.01em]' : 'text-[10px] font-black uppercase tracking-widest opacity-60'}`}>{title ?? label}</p>
-          <button type="button" onClick={onClose} aria-label={t('admin.common.close')} className={`${soft ? ROUND_BTN : 'w-10 h-10 hover:bg-black/5'} shrink-0 rounded-full flex items-center justify-center active:scale-95 transition`}>
+          {!soft && <button type="button" onClick={onClose} aria-label={t('admin.common.close')} className="w-10 h-10 hover:bg-black/5 shrink-0 rounded-full flex items-center justify-center active:scale-95 transition">
             <span translate="no" className="material-symbols-outlined text-[22px]">close</span>
-          </button>
+          </button>}
         </div>
         {/* pan-y también aquí: un contenedor con scroll no lo hereda del panel y el navegador cortaría el arrastre lateral */}
-        <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain touch-pan-y">{children}</div>
+        <div className="side-drawer__list flex-1 min-h-0 overflow-y-auto overscroll-contain touch-pan-y">{children}</div>
         {footer && <div className="shrink-0 border-t border-black/5 pt-2 mt-2">{footer}</div>}
       </div>
     </dialog>
@@ -142,7 +158,7 @@ export function MenuDrawer({ title, footer, className, soft, buttonClassName = s
   return (
     <>
       <button onClick={() => setOpen(true)} aria-label={t('fix.adm.menuAria')} aria-haspopup="dialog" aria-expanded={open} className={`lg:hidden rounded-full flex items-center justify-center active:scale-95 transition ${buttonClassName}`}>
-        <span translate="no" className="material-symbols-outlined text-[22px]">menu</span>
+        {soft ? <MenuLines /> : <span translate="no" className="material-symbols-outlined text-[22px]">menu</span>}
       </button>
       <SideDrawer open={open} onClose={close} side="right" label={t('fix.adm.menuAria')} title={title} footer={footer} className={className} soft={soft}>{children(close)}</SideDrawer>
     </>

@@ -45,7 +45,7 @@ const AdminMobileNav: React.FC = () => {
             <div className="flex flex-col gap-1">
               {links.map((it) => (
                 <Link key={it.key} to={it.to} onClick={(e) => { e.preventDefault(); close(); setTimeout(() => navigate(it.to), DRAWER_MS); }}
-                  className={`px-3 py-2 rounded-xl text-sm font-bold transition ${it.match(location.pathname) ? 'bg-amber-400 text-primary' : 'text-white/80 hover:bg-white/10'}`}>
+                  className={`px-3 py-2.5 rounded-xl text-base font-bold transition ${it.match(location.pathname) ? 'bg-amber-400 text-primary' : 'text-white/80 hover:bg-white/10'}`}>
                   {it.label}
                 </Link>
               ))}

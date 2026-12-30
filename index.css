@@ -189,19 +189,19 @@ html.native-app [style*="safe-area-inset-top"] { padding-top: 0 !important; }
 /* Menú lateral (components/SideDrawer.tsx): solo se mueven transform y opacity. El <dialog> llega a los bordes y es el
    panel el que se aparta de la barra de estado, el indicador de inicio y la cámara. */
 html .side-drawer.fixed.inset-0 {
-  --drawer-ms: 260ms; /* = DRAWER_MS */
+  --drawer-ms: 260ms; /* = DRAWER_MS */ --drawer-ease: cubic-bezier(0.32, 0.72, 0, 1);
   width: auto; height: auto; max-width: none; max-height: none; margin: 0; border: 0; padding: 0;
   overflow: hidden; background: transparent; color: inherit; touch-action: none; -webkit-tap-highlight-color: transparent;
 }
 .side-drawer::backdrop { background: transparent; }
-.side-drawer__dim { position: absolute; inset: 0; background: rgb(0 0 0 / 0.4); opacity: 0; will-change: opacity; transition: opacity var(--drawer-ms) cubic-bezier(0.32, 0.72, 0, 1); }
+.side-drawer__dim { position: absolute; inset: 0; background: rgb(0 0 0 / 0.4); opacity: 0; will-change: opacity; transition: opacity var(--drawer-ms) var(--drawer-ease); }
 .side-drawer__panel {
   --edge: var(--sar, env(safe-area-inset-right, 0px));
   position: absolute; top: 0; bottom: 0; right: 0; display: flex; flex-direction: column; outline: none;
   width: calc(280px + var(--edge)); max-width: 88vw;
   padding: calc(0.75rem + var(--sat, env(safe-area-inset-top, 0px))) calc(0.75rem + var(--edge)) max(0.75rem, var(--sab, env(safe-area-inset-bottom, 0px))) 0.75rem;
   touch-action: pan-y; -webkit-user-select: none; user-select: none;
-  transform: translateX(115%); /* 15 % más: que tampoco asome la sombra */ will-change: transform; transition: transform var(--drawer-ms) cubic-bezier(0.32, 0.72, 0, 1);
+  transform: translateX(115%); /* 15 % más: que tampoco asome la sombra */ will-change: transform; transition: transform var(--drawer-ms) var(--drawer-ease);
 }
 .side-drawer[data-side="left"] .side-drawer__panel {
   --edge: var(--sal, env(safe-area-inset-left, 0px));
@@ -214,15 +214,30 @@ html .side-drawer.fixed.inset-0 {
   .side-drawer[data-side][data-open] .side-drawer__panel { opacity: 1; }
 }
 
+/* La lista se apaga al pie mientras sigue; el relleno deja la última fila entera al llegar al final. */
+.side-drawer__list { padding-bottom: 32px; -webkit-mask-image: linear-gradient(#000 calc(100% - 40px), transparent); mask-image: linear-gradient(#000 calc(100% - 40px), transparent); }
+
 /* Menú del admin (SideDrawer soft): panel crema redondeado a 8 px de los bordes, al lado de la franja de cámara y hora. */
 .side-drawer--soft .side-drawer__dim { background: rgb(63 35 5 / 0.18); }
 html .side-drawer--soft .side-drawer__panel {
   --edge: max(8px, var(--sar, env(safe-area-inset-right, 0px)));
   top: 8px; bottom: 8px; right: var(--edge); width: min(352px, 86vw); max-width: none; border-radius: 36px; overflow: hidden; background: #fcf8f3;
-  padding: calc(4px + max(0.75rem, var(--sat, env(safe-area-inset-top, 0px)) - 8px)) 14px max(14px, var(--sab, env(safe-area-inset-bottom, 0px)) - 8px);
+  padding: calc(4px + var(--sat, env(safe-area-inset-top, 0px))) 14px max(14px, var(--sab, env(safe-area-inset-bottom, 0px)) - 8px);
 }
-.side-drawer--soft[data-side]:not([data-open]) .side-drawer__panel { transform: translateX(calc(100% + var(--edge))); }
+.side-drawer--soft[data-side]:not([data-open]) .side-drawer__panel { transform: translateX(calc(115% + var(--edge))); }
 @media (min-width: 640px) { html .side-drawer--soft .side-drawer__panel { border-radius: 48px; } }
+/* Mismo sitio que el botón de la cabecera del admin (py-3, px-4 sm:px-6 md:px-8). */
+.side-drawer__x { position: absolute; z-index: 1; top: calc(12px + var(--sat, env(safe-area-inset-top, 0px))); right: calc(16px + var(--sar, env(safe-area-inset-right, 0px))); }
+@media (min-width: 640px) { .side-drawer__x { margin-right: 8px; } }
+@media (min-width: 768px) { .side-drawer__x { margin-right: 16px; } }
+.menu-lines { position: relative; width: 22px; height: 22px; }
+.menu-lines i { position: absolute; left: 2.75px; right: 2.75px; top: 10.1px; height: 1.8px; background: currentColor; transition: transform 260ms cubic-bezier(0.32, 0.72, 0, 1), opacity 130ms; }
+.menu-lines i:first-child { transform: translateY(-4.6px); }
+.menu-lines i:last-child { transform: translateY(4.6px); }
+.side-drawer[data-open] .menu-lines i:first-child { transform: rotate(45deg); }
+.side-drawer[data-open] .menu-lines i:nth-child(2) { opacity: 0; }
+.side-drawer[data-open] .menu-lines i:last-child { transform: rotate(-45deg); }
+@media (prefers-reduced-motion: reduce) { .menu-lines i { transition: none; } }
 @media (prefers-reduced-motion: reduce) { .side-drawer--soft[data-side]:not([data-open]) .side-drawer__panel { transform: none; } }
 
 /* Resumen del admin (components/admin/DashboardOverview.tsx) en móvil y iPhone Duo: cifra primero y grande, aviso en una
