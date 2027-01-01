@@ -67,7 +67,7 @@ const ClaudeAccounts: React.FC<{ acc: any }> = ({ acc }) => (
               </span>
             </div>
             <UsageBar label="5 horas" w={a.five_hour} />
-            <UsageBar label="7 días" w={a.seven_day} />
+            <UsageBar label="Semana" w={a.seven_day} />
             <div className="text-[11px] text-primary/50 space-y-0.5">
               {out && a.exhausted_until && <div className="text-red-600 font-bold">Pausada hasta {fmtWhen(a.exhausted_until)}</div>}
               <div>Token: {a.token_type || '—'} · caduca {a.token_expires ? new Date(a.token_expires * 1000).toLocaleDateString('es-ES') : '—'}</div>
@@ -108,9 +108,12 @@ const PiDashboard: React.FC = () => {
   const powerLabel = powerOk ? 'Alimentación OK' : 'Alimentación: bajo voltaje';
   return (
     <div className="space-y-6">
+      <h2 className="text-2xl font-bold text-primary">Technology</h2>
+      {d.claude_accounts?.accounts && <ClaudeAccounts acc={d.claude_accounts} />}
+
       <div className="flex items-center justify-between flex-wrap gap-3">
         <div>
-          <h2 className="text-2xl font-bold text-primary">Raspberry Pi · Madrid</h2>
+          <h3 className="text-xl font-bold text-primary">Raspberry Pi · Madrid</h3>
           <div className="text-sm text-primary/50">IP {d.ip || '—'} · Tailscale {d.tailscale_ip || '—'} · uptime {fmtUptime(d.uptime_s)}</div>
         </div>
         <div className={`flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-black uppercase tracking-widest ${live ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'}`}>
@@ -149,8 +152,6 @@ const PiDashboard: React.FC = () => {
           </div>
         </div>
       )}
-
-      {d.claude_accounts?.accounts && <ClaudeAccounts acc={d.claude_accounts} />}
 
       <div>
         <div className="text-[11px] font-black uppercase tracking-widest text-primary/40 mb-2">Internet</div>

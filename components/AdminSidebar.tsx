@@ -65,7 +65,7 @@ export function useAdminNav() {
     { key: 'users', icon: 'security', label: t('admin.nav.users'), to: '/admin?view=users', view: 'users' },
     { key: 'blogs', icon: 'post_add', label: t('admin.nav.blogs'), to: '/admin?view=blogs', view: 'blogs' },
     { key: 'faqs', icon: 'help', label: t('admin.nav.faqs', 'FAQs'), to: '/admin?view=faqs', view: 'faqs' },
-    { key: 'pi', icon: 'developer_board', label: t('admin.nav.pi', 'Raspberry Pi'), to: '/admin?view=pi', view: 'pi' },
+    { key: 'pi', icon: 'developer_board', label: t('admin.nav.pi', 'Technology'), to: '/admin?view=pi', view: 'pi' },
     { key: 'prensa', icon: 'newspaper', label: t('admin.nav.prensa', 'Prensa y presencia'), to: '/admin?view=prensa', view: 'prensa' },
     { key: 'emails', icon: 'mail', label: t('admin.nav.emails', 'Emails (QuickMail propio)'), to: '/admin?view=emails', view: 'emails' },
     { key: 'marketing', icon: 'campaign', label: t('admin.nav.marketing'), to: '/admin/marketing', path: '/admin/marketing' },
