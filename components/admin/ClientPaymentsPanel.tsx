@@ -311,7 +311,8 @@ const ClientPaymentsPanel: React.FC<Props> = ({ clientId, clientName, clientEmai
       const credited = kwPay ? creditedOf(kwPay) : (Number(kw.amount) || 0);
       const pend = Math.max(0, dueAmt - credited);
       // + lo que aún se debe de pagos ANTERIORES ya vencidos de esta unidad (parciales >5 % y no pagados).
-      const prev = prevOwedOf(kwUnit?.payments || [], kwPay?.id, todayISO(), kw.currency);
+      // Lo pagado de más en este pago cubre primero esa deuda anterior.
+      const prev = Math.max(0, prevOwedOf(kwUnit?.payments || [], kwPay?.id, todayISO(), kw.currency) - Math.max(0, credited - dueAmt));
       return receiptBody(e2 as any, lg, {
         name: holderNameByEmail(em), concept: kwPay?.label || kw.for_payment, unit: kwUnit ? `${kwUnit.project_name}${kwUnit.unit_number ? ' · ' + kwUnit.unit_number : ''}` : '',
         due: formatFigure(dueAmt, kw.currency), received: formatFigure(credited, kw.currency), pending: formatFigure(pend, kw.currency), pendingPositive: pend > 0.009,

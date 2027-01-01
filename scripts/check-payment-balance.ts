@@ -48,6 +48,15 @@ assert.strictEqual(prevOwedOf(unit, 'res', '2026-12-11', 'EUR'), 0);
 assert.strictEqual(prevOwedOf(unit, 'p4', '2026-11-30', 'EUR'), 3750); // p2 aún no vencido
 assert.strictEqual(prevOwedOf(unit, 'p4', '2026-12-11', 'IDR'), 0);   // otra divisa no se suma
 assert.strictEqual(prevOwedOf(unit, 'nope', '2026-12-11', 'EUR'), 0);
+// Sobrepago compensa huecos (Andreas 1-ene-2027, TG26764): DS-13 faltaron 295 en el 2º y pagó 295 de más en el 4º → el 5º son 8.500
+const over = (r2: number, r4: number) => [
+  { id: 'p2', received: true, amount: 29000, received_amount: r2, due_date: '2026-05-15', currency: 'EUR' },
+  { id: 'p4', received: true, amount: 17000, received_amount: r4, due_date: '2026-12-11', currency: 'EUR' },
+  { id: 'p5', received: false, amount: 8500, due_date: '2027-03-11', currency: 'EUR' },
+];
+assert.deepStrictEqual(nextCarryOf(over(28705, 17295), '2027-01-01', 'EUR'), { id: 'p5', carry: 0 });
+assert.deepStrictEqual(nextCarryOf(over(28873, 17093), '2027-01-01', 'EUR'), { id: 'p5', carry: 34 }); // DS-14: cubre solo parte
+assert.deepStrictEqual(nextCarryOf(over(28940, 17061), '2027-01-01', 'EUR'), { id: 'p5', carry: 0 }); // 1 € de más no resta del siguiente
 // Recibí: sin deuda anterior queda igual que antes; con deuda, filas traducidas en los 4 idiomas.
 const base = { name: 'X', concept: '3º pago', unit: 'DS-20', due: '19.000 €', received: '19.000 €', pending: '0 €', pendingPositive: false, number: 'DS-04', portalUrl: 'u' };
 for (const l of ['es', 'en', 'ro', 'id']) {
