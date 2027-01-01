@@ -3,7 +3,7 @@
 // Read-only snapshot of the GHL CRM for the admin marketing dashboard.
 // Returns: pipelines + stages with counts, recent leads, recent conversations.
 //
-// Auth: requires a Supabase user session whose `profiles.role` = 'admin'.
+// Auth: requires a Supabase user session that is_admin() accepts (active admin).
 // Token: GHL_API_TOKEN lives in Supabase secrets — never exposed to browser.
 //
 // Deploy: `supabase functions deploy ghl-dashboard`
@@ -160,12 +160,13 @@ async function loadAdminUserId(authHeader: string): Promise<string> {
   const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
   const { data, error } = await supabase.auth.getUser(m[1]);
   if (error || !data?.user) throw new Error("invalid session");
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("role")
-    .eq("user_id", data.user.id)
-    .maybeSingle();
-  if (profile?.role !== "admin") throw new Error("forbidden: admin role required");
+  // 1-Jan-2027: is_admin() with the visitor's own token also says no to an admin disabled in the panel; profiles.role did not
+  const asUser = createClient(SUPABASE_URL, Deno.env.get("SUPABASE_ANON_KEY")!, {
+    global: { headers: { Authorization: `Bearer ${m[1]}` } },
+    auth: { persistSession: false },
+  });
+  const { data: isAdmin } = await asUser.rpc("is_admin");
+  if (isAdmin !== true) throw new Error("forbidden: admin role required");
   return data.user.id;
 }
 
