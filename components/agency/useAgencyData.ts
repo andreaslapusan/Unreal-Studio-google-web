@@ -99,6 +99,12 @@ export const renderLinks = (p?: { drive_renders_links?: RenderLink[] | null } | 
   return l.length ? l : null;
 };
 
+/** Proyectos cuya carpeta drive_renders_url tiene fotos reales; en los demás son renders, también en obra terminada (mirado 2-ene-2027). */
+const PHOTO_FOLDERS = ['golf-bay-lofts-1bd'];
+/** Clave del botón de drive_renders_url según lo que abre de verdad. */
+export const imagesKey = (slug: string | null | undefined) =>
+  PHOTO_FOLDERS.includes(slug || '') ? 'agencyPortal.projects.photos' : 'agencyPortal.kit.renders';
+
 /** Plantilla de contrato de cliente del proyecto (bucket privado): enlace firmado corto y descarga. */
 export const downloadClientTemplate = async (pdfPath: string, ext: 'pdf' | 'docx') => {
   const path = ext === 'pdf' ? pdfPath : pdfPath.replace(/\.pdf$/i, '.docx');

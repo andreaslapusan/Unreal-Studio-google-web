@@ -11,7 +11,7 @@ void preloadAllLocales(); // getFixedT(idioma del cliente) necesita los 4 JSON
 import { projectSeoSlug } from '../../lib/projectUrl';
 import { isFinished } from '../../lib/deliveryDate';
 import { useCurrency } from '../../App';
-import { AgencyData, PropertyRow, availableUnits, copyText, partnerParam, shortProjectName, renderLinks, downloadClientTemplate } from './useAgencyData';
+import { AgencyData, PropertyRow, availableUnits, copyText, partnerParam, shortProjectName, renderLinks, imagesKey, downloadClientTemplate } from './useAgencyData';
 import { card, btnSolid, Empty, SectionTitle } from './ui';
 import { agencyDocsUrl } from '../../constants';
 import { reportHref } from '../../lib/reportFiles';
@@ -41,8 +41,8 @@ export default function AgencyKit({ data }: { data: AgencyData }) {
   const docs = (doc: string) => agencyDocsUrl(partner, shortProjectName(p.name), doc);
   const files: { key: string; icon: string; label: string; url: string | null | undefined; end?: string }[] = [
     ...brochures.map(([l, u]) => ({ key: `b-${l}`, icon: 'picture_as_pdf', label: l ? t('agencyPortal.kit.brochure', { lang: l.toUpperCase() }) : t('agencyPortal.projects.dossier'), url: u })),
-    ...(renderLinks(info)?.map((l) => ({ key: `renders-${l.label}`, icon: 'image', label: t('agencyPortal.projects.photosType', { label: l.label }), url: l.url }))
-      ?? [{ key: 'renders', icon: 'image', label: t('agencyPortal.kit.renders'), url: info?.drive_renders_url }]),
+    ...(renderLinks(info)?.map((l) => ({ key: `renders-${l.label}`, icon: 'image', label: t('projectDetail.rendersType', { label: l.label }), url: l.url }))
+      ?? [{ key: 'renders', icon: 'image', label: t(imagesKey(p.slug)), url: info?.drive_renders_url }]),
     { key: 'plans', icon: 'architecture', label: t('agencyPortal.kit.plans'), url: info?.drive_2d_plans_url },
     { key: 'permits', icon: 'verified', label: t('agencyPortal.kit.permits'), url: info?.drive_permits_url && docs(t('agencyPortal.kit.permits')), end: 'chat' },
     { key: 'legal', icon: 'gavel', label: t('agencyPortal.kit.legal'), url: info?.drive_legal_url && docs(t('agencyPortal.kit.legal')), end: 'chat' },

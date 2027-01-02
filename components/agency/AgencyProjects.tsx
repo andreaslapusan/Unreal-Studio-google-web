@@ -8,7 +8,7 @@ import { isFinished } from '../../lib/deliveryDate';
 import { langPath } from '../LocaleRoute';
 import { localizedCompletion, localizeMonthYear } from '../../lib/projectTerms';
 import { agencyDocsUrl } from '../../constants';
-import { AgencyData, PartnerRow, ProjectInfo, PropertyRow, UnitRow, shortProjectName, groupUnits, copyText, isUnitAvailable, partnerParam, unitPct, renderLinks, useShortLink, downloadClientTemplate } from './useAgencyData';
+import { AgencyData, PartnerRow, ProjectInfo, PropertyRow, UnitRow, shortProjectName, groupUnits, copyText, isUnitAvailable, partnerParam, unitPct, renderLinks, imagesKey, useShortLink, downloadClientTemplate } from './useAgencyData';
 import { card, btnSolid, Empty, ListRow, SectionTitle } from './ui';
 
 
@@ -106,8 +106,8 @@ const ProjectCard: React.FC<CardProps> = ({ p, info, units: all, partnerId, part
             </ActGroup>
             {/* Fotos y planos: carpetas públicas de Drive del proyecto (la agencia descarga todo de ahí). */}
             <ActGroup title="Drive">
-              {[...(renderLinks(info)?.map((l) => [`photos-${l.label}`, 'photo_library', l.url, t('agencyPortal.projects.photosType', { label: l.label })])
-                  ?? [['photos', 'photo_library', info?.drive_renders_url, t('agencyPortal.projects.photos')]]),
+              {[...(renderLinks(info)?.map((l) => [`photos-${l.label}`, 'photo_library', l.url, t('projectDetail.rendersType', { label: l.label })])
+                  ?? [['photos', 'photo_library', info?.drive_renders_url, t(imagesKey(p.slug))]]),
                 ['plans', 'architecture', info?.drive_2d_plans_url, t('agencyPortal.projects.plans')]].map(([k, icon, url, label]) => url && (
                 <Ext key={k} href={url} icon={icon!} label={label!} />
               ))}

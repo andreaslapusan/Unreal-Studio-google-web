@@ -198,6 +198,12 @@ export function localizeMonthYear(s: string, lang: string | undefined): string {
   return (lang || 'es').startsWith('es') ? s : capitalize(spanishDateIn(s, uiLocale()));
 }
 
+/** Importes en euros para agencias que la BD (un número en USD) no puede guardar: rango del pack de muebles y
+ *  extensión con condición. Andreas TG22381 (10-dic) y TG22027 (9-dic). Ganan a furnishing_pack_cost_usd / extension_cost_usd. */
+export const AGENCY_EUR: Record<string, { pack: [number, number]; extension: number }> = {
+  'deseo-studio-1bd': { pack: [7000, 8000], extension: 12000 },
+};
+
 /** Fecha de entrega en el idioma dado (columna traducida si existe; si no, traduce "Mes AAAA"). */
 export function localizedCompletion(p: any, lang: string | undefined): string {
   return localizeMonthYear(localizedField(p, 'completion_date', lang), lang);

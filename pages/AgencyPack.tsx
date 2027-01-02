@@ -3,11 +3,11 @@ import { Link, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { supabase, getImageUrl } from '../lib/supabase';
 import { isFinished } from '../lib/deliveryDate';
-import { localizeMonthYear, propertyTypeLabel } from '../lib/projectTerms';
+import { AGENCY_EUR, localizeMonthYear, propertyTypeLabel } from '../lib/projectTerms';
 import { translateStatus } from '../lib/statusI18n';
 import BrandLogo from '../components/BrandLogo';
 import { useCurrency } from '../App';
-import { fmtDate, pickBrochure, shortProjectName, renderLinks, type RenderLink } from '../components/agency/useAgencyData';
+import { fmtDate, pickBrochure, shortProjectName, renderLinks, imagesKey, type RenderLink } from '../components/agency/useAgencyData';
 import { agencyDocsUrl } from '../constants';
 import { reportHref } from '../lib/reportFiles';
 
@@ -185,6 +185,7 @@ const AgencyPack: React.FC = () => {
   const usd = (v: number) => webFormat(Number(v), 'USD');
   // Precio = el de la web: mismo campo (investor_price) y mismo formato que la ficha pública.
   const formatPrice = (v: number | null) => (v == null ? null : webFormat(Number(v), (project.price_currency || 'EUR') as any));
+  const eur = AGENCY_EUR[project.slug];
   const soldOut = project.visibility_status === 'sold_out'; // como la web: agotado → sin precio de venta
   // Mismas claves que el formulario de auto-alta (semi/furnished/turnkey), como en ProjectDetail.
   const furnishingLabel = (() => {
@@ -248,7 +249,7 @@ const AgencyPack: React.FC = () => {
           <Card title={t('agencyPack.sectionPricing')}>
             <Field label={t('agencyPack.fieldNetSalePrice')}>{soldOut ? null : formatPrice(project.investor_price)}</Field>
             <Field label={t('agencyPack.fieldFurnishing')}>{furnishingLabel || null}</Field>
-            <Field label={t('agencyPack.fieldPackFurnished')}>{project.furnishing_pack_cost_usd != null ? `+ ${usd(project.furnishing_pack_cost_usd)}` : null}</Field>
+            <Field label={t('agencyPack.fieldPackFurnished')}>{eur ? `+ ${eur.pack.map((v) => webFormat(v, 'EUR')).join(' – ')}` : project.furnishing_pack_cost_usd != null ? `+ ${usd(project.furnishing_pack_cost_usd)}` : null}</Field>
             <Field label={t('agencyPack.fieldEstimatedDelivery')}>{finished ? null : localizeMonthYear(tr(project, 'completion_date') || '', i18n.language) || null}</Field>
             {planSteps.length > 0 && (
               <div className="pt-4">
@@ -284,7 +285,7 @@ const AgencyPack: React.FC = () => {
             <Field label={t('agencyPack.fieldYearsContract')}>{project.years_contract}</Field>
             <Field label={t('agencyPack.fieldYearsExtension')}>{project.years_extension}</Field>
             <Field label={t('agencyPack.fieldExtensionCost')}>
-              {project.extension_cost_usd != null ? (project.extension_cost_usd === 0 ? t('agencyPack.atMarketPrice') : usd(project.extension_cost_usd)) : null}
+              {eur ? t('agencyPack.extensionAtPurchase', { price: webFormat(eur.extension, 'EUR') }) : project.extension_cost_usd != null ? (project.extension_cost_usd === 0 ? t('agencyPack.atMarketPrice') : usd(project.extension_cost_usd)) : null}
             </Field>
             <Field label={t('agencyPack.fieldLeasePaid')}>{project.lease_years_paid == null ? null : project.lease_years_paid ? t('agencyPack.yesFull') : t('agencyPack.no')}</Field>
           </Card>
@@ -305,8 +306,8 @@ const AgencyPack: React.FC = () => {
             <Kicker>{t('agencyPack.sectionDocs')}</Kicker>
             <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
               <DocRow href={pickBrochure(project.brochures, project.brochure_url, agency?.lang || (i18n.language || 'es').slice(0, 2))} icon="picture_as_pdf">{t('agencyPack.docBrochure')}</DocRow>
-              {renderLinks(project)?.map((l) => <DocRow key={l.url} href={l.url} icon="photo_library">{t('agencyPortal.projects.photosType', { label: l.label })}</DocRow>)
-                ?? <DocRow href={project.drive_renders_url} icon="photo_library">{t('agencyPack.docRenders')}</DocRow>}
+              {renderLinks(project)?.map((l) => <DocRow key={l.url} href={l.url} icon="photo_library">{t('projectDetail.rendersType', { label: l.label })}</DocRow>)
+                ?? <DocRow href={project.drive_renders_url} icon="photo_library">{t(imagesKey(project.slug))}</DocRow>}
               <DocRow href={project.drive_2d_plans_url} icon="architecture">{t('agencyPack.doc2dPlans')}</DocRow>
               <DocRow href={project.drive_permits_url && agencyDocsUrl(agency, title, t('agencyPack.docPermits'))} icon="verified" end="chat">{t('agencyPack.docPermits')}</DocRow>
               <DocRow href={project.drive_legal_url && agencyDocsUrl(agency, title, t('agencyPack.docLegal'))} icon="gavel" end="chat">{t('agencyPack.docLegal')}</DocRow>
