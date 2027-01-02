@@ -253,7 +253,7 @@ export default function AdminMarketing() {
 
       <main className="max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-10">
         {error && (
-          <div className="bg-red-50 border border-red-200 text-red-700 rounded p-4">
+          <div className="bg-red-50 border border-red-200 text-red-700 rounded p-4 break-words">
             {error}
           </div>
         )}
