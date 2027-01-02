@@ -33,7 +33,7 @@ export default function AgencyProjects({ data }: { data: AgencyData }) {
 }
 
 const ActLabel = ({ icon, label }: { icon: string; label: string }) => (
-  <><span translate="no" className="material-symbols-outlined text-base">{icon}</span><span className="truncate">{label}</span></>
+  <><span translate="no" className="material-symbols-outlined text-base">{icon}</span><span className="min-w-0 break-words leading-tight">{label}</span></>
 );
 const Ext = ({ href, icon, label, ...rest }: { href: string; icon: string; label: string; [k: string]: unknown }) => (
   <a href={href} target="_blank" rel="noopener noreferrer" data-act className={btnSolid} {...rest}><ActLabel icon={icon} label={label} /></a>

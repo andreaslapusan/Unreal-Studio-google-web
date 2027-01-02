@@ -124,7 +124,7 @@ const DocRow: React.FC<{ href: string | null | undefined; icon: string; end?: st
     <a href={href} target="_blank" rel="noopener noreferrer"
       className="flex items-center gap-3 px-4 py-3.5 rounded-2xl border border-primary/10 bg-white hover:border-primary/30 hover:shadow-sm transition text-sm font-bold text-primary">
       <span translate="no" className={`material-symbols-outlined text-[22px] ${ACCENT}`}>{icon}</span>
-      <span className="flex-1 min-w-0 truncate">{children}</span>
+      <span className="flex-1 min-w-0 break-words">{children}</span>
       <span translate="no" className="material-symbols-outlined text-[18px] text-primary/30">{end}</span>
     </a>
   );
